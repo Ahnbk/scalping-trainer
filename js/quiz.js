@@ -1,0 +1,100 @@
+/* 퀴즈: 오늘 복습(반복 학습), 계산·판단 문제(무한), 레슨별, 틀린 문제 */
+(function () {
+  const MT = window.MT;
+  const h = (...a) => MT.h(...a);
+  const SESSION = 10;
+
+  function shuffleQ(q, r) {
+    const idx = q.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) });
+  }
+
+  function menu(view) {
+    const st = MT.srs.load();
+    const due = MT.srs.dueCount(st), fresh = MT.srs.newCount(st);
+    view.append(h('h1', null, ['퀴즈']), h('p', { class: 'muted' }, ['맞힌 문제는 1·3·7·14·30일 뒤에, 틀린 문제는 바로 다음에 다시 나옵니다. 하루 10문제씩이면 충분합니다.']));
+    view.append(h('div', { class: 'cards' }, [
+      h('div', { class: 'card' }, [h('b', null, ['오늘 복습']), h('p', null, ['복습 차례 ' + due + '개 + 새 문제 ' + Math.min(fresh, Math.max(0, SESSION - due)) + '개']), h('a', { class: 'btn', href: '#quiz/review' }, ['시작 →'])]),
+      h('div', { class: 'card' }, [h('b', null, ['계산·판단 문제 (무한)']), h('p', null, ['안전 베팅 한도, 프로그램 강도, 기대값, 호가 비율, 시간대, 종가 베팅 판단 등. 매번 숫자가 바뀝니다.']), h('a', { class: 'btn', href: '#quiz/drill' }, ['시작 →'])]),
+      h('div', { class: 'card' }, [h('b', null, ['틀린 문제만']), h('p', null, ['한 번이라도 틀린 문제를 다시 풉니다.']), h('a', { class: 'btn', href: '#quiz/miss' }, ['시작 →'])]),
+    ]));
+    view.append(h('h2', null, ['레슨별']));
+    view.append(h('div', { class: 'chips' }, MT.lessons.filter((L) => MT.quizBank.some((q) => q.tag === L.id)).map((L) => h('a', { class: 'chip', href: '#quiz/lesson/' + L.id }, [L.chapter + ' ' + L.title]))));
+    view.append(h('h2', null, ['계산 문제 종류별']));
+    view.append(h('div', { class: 'chips' }, Object.keys(MT.drills).map((k) => h('a', { class: 'chip', href: '#quiz/drill/' + k }, [MT.drillNames[k]]))));
+  }
+
+  function buildSet(kind, arg, r) {
+    const st = MT.srs.load();
+    const day = MT.srs.today();
+    let fixed = [];
+    if (kind === 'review') {
+      const due = MT.quizBank.filter((q) => st[q.id] && st[q.id].due <= day);
+      const fresh = MT.quizBank.filter((q) => !st[q.id]);
+      fixed = due.concat(fresh).slice(0, SESSION);
+    } else if (kind === 'lesson') fixed = MT.quizBank.filter((q) => q.tag === arg);
+    else if (kind === 'miss') fixed = MT.quizBank.filter((q) => st[q.id] && st[q.id].miss);
+    const out = fixed.map((q) => Object.assign({ fixed: true }, q));
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+
+  MT.quizView = function (view, kind, arg) {
+    if (!kind) return menu(view);
+    const r = MT.rng(Date.now() % 1e9);
+    const infinite = kind === 'drill';
+    const keys = Object.keys(MT.drills);
+    let set = infinite ? [] : buildSet(kind, arg, r);
+    if (!infinite && kind === 'review' && set.length < 5) { // 복습할 것이 적으면 계산 문제로 채운다
+      for (let i = set.length; i < 6; i++) set.push(null);
+    }
+    if (!infinite && !set.length) {
+      view.append(h('h1', null, ['퀴즈']), h('p', null, [kind === 'miss' ? '틀린 문제가 없습니다.' : '풀 문제가 없습니다.']), h('a', { class: 'btn', href: '#quiz' }, ['퀴즈 메뉴']));
+      return;
+    }
+    let n = 0, right = 0;
+    const box = h('div', { class: 'quiz' });
+    const title = infinite ? '계산·판단 문제' + (arg ? ' · ' + MT.drillNames[arg] : '') : kind === 'review' ? '오늘 복습' : kind === 'miss' ? '틀린 문제' : '레슨별 문제';
+    view.append(h('div', { class: 'crumb' }, [h('a', { href: '#quiz' }, ['← 퀴즈 메뉴'])]), h('h1', null, [title]), box);
+
+    function nextQ() {
+      if (!infinite && n >= set.length) return done();
+      let q = infinite ? null : set[n];
+      if (!q) { const k = arg && MT.drills[arg] ? arg : r.pick(keys); q = MT.drills[k](r); q.drillKey = k; }
+      else q = shuffleQ(q, r);
+      n++;
+      box.innerHTML = '';
+      box.append(h('div', { class: 'qhead' }, [h('span', null, [infinite ? n + '번째 · 맞힘 ' + right : n + ' / ' + set.length]), h('span', { class: 'tag' }, [q.kind || (MT.lessons.find((l) => l.id === q.tag) || {}).chapter || ''])]));
+      const card = h('section', { class: 'lcard' }, [h('p', { class: 'q-text' }, [q.q])]);
+      const opts = h('div', { class: 'opts' });
+      q.opts.forEach((o, k) => opts.append(h('button', { class: 'opt', onclick: () => answer(k) }, [o])));
+      card.append(opts); box.append(card);
+      function answer(k) {
+        const ok = k === q.a;
+        if (ok) right++;
+        opts.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+        if (q.fixed) { const st = MT.srs.load(); MT.srs.answer(st, q.id, ok); MT.srs.save(st); }
+        MT.markStudy();
+        const L = MT.lessons.find((l) => l.id === q.tag);
+        card.append(h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
+          h('div', { class: 'c-btns' }, [
+            h('button', { class: 'btn', onclick: nextQ }, [!infinite && n >= set.length ? '결과 보기' : '다음 문제 →']),
+            !ok && L ? h('a', { class: 'btn ghost', href: '#learn/' + L.id }, ['레슨 다시 읽기']) : null,
+            infinite ? h('a', { class: 'btn ghost', href: '#quiz' }, ['그만']) : null,
+          ]));
+        card.querySelector('.c-btns .btn').focus();
+      }
+    }
+    function done() {
+      box.innerHTML = '';
+      const pct = Math.round(right / set.length * 100);
+      box.append(h('section', { class: 'lcard center' }, [
+        h('div', { class: 'r-score ' + (pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad') }, [right + ' / ' + set.length]),
+        h('p', null, [pct >= 80 ? '좋습니다. 내일 복습 차례에 다시 만납니다.' : '틀린 문제는 내일 다시 나옵니다. 해당 레슨을 한 번 더 읽어 보십시오.']),
+        h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#quiz/drill' }, ['계산 문제 더 풀기']), h('a', { class: 'btn ghost', href: '#train' }, ['훈련하러 가기']), h('a', { class: 'btn ghost', href: '#home' }, ['홈'])]),
+      ]));
+    }
+    nextQ();
+  };
+})();

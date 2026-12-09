@@ -1,0 +1,120 @@
+/* 훈련 채점: 진입 40 + 탈출·보유 40 + 원칙(분할·1타점·비중) 20 = 100점.
+   각 항목은 ✓(지킴) △(늦음·부분) ✗(어김)와 이유 문장으로 돌려준다. */
+(function (root) {
+  const MT = root.MT;
+
+  function exitTime(log) {
+    // 보유가 0이 된 첫 시각
+    let qty = 0, bought = false;
+    for (const e of log) {
+      if (e.type === 'buy') { qty += e.qty; bought = true; }
+      if (e.type === 'sellHalf' || e.type === 'sellAll') { qty -= e.qty; if (bought && qty <= 0) return e.t; }
+    }
+    return null;
+  }
+
+  function signalTime(sim, ex, afterT) {
+    if (ex.at != null) return ex.at;
+    if (ex.when === 'belowOpen') {
+      const s = sim.target();
+      const from = Math.max(afterT || 0, ex.after || 0);
+      const h = s.hist.find((x) => x.t > from && x.p < s.openPx);
+      return h ? h.t - 1 : null; // 1초 간격 기록이라 1초 여유
+    }
+    return null;
+  }
+
+  MT.scoreRun = function (sim, checks, opts) {
+    const o = opts || {};
+    const log = sim.log;
+    const items = [];
+    const add = (mark, text) => items.push({ mark: mark, text: text });
+    const react = {};
+    let a = 0, b = 0, c = 0;
+
+    // ----- 판별 훈련 -----
+    if (checks.judge) {
+      const j = log.find((e) => e.type === 'judge');
+      if (!j) { add('✗', '시간 안에 진성·허수를 고르지 않았습니다.'); return { score: 0, items: items, react: react }; }
+      react.judge = j.t;
+      if (j.choice === checks.judge) {
+        const sc = Math.max(60, Math.round(100 - Math.max(0, j.t - 4) * 3));
+        add('✓', (checks.judge === 'real' ? '진성' : '허수') + '을(를) 맞혔습니다. (' + j.t.toFixed(1) + '초 만에 판단)');
+        if (sc < 100) add('△', '조금 더 빨리 판단할수록 점수가 높습니다. 체결 템포와 매도벽 소화 여부를 먼저 보십시오.');
+        return { score: sc, items: items, react: react };
+      }
+      add('✗', checks.judge === 'real'
+        ? '진성이었습니다. 매도벽이 붉은 체결로 실제로 먹히고 체결이 빠르게 이어졌습니다.'
+        : '허수였습니다. 큰 받침만 있고 위 매도벽은 먹히지 않았으며, 체결이 끊긴 뒤 받침이 사라졌습니다.');
+      return { score: 0, items: items, react: react };
+    }
+
+    const buys = log.filter((e) => e.type === 'buy');
+    const first = buys.find((e) => !e.auto);
+
+    // ----- 관망이 정답인 상황 -----
+    if (checks.noEntry) {
+      if (!first) { add('✓', '바닥 신호(형님주 멈춤·프로그램 매수)가 없어서 사지 않았습니다. 관망이 정답입니다.'); return { score: 100, items: items, react: react }; }
+      add('✗', '바닥 신호 없이 흘러내리는 종목을 샀습니다. 쫄쫄 흘러내리는 종목은 낙주로 잡지 않습니다.');
+      const x = exitTime(log);
+      let sc = 15;
+      if (x != null && x - first.t <= 10) { sc += 25; add('△', '그래도 ' + (x - first.t).toFixed(1) + '초 만에 잘라 손실을 줄였습니다.'); }
+      else add('✗', '빨리 자르지 못했습니다. 틀렸다고 판단되면 바로 손절합니다.');
+      return { score: sc, items: items, react: react };
+    }
+
+    // ----- 진입 (40) -----
+    if (o.startPosition) {
+      a = 0; // 들고 시작하는 훈련은 탈출 판단만 본다 (아래에서 두 배로 매김)
+    } else if (checks.entry) {
+      const en = checks.entry;
+      if (!first) {
+        add('✗', '진입 신호를 놓쳤습니다. 신호가 나오면 망설이지 않고 들어갑니다.');
+        return { score: 0, items: items, react: react };
+      }
+      react.entry = first.t - en.from;
+      if (first.t < en.from) { a = 10; add('✗', '신호가 나오기 전에 미리 샀습니다. 예측 매수는 금지입니다.'); }
+      else if (first.t <= en.to) { a = 40; add('✓', '신호 뒤 ' + react.entry.toFixed(1) + '초 만에 진입했습니다.'); }
+      else if (first.t <= en.lateTo) { a = 25; add('△', '진입이 ' + react.entry.toFixed(1) + '초 늦었습니다. 2등주로 돈이 옮겨 가는 데는 0.5~2초면 충분합니다.'); }
+      else { a = 10; add('✗', '너무 늦게 따라 샀습니다(추격 매수). 이미 튄 뒤에는 들어가지 않습니다.'); }
+      if (en.needTag && first.tag !== en.needTag) { a = Math.max(0, a - 15); add('✗', '낙주는 평소 비중의 15~20%로 줄여서 들어갑니다. 급락장에서는 빠져나올 때 미끄러짐이 큽니다.'); }
+      else if (en.needTag) add('✓', '비중을 20%로 줄여 들어갔습니다.');
+    }
+
+    // ----- 탈출·보유 (40) -----
+    const x = exitTime(log);
+    const held = sim.pos.qty > 0;
+    if (checks.hold) {
+      const sold = log.some((e) => e.type === 'sellHalf' || e.type === 'sellAll');
+      if (!sold) { b = 40; add('✓', o.startPosition ? '탈출 신호가 없어 끝까지 들고 갔습니다. 근거 없이 팔지 않았습니다.' : '상한가에 안착한 종목을 팔지 않고 들고 갔습니다. 다음 날 시초가 갭상승에서 나눠 팝니다.'); }
+      else { b = 15; add('✗', '탈출 신호가 없었는데 팔았습니다. 외부 기준이 살아 있으면 들고 갑니다.'); }
+    } else if (checks.exit) {
+      const ex = checks.exit;
+      const st = signalTime(sim, ex, first ? first.t : 0);
+      if (held || x == null) { b = 0; add('✗', '\'' + ex.label + '\' 신호에 빠져나오지 못했습니다.'); }
+      else if (st == null) { b = 30; add('△', '신호가 나오기 전에 팔았습니다.'); }
+      else if (x < st) {
+        if (ex.early) { b = 40; add('✓', '신호(' + ex.label + ')가 나오기 전에 먼저 정리했습니다.'); }
+        else { b = 25; add('△', '신호(' + ex.label + ')가 나오기 전에 팔았습니다. 근거 없이 너무 빨리 판 것은 아닌지 돌아보십시오.'); }
+      } else {
+        react.exit = x - st;
+        if (react.exit <= ex.within) { b = 40; add('✓', '\'' + ex.label + '\' 뒤 ' + react.exit.toFixed(1) + '초 만에 탈출했습니다.'); }
+        else { b = Math.max(5, Math.round(40 - (react.exit - ex.within) * 4)); add('✗', '\'' + ex.label + '\' 뒤 ' + react.exit.toFixed(1) + '초 걸렸습니다. 목표는 ' + ex.within + '초 이내입니다.'); }
+      }
+    } else if (checks.endOk) {
+      b = 40; add('✓', '바닥 신호 뒤 반등을 잡았습니다.');
+    } else b = 40;
+    if (o.startPosition) b *= 2;
+
+    // ----- 원칙 (20) -----
+    if (checks.partial) {
+      const half = log.find((e) => e.type === 'sellHalf' && e.ret >= checks.partial.gain - 0.3);
+      if (half) { c = 20; add('✓', '+' + half.ret.toFixed(1) + '%에서 절반을 먼저 익절했습니다.'); }
+      else { c = 10; add('△', '수익이 +1.5~2.5%일 때 절반을 먼저 파는 분할 매도를 연습하십시오.'); }
+    } else c = 20;
+    const nb = buys.filter((e) => !e.auto).length;
+    if (nb > 1) { c = Math.max(0, c - 10); add('✗', '한 번의 신호에 여러 번 들어갔습니다. 1이벤트 1타점, 손절 뒤 복수 매매 금지.'); }
+
+    return { score: a + b + c, items: items, react: react };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,32 @@
+/* 반복 학습(상자 5칸): 맞히면 한 칸 위(다음 복습까지 날짜가 길어짐), 틀리면 1칸으로. */
+(function (root) {
+  const MT = root.MT;
+  const GAP = [0, 1, 3, 7, 14, 30]; // 상자 번호 → 다음 복습까지 날
+  MT.srs = {
+    GAP: GAP,
+    today() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); },
+    answer(state, id, correct, day) {
+      const d = day == null ? this.today() : day;
+      const cur = state[id] || { box: 1, due: d, n: 0, miss: 0 };
+      cur.n++;
+      if (correct) cur.box = Math.min(5, cur.box + 1);
+      else { cur.box = 1; cur.miss++; }
+      cur.due = d + (correct ? GAP[cur.box - 1] : 0);
+      state[id] = cur;
+      return cur;
+    },
+    isDue(state, id, day) {
+      const d = day == null ? this.today() : day;
+      const s = state[id];
+      return !s || s.due <= d;
+    },
+    load() { return MT.store.get('srs', {}); },
+    save(st) { MT.store.set('srs', st); },
+    dueCount(st) {
+      const d = this.today();
+      return MT.quizBank.filter((q) => st[q.id] && st[q.id].due <= d).length;
+    },
+    newCount(st) { return MT.quizBank.filter((q) => !st[q.id]).length; },
+    mastered(st) { return MT.quizBank.filter((q) => st[q.id] && st[q.id].box >= 4).length; },
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

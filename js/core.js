@@ -1,0 +1,122 @@
+/* 공용 도구: 난수(씨앗), 호가 단위, 숫자 표시, 저장. 브라우저와 node 시험에서 같이 쓴다. */
+(function (root) {
+  const MT = root.MT = root.MT || {};
+
+  // 씨앗이 같으면 같은 수열 (mulberry32)
+  MT.rng = function (seed) {
+    let a = seed >>> 0;
+    const f = function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    f.int = (lo, hi) => lo + Math.floor(f() * (hi - lo + 1));
+    f.pick = (arr) => arr[Math.floor(f() * arr.length)];
+    f.range = (lo, hi) => lo + f() * (hi - lo);
+    return f;
+  };
+
+  // 2023년 이후 코스피·코스닥 공통 호가 단위
+  MT.tickSize = function (p) {
+    if (p < 2000) return 1;
+    if (p < 5000) return 5;
+    if (p < 20000) return 10;
+    if (p < 50000) return 50;
+    if (p < 200000) return 100;
+    if (p < 500000) return 500;
+    return 1000;
+  };
+  MT.roundTick = function (p) {
+    const t = MT.tickSize(p);
+    return Math.max(t, Math.round(p / t) * t);
+  };
+  MT.upTicks = function (p, n) {
+    let x = p;
+    for (let i = 0; i < Math.abs(n); i++) x = n > 0 ? x + MT.tickSize(x) : x - MT.tickSize(x - 1);
+    return x;
+  };
+  // 상한가: 전일 종가 +30%를 호가 단위로 내림
+  MT.limitUp = function (prev) {
+    const raw = prev * 1.3;
+    const t = MT.tickSize(raw);
+    return Math.floor(raw / t) * t;
+  };
+
+  MT.fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+  MT.pct = (p, prev) => (p / prev - 1) * 100;
+  MT.fmtPct = function (v, digits) {
+    const d = digits == null ? 2 : digits;
+    const s = (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+    return s;
+  };
+  // 색만으로 뜻을 전하지 않도록 ▲▼ 글자를 함께
+  MT.arrow = (v) => (v > 0 ? '▲' : v < 0 ? '▼' : '–');
+  MT.eok = function (won) { // 원 → "12.3억"
+    const e = won / 1e8;
+    return (Math.abs(e) >= 100 ? e.toFixed(0) : e.toFixed(1)) + '억';
+  };
+
+  // 저장: localStorage (없으면 메모리)
+  const mem = {};
+  const ls = (function () {
+    try { if (root.localStorage) { root.localStorage.setItem('_t', '1'); return root.localStorage; } } catch (e) { /* 사파리 사생활 모드 등 */ }
+    return { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+  })();
+  const PFX = 'manju-trainer:';
+  MT.store = {
+    get(key, dflt) {
+      try { const v = ls.getItem(PFX + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; }
+    },
+    set(key, val) {
+      try { ls.setItem(PFX + key, JSON.stringify(val)); } catch (e) { /* 용량 초과 시 무시 */ }
+    },
+    remove(key) { ls.removeItem(PFX + key); },
+  };
+
+  // 훈련 기록: 최근 300건만 보관
+  MT.MAX_RESULTS = 300;
+  MT.addResult = function (r) {
+    const list = MT.store.get('results', []);
+    list.push(r);
+    while (list.length > MT.MAX_RESULTS) list.shift();
+    MT.store.set('results', list);
+    return list;
+  };
+
+  // 오늘 날짜 키 (연속 학습일 계산용)
+  MT.dayKey = function (d) {
+    const x = d || new Date();
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  };
+  MT.markStudy = function () {
+    const days = MT.store.get('days', []);
+    const k = MT.dayKey();
+    if (days[days.length - 1] !== k) { days.push(k); while (days.length > 400) days.shift(); MT.store.set('days', days); }
+  };
+  MT.streak = function () {
+    const days = MT.store.get('days', []);
+    let n = 0;
+    const d = new Date();
+    for (;;) {
+      if (days.indexOf(MT.dayKey(d)) < 0) { if (n === 0) { d.setDate(d.getDate() - 1); if (days.indexOf(MT.dayKey(d)) < 0) return 0; continue; } return n; }
+      n++; d.setDate(d.getDate() - 1);
+    }
+  };
+
+  // 작은 DOM 도우미
+  MT.h = function (tag, attrs, kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'html') e.innerHTML = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    (kids || []).forEach((c) => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+    return e;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

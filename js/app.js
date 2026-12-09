@@ -1,0 +1,148 @@
+/* 화면 전환(#주소), 홈, 훈련 목록, 기록, 설명 말풍선 */
+(function () {
+  const MT = window.MT;
+  const h = (...a) => MT.h(...a);
+  const view = document.getElementById('view');
+  let cleanup = null;
+
+  // ---------- 설명 말풍선 (ⓘ) : PC는 그 자리, 휴대폰은 아래에서 올라오는 창 ----------
+  const sheet = document.getElementById('sheet');
+  sheet.querySelector('[data-close]').onclick = () => { sheet.hidden = true; };
+  MT.tipBtn = function (text) {
+    return h('button', { class: 'tip', 'aria-label': '설명 보기', onclick: (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.pop').forEach((x) => x.remove());
+      if (window.innerWidth < 720) { sheet.querySelector('.sheet-body').textContent = text; sheet.hidden = false; return; }
+      const p = h('div', { class: 'pop' }, [text, h('button', { class: 'pop-x', 'aria-label': '닫기', onclick: () => p.remove() }, ['×'])]);
+      e.currentTarget.after(p);
+    } }, ['ⓘ']);
+  };
+
+  function lessonState() { return MT.store.get('lessons', {}); }
+
+  // ---------- 홈 ----------
+  function home() {
+    const ls = lessonState();
+    const done = MT.lessons.filter((l) => ls[l.id]).length;
+    const st = MT.srs.load();
+    const due = MT.srs.dueCount(st);
+    const res = MT.store.get('results', []);
+    const recent = res.slice(-20);
+    const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
+    const next = MT.lessons.find((l) => !ls[l.id]);
+    const nextBtn = next
+      ? h('a', { class: 'btn big', href: '#learn/' + next.id }, ['다음 레슨: ' + next.chapter + ' ' + next.title + ' →'])
+      : h('a', { class: 'btn big', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']);
+    view.append(
+      h('h1', null, ['오늘의 학습']),
+      h('div', { class: 'kpis' }, [
+        kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련·퀴즈를 하면 1일로 셉니다.'),
+        kpi('레슨 진도', done + ' / ' + MT.lessons.length, '레슨 끝의 확인 문제까지 풀면 완료로 표시됩니다.'),
+        kpi('오늘 복습', due + '문제', '예전에 푼 문제 중 오늘 다시 볼 차례인 문제 수입니다. 틀린 문제는 다음 날, 맞힌 문제는 1·3·7·14·30일 뒤에 다시 나옵니다.'),
+        kpi('훈련 평균', avg == null ? '—' : avg + '점', '최근 20번 훈련의 평균 점수입니다. 진입 40 + 탈출 40 + 원칙 20 = 100점.'),
+      ]),
+      nextBtn,
+      due ? h('a', { class: 'btn big ghost', href: '#quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
+      h('h2', null, ['이렇게 공부합니다']),
+      h('ol', { class: 'steps' }, [
+        h('li', null, [h('b', null, ['배우기']), ' — 장마다 카드 3~5장. 끝에 확인 문제 1개.']),
+        h('li', null, [h('b', null, ['훈련 · 가이드 모드']), ' — 가상 호가창에서 "어디를 보고 무엇을 누르는지" 멈춰 가며 따라 합니다.']),
+        h('li', null, [h('b', null, ['훈련 · 실전 연습 모드']), ' — 멈추지 않습니다. 매번 성공·함정 상황이 바뀌니 80점 넘을 때까지 반복합니다.']),
+        h('li', null, [h('b', null, ['퀴즈']), ' — 숫자 기준과 판단을 매일 몇 문제씩. 틀린 것은 자주 다시 나옵니다.']),
+      ]),
+      h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다.']),
+    );
+  }
+  function kpi(label, val, tip) {
+    return h('div', { class: 'kpi' }, [h('div', { class: 'k-l' }, [label, MT.tipBtn(tip)]), h('div', { class: 'k-v' }, [val])]);
+  }
+
+  // ---------- 훈련 목록 ----------
+  function trainList() {
+    const res = MT.store.get('results', []);
+    view.append(h('h1', null, ['훈련 (가상 HTS)']),
+      h('p', { class: 'muted' }, ['처음에는 가이드 모드로 한 번 따라 하고, 그다음 실전 연습 모드로 반복하십시오. 같은 훈련도 매번 가격·시점·결말이 바뀝니다.']));
+    const grid = h('div', { class: 'cards' });
+    MT.scenarios.forEach((s) => {
+      const mine = res.filter((r) => r.id === s.id);
+      const best = mine.length ? Math.max(...mine.map((r) => r.score)) : null;
+      const last5 = mine.slice(-5);
+      const avg = last5.length ? Math.round(last5.reduce((a, b) => a + b.score, 0) / last5.length) : null;
+      grid.append(h('div', { class: 'card' }, [
+        h('div', { class: 'c-top' }, [h('b', null, [s.title]), h('span', { class: 'tag' }, [s.chapter])]),
+        h('p', null, [s.summary]),
+        h('div', { class: 'c-meta' }, [mine.length ? '횟수 ' + mine.length + ' · 최고 ' + best + '점 · 최근 5회 평균 ' + avg + '점' : '아직 안 해 봤습니다']),
+        h('div', { class: 'c-btns' }, [
+          h('a', { class: 'btn', href: '#train/' + s.id + '/guide' }, ['가이드 모드']),
+          h('a', { class: 'btn ghost', href: '#train/' + s.id + '/practice' }, ['실전 연습']),
+        ]),
+      ]));
+    });
+    view.append(grid);
+  }
+  function trainRun(id, mode, extra) {
+    const box = h('div', { class: 'sim' });
+    view.append(box);
+    const start = (o) => {
+      if (cleanup) cleanup();
+      cleanup = MT.trainView(box, id, Object.assign({ mode: mode, onExit: () => { location.hash = '#train'; }, onAgain: (n) => { mode = n.mode; start(Object.assign({ showIntro: false }, n)); } }, o || {}));
+    };
+    start(extra);
+  }
+
+  // ---------- 기록 ----------
+  function stats() {
+    const res = MT.store.get('results', []);
+    const st = MT.srs.load();
+    view.append(h('h1', null, ['기록']));
+    const rows = MT.scenarios.map((s) => {
+      const m = res.filter((r) => r.id === s.id);
+      const last = m.slice(-10);
+      const avg = last.length ? Math.round(last.reduce((a, b) => a + b.score, 0) / last.length) : '—';
+      const en = last.map((r) => r.react && r.react.entry).filter((x) => x != null);
+      const ex = last.map((r) => r.react && r.react.exit).filter((x) => x != null);
+      const mean = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) + '초' : '—');
+      const trend = last.map((r) => r.score);
+      return h('tr', null, [h('td', null, [s.title]), h('td', null, [String(m.length)]), h('td', null, [String(avg)]), h('td', null, [mean(en)]), h('td', null, [mean(ex)]), h('td', { class: 'spark' }, [trend.length ? trend.map((x) => (x >= 80 ? '●' : x >= 50 ? '◐' : '○')).join('') : '—'])]);
+    });
+    view.append(h('h2', null, ['훈련별 (최근 10회)']), h('div', { class: 'tbl-wrap' }, [h('table', { class: 'tbl' }, [
+      h('thead', null, [h('tr', null, ['훈련', '횟수', '평균', '진입 반응', '탈출 반응', '최근 (●80+ ◐50+ ○)'].map((x) => h('th', null, [x])))]),
+      h('tbody', null, rows)])]));
+    view.append(h('p', { class: 'muted' }, ['반응 시간: 신호가 나온 뒤 버튼을 누르기까지 걸린 가상 초. 목표는 진입 2초, 탈출 1~3초 안쪽입니다.']));
+
+    const miss = {};
+    MT.quizBank.forEach((q) => { const s = st[q.id]; if (s && s.miss) miss[q.tag] = (miss[q.tag] || 0) + s.miss; });
+    const weak = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 3);
+    view.append(h('h2', null, ['퀴즈']),
+      h('div', { class: 'kpis' }, [
+        kpi('익힌 문제', MT.srs.mastered(st) + ' / ' + MT.quizBank.length, '4칸 이상 올라간 문제(여러 번 연속으로 맞힌 문제)입니다.'),
+        kpi('안 푼 문제', MT.srs.newCount(st) + '개', '아직 한 번도 나오지 않은 고정 문제 수입니다.'),
+        kpi('오늘 복습', MT.srs.dueCount(st) + '개', '오늘 다시 볼 차례인 문제입니다.'),
+      ]),
+      weak.length ? h('p', null, ['자주 틀리는 레슨: ', ...weak.map((t) => { const L = MT.lessons.find((l) => l.id === t); return h('a', { class: 'chip', href: '#learn/' + t }, [L ? L.chapter + ' ' + L.title : t]); })]) : null,
+      h('button', { class: 'btn ghost small', onclick: () => {
+        if (confirm('훈련 기록·퀴즈 진도·레슨 완료 표시를 모두 지웁니다. 되돌릴 수 없습니다. 지울까요?')) { ['results', 'srs', 'lessons', 'days'].forEach((k) => MT.store.remove(k)); route(); }
+      } }, ['기록 모두 지우기']));
+  }
+
+  // ---------- 주소 ----------
+  function route() {
+    if (cleanup) { cleanup(); cleanup = null; }
+    document.querySelectorAll('.pop').forEach((x) => x.remove());
+    sheet.hidden = true;
+    view.innerHTML = '';
+    const parts = (location.hash || '#home').slice(1).split('/');
+    const top = parts[0] || 'home';
+    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top));
+    document.body.classList.toggle('in-sim', top === 'train' && !!parts[1]);
+    if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
+    else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide'); else trainList(); }
+    else if (top === 'quiz') MT.quizView(view, parts[1], parts[2]);
+    else if (top === 'stats') stats();
+    else home();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  document.addEventListener('click', (e) => { if (!e.target.closest('.pop, .tip')) document.querySelectorAll('.pop').forEach((x) => x.remove()); });
+  route();
+})();
