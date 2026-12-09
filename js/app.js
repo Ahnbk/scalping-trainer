@@ -50,7 +50,7 @@
         h('li', null, [h('b', null, ['훈련 · 실전 연습 모드']), ' — 멈추지 않습니다. 매번 성공·함정 상황이 바뀌니 80점 넘을 때까지 반복합니다.']),
         h('li', null, [h('b', null, ['퀴즈']), ' — 숫자 기준과 판단을 매일 몇 문제씩. 틀린 것은 자주 다시 나옵니다.']),
       ]),
-      h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다.']),
+      h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다. 트레이더 만쥬 본인과 관계없는 개인 학습용 비공식 앱이며, 내용은 공개된 책·인터뷰·영상을 정리한 것입니다.']),
     );
   }
   function kpi(label, val, tip) {
@@ -120,8 +120,10 @@
         kpi('오늘 복습', MT.srs.dueCount(st) + '개', '오늘 다시 볼 차례인 문제입니다.'),
       ]),
       weak.length ? h('p', null, ['자주 틀리는 레슨: ', ...weak.map((t) => { const L = MT.lessons.find((l) => l.id === t); return h('a', { class: 'chip', href: '#learn/' + t }, [L ? L.chapter + ' ' + L.title : t]); })]) : null,
-      h('button', { class: 'btn ghost small', onclick: () => {
-        if (confirm('훈련 기록·퀴즈 진도·레슨 완료 표시를 모두 지웁니다. 되돌릴 수 없습니다. 지울까요?')) { ['results', 'srs', 'lessons', 'days'].forEach((k) => MT.store.remove(k)); route(); }
+      h('button', { class: 'btn ghost small', onclick: (e) => {
+        const b = e.currentTarget;
+        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
+        ['results', 'srs', 'lessons', 'days'].forEach((k) => MT.store.remove(k)); route();
       } }, ['기록 모두 지우기']));
   }
 
