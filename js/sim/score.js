@@ -54,8 +54,8 @@
 
     // ----- 관망이 정답인 상황 -----
     if (checks.noEntry) {
-      if (!first) { add('✓', '바닥 신호(형님주 멈춤·프로그램 매수)가 없어서 사지 않았습니다. 관망이 정답입니다.'); return { score: 100, items: items, react: react }; }
-      add('✗', '바닥 신호 없이 흘러내리는 종목을 샀습니다. 쫄쫄 흘러내리는 종목은 낙주로 잡지 않습니다.');
+      if (!first) { add('✓', checks.noEntryOk || '바닥 신호(형님주 멈춤·프로그램 매수)가 없어서 사지 않았습니다. 관망이 정답입니다.'); return { score: 100, items: items, react: react }; }
+      add('✗', checks.noEntryBad || '바닥 신호 없이 흘러내리는 종목을 샀습니다. 쫄쫄 흘러내리는 종목은 낙주로 잡지 않습니다.');
       const x = exitTime(log);
       let sc = 15;
       if (x != null && x - first.t <= 10) { sc += 25; add('△', '그래도 ' + (x - first.t).toFixed(1) + '초 만에 잘라 손실을 줄였습니다.'); }
@@ -113,7 +113,12 @@
       else { c = 10; add('△', '수익이 +1.5~2.5%일 때 절반을 먼저 파는 분할 매도를 연습하십시오.'); }
     } else c = 20;
     const nb = buys.filter((e) => !e.auto).length;
-    if (nb > 1) { c = Math.max(0, c - 10); add('✗', '한 번의 신호에 여러 번 들어갔습니다. 1이벤트 1타점, 손절 뒤 복수 매매 금지.'); }
+    if (checks.split) {
+      const inWin = buys.filter((e) => !e.auto && e.t <= checks.split.by).length;
+      if (inWin >= 2 && nb <= 3) add('✓', '한 번에 다 사지 않고 ' + inWin + '번에 나눠 담았습니다 (분할 진입).');
+      else if (nb > 3) { c = Math.max(0, c - 10); add('✗', '너무 여러 번 나눠 샀습니다. 1~3종목·2~3번이면 충분합니다.'); }
+      else { c = Math.max(0, c - 8); add('△', '종가 베팅은 14:55~15:18 사이 2~3번에 나눠 담습니다. 한 번에 다 사면 막판 흔들림에 평단이 나빠집니다.'); }
+    } else if (nb > 1) { c = Math.max(0, c - 10); add('✗', '한 번의 신호에 여러 번 들어갔습니다. 1이벤트 1타점, 손절 뒤 복수 매매 금지.'); }
 
     return { score: a + b + c, items: items, react: react };
   };

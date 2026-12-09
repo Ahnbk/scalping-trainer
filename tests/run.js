@@ -7,8 +7,8 @@ const ROOT = path.join(__dirname, '..');
 const ctx = { console: console, Math: Math, Date: Date, JSON: JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/score.js',
-  'js/lessons-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/srs.js'];
+const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/score.js',
+  'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/srs.js'];
 for (const f of FILES) {
   const p = path.join(ROOT, f);
   if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
@@ -71,7 +71,7 @@ for (const scen of MT.scenarios) {
 }
 
 // 성공 상황에서 이상적 행동이면 손익이 +여야 한다
-for (const [id, v] of [['pair', '성공'], ['breakout', '성공'], ['nakju', '반등']]) {
+for (const [id, v] of [['pair', '성공'], ['breakout', '성공'], ['nakju', '반등'], ['jongga', '갭상승']]) {
   const x = run(MT.scenarioById(id), 5, v, 'ideal');
   ok(x.sim.pnl().pct > 0, 'profit ' + id + '/' + v, x.sim.pnl().pct.toFixed(2));
 }
@@ -111,6 +111,32 @@ if (MT.lessons) {
     ok(L.cards && L.cards.length >= 2, 'lesson cards ' + L.id);
     if (L.train) ok(!!MT.scenarioById(L.train), 'lesson train link ' + L.id);
     if (L.check) ok(L.check.a < L.check.opts.length, 'lesson check ' + L.id);
+  }
+}
+
+// ---- 실시간 해설: 모든 훈련·상황에서 오류 없이 돌고, 핵심 변화를 잡는다 ----
+for (const scen of MT.scenarios) {
+  for (const v of scen.variants) {
+    const b = scen.build(11, v); const sim = new MT.Sim(b.spec, 11); const tick = MT.makeCommentator(sim);
+    let ev = [], err = null;
+    try { while (!sim.done) { sim.step(); ev = ev.concat(tick()); } } catch (e) { err = e; }
+    ok(!err && ev.length >= 2, 'commentary ' + scen.id + '/' + v, err ? err.message : ev.length);
+    if (scen.id === 'pair') ok(ev.some((e) => /상한가 잠김/.test(e.text)), 'commentary pair lock ' + v);
+    if (scen.id === 'pair' && v === '상풀림') ok(ev.some((e) => /잔량 급감/.test(e.text)), 'commentary lock drain');
+    if (scen.id === 'jongga') ok(ev.some((e) => /동시호가 시작/.test(e.text)) && ev.some((e) => /15:30 종가/.test(e.text)) && ev.some((e) => /다음 날 시초가/.test(e.text)), 'commentary auction/nextday ' + v);
+    if (scen.id === 'breakout') ok(ev.some((e) => /벽 70%/.test(e.text)), 'commentary wall ' + v);
+  }
+}
+// ---- 시계 ----
+const jb = MT.scenarioById('jongga').build(1, '갭상승').spec;
+ok(MT.simClock(jb, 0).str === '14:56:00' && MT.simClock(jb, 30).str === '15:20:00' && MT.simClock(jb, 50).str === '09:00:00' && MT.simClock(jb, 50).day === 1, 'jongga clock');
+ok(MT.simClock(MT.scenarioById('pair').build(1).spec, 10).str === '09:22:00', 'pair clock');
+// ---- 사례 연구 ----
+if (MT.cases) {
+  const cid = new Set();
+  for (const c of MT.cases) {
+    ok(!cid.has(c.id) && c.steps.length >= 2 && c.q && c.q.a < c.q.opts.length && MT.caseGroups.indexOf(c.group) >= 0, 'case ' + c.id); cid.add(c.id);
+    if (c.sim) { const sc = MT.scenarioById(c.sim[0]); ok(sc && sc.variants.indexOf(c.sim[1]) >= 0, 'case sim link ' + c.id); }
   }
 }
 

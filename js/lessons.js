@@ -5,7 +5,9 @@
 
   MT.lessonList = function (view) {
     const ls = MT.store.get('lessons', {});
-    view.append(h('h1', null, ['배우기']), h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
+    view.append(h('h1', null, ['배우기']));
+    if (MT.learnTabs) MT.learnTabs(view, 'learn');
+    view.append(h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
     let part = '';
     const list = h('div', { class: 'llist' });
     MT.lessons.forEach((L, i) => {

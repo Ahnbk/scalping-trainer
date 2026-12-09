@@ -48,6 +48,7 @@
         h('li', null, [h('b', null, ['배우기']), ' — 장마다 카드 3~5장. 끝에 확인 문제 1개.']),
         h('li', null, [h('b', null, ['훈련 · 가이드 모드']), ' — 가상 호가창에서 "어디를 보고 무엇을 누르는지" 멈춰 가며 따라 합니다.']),
         h('li', null, [h('b', null, ['훈련 · 실전 연습 모드']), ' — 멈추지 않습니다. 매번 성공·함정 상황이 바뀌니 80점 넘을 때까지 반복합니다.']),
+        h('li', null, [h('b', null, ['책 사례 연구']), ' — 책에 나온 사례·함정 ' + MT.cases.length + '개를 단계별로 읽고, 같은 모양의 가상 시세로 직접 대응합니다. ', h('a', { href: '#cases' }, ['사례 보기 →'])]),
         h('li', null, [h('b', null, ['퀴즈']), ' — 숫자 기준과 판단을 매일 몇 문제씩. 틀린 것은 자주 다시 나옵니다.']),
       ]),
       h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다. 트레이더 만쥬 본인과 관계없는 개인 학습용 비공식 앱이며, 내용은 공개된 책·인터뷰·영상을 정리한 것입니다.']),
@@ -71,6 +72,7 @@
       grid.append(h('div', { class: 'card' }, [
         h('div', { class: 'c-top' }, [h('b', null, [s.title]), h('span', { class: 'tag' }, [s.chapter])]),
         h('p', null, [s.summary]),
+        (function () { const cs = MT.cases.filter((c) => c.sim && c.sim[0] === s.id); return cs.length ? h('div', { class: 'c-meta' }, ['책 사례: '].concat(cs.map((c) => h('a', { href: '#cases/' + c.id, class: 'c-case' }, [c.title])))) : null; })(),
         h('div', { class: 'c-meta' }, [mine.length ? '횟수 ' + mine.length + ' · 최고 ' + best + '점 · 최근 5회 평균 ' + avg + '점' : '아직 안 해 봤습니다']),
         h('div', { class: 'c-btns' }, [
           h('a', { class: 'btn', href: '#train/' + s.id + '/guide' }, ['가이드 모드']),
@@ -80,12 +82,13 @@
     });
     view.append(grid);
   }
-  function trainRun(id, mode, extra) {
+  function trainRun(id, mode, extra, back) {
     const box = h('div', { class: 'sim' });
     view.append(box);
+    const keep = extra && extra.caseTitle ? { variant: extra.variant, caseTitle: extra.caseTitle } : {};
     const start = (o) => {
       if (cleanup) cleanup();
-      cleanup = MT.trainView(box, id, Object.assign({ mode: mode, onExit: () => { location.hash = '#train'; }, onAgain: (n) => { mode = n.mode; start(Object.assign({ showIntro: false }, n)); } }, o || {}));
+      cleanup = MT.trainView(box, id, Object.assign({ mode: mode, onExit: () => { location.hash = back || '#train'; }, onAgain: (n) => { mode = n.mode; start(Object.assign({ showIntro: false }, keep, n)); } }, o || {}));
     };
     start(extra);
   }
@@ -136,9 +139,15 @@
     const parts = (location.hash || '#home').slice(1).split('/');
     const top = parts[0] || 'home';
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top));
-    document.body.classList.toggle('in-sim', top === 'train' && !!parts[1]);
+    document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
+    if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide'); else trainList(); }
+    else if (top === 'cases') {
+      const c = parts[1] && MT.caseById(parts[1]);
+      if (c && parts[2] && c.sim) trainRun(c.sim[0], parts[2] === 'practice' ? 'practice' : 'guide', { variant: c.sim[1], caseTitle: c.title }, '#cases/' + c.id);
+      else if (c) MT.caseView(view, c.id); else MT.caseList(view);
+    }
     else if (top === 'quiz') MT.quizView(view, parts[1], parts[2]);
     else if (top === 'stats') stats();
     else home();

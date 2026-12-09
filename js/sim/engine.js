@@ -42,14 +42,22 @@
   Stock.prototype.step = function (t) {
     const r = this.rng;
     const [s, idx] = this.seg(t);
-    if (idx !== this.segIdx) { this.segIdx = idx; this.segStartPct = MT.pct(this.price, this.prev); }
+    if (idx !== this.segIdx) {
+      this.segIdx = idx;
+      if (s.newDay) { // 다음 날: 오늘 종가가 새 기준가
+        this.prev = this.price; this.limit = MT.limitUp(this.prev);
+        const lw = this.prev * 0.7; this.lower = Math.ceil(lw / MT.tickSize(lw)) * MT.tickSize(lw);
+        this.dayClose = this.price; this.openPx = null;
+      }
+      this.segStartPct = s.jump && s.pct != null ? s.pct : MT.pct(this.price, this.prev);
+    }
     const span = Math.max(DT, s.to - s.from);
     const k = Math.min(1, (t - s.from + DT) / span);
 
     // 1) 가격
     if (s.locked) {
       this.price = this.limit;
-    } else if (!s.vi) {
+    } else if (!s.vi) { // 동시호가(auction)도 예상체결가는 움직인다
       const target = s.pct == null ? this.segStartPct : this.segStartPct + (s.pct - this.segStartPct) * k;
       let p = this.prev * (1 + target / 100);
       const nz = s.noise == null ? 1 : s.noise;
@@ -65,7 +73,7 @@
     this.progCum += (s.prog || 0) * DT;
 
     // 3) 체결
-    if (!s.vi) {
+    if (!s.vi && !s.auction) {
       const lam = (s.tempo == null ? 3 : s.tempo) * DT;
       let n = 0; let L = Math.exp(-lam), pp = 1;
       do { n++; pp *= r(); } while (pp > L && n < 30);
@@ -82,7 +90,7 @@
       // 프로그램의 '기계적 긁기': 일정 간격·같은 수량
       if ((s.prog || 0) > 0.5 && Math.abs((t / 2) % 3) < DT / 2) {
         const q = this.def.progQty || 500;
-        this.trades.push({ t: t, price: MT.upTicks(this.price, 1), qty: q, buy: true, prog: true });
+        this.trades.push({ t: t, price: Math.min(MT.upTicks(this.price, 1), this.limit), qty: q, buy: true, prog: true });
       }
       if ((s.prog || 0) < -0.5 && Math.abs((t / 2) % 2) < DT / 2) {
         const q = this.def.progQty || 500;
@@ -93,10 +101,11 @@
 
     // 4) 호가
     this.buildBook(t, s);
-    this.status = s.locked ? 'locked' : s.vi ? 'vi' : (s.status || '');
+    if (this.openPx == null) this.openPx = this.price; // 다음 날 시가
+    this.status = s.locked ? 'locked' : s.vi ? 'vi' : s.auction ? 'auction' : (s.status || '');
     this.curSeg = s;
     if (Math.abs(t - Math.round(t)) < DT / 2) {
-      this.hist.push({ t: Math.round(t), p: this.price, prog: this.progCum });
+      this.hist.push({ t: Math.round(t), p: this.price, prog: this.progCum, d: this.dayClose != null ? 1 : 0 });
       if (this.hist.length > 900) this.hist.shift();
     }
   };
@@ -214,6 +223,19 @@
     const fee = p.cost * 0.0022;
     const won = p.realized + unreal - fee;
     return { won: won, pct: won / p.cost * 100 };
+  };
+
+  /* 화면 시계: spec.clock = [{from, at:'14:56:00', scale, day}] 구간별로 흐른다. 없으면 clockStart·clockScale.
+     sec = 그날 0시부터 초 + day*86400 (날을 넘겨도 경과 시간을 잴 수 있게) */
+  MT.simClock = function (spec, t) {
+    const ph = spec.clock ? spec.clock.filter((c) => t >= c.from).pop() || spec.clock[0]
+      : { from: 0, at: spec.clockStart, scale: spec.clockScale || 1, day: 0 };
+    const [H, M, S] = ph.at.split(':').map(Number);
+    const day = ph.day || 0;
+    let s = H * 3600 + M * 60 + S + Math.floor((t - ph.from) * (ph.scale || 1));
+    const sec = s + day * 86400;
+    const hh = Math.floor(s / 3600) % 24; s -= Math.floor(s / 3600) * 3600; const mm = Math.floor(s / 60); const ss = s - mm * 60;
+    return { sec: sec, day: day, str: [hh, mm, ss].map((x) => String(x).padStart(2, '0')).join(':') };
   };
 
   MT.Sim = Sim;
