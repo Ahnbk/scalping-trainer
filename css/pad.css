@@ -1,0 +1,84 @@
+/* 호가창 클릭 주문 연습 (js/pad/) */
+.pad { max-width: 760px; margin: 0 auto; display: grid; gap: 8px; }
+.pad-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pad-top b { font-size: 17px; }
+.pad-prog { font-size: 14px; color: var(--ink2); }
+.pad-x { margin-left: auto; }
+.mode-chip { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.m-guide { background: #e8f1ff; color: #1d4ed8; }
+.m-prac { background: #fdecec; color: #b42318; }
+.pad-task { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.pt-h small { color: var(--ink2); }
+.pt-say { margin: 4px 0 6px; font-size: 15px; line-height: 1.55; }
+.pt-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.pt-btns:empty { display: none; }
+.pad-ctl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.pc-g { display: flex; align-items: center; gap: 4px; }
+.pc-l { font-size: 13px; color: var(--ink2); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.sb { min-height: 40px; min-width: 40px; padding: 0 9px; border: 0; background: #f6f7f9; font: inherit; font-size: 14px; cursor: pointer; border-right: 1px solid var(--line); }
+.seg .sb:last-child { border-right: 0; }
+.sb.on { background: #1f2937; color: #fff; font-weight: 700; }
+.sb.fix { border: 1px solid var(--line); border-radius: 8px; }
+.sb.fix.on { background: #fff8e6; color: #7a4b00; border-color: #f2d27a; }
+.pad-wrap { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; gap: 4px; }
+.pad-drop { border: 1px dashed #d0d5dd; border-radius: 8px; color: #98a2b3; font-size: 11px; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; user-select: none; }
+.pad.dragging .pad-drop { border-color: #f04438; color: #b42318; background: #fff5f5; }
+.pad-mid { min-width: 0; }
+.pad-head { display: grid; grid-template-columns: 1fr 7.2em 1fr; font-size: 13px; color: var(--ink2); text-align: center; padding: 2px 0; }
+.pad-lad { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
+.pr { display: grid; grid-template-columns: 1fr 7.2em 1fr; height: var(--rh, 40px); border-bottom: 1px solid #eef0f3; }
+.pr:last-child { border-bottom: 0; }
+.pr.ask .pc.sell { background: #f3f7ff; }
+.pr.bid .pc.buy { background: #fff5f5; }
+.pc { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 6px; cursor: pointer; overflow: hidden; }
+.pc.sell { justify-content: flex-end; }
+.pc.buy { justify-content: flex-start; }
+.pc i { position: absolute; top: 6px; bottom: 6px; opacity: .22; }
+.pc.sell i { right: 0; background: #2563eb; }
+.pc.buy i { left: 0; background: #dc2626; }
+.pc .qn { position: relative; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pc:hover { outline: 2px solid #c7d2fe; outline-offset: -2px; }
+.pc.arm { outline: 3px solid #f59e0b; outline-offset: -3px; background: #fffbeb !important; }
+.pp { display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; border-left: 1px solid #eef0f3; border-right: 1px solid #eef0f3; line-height: 1.1; }
+.pp small { font-size: 11px; font-weight: 400; }
+.pp.up { color: #c0262d; }
+.pp.dn { color: #1d4ed8; }
+.pr.cur .pp { background: #fff3c4; outline: 2px solid #f2c94c; outline-offset: -2px; }
+.pr.lim .pp small { color: #fff; background: #c0262d; border-radius: 4px; padding: 0 4px; font-weight: 700; }
+.ochip { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 2px; background: #fde68a; border: 1px solid #f59e0b; border-radius: 6px; font-size: 13px; font-weight: 700; padding: 0 0 0 6px; height: 28px; cursor: grab; touch-action: none; }
+.ochip .cq { padding-right: 2px; }
+.ochip .cx { border: 0; background: transparent; min-width: 26px; height: 26px; font-size: 13px; cursor: pointer; color: #7a4b00; }
+.ochip.fly { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; padding: 0 8px; opacity: .9; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.pad-nav { display: flex; gap: 6px; justify-content: center; }
+.pad-nav:empty { display: none; }
+.pad-nav .sb { border: 1px solid var(--line); border-radius: 8px; }
+.pad-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
+.pad-foot .bad { color: #b42318; font-weight: 700; }
+.pad-msg { min-height: 40px; border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.5; background: #f6f7f9; }
+.pad-msg.ok { background: #ecfdf3; color: #05603a; }
+.pad-msg.bad { background: #fef3f2; color: #b42318; }
+.pad-msg.buy { background: #fff5f5; }
+.pad-msg.sell { background: #f3f7ff; }
+.pad-end { text-align: center; }
+/* 가이드 손 */
+.gh-layer { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.gh-hand { position: absolute; left: 0; top: 0; font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); transition: scale .12s; }
+.gh-hand.down { scale: .85; }
+.gh-ripple { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 3px solid #f59e0b; animation: gh-r .6s ease-out forwards; }
+@keyframes gh-r { to { transform: scale(4); opacity: 0; } }
+.gh-trail { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; }
+.gh-trail.on { opacity: 1; }
+.gh-trail path { stroke: #f59e0b; stroke-width: 3; stroke-dasharray: 7 6; fill: none; }
+@media (max-width: 480px) {
+  .pad-wrap { grid-template-columns: 22px minmax(0, 1fr) 22px; gap: 3px; }
+  .pad-drop { font-size: 11px; }
+  .pad-head, .pr { grid-template-columns: 1fr 6em 1fr; }
+  .pc-l { display: none; }
+  .sb { padding: 0 7px; min-width: 36px; }
+}
+@media (max-height: 500px), (min-width: 900px) and (max-height: 720px) {
+  .pad { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; max-width: none; }
+  .pad-top, .pad-task, .pad-ctl, .pad-foot, .pad-msg, .pad-nav { grid-column: 1; }
+  .pad-wrap { grid-column: 2; grid-row: 1 / span 7; }
+}

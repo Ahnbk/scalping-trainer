@@ -81,6 +81,16 @@
         variantPicker(s, mine),
       ]));
     });
+    if (MT.padView) {
+      const pr = MT.store.get('pad', []);
+      const pb = pr.length ? Math.max(...pr.map((r) => r.score)) : null;
+      grid.prepend(h('div', { class: 'card' }, [
+        h('div', { class: 'c-top' }, [h('b', null, ['호가창 클릭 주문 연습']), h('span', { class: 'tag' }, ['3.4절'])]),
+        h('p', null, ['칸 누르기로 즉시·대기 주문, 숫자 끌어 정정, 바깥으로 끌어 취소, 일괄취소, 다중호가, 호가 고정, 현금/신용 확인까지 9가지 손 동작. 가이드는 손 모양이 먼저 보여 줍니다.']),
+        h('div', { class: 'c-meta' }, [pr.length ? '실전 연습 ' + pr.length + '회 · 최고 ' + pb + '점' : '아직 안 해 봤습니다']),
+        h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#train/pad' }, ['가이드 모드']), h('a', { class: 'btn ghost', href: '#train/pad/practice' }, ['실전 연습'])]),
+      ]));
+    }
     MT.put(view, grid);
   }
   // 수치 변동: 고른 훈련의 줄거리·시각은 그대로, 속도·잔량·크기만 조금씩 (가이드도 그대로 작동)
@@ -180,6 +190,7 @@
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
+    else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide');
     else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined); else trainList(); }
     else if (top === 'cases') {
       const c = parts[1] && MT.caseById(parts[1]);
