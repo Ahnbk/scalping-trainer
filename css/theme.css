@@ -383,3 +383,15 @@ details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-i
 .inst-card { margin: 12px 0; border-color: #c7d7fb; background: #f5f8ff; }
 .inst-card .btn { margin: 6px 0; }
 .inst-how { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+
+/* v4.6 장세 카드 보강: 한 줄 판별·최적 기법·주의·책과 다른 점 */
+.mg-cheat { background: #fff8e6; border: 1px solid #f2d27a; border-radius: 10px; padding: 8px 12px; margin: 10px 0 4px; }
+.mg-cheat .mg-time { margin: 6px 0 0; }
+.mg-cheat .mg-time li { grid-template-columns: minmax(0, 11em) minmax(0, 1fr); }
+.mg-c1 { font-weight: 700; }
+.mg-best { margin: 6px 0; padding-left: 1.1em; font-size: 14px; line-height: 1.55; }
+.mg-best li { margin: 2px 0; }
+.mg-avoid { font-size: 14px; line-height: 1.55; margin: 6px 0; color: #9a2b1d; }
+.mg-note { font-size: 13px; line-height: 1.5; margin: 8px 0 0; padding: 6px 8px; border-radius: 8px; background: #fff4e5; color: #7a4b00; }
+.mg-src { font-size: 12px; color: var(--ink2); margin: 6px 0 0; }
+@media (max-width: 480px) { .mg-cheat .mg-time li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
