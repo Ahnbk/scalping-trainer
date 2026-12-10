@@ -10,7 +10,7 @@
       ['pair', 'breakout', 'sangtta'], '짝꿍 적극 (100%)',
       '무거운 대형주를 쫓기보다 짝꿍 회전율을 높입니다. 09:03~10:30이 주력 시간.',
       ['① 짝꿍 (주력): 1등주 상한가(+30%)·강한 VI 안착 순간 2등주의 키 맞추기',
-        '② 돌파·상따 (병행): 일봉 신고가를 뚫는 1등주 돌파, 오전 10시 이전 큰 재료 시세 초입 상따'],
+        '② 돌파·상따 (병행): 일봉 신고가를 뚫는 1등주 돌파, 오전 10시 이전 큰 재료를 받은 1등주의 첫 상한가 상따'],
       '소외주 역추세 매수, 3·4등 잡주(거래대금 300억 미만)는 금지.',
       '책 7장 시황표 · 11장 상따 기준 · 15장 트리', ''],
     ['대형주 · 지수 쏠림 강세장',
@@ -80,26 +80,67 @@
     return '';
   };
   // 화면 조각 (h = MT.h)
-  MT.marketCard = function (h, open) {
+  // 2026-12-11: 펼침(details) 대신 단추 → 새 창(가운데 창, 휴대폰은 꽉 찬 창). 장세마다 탭 하나라 길게 내리지 않고 본다.
+  MT.marketShort = ['강세·테마', '대형주 쏠림', '보합·순환', '롤러코스터', '급락·투매', '거래대금 고갈'];
+  let lastTab = 0;
+  function guidePane(h, i) {
+    if (i === 0) {
+      return [
+        h('div', { class: 'mg-cheat' }, [
+          h('b', null, ['⚡ 08:30 한 줄 판별']),
+          h('ol', { class: 'mg-time' }, MT.marketCheat.map((c) => h('li', null, [h('span', { class: 'mg-c1' }, [c[0]]), '→ ' + c[1]]))),
+        ]),
+        h('ol', { class: 'mg-time' }, MT.marketTime.map((t) => h('li', null, [h('span', { class: 'pk-t' }, [t[0]]), t[1]]))),
+        h('p', { class: 'muted small' }, [MT.always]),
+      ];
+    }
+    const m = MT.marketGuide[i - 1];
     const name = (x) => { const [id, v] = x.split(':'); const s = MT.scenarioById ? MT.scenarioById(id) : null; return h('a', { class: 'mg-link', href: '#train/' + id + '/guide' + (v ? '/' + encodeURIComponent(v) : '') }, [(s ? s.title : id) + (v ? ' · ' + v : '') + ' →']); };
-    return h('details', { class: 'card mg', open: !!open }, [
-      h('summary', null, [h('b', null, ['오늘 장세에 맞는 기법 고르기']), h('small', null, [' 책 7·14·15장'])]),
-      h('div', { class: 'mg-cheat' }, [
-        h('b', null, ['⚡ 08:30 한 줄 판별']),
-        h('ol', { class: 'mg-time' }, MT.marketCheat.map((c) => h('li', null, [h('span', { class: 'mg-c1' }, [c[0]]), '→ ' + c[1]]))),
-      ]),
-      h('ol', { class: 'mg-time' }, MT.marketTime.map((t) => h('li', null, [h('span', { class: 'pk-t' }, [t[0]]), t[1]]))),
-      h('div', { class: 'mg-list' }, MT.marketGuide.map((m) => h('div', { class: 'mg-row' }, [
-        h('div', { class: 'mg-h' }, [h('b', null, [m[0]]), h('span', { class: 'mg-w' }, ['비중 ' + m[3]])]),
-        h('p', { class: 'mg-sig' }, [h('span', { class: 'g-lab' }, ['신호']), m[1]]),
-        m[5] && m[5].length ? h('ul', { class: 'mg-best' }, m[5].map((x) => h('li', null, [x]))) : null,
-        m[6] ? h('p', { class: 'mg-avoid' }, [h('b', null, ['✗ 주의 ']), m[6]]) : null,
-        h('p', { class: 'mg-tip' }, [m[4]]),
-        m[2].length ? h('div', { class: 'mg-links' }, m[2].map(name)) : h('div', { class: 'mg-links muted' }, ['추천 훈련 없음 — 쉬는 것도 기법']),
-        m[8] ? h('p', { class: 'mg-note' }, [h('b', null, ['⚠ 책과 다른 점 ']), m[8]]) : null,
-        m[7] ? h('p', { class: 'mg-src' }, ['근거: ' + m[7]]) : null,
-      ]))),
-      h('p', { class: 'muted small' }, [MT.always]),
+    return [h('div', { class: 'mg-row' }, [
+      h('div', { class: 'mg-h' }, [h('b', null, [m[0]]), h('span', { class: 'mg-w' }, ['비중 ' + m[3]])]),
+      h('p', { class: 'mg-sig' }, [h('span', { class: 'g-lab' }, ['신호']), m[1]]),
+      m[5] && m[5].length ? h('ul', { class: 'mg-best' }, m[5].map((x) => h('li', null, [x]))) : null,
+      m[6] ? h('p', { class: 'mg-avoid' }, [h('b', null, ['✗ 주의 ']), m[6]]) : null,
+      h('p', { class: 'mg-tip' }, [m[4]]),
+      m[2].length ? h('div', { class: 'mg-links' }, m[2].map(name)) : h('div', { class: 'mg-links muted' }, ['추천 훈련 없음 — 쉬는 것도 기법']),
+      m[8] ? h('p', { class: 'mg-note' }, [h('b', null, ['⚠ 책과 다른 점 ']), m[8]]) : null,
+      m[7] ? h('p', { class: 'mg-src' }, ['근거: ' + m[7]]) : null,
+    ])];
+  }
+  MT.openMarketGuide = function (tab) {
+    const h = MT.h;
+    const old = document.querySelector('.mgm');
+    if (old) old.remove();
+    if (tab != null) lastTab = tab;
+    const body = h('div', { class: 'mgm-body' });
+    const tabs = h('div', { class: 'mgm-tabs', role: 'tablist' });
+    const labels = ['⚡ 한눈에'].concat(MT.marketShort);
+    const show = (i) => {
+      lastTab = i;
+      [...tabs.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.classList.toggle('on', k === i); });
+      body.replaceChildren(...guidePane(h, i).filter(Boolean));
+      body.scrollTop = 0;
+    };
+    labels.forEach((t, i) => tabs.append(h('button', { type: 'button', role: 'tab', class: 'mgm-tab', onclick: () => show(i) }, [t])));
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', close); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const closeBtn = h('button', { type: 'button', class: 'mgm-x', 'aria-label': '닫기', onclick: close }, ['✕ 닫기']);
+    const box = h('div', { class: 'mgm-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': '오늘 장세에 맞는 기법 고르기' }, [
+      h('div', { class: 'mgm-head' }, [h('b', null, ['오늘 장세에 맞는 기법']), h('small', null, ['책 7·14·15장']), closeBtn]),
+      tabs, body,
+    ]);
+    const wrap = h('div', { class: 'mgm', onclick: (e) => { if (e.target === wrap) close(); } }, [box]);
+    document.body.append(wrap);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', close);
+    show(lastTab);
+    closeBtn.focus();
+  };
+  // 화면 조각: 누르면 새 창으로 연다 (open 인자는 예전 호환용, 쓰지 않음)
+  MT.marketCard = function (h) {
+    return h('button', { type: 'button', class: 'card mg mg-open', onclick: () => MT.openMarketGuide() }, [
+      h('span', { class: 'mg-ot' }, [h('b', null, ['오늘 장세에 맞는 기법 고르기']), h('small', null, [' 책 7·14·15장'])]),
+      h('span', { class: 'mg-go' }, ['열기 ›']),
     ]);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
