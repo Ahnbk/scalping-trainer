@@ -135,7 +135,18 @@
     document.body.append(wrap);
     document.addEventListener('keydown', onKey);
     window.addEventListener('hashchange', close);
-    show(lastTab);
+    // 탭마다 창 크기가 달라지지 않게: 가장 긴 탭의 높이로 몸통 높이를 고정 (화면보다 크면 화면에 맞추고 안에서 스크롤)
+    const fit = () => {
+      if (!wrap.isConnected) { window.removeEventListener('resize', fit); return; }
+      body.style.height = '';
+      let mx = 0;
+      labels.forEach((t, i) => { body.replaceChildren(...guidePane(h, i).filter(Boolean)); mx = Math.max(mx, body.scrollHeight); });
+      const room = box.parentElement.clientHeight - (box.offsetHeight - body.offsetHeight) - 24;
+      body.style.height = Math.max(160, Math.min(mx, room)) + 'px';
+      show(lastTab);
+    };
+    fit();
+    window.addEventListener('resize', fit);
     closeBtn.focus();
   };
   // 화면 조각: 누르면 새 창으로 연다 (open 인자는 예전 호환용, 쓰지 않음)
