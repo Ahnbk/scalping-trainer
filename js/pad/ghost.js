@@ -14,35 +14,41 @@
     svg.append(line);
     layer.append(svg, hand);
     document.body.append(layer);
-    let x = innerWidth / 2, y = innerHeight - 80, stopped = false;
+    let x = innerWidth / 2, y = innerHeight - 80, stopped = false, run = 0;
+    const off = (my) => stopped || my !== run;
     const place = (nx, ny) => { x = nx; y = ny; hand.style.transform = 'translate(' + (x - 10) + 'px,' + (y - 4) + 'px)'; };
     place(x, y);
     async function move(nx, ny, ms) {
       if (stopped) return;
       if (calm()) { place(nx, ny); await wait(250); return; }
-      const a = hand.animate([{ transform: hand.style.transform }, { transform: 'translate(' + (nx - 10) + 'px,' + (ny - 4) + 'px)' }], { duration: ms || 700, easing: 'cubic-bezier(.3,.7,.3,1)' });
-      await a.finished.catch(() => {});
+      // 도착 자리를 먼저 적어 둔 뒤 움직임만 덧씌운다 (끝난 순간 출발 자리로 한 번 튀는 것 막기)
+      const from = hand.style.transform;
       place(nx, ny);
+      const a = hand.animate([{ transform: from }, { transform: hand.style.transform }], { duration: ms || 700, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      await a.finished.catch(() => {});
     }
     function ripple(px, py) {
       const r = MT.h('i', { class: 'gh-ripple', style: 'left:' + px + 'px;top:' + py + 'px' });
       layer.append(r);
       setTimeout(() => r.remove(), 650);
     }
-    async function press() { hand.classList.add('down'); ripple(x, y); await wait(calm() ? 200 : 260); hand.classList.remove('down'); await wait(120); }
+    async function press(fast) { hand.classList.add('down'); ripple(x, y); await wait(fast ? 110 : calm() ? 200 : 260); hand.classList.remove('down'); await wait(fast ? 90 : 120); }
     const mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
     return {
       // steps: [{ do: 'tap'|'dbl'|'drag'|'swipe', rect: DOMRect, to: DOMRect|{x,y} }]  (위치는 부르는 쪽이 계산)
       play: async function (steps) {
         stopped = false; layer.hidden = false;
+        const my = ++run; // 다시 부르면 앞의 재생은 그 자리에서 끝난다 (손 두 개가 번갈아 끌지 않게)
+        hand.getAnimations().forEach((a) => a.cancel());
         for (const s of steps) {
-          if (stopped) break;
+          if (off(my)) break;
           const r = typeof s.rect === 'function' ? s.rect() : s.rect;
           if (!r) continue;
           const [cx, cy] = mid(r);
           await move(cx, cy);
+          if (off(my)) break;
           if (s.do === 'tap') await press();
-          else if (s.do === 'dbl') { await press(); await press(); }
+          else if (s.do === 'dbl') { await press(true); await press(true); }
           else if (s.do === 'point') await wait(calm() ? 300 : 650);
           else if (s.do === 'drag') {
             const t = typeof s.to === 'function' ? s.to() : s.to;
@@ -54,7 +60,7 @@
             hand.classList.remove('down');
             await wait(350); svg.classList.remove('on');
           } else if (s.do === 'swipe') {
-            for (let i = 0; i < 2 && !stopped; i++) {
+            for (let i = 0; i < 2 && !off(my); i++) {
               hand.classList.add('down'); await move(cx, cy + Math.min(120, r.height / 3), 450); hand.classList.remove('down');
               await move(cx, cy, 250);
             }
@@ -62,9 +68,9 @@
           await wait(200);
         }
         await wait(500);
-        if (!stopped) layer.hidden = true;
+        if (!off(my)) layer.hidden = true;
       },
-      stop: function () { stopped = true; layer.hidden = true; },
+      stop: function () { stopped = true; run++; layer.hidden = true; hand.getAnimations().forEach((a) => a.cancel()); },
       remove: function () { stopped = true; layer.remove(); },
     };
   };

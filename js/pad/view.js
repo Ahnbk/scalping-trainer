@@ -7,7 +7,7 @@
 
   MT.padSettings = () => Object.assign({ click: 'double' }, MT.store.get('padSet', {}));
 
-  MT.padView = function (view, mode) {
+  MT.padView = function (view, mode, startAt) {
     const practice = mode === 'practice';
     const ui = { pct: 30, multi: 1, fixed: true, offset: 0, click: MT.padSettings().click };
     const seed0 = Date.now() % 100000;
@@ -53,7 +53,7 @@
     function locate(a) {
       if (!a) return null;
       if (a.btn) { const b = ctl.querySelector('[data-b="' + a.btn + '"]') || foot.querySelector('[data-b="' + a.btn + '"]'); return b && b.getBoundingClientRect(); }
-      if (a.ochip) { const c = lad.querySelector('.ochip[data-id="' + a.ochip + '"] .cq'); return c && c.getBoundingClientRect(); }
+      if (a.ochip || a.chip) { const c = lad.querySelector('.ochip[data-id="' + (a.ochip || a.chip) + '"] .cq'); return c && c.getBoundingClientRect(); }
       if (a.cell) { const r = lad.querySelector('.pr[data-p="' + a.price + '"] .pc.' + a.cell); return r && r.getBoundingClientRect(); }
       if (a.outside) return wrap.querySelector('.pad-drop.' + (a.outside === 'left' ? 'l' : 'r')).getBoundingClientRect();
       if (a.ladder) return lad.getBoundingClientRect();
@@ -245,7 +245,7 @@
     }
     const onWin = () => { if (!ended && pad && !drag) renderLadder(); };
     window.addEventListener('resize', onWin);
-    start(0);
+    start(startAt > 0 && startAt < list.length ? startAt : 0); // #train/pad/guide/3 = 4번째 동작부터
     return function cleanup() { ended = true; clearInterval(timer); clearTimeout(resetT); ghost.remove(); window.removeEventListener('resize', onWin); document.querySelectorAll('.ochip.fly').forEach((x) => x.remove()); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

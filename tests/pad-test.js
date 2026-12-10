@@ -83,5 +83,16 @@ module.exports = function (MT, ok) {
   ok(run('credit', (pd) => { pd.setMode('cash'); pd.place('buy', up(P(pd), 1), 10); }).done, 'mission credit ok');
   ok(run('credit', (pd) => pd.place('buy', up(P(pd), 1), 10)).bad, 'mission credit stays credit bad');
   ok(MT.padMissions.length === 9, 'nine missions');
+  // 손 동작 칸 이름은 화면이 찾을 수 있는 것만 (pad/view.js locate: btn · chip/ochip · cell+price · outside · ladder)
+  const KEYS = ['btn', 'chip', 'ochip', 'cell', 'outside', 'ladder'];
+  let badGhost = [];
+  MT.padMissions.forEach((m) => {
+    const b = MT.padBase(MT.rng(7)); const pad = new MT.Pad({ seed: 7, prev: b.prev, price: b.price }); const ui = { pct: 30, multi: 1, fixed: true, offset: 0 };
+    if (m.setup) m.setup(pad, ui);
+    const st = m.ghost(pad);
+    if (!st.length) badGhost.push(m.id + ': no steps');
+    st.forEach((g) => { ['at', 'from', 'to'].forEach((k) => { const a = g[k]; if (!a) return; if (!Object.keys(a).some((x) => KEYS.includes(x) && a[x] != null)) badGhost.push(m.id + '.' + k + ' ' + JSON.stringify(a)); if (a.cell && !a.price) badGhost.push(m.id + ' cell without price'); }); if (g.do === 'drag' && (!g.from || !g.to)) badGhost.push(m.id + ' drag needs from/to'); });
+  });
+  ok(badGhost.length === 0, 'pad ghost steps point at findable spots', badGhost.join(' | '));
   ok(MT.padScore(0, 30) === 100 && MT.padScore(2, 50) === 66, 'pad score');
 };
