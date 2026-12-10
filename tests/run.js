@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const ctx = { console: console, Math: Math, Date: Date, JSON: JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/calc.js', 'js/sim/marks-map.js', 'js/sim/variant-info.js', 'js/sim/score.js',
+const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/calc.js', 'js/sim/panels.js', 'js/sim/marks-map.js', 'js/sim/variant-info.js', 'js/sim/think-map.js', 'js/sim/vary.js', 'js/market-guide.js', 'js/sim/score.js',
   'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/srs.js'];
 for (const f of FILES) {
   const p = path.join(ROOT, f);
@@ -27,8 +27,9 @@ const r1 = MT.rng(7), r2 = MT.rng(7);
 ok(r1() === r2() && r1() === r2(), 'rng same seed');
 
 // ---- 훈련: 같은 seed면 같은 시장 ----
-function run(scen, seed, variant, bot) {
-  const b = scen.build(seed, variant);
+function run(scen, seed, variant, bot, vary) {
+  let b = scen.build(seed, variant);
+  if (vary) b = MT.varyApply(b, seed, vary).built;
   const sim = new MT.Sim(b.spec, seed);
   const fired = {};
   while (!sim.done) {
@@ -70,6 +71,14 @@ for (const scen of MT.scenarios) {
   }
 }
 
+// 수치 변동(랜덤)을 켜도 가이드대로 하면 통과하고, 가만히 있으면 낮다
+for (const scen of MT.scenarios) for (const v of scen.variants) for (const lv of ['low', 'mid']) for (const seed of [7, 31, 555, 2024, 90001, 4242]) {
+  const ideal = run(scen, seed, v, 'ideal', lv);
+  ok(ideal.res.score >= 90, 'vary ideal ' + lv + ' ' + scen.id + '/' + v + '/seed' + seed, ideal.res.score + ' ' + ideal.res.items.filter((x) => x.mark !== '✓').map((x) => x.text).join(' | '));
+  const lazy = run(scen, seed, v, 'none', lv);
+  ok((ideal.b.checks.noEntry || ideal.b.checks.hold) ? true : lazy.res.score <= 40, 'vary lazy ' + lv + ' ' + scen.id + '/' + v + '/seed' + seed, lazy.res.score);
+}
+{ const sc = MT.scenarios[0]; const x = MT.varyApply(sc.build(5, '성공'), 5, 'mid').built.spec.stocks.tgt.liqEok, y = sc.build(5, '성공').spec.stocks.tgt.liqEok; ok(x !== y, 'vary changes numbers', x + ' ' + y); }
 // 성공 상황에서 이상적 행동이면 손익이 +여야 한다
 for (const [id, v] of [['pair', '성공'], ['breakout', '성공'], ['nakju', '반등'], ['jongga', '갭상승']]) {
   const x = run(MT.scenarioById(id), 5, v, 'ideal');
@@ -134,6 +143,7 @@ for (const scen of MT.scenarios) {
     b.guides.forEach((g, i) => {
       const lm = MT.lookMarks[g.look];
       ok(!!lm || !!g.marks, 'guide marks ' + scen.id + '/' + v + '#' + i, g.look);
+      ok(!!MT.thinkFor(scen.id, g.look), 'guide think ' + scen.id + '/' + v + '#' + i, g.look);
       if (lm && lm[1]) ok(typeof MT.calc[lm[1]] === 'function', 'guide calc ' + lm[1]);
     });
   }
@@ -142,12 +152,15 @@ for (const scen of MT.scenarios) {
 for (const scen of MT.scenarios) {
   const b = scen.build(5); const sim = new MT.Sim(b.spec, 5); sim.runTo(b.spec.duration / 2);
   let err = null;
-  try { ['safe', 'ratio', 'lock', 'prog', 'pct', 'pnl', 'order'].forEach((k) => { const c = MT.calc[k](sim); if (!c || !c.title || !c.result) throw new Error(k); }); MT.calc.wall(sim); } catch (e) { err = e.message; }
+  try { ['safe', 'ratio', 'lock', 'prog', 'pct', 'pnl', 'order', 'tape'].forEach((k) => { const c = MT.calc[k](sim); if (!c || !c.title || !c.result) throw new Error(k); }); MT.calc.wall(sim); } catch (e) { err = e.message; }
   ok(!err, 'calc ' + scen.id, err);
 }
 { const b = MT.scenarioById('pair').build(1, '성공'); const sim = new MT.Sim(b.spec, 1); sim.runTo(10);
   const c = MT.calc.safe(sim); const sum = sim.target().book.bids.slice(0, 5).reduce((a, x) => a + x.price * x.qty, 0);
   ok(c.rows.length === 8 && Math.abs(sim.target().sums().bid5Won - sum) < 1, 'calc safe sums 5 bids'); }
+for (const scen of MT.scenarios) { ok(!!MT.thinkFlow[scen.id], 'thinkFlow ' + scen.id); ok(!!MT.pickStory[scen.id], 'pickStory ' + scen.id); }
+for (const scen of MT.scenarios) ok(!!MT.marketFit(scen.id), 'marketFit ' + scen.id);
+for (const m of MT.marketGuide) for (const x of m[2]) { const [id, v] = x.split(':'); const sc = MT.scenarioById(id); ok(!!sc && (!v || sc.variants.includes(v)), 'marketGuide link ' + x); }
 // ---- 모든 상황에 한 줄 설명이 있다 ----
 for (const scen of MT.scenarios) scen.variants.forEach((v) => ok(!!(MT.variantInfo[scen.id] && MT.variantInfo[scen.id][v]), 'variantInfo ' + scen.id + '/' + v));
 // ---- 시계 ----

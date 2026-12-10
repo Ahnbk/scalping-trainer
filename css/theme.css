@@ -211,3 +211,70 @@ details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-i
   .g-go { width: 100%; }
   .panel { padding: 10px; }
 }
+
+/* v4: 체결 속도·프로그램 흐름 — 숫자보다 "상태"가 먼저 보이게 */
+.tp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 8px; margin-bottom: 6px; background: #f7f8fa; border-radius: 8px; font-size: 14px; }
+.tp-speed { font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+.tp-speed.up { background: var(--up-soft); color: #b4121b; } .tp-speed.dn { background: var(--dn-soft); color: #1749a8; } .tp-speed.mid { background: #eef0f3; color: var(--ink2); }
+.tp-cnt { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.tp-meter { position: relative; flex: 1 1 110px; min-width: 110px; height: 20px; border-radius: 999px; background: var(--dn-soft); overflow: hidden; box-shadow: inset 0 0 0 1px #d5e0f3; }
+.tp-meter i { position: absolute; left: 0; top: 0; bottom: 0; background: #f8b4b8; }
+.tp-meter em { position: relative; font-style: normal; font-size: 12px; font-weight: 800; color: var(--ink); padding-left: 8px; line-height: 20px; }
+.tr.big { font-weight: 800; }
+.tr.big span:last-child { font-size: 15px; }
+.pg-tag { font-style: normal; font-size: 11px; font-weight: 800; margin-left: 4px; padding: 0 5px; border-radius: 4px; background: #efe9ff; color: #5b3cc4; }
+.tr.pg span:last-child::after { content: none; }
+.pg-top { display: flex; align-items: center; gap: 12px; }
+.pg-spark { flex: 1; height: 40px; min-width: 80px; border-radius: 8px; background: #f7f8fa; padding: 4px 6px; }
+.pg-spark svg { width: 100%; height: 100%; display: block; }
+.pg-spark.empty { font-size: 12px; color: var(--muted); display: flex; align-items: center; }
+.pg-d.mid { background: #eef0f3; color: var(--ink2); }
+.mk.row { border-width: 2px; border-radius: 4px; box-shadow: 0 0 0 2px rgba(245,158,11,.15); background: rgba(245,158,11,.08); }
+/* 계산 카드: 읽는 법 · 머릿속 계산 */
+.calc-read { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 10px; margin: 6px 0 10px; font-size: 14px; }
+.calc-read dt { font-weight: 800; color: var(--accent); }
+.calc-read dd { margin: 0; color: var(--ink2); line-height: 1.55; }
+.calc-sub { display: block; font-size: 14px; color: var(--muted); margin: 4px 0; }
+.calc-tip { background: #fff8e1; border-left: 4px solid var(--coach); border-radius: 6px; padding: 8px 10px; font-size: 14px; line-height: 1.6; margin: 8px 0 4px; }
+@container (max-width: 480px) { .calc-read { grid-template-columns: minmax(0, 1fr); } .calc-read dd { margin-bottom: 6px; } }
+
+.calc-readbox { margin: 4px 0 8px; }
+.calc-readbox summary { cursor: pointer; font-weight: 700; color: var(--accent2); min-height: 30px; font-size: 14px; }
+.dock { max-height: 38vh; }
+
+/* v4: 생각 순서 · 속생각 · 종목 고르기 · 장세 */
+.g-think { margin: 8px 0; padding: 8px 10px; background: #f3f0ff; border-left: 4px solid #7c5cff; border-radius: 6px; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.g-think .g-lab, .i-fit .g-lab, .i-vary .g-lab, .mg-sig .g-lab { margin-right: 6px; }
+.think-flow { margin: 6px 0 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.think-flow li > b { display: block; font-size: 15px; line-height: 1.5; }
+.tf-yn { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; font-size: 14px; }
+.tf-y, .tf-n { padding: 1px 8px; border-radius: 6px; line-height: 1.5; }
+.tf-y { background: #e8f6ee; color: #11683a; } .tf-n { background: #fdecec; color: #a3191f; }
+.w-think { margin-top: 10px; }
+.pick-steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.pick-steps li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 8px; align-items: start; }
+.pick-steps p { margin: 2px 0 0; color: var(--ink2); font-size: 14px; line-height: 1.55; }
+.pk-t { font-weight: 800; font-size: 13px; color: var(--accent); background: #eef4ff; border-radius: 6px; padding: 2px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.i-fit, .i-vary { font-size: 14px; line-height: 1.6; margin: 6px 0; }
+.i-vary { color: var(--ink2); }
+.mg summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 16px; }
+.mg-time { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.mg-time li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 8px; font-size: 14px; line-height: 1.5; }
+.mg-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.mg-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.mg-h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.mg-w { font-size: 13px; font-weight: 700; color: var(--ink2); background: #f2f4f7; border-radius: 999px; padding: 1px 8px; }
+.mg-sig, .mg-tip { font-size: 14px; line-height: 1.55; margin: 6px 0; }
+.mg-tip { color: var(--ink2); }
+.mg-links { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+.mg-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 8px; background: #eef4ff; font-weight: 700; text-decoration: none; }
+.card.vary { margin: 10px 0; }
+@media (max-width: 480px) { .pick-steps li, .mg-time li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .pk-t { justify-self: start; } }
+.result.intro > .btn:last-child { position: sticky; bottom: 0; width: 100%; min-height: 48px; box-shadow: 0 -8px 16px rgba(255,255,255,.9); }
+.d-guide .g-go { width: 100%; }
+/* 휴대폰 가로처럼 낮은 화면: 아래 칸을 줄여 시세가 더 보이게 */
+@media (max-height: 500px) {
+  .dock { max-height: 30vh; }
+  .sim-acts .btn, .sim-acts button { min-height: 44px; }
+  .d-guide .g-go { min-height: 40px; }
+}

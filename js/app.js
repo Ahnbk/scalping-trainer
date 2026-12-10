@@ -43,6 +43,7 @@
       ]),
       nextBtn,
       due ? h('a', { class: 'btn big ghost', href: '#quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
+      MT.marketCard ? MT.marketCard(h, false) : null,
       h('h2', null, ['이렇게 공부합니다']),
       h('ol', { class: 'steps' }, [
         h('li', null, [h('b', null, ['배우기']), ' — 장마다 카드 3~5장. 끝에 확인 문제 1개.']),
@@ -62,7 +63,9 @@
   function trainList() {
     const res = MT.store.get('results', []);
     MT.put(view, h('h1', null, ['훈련 (가상 HTS)']),
-      h('p', { class: 'muted' }, ['처음에는 가이드 모드로 한 번 따라 하고, 그다음 실전 연습 모드로 반복하십시오. 같은 훈련도 매번 가격·시점·결말이 바뀝니다.']));
+      h('p', { class: 'muted' }, ['처음에는 가이드 모드로 한 번 따라 하고, 그다음 실전 연습 모드로 반복하십시오. 같은 훈련도 매번 가격·시점·결말이 바뀝니다.']),
+      varyPicker(),
+      MT.marketCard ? MT.marketCard(h, false) : null);
     const grid = h('div', { class: 'cards' });
     MT.scenarios.forEach((s) => {
       const mine = res.filter((r) => r.id === s.id);
@@ -78,6 +81,20 @@
       ]));
     });
     MT.put(view, grid);
+  }
+  // 수치 변동: 고른 훈련의 줄거리·시각은 그대로, 속도·잔량·크기만 조금씩 (가이드도 그대로 작동)
+  function varyPicker() {
+    const cur = MT.store.get('vary', 'low');
+    const desc = h('p', { class: 'vp-desc' });
+    const chips = h('div', { class: 'vp-chips', role: 'radiogroup', 'aria-label': '수치 변동' });
+    const set = (v) => {
+      MT.store.set('vary', v);
+      chips.querySelectorAll('.chip').forEach((c) => { const on = c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      const L = MT.varyLevels.find((x) => x[0] === v); desc.textContent = L ? L[2] + '. 같은 훈련·같은 상황이라도 숫자가 매번 달라 외워서 풀 수 없습니다. 가이드는 그대로 작동합니다.' : '';
+    };
+    MT.varyLevels.forEach((L) => MT.put(chips, h('button', { class: 'chip', type: 'button', role: 'radio', 'data-v': L[0], onclick: () => set(L[0]) }, [L[1]])));
+    set(cur);
+    return h('div', { class: 'card vp vary' }, [h('div', { class: 'vp-h' }, ['수치 변동 ', h('small', null, ['모든 훈련에 적용']), MT.tipBtn('고른 훈련과 상황(성공·함정)의 줄거리와 신호가 나오는 시각은 그대로 두고, 거래 속도·주문 크기·프로그램 세기·상한가 잔량·매도벽 크기를 조금씩 바꿉니다. "많이"는 가격 폭도 조금 바꿉니다. 판단 기준(예: 벽 70% 소진, 프로그램 ▼, 5분 룰)은 같으니, 숫자가 달라도 같은 원리로 판단하는 연습이 됩니다.')]), chips, desc]);
   }
   // 상황 고르기: 무작위(추천) 또는 특정 상황. 고른 상황은 가이드·실전 단추 주소에 붙는다.
   function variantPicker(s, mine) {

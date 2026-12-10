@@ -18,7 +18,9 @@
     const scen = MT.scenarioById(scenId);
     const mode = opt.mode || 'guide';
     const seed = opt.seed || (Date.now() % 1e9);
-    const built = scen.build(seed, opt.variant);
+    const varyLv = opt.vary || (MT.store ? MT.store.get('vary', 'low') : 'off');
+    const vr = MT.varyApply ? MT.varyApply(scen.build(seed, opt.variant), seed, varyLv) : { built: scen.build(seed, opt.variant), notes: [] };
+    const built = vr.built;
     const spec = built.spec;
     const sim = new MT.Sim(spec, seed);
     const comment = MT.makeCommentator(sim);
@@ -54,9 +56,14 @@
     const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' });
     const trades = h('section', { class: 'panel p-trades', 'data-panel': 'trades' });
     const feed = h('section', { class: 'panel p-feed', 'data-panel': 'feed', hidden: mode !== 'guide' }, [h('div', { class: 'p-h' }, ['실시간 해설 ', h('small', null, ['화면에서 바뀐 것과 그 뜻'])]), h('ol', { class: 'feed' }, [h('li', { class: 'f-empty' }, ['아직 변화가 없습니다. 잠김·프로그램 방향·체결 끊김 같은 변화가 생기면 여기에 뜹니다.'])])]);
+    function thinkList(id) {
+      return h('ol', { class: 'think-flow' }, MT.thinkFlow[id].map((q) => h('li', null, [h('b', null, [q[0]]),
+        h('div', { class: 'tf-yn' }, [h('span', { class: 'tf-y' }, ['예 → ' + q[1]]), q[2] && q[2] !== '—' ? h('span', { class: 'tf-n' }, ['아니오 → ' + q[2]]) : null])])));
+    }
     const watch = h('details', { class: 'panel p-watch' }, [
       h('summary', null, ['이 훈련에서 볼 것 (' + scen.watch.length + ')']),
       h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]]))),
+      (MT.thinkFlow || {})[scen.id] ? h('div', { class: 'w-think' }, [h('b', null, ['생각 순서']), thinkList(scen.id)]) : null,
     ]);
     const pos = h('div', { class: 'sim-pos', 'data-panel': 'pos' });
     const acts = h('div', { class: 'sim-acts' });
@@ -154,9 +161,14 @@
       markRects = [];
       if (!marksNow) { placeCard(); return; }
       const br = box.getBoundingClientRect();
+      const box1 = (e, i, badge) => { const r = e.getBoundingClientRect(); const L = r.left - br.left, T = r.top - br.top;
+        markRects.push({ L: L - 6, T: T - 6, R: L + r.width + 6, B: T + r.height + 6 });
+        MT.put(layer, h('div', { class: 'mk row', style: 'left:' + (L - 2) + 'px;top:' + (T - 1) + 'px;width:' + (r.width + 4) + 'px;height:' + (r.height + 2) + 'px' }, [badge ? h('span', { class: 'mk-n' }, [NUM[i] || String(i + 1)]) : null])); };
       marksNow.forEach((mk, i) => {
         const els = findSpot(mk[0]).filter((e) => e.offsetParent);
         if (!els.length) return;
+        // 체결 줄처럼 흩어진 지점은 줄마다 따로 표시 (한 덩어리 테두리는 무엇을 보라는지 흐림)
+        if (/(progtr|buytr|selltr|bigtr)$/.test(mk[0]) && els.length && els[0].classList.contains('tr')) { els.slice(0, 5).forEach((e, k) => box1(e, i, k === 0)); return; }
         const rs = els.map((e) => e.getBoundingClientRect());
         const L = Math.min(...rs.map((r) => r.left)) - br.left, T = Math.min(...rs.map((r) => r.top)) - br.top;
         const R = Math.max(...rs.map((r) => r.right)) - br.left, B = Math.max(...rs.map((r) => r.bottom)) - br.top;
@@ -199,8 +211,11 @@
       if (!first.length) return;
       let top = first[0].getBoundingClientRect().top, bot = first[0].getBoundingClientRect().bottom;
       if (floatCard && floatCard.classList.contains('floating')) { const c = floatCard.getBoundingClientRect(); top = Math.min(top, c.top); bot = Math.max(bot, c.bottom); }
+      // 모든 번호 지점이 아래 안내 칸 위에 들어오도록: 들어가면 가운데쯤, 안 들어가면 첫 지점을 맨 위로
+      if (markRects.length) { const br = box.getBoundingClientRect(); top = Math.min(top, br.top + Math.min(...markRects.map((m) => m.T))); bot = Math.max(bot, br.top + Math.max(...markRects.map((m) => m.B))); }
       const limit = acts.getBoundingClientRect().top - 12;
-      if (top < 40 || bot > limit) window.scrollBy({ top: top - Math.max(48, Math.min(120, (limit - (bot - top)) / 2)), behavior: 'smooth' });
+      const room = limit - 56;
+      if (top < 48 || bot > limit) window.scrollBy({ top: top - (bot - top < room ? 56 + (room - (bot - top)) / 2 : 56), behavior: 'smooth' });
       setTimeout(placeMarks, 450);
     }
     const ro = new ResizeObserver(() => { if (marksNow) placeMarks(); }); ro.observe(box);
@@ -238,7 +253,8 @@
           return narrow ? h('details', { class: 'g-look' }, [h('summary', null, ['볼 곳 ' + Math.max(1, looks.length) + '곳 — 화면의 ① 번호 ▼']), list])
             : h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']), list]);
         })(),
-        calc ? h('details', { class: 'g-calc', open: !narrow }, [h('summary', null, [narrow ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc)]) : null,
+        MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
+        calc ? h('details', { class: 'g-calc', open: !narrow }, [h('summary', null, [narrow ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), g.act]),
         g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
@@ -401,9 +417,13 @@
         h('h3', null, [scen.title + ' (' + scen.chapter + ')']),
         opt.caseTitle ? h('p', { class: 'i-case' }, ['책 사례: ' + opt.caseTitle]) : null,
         h('p', { class: 'i-scene' }, [scen.scene]),
+        MT.marketFit && MT.marketFit(scen.id) ? h('p', { class: 'i-fit' }, [h('span', { class: 'g-lab' }, ['맞는 장세']), MT.marketFit(scen.id)]) : null,
+        vr.notes.length ? h('p', { class: 'i-vary' }, [h('span', { class: 'g-lab' }, ['수치 변동 ' + (MT.varyLevels.find((x) => x[0] === varyLv) || [])[1]]), vr.notes[0]]) : null,
         h('p', null, [scen.summary]),
-        h('div', { class: 'i-box' }, [h('b', null, ['화면 배치']), h('p', null, [scen.layout])]),
-        h('div', { class: 'i-box' }, [h('b', null, ['볼 것']), h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]])))]),
+        (MT.pickStory || {})[scen.id] ? h('div', { class: 'i-box i-pick' }, [h('b', null, ['이 종목은 이렇게 골랐습니다']),
+          h('ol', { class: 'pick-steps' }, MT.pickStory[scen.id].map((p) => h('li', null, [h('span', { class: 'pk-t' }, [p[0]]), h('div', null, [h('b', null, [p[1]]), h('p', null, [p[2]])])])))]) : null,
+        (MT.thinkFlow || {})[scen.id] ? h('div', { class: 'i-box i-think' }, [h('b', null, ['이렇게 생각합니다 (순서대로 묻기)']), thinkList(scen.id)]) : null,
+        h('details', { class: 'i-box' }, [h('summary', null, ['화면 배치 · 볼 것']), h('p', null, [scen.layout]), h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]])))]),
         h('p', { class: 'muted' }, [mode === 'guide' ? '가이드 모드: 중요한 순간마다 화면이 멈추고 상황·볼 곳·해설·할 일을 알려 줍니다. "실시간 해설" 칸에 화면 변화와 그 뜻이 계속 적힙니다.' : '실전 연습 모드: 멈추지 않고 해설도 없습니다. 끝나면 복기에서 무슨 일이 있었는지 보여 줍니다. 상황(성공·함정)은 매번 바뀝니다.']),
         h('p', { class: 'muted small' }, ['PC 단축키: B 매수 · H 절반 매도 · S 전량 매도 · 스페이스 멈춤']),
         h('button', { class: 'btn', onclick: () => { intro.remove(); paused = false; last = performance.now(); } }, ['시작 ▶']),

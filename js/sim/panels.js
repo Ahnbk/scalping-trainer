@@ -78,33 +78,66 @@
     ]);
   };
 
+  // 최근 n초 체결 통계 (체결창·계산 보기가 같이 쓴다)
+  P.tape = function (sim, s, n) {
+    const xs = s.trades.filter((x) => x.t > sim.t - n);
+    const buy = xs.filter((x) => x.buy), sell = xs.filter((x) => !x.buy);
+    const won = (a) => a.reduce((m, x) => m + x.qty * x.price, 0);
+    return { n: xs.length, buy: buy.length, sell: sell.length, prog: xs.filter((x) => x.prog).length,
+      buyWon: won(buy), sellWon: won(sell), gap: sim.t - s.lastTradeT };
+  };
   P.trades = function (el, sim, s) {
     const list = s.trades.slice(-9).reverse();
-    const gap = sim.t - s.lastTradeT;
     const stop = s.status === 'auction' || s.status === 'vi';
+    const tp = P.tape(sim, s, 5);
+    const share = tp.buyWon + tp.sellWon ? tp.buyWon / (tp.buyWon + tp.sellWon) : 0.5;
+    const speed = stop ? ['멈춤', 'mid'] : tp.gap > 2 ? ['끊김 ' + tp.gap.toFixed(0) + '초', 'dn'] : tp.buy >= 8 ? ['빠름', 'up'] : tp.buy >= 4 ? ['보통', 'mid'] : ['느림', 'dn'];
+    const big = Math.max(1, ...list.map((x) => x.qty)) * 0.7;
     el.innerHTML = '';
-    MT.put(el, h('div', { class: 'p-h', 'data-spot': 'thead' }, ['체결 ', h('small', { class: !stop && gap > 2 ? 'dn b' : '' }, [
-      stop ? '· 지금은 체결 없음 (' + (s.status === 'vi' ? 'VI 단일가' : '동시호가, 끝날 때 한 번에') + ')'
-        : gap > 2 ? '· ' + gap.toFixed(0) + '초째 체결 없음' : '· 최근 5초 매수체결 ' + s.recentBuys(sim.t, 5) + '건'])]));
+    MT.put(el,
+      h('div', { class: 'p-h', 'data-spot': 'thead' }, ['체결 ', h('small', null, ['실제로 거래된 가격·수량']), cb('tape', '', '체결')]),
+      stop ? h('div', { class: 'tp-row', 'data-spot': 'tempo' }, [h('b', null, ['지금은 체결 없음']), ' ' + (s.status === 'vi' ? 'VI 단일가 2분' : '동시호가 · 끝날 때 한 번에')])
+        : h('div', { class: 'tp-row', 'data-spot': 'tempo' }, [
+          h('span', { class: 'tp-speed ' + speed[1] }, [(speed[1] === 'up' ? '▲ ' : speed[1] === 'dn' ? '▼ ' : '■ ') + '속도 ' + speed[0]]),
+          h('span', { class: 'tp-cnt' }, ['5초 매수 ' + tp.buy + ' · 매도 ' + tp.sell]),
+          h('span', { class: 'tp-meter', title: '최근 5초 체결 금액 중 매수 비중', 'aria-label': '매수 비중 ' + Math.round(share * 100) + '%' }, [h('i', { style: 'width:' + Math.round(share * 100) + '%' }), h('em', null, ['매수 ' + Math.round(share * 100) + '%'])]),
+        ]),
+    );
     const ul = h('div', { class: 'tl', 'data-spot': 'tlist' });
-    list.forEach((x) => MT.put(ul, h('div', { class: 'tr ' + (x.buy ? 'up' : 'dn') + (x.prog ? ' pg' : '') }, [
-      h('span', null, [MT.simClock(sim.spec, x.t).str.slice(3)]), h('span', null, [MT.fmt(x.price)]), h('span', null, [(x.buy ? '▲ ' : '▼ ') + MT.fmt(x.qty)]),
+    list.forEach((x) => MT.put(ul, h('div', { class: 'tr ' + (x.buy ? 'up' : 'dn') + (x.prog ? ' pg' : '') + (x.qty >= big ? ' big' : ''),
+      'data-spot': 'tr' + (x.prog ? ' progtr' : '') + (x.buy ? ' buytr' : ' selltr') + (x.qty >= big ? ' bigtr' : '') }, [
+      h('span', null, [MT.simClock(sim.spec, x.t).str.slice(3)]), h('span', null, [MT.fmt(x.price)]),
+      h('span', null, [(x.buy ? '▲ ' : '▼ ') + MT.fmt(x.qty), x.prog ? h('i', { class: 'pg-tag' }, ['프로그램']) : null]),
     ])));
     if (!list.length) MT.put(ul, h('div', { class: 'tr' }, ['체결 없음']));
     MT.put(el, ul);
   };
 
   P.d5 = function (s) { const hs = s.hist; return s.progCum - (hs.length > 5 ? hs[hs.length - 6].prog : s.def.progStart || 0); };
+  // 프로그램 누적 흐름(최근 40초) 작은 선: 꺾이는 순간이 눈에 보이게
+  function spark(s) {
+    const hs = s.hist.slice(-40);
+    if (hs.length < 3) return h('div', { class: 'pg-spark empty', 'data-spot': 'pspark' }, ['흐름이 쌓이면 선이 그려집니다']);
+    const v = hs.map((x) => x.prog), lo = Math.min(...v), hi = Math.max(...v), rg = hi - lo || 1;
+    const pts = v.map((y, i) => (i / (v.length - 1) * 100).toFixed(1) + ',' + (28 - (y - lo) / rg * 24).toFixed(1)).join(' ');
+    const d = v[v.length - 1] - v[Math.max(0, v.length - 6)];
+    const svg = '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (d >= 0 ? '#e0262f' : '#1e5fd6') + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    return h('div', { class: 'pg-spark', 'data-spot': 'pspark', html: svg, title: '최근 40초 프로그램 누적 순매수 흐름' });
+  }
   P.prog = function (el, s) {
     const d5 = P.d5(s);
     const val = s.value / 1e8;
     const ratio = val ? s.progCum / val * 100 : 0;
+    const flip = d5 < -0.3 ? ['▼ 매도로 바뀜', 'dn'] : d5 > 0.3 ? ['▲ 매수 유지', 'up'] : ['■ 멈춤', 'mid'];
     el.innerHTML = '';
-    MT.put(el, 
-      h('div', { class: 'p-h' }, ['프로그램 순매수 ', h('small', null, ['외인·기관 알고리즘 [0778]']), ' ', cb('prog', '', '프로그램')]),
-      h('div', { 'data-spot': 'cum', class: 'pg-big ' + (s.progCum >= 0 ? 'up' : 'dn') }, [(s.progCum >= 0 ? '+' : '') + s.progCum.toFixed(1) + '억']),
+    MT.put(el,
+      h('div', { class: 'p-h' }, ['프로그램 순매수 ', h('small', null, ['외인·기관 알고리즘 [0778]']), cb('prog', '', '프로그램')]),
+      h('div', { class: 'pg-top' }, [
+        h('div', { 'data-spot': 'cum', class: 'pg-big ' + (s.progCum >= 0 ? 'up' : 'dn') }, [(s.progCum >= 0 ? '+' : '') + s.progCum.toFixed(1) + '억']),
+        spark(s),
+      ]),
       h('div', { class: 'pg-row' }, [
-        h('span', { 'data-spot': 'd5', class: 'pg-d ' + (d5 >= 0 ? 'up' : 'dn') }, ['최근 5초 ' + MT.arrow(d5) + ' ' + (d5 >= 0 ? '+' : '') + d5.toFixed(1) + '억']),
+        h('span', { 'data-spot': 'd5', class: 'pg-d ' + flip[1] }, [flip[0] + ' · 5초 ' + (d5 >= 0 ? '+' : '') + d5.toFixed(1) + '억']),
         h('span', { 'data-spot': 'pratio', class: ratio >= 10 ? 'good' : '' }, ['거래대금 대비 ' + ratio.toFixed(1) + '%']),
       ]),
     );
