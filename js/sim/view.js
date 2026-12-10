@@ -384,6 +384,12 @@
         h('div', { class: 'r-score ' + (res.score >= 80 ? 'good' : res.score >= 50 ? 'mid' : 'bad') }, [quit ? '중단' : res.score + '점']),
         h('div', { class: 'r-var' }, ['이번 상황: ', h('b', null, [built.variantName]), ' · ', mode === 'guide' ? '가이드 모드' : '실전 연습 모드']),
         sim.pos.cost ? h('div', { class: 'r-pnl ' + (pl.pct >= 0 ? 'up' : 'dn') }, ['가상 손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct) + ' (세금·수수료 0.22% 뺌)']) : null,
+        mode === 'guide' ? h('div', { class: 'r-next' }, [
+          h('b', null, ['이제 가이드 없이 직접 해 보십시오']),
+          h('p', null, ['방금과 똑같은 시세가 흐릅니다. 멈춤·설명 없이 스스로 신호를 보고 누릅니다.']),
+          h('button', { class: 'btn big', onclick: () => opt.onAgain({ mode: 'practice', seed: seed, variant: built.variantName }) }, ['▶ 같은 상황 직접 해 보기']),
+          h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: 'practice', variant: built.variantName }) }, ['같은 종류, 가격만 다른 상황으로']),
+        ]) : null,
         h('ul', { class: 'r-items' }, res.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text]))),
         h('details', { class: 'r-review', open: mode !== 'guide' }, [
           h('summary', null, ['복기: 무슨 일이 있었나 (' + feedLog.length + '개)']),

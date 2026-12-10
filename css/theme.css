@@ -161,3 +161,10 @@ a.card:hover, .case-card:hover { box-shadow: var(--sh-2); transform: translateY(
 .band.empty { display: none; }
 .feed .f-empty { display: block; color: var(--muted); font-size: 14px; padding: 6px 4px; border: 0; }
 .sim-acts .btn:disabled { background: #eef0f3; border-color: #e2e5ea; color: #9aa1ab; box-shadow: none; opacity: 1; }
+
+/* 가이드 끝 → 바로 직접 해 보기 */
+.r-next { background: var(--accent-soft); border: 2px solid var(--accent2); border-radius: var(--r-l); padding: 14px 16px; margin: 12px 0; }
+.r-next b { font-size: 18px; letter-spacing: -0.02em; color: var(--accent); }
+.r-next p { margin: 4px 0 8px; font-size: 15px; color: var(--ink2); }
+.r-next .btn.big { margin: 6px 0 8px; font-size: 18px; }
+.r-next .btn.ghost { width: 100%; }
