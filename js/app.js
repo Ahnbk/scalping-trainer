@@ -43,6 +43,7 @@
       ]),
       nextBtn,
       due ? h('a', { class: 'btn big ghost', href: '#quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
+      MT.installCard ? MT.installCard(h) : null,
       MT.marketCard ? MT.marketCard(h, false) : null,
       h('h2', null, ['이렇게 공부합니다']),
       h('ol', { class: 'steps' }, [

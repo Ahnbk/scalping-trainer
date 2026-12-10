@@ -380,3 +380,6 @@ details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-i
   .dock { max-height: 28vh; }
 }
 @media (max-height: 500px) { .sim-pos.in-acts .ps-pl { flex-direction: row; align-items: center; gap: 8px; } .sim-pos.in-acts .ps-pl .cb { width: 24px; height: 24px; min-width: 24px; } }
+.inst-card { margin: 12px 0; border-color: #c7d7fb; background: #f5f8ff; }
+.inst-card .btn { margin: 6px 0; }
+.inst-how { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
