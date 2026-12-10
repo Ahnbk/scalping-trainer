@@ -73,8 +73,8 @@
     const holder = () => (sideMode() ? coachSlot : acts);
     const acts = h('div', { class: 'sim-acts' });
     MT.put(box, top, cards, strip, h('div', { class: 'sim-grid' + (watchKeys.length ? ' two' : '') }, [
-      h('div', { class: 'g-books' }, [books]),
-      h('div', { class: 'g-side' }, [chart, prog, trades]),
+      h('div', { class: 'g-books' }, spec.chartFirst ? [chart, books] : [books]),
+      h('div', { class: 'g-side' }, spec.chartFirst ? [prog, trades] : [chart, prog, trades]),
       h('div', { class: 'g-feed' }, [coachSlot, feed, watch]),
     ]), pos, acts, layer);
     if (box.clientWidth >= 720) watch.open = true;

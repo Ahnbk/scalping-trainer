@@ -61,6 +61,19 @@
   }
 
   // ---------- 훈련 목록 ----------
+  // 훈련마다 판단에 쓰는 화면 (책: 매매법마다 보는 화면이 다르다)
+  const SEES = {
+    pair: '호가창 2개 (1등주 상한가 잠김 · 2등주) + 프로그램',
+    breakout: '호가창 (매도벽 소화) + 프로그램 · 일봉 자리는 "일봉 자리 고르기"',
+    strike: '호가창 · 체결 · 프로그램 (팔 때 3가지 신호)',
+    sangtta: '호가창 (상한가 직행) · 일봉 자리는 "일봉 자리 고르기"',
+    nakju: '형님주 카드 (지수·삼성전자) + 차트의 하락 속도 + 하락 VI',
+    judge: '호가창 받침 물량 + 체결',
+    jongga: '차트 (신고가선) + 동시호가 예상체결가 + 미국 선물 · 후보는 "종가 베팅 후보 고르기"',
+    vi: '호가창 VI 띠 + 시계 + 체결',
+    leader: '두 종목 등락률 순서 + 프로그램',
+    openbet: '큰 차트 (당일 시가 점선) + 프로그램',
+  };
   function trainList() {
     const res = MT.store.get('results', []);
     MT.put(view, h('h1', null, ['훈련 (가상 HTS)']),
@@ -76,6 +89,7 @@
       MT.put(grid, h('div', { class: 'card' }, [
         h('div', { class: 'c-top' }, [h('b', null, [s.title]), h('span', { class: 'tag' }, [s.chapter])]),
         h('p', null, [s.summary]),
+        SEES[s.id] ? h('p', { class: 'c-sees' }, [h('b', null, ['보는 화면 ']), SEES[s.id]]) : null,
         (function () { const cs = MT.cases.filter((c) => c.sim && c.sim[0] === s.id); return cs.length ? h('div', { class: 'c-meta' }, ['책 사례: '].concat(cs.map((c) => h('a', { href: '#cases/' + c.id, class: 'c-case' }, [c.title])))) : null; })(),
         h('div', { class: 'c-meta' }, [mine.length ? '횟수 ' + mine.length + ' · 최고 ' + best + '점 · 최근 5회 평균 ' + avg + '점' : '아직 안 해 봤습니다']),
         variantPicker(s, mine),

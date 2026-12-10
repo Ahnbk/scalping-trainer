@@ -146,7 +146,7 @@
   P.chart = function (el, sim, s) {
     const cv = el.querySelector('canvas');
     const w = el.clientWidth - 16; if (w <= 0) return;
-    const ch = el.clientWidth < 400 ? 96 : 130;
+    const ch = sim.spec.chartFirst ? (el.clientWidth < 400 ? 170 : 230) : el.clientWidth < 400 ? 96 : 130;
     if (cv.width !== w * 2 || cv.height !== ch * 2) { cv.width = w * 2; cv.height = ch * 2; cv.style.width = '100%'; cv.style.height = ch + 'px'; }
     const c = cv.getContext('2d');
     const hs = s.hist.slice(-120);
