@@ -1,6 +1,6 @@
 {
-  "name": "만쥬 매매법 훈련",
-  "short_name": "만쥬 훈련",
+  "name": "스캘핑 매매 연습",
+  "short_name": "스캘핑 훈련",
   "description": "가상 호가창으로 단타 매매법을 단계별로 연습하는 학습 앱 (가상 시세, 실제 주문 없음)",
   "lang": "ko",
   "start_url": "./index.html#home",

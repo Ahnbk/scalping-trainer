@@ -287,7 +287,7 @@
           { from: 48, to: 200, pct: 22, tempo: 12, buy: 0.12, size: 0.4, prog: -6, status: '상풀림', why: '상한가 매수 잔량이 다 먹혀 가격이 풀렸습니다.' });
         checks.exit = { at: 48, within: 4, early: true, label: '상풀림' };
         guides.push({ t: 42, target: 'book', sit: '상한가 매수 잔량이 빠르게 줄어듭니다.', look: '호가창 맨 위 "잔량 ○○억"', why: '상한가에 큰 매도 물량이 쏟아지는 중입니다. 다 먹히면 상풀림입니다.', act: '[전량 매도]에 손을 올리십시오.' },
-          { t: 48, target: 'book', wait: 'sellAll', sit: '상풀림! 상한가가 풀려 매도 잔량이 다시 생겼습니다.', look: '호가창 위쪽 매도 잔량과 등락률', why: '손실이 -1%든 -5%든 이유 불문 전량 손절입니다. 만쥬도 초보 때 미수 상따로 -20%를 맞은 뒤 이 철칙을 세웠습니다.', act: '[전량 매도]를 누르십시오.' });
+          { t: 48, target: 'book', wait: 'sellAll', sit: '상풀림! 상한가가 풀려 매도 잔량이 다시 생겼습니다.', look: '호가창 위쪽 매도 잔량과 등락률', why: '손실이 -1%든 -5%든 이유 불문 전량 손절입니다. 미수 상따로 -20%를 맞은 경험에서 나온 철칙입니다.', act: '[전량 매도]를 누르십시오.' });
       }
       return { variantName: variant, guides: guides, checks: checks,
         spec: { duration: dur, clock: clock || undefined, clockStart: '09:41:05', clockScale: 1, trade: 'tgt', betWon: 3e7, stocks: { tgt: st } } };
