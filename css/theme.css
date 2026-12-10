@@ -291,3 +291,92 @@ details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-i
 .mm-kinds { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .mm-kind { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); min-height: 64px; }
 .mm-kind small { color: var(--muted); font-size: 13px; }
+
+/* v4.2 PC: 한 화면에 들어오게 — 아래 여백 줄이기(PC는 메뉴가 왼쪽), 호가 줄 높이·안내 칸 높이 줄이기 */
+@media (min-width: 900px) { body.in-sim .view { padding-top: 8px; padding-bottom: 12px; } }
+@container (min-width: 1060px) {
+  .br { min-height: 23px; }
+  .p-chart canvas { max-height: 110px; }
+  .dock { max-height: min(34vh, 330px); }
+  .sim-top { margin-bottom: 6px; }
+}
+/* PC: 안내·계산 카드가 오른쪽 칸 맨 위에 (시세를 덮지 않음) */
+.g-coach:empty { display: none; }
+.g-coach .dock, .g-coach .calc-pop { position: static; max-height: none; margin: 0; width: auto; box-shadow: 0 0 0 2px #f59e0b, var(--sh-2); }
+.g-coach .d-guide.has-calc { display: block; }
+.g-coach .g-go { position: static; }
+.g-coach .calc-read { grid-template-columns: minmax(0, 1fr); }
+.g-coach .calc-read dd { margin-bottom: 6px; }
+.g-coach .calc-tb .cf { display: block; padding: 0 0 3px; font-size: 13px; }
+.g-coach .calc-tb tr { display: grid; grid-template-columns: 1fr auto; }
+.g-coach .calc-tb .cf { grid-column: 1 / -1; grid-row: 2; }
+.g-coach .g-marks.inline { display: block; }
+.d-guide.in-side .g-wait { font-weight: 700; }
+@container (min-width: 1060px) {
+  .br { min-height: 22px; }
+  .sim-acts .btn { min-height: 48px; }
+  .sim-pos { padding: 6px 12px; margin-top: 6px; }
+  .sim-acts { margin-top: 6px; }
+}
+
+/* 보유 줄: 이름 작게 위, 값 크게 아래. 손익은 색 칸 + ▲▼ + 금액 (색만으로 뜻을 전하지 않음) */
+.sim-pos { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 8px; border: 1.5px solid var(--line2); box-shadow: var(--sh-1); }
+.ps { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 12px; border-radius: 8px; background: #f6f7f9; min-width: 84px; }
+.ps-l { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ps-v { font-size: 19px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.25; }
+.ps-pl { flex: 1 1 200px; border: 2px solid transparent; }
+.ps-pl .ps-v { font-size: 24px; }
+.ps-pl .ps-v small { font-size: 15px; font-weight: 700; margin-left: 4px; }
+.ps-pl.up { background: var(--up-soft); border-color: #f3b7ba; } .ps-pl.up .ps-v { color: #c4111b; }
+.ps-pl.dn { background: var(--dn-soft); border-color: #b9cdf3; } .ps-pl.dn .ps-v { color: #1749a8; }
+.ps-pl.flat .ps-v { color: var(--ink2); }
+.ps-pl .cb { width: 26px; height: 26px; min-width: 26px; }
+.ps-time .ps-v { font-size: 17px; }
+@container (max-width: 480px) { .ps { padding: 4px 8px; min-width: 0; flex: 1 1 30%; } .ps-v { font-size: 16px; } .ps-pl { flex-basis: 100%; } .ps-pl .ps-v { font-size: 21px; } }
+
+/* PC 3칸: 가운데 칸(차트·프로그램·체결)은 호가창 높이에 맞추고 체결 목록이 남는 높이를 씀 */
+@container (min-width: 1060px) {
+  .g-side { contain: size; display: flex; flex-direction: column; overflow: hidden; }
+  .g-side > .p-chart, .g-side > .p-prog { flex: none; }
+  .g-side > .p-trades { flex: 1 1 auto; min-height: 120px; overflow: hidden; }
+}
+/* 낮은 화면(태블릿 가로 등): 아래 보유 줄·주문 단추를 조금 낮게 */
+@media (max-height: 700px) and (min-width: 900px) {
+  .sim-acts .btn { min-height: 44px; }
+  .sim-acts { padding: 4px; gap: 4px; }
+  .ps { padding: 2px 10px; }
+  .ps-v { font-size: 16px; }
+  .ps-pl .ps-v { font-size: 20px; }
+  .sim-top { margin-bottom: 4px; }
+}
+/* 아래 고정 칸 안의 보유 줄: 얇게 한 줄 */
+.sim-pos.in-acts { flex-basis: 100%; margin: 0; padding: 4px; gap: 4px; box-shadow: none; border-width: 1px; }
+.sim-pos.in-acts .ps { padding: 2px 8px; min-width: 0; }
+.sim-pos.in-acts .ps-v { font-size: 15px; }
+.sim-pos.in-acts .ps-pl { flex: 1 1 160px; }
+.sim-pos.in-acts .ps-pl .ps-v { font-size: 19px; }
+.sim-pos.in-acts .ps-l { font-size: 11px; }
+@container (max-width: 480px) { .sim-pos.in-acts .ps { flex: 1 1 22%; } .sim-pos.in-acts .ps-pl { flex-basis: 100%; order: -1; } }
+/* 휴대폰: 보유 줄 한 줄 — 손익(크게) · 보유 · 진입 뒤. 평단·지금가는 ⓘ 계산 보기와 호가창에서 */
+@container (max-width: 480px) {
+  .sim-pos.in-acts { flex-wrap: nowrap; }
+  .sim-pos.in-acts .ps-opt, .sim-pos .ps-sub { display: none; }
+  .sim-pos.in-acts .ps { flex: 0 1 auto; }
+  .sim-pos.in-acts .ps-pl { flex: 1 1 auto; order: 0; }
+  .sim-pos.in-acts .ps-pl .ps-v { font-size: 18px; }
+  .sim-pos.in-acts .ps-pl .ps-v small { font-size: 12px; }
+}
+/* 휴대폰 가로처럼 낮은 화면: 아래 고정 칸을 최대한 얇게 (보유 줄 한 줄, 종목 글자 숨김, 단추 40px) */
+@media (max-height: 500px) {
+  .sim-acts .acts-for { display: none; }
+  .sim-acts .btn, .sim-acts button.btn { min-height: 40px; font-size: 15px; }
+  .sim-acts { padding: 3px; gap: 3px; }
+  .sim-pos.in-acts { flex-wrap: nowrap; padding: 2px; }
+  .sim-pos.in-acts .ps-opt, .sim-pos.in-acts .ps-sub { display: none; }
+  .sim-pos.in-acts .ps { padding: 1px 8px; }
+  .sim-pos.in-acts .ps-v { font-size: 14px; }
+  .sim-pos.in-acts .ps-pl .ps-v { font-size: 16px; }
+  .sim-pos.in-acts .ps-l { font-size: 11px; }
+  .dock { max-height: 28vh; }
+}
+@media (max-height: 500px) { .sim-pos.in-acts .ps-pl { flex-direction: row; align-items: center; gap: 8px; } .sim-pos.in-acts .ps-pl .cb { width: 24px; height: 24px; min-width: 24px; } }

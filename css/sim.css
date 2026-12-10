@@ -195,3 +195,18 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
   }
 @media (prefers-reduced-motion: reduce) { .hl-btn, .feed li.new, .mk { animation: none; } }
 @media (max-height: 520px) { .dock, .calc-pop { max-height: 52vh; } }
+
+/* v4.2 PC 넓은 화면: 해설·볼 것을 오른쪽 세 번째 칸으로 → 아래로 길어지지 않게 (사용자 요청)
+   해설 칸은 옆 칸 높이에 맞추고 안에서만 스크롤 */
+body.in-sim .view { max-width: 1760px; }
+@container (min-width: 1060px) {
+  .sim-grid.two { grid-template-columns: minmax(600px, 2fr) minmax(250px, 1fr) minmax(250px, 0.95fr); grid-template-areas: "books side feed"; }
+  .sim-grid:not(.two) { grid-template-columns: minmax(330px, 1.1fr) minmax(280px, 1fr) minmax(250px, 0.95fr); grid-template-areas: "books side feed"; }
+  .g-feed { contain: size; overflow: auto; grid-template-rows: auto; align-content: start; scrollbar-width: thin; }
+  .p-feed .feed li { font-size: 14px; }
+}
+/* 태블릿 가로(훈련 영역 1060~1199): 옆 두 칸 최소 폭을 줄여 옆으로 넘치지 않게 */
+@container (min-width: 1060px) and (max-width: 1199px) {
+  .sim-grid.two { grid-template-columns: minmax(590px, 2fr) minmax(215px, 1fr) minmax(215px, 0.95fr); }
+  .sim-grid:not(.two) { grid-template-columns: minmax(330px, 1.1fr) minmax(240px, 1fr) minmax(230px, 0.95fr); }
+}

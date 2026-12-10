@@ -66,11 +66,15 @@
       (MT.thinkFlow || {})[scen.id] ? h('div', { class: 'w-think' }, [h('b', null, ['생각 순서']), thinkList(scen.id)]) : null,
     ]);
     const pos = h('div', { class: 'sim-pos', 'data-panel': 'pos' });
+    // PC 넓은 화면: 안내·계산 카드는 오른쪽 칸 맨 위(시세를 가리지 않음). 그 밖에는 아래 주문 단추 위.
+    const coachSlot = h('div', { class: 'g-coach' });
+    const sideMode = () => box.clientWidth >= 1060;
+    const holder = () => (sideMode() ? coachSlot : acts);
     const acts = h('div', { class: 'sim-acts' });
     MT.put(box, top, cards, strip, h('div', { class: 'sim-grid' + (watchKeys.length ? ' two' : '') }, [
       h('div', { class: 'g-books' }, [books]),
       h('div', { class: 'g-side' }, [chart, prog, trades]),
-      h('div', { class: 'g-feed' }, [feed, watch]),
+      h('div', { class: 'g-feed' }, [coachSlot, feed, watch]),
     ]), pos, acts, layer);
     if (box.clientWidth >= 720) watch.open = true;
 
@@ -185,9 +189,10 @@
        다시 그릴 때는 정한 자리 안에서 위치만 맞춘다 (옆 ↔ 아래를 오가면 깜빡이고 단추가 안 눌리므로). */
     let floatCard = null, cardMode = null, cardSide = null;
     function toDock(card) {
-      if (card.parentNode !== acts) acts.prepend(card);
+      const hd = holder();
+      if (card.parentNode !== hd) { hd.prepend(card); if (hd === coachSlot) coachSlot.parentNode.scrollTop = 0; }
       card.classList.remove('floating'); card.removeAttribute('style'); delete card.dataset.side;
-      acts.classList.add('docked');
+      acts.classList.toggle('docked', hd === acts);
     }
     // 안내·계산은 늘 아래 칸 한 곳에만 (지점 옆에 띄우면 내용을 가리고 위치가 흔들림 — 사용자 결정 2026-12-10)
     function placeCard() { if (floatCard) toDock(floatCard); }
@@ -242,7 +247,8 @@
       const looks = marks.filter((m) => m[1]);
       dock.innerHTML = '';
       const narrow = box.clientWidth < 720;
-      dock.className = 'dock d-guide' + (calc ? ' has-calc' : '');
+      const side = sideMode();
+      dock.className = 'dock d-guide' + (calc ? ' has-calc' : '') + (side ? ' in-side' : '');
       MT.put(dock, ...[
         h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤'])]),
         h('p', { class: 'g-sit' }, [g.sit]),
@@ -254,7 +260,7 @@
             : h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']), list]);
         })(),
         MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
-        calc ? h('details', { class: 'g-calc', open: !narrow }, [h('summary', null, [narrow ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
+        calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), g.act]),
         g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
@@ -265,7 +271,7 @@
       showMarks(marks, true);
     }
     function closeGuide() {
-      guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } acts.prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
+      guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } holder().prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
       showMarks(null);
     }
@@ -300,20 +306,33 @@
     // ---------- 그리기 ----------
     function renderPos() {
       const p = sim.pos, pl = sim.pnl();
+      // 좁은·세로 화면: 보유 줄을 아래 고정 칸(주문 단추 위)에 넣어 늘 보이게. PC 3칸은 화면 안에 들어오므로 본문에.
+      const inActs = !sideMode();
+      if (inActs && pos.parentNode !== acts) acts.insertBefore(pos, acts.querySelector('.acts-for'));
+      else if (!inActs && pos.parentNode !== box) box.insertBefore(pos, acts);
+      pos.classList.toggle('in-acts', inActs);
       pos.innerHTML = '';
       if (scen.judge) { MT.put(pos, h('span', null, ['진짜 매수세인지 가짜 받침인지 골라 보십시오. 고른 뒤 결과가 이어서 나옵니다.'])); return; }
-      if (!p.qty && !p.cost) { MT.put(pos, h('span', null, ['보유 없음 · 가상 계좌 (실제 돈 아님)'])); return; }
+      pos.hidden = false;
+      if (!p.qty && !p.cost) { if (inActs) { pos.hidden = true; return; } MT.put(pos, h('span', null, ['보유 없음 · 가상 계좌 (실제 돈 아님)'])); return; }
       const first = sim.log.find((e) => e.type === 'buy');
       let el = '';
       if (first && p.qty) {
         const sec = MT.simClock(spec, sim.t).sec - MT.simClock(spec, first.t).sec;
         el = sec > 3 * 3600 ? '어제 산 물량' : '진입 뒤 ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + (sec % 60) + '초';
       }
+      // 한눈에 보이게: 이름(작게) 위, 값(크게) 아래. 손익은 색 배경 칸 + ▲▼ + 금액
+      const tile = (lab, val, cls, spot) => h('div', { class: 'ps ' + (cls || ''), 'data-spot': spot || null }, [h('span', { class: 'ps-l' }, [lab]), h('b', { class: 'ps-v' }, val)]);
+      const wonS = (pl.won >= 0 ? '+' : '−') + MT.fmt(Math.abs(Math.round(pl.won))) + '원';
       MT.put(pos, ...[
-        h('span', null, [p.qty ? '보유 ' + MT.fmt(p.qty) + '주' : '정리 완료']),
-        p.qty ? h('span', null, ['평단 ' + MT.fmt(p.avg)]) : null,
-        h('span', { class: 'pl ' + (pl.pct >= 0 ? 'up' : 'dn'), 'data-spot': 'pl' }, ['손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct), ' ', P.cb('pnl', '', '손익')]),
-        el ? h('span', { 'data-spot': 'elapsed' }, [el]) : null,
+        tile(p.qty ? '보유' : '상태', [p.qty ? MT.fmt(p.qty) + '주' : '정리 완료']),
+        p.qty ? tile('평단', [MT.fmt(p.avg) + '원'], 'ps-opt') : null,
+        p.qty ? tile('지금가', [MT.fmt(sim.target().price) + '원'], 'ps-opt') : null,
+        h('div', { class: 'ps ps-pl ' + (pl.pct > 0.005 ? 'up' : pl.pct < -0.005 ? 'dn' : 'flat'), 'data-spot': 'pl' }, [
+          h('span', { class: 'ps-l' }, ['손익', h('span', { class: 'ps-sub' }, [' (세금·수수료 뺀 값)']), ' ', P.cb('pnl', '', '손익')]),
+          h('b', { class: 'ps-v' }, [MT.arrow(pl.pct) + ' ' + MT.fmtPct(pl.pct), h('small', null, [' ' + wonS])]),
+        ]),
+        el ? tile('진입 뒤', [el.replace('진입 뒤 ', '')], 'ps-time', 'elapsed') : null,
       ].filter(Boolean));
     }
     function renderStrip() {
@@ -327,13 +346,22 @@
         h('span', { class: stop ? '' : gap > 2 ? 'dn' : 'up' }, [stop ? '체결 멈춤 (' + (s.status === 'vi' ? 'VI' : '동시호가') + ')' : gap > 2 ? '체결 ' + gap.toFixed(0) + '초째 끊김' : '매수체결 ' + s.recentBuys(sim.t, 5) + '건/5초']),
       );
     }
+    // 호가 줄 수: PC 3칸 배치에서는 화면 높이에 맞춰 줄인다(한 화면에 들어오게). 단 매도벽 줄은 늘 보이게.
+    const wallPx = (sim.target().def.segs || []).map((g) => g.wall && (g.wall.price || null)).find(Boolean);
+    function bookRows() {
+      const base = watchKeys.length ? 8 : 10;
+      if (box.clientWidth < 1060) return base;
+      let n = Math.max(5, Math.min(base, Math.floor((window.innerHeight - 460 - (cards.hidden ? 0 : cards.offsetHeight + 8)) / 48)));
+      if (wallPx) { let p = sim.target().price, k = 1; while (p < wallPx && k <= 10) { p = MT.upTicks(p, 1); k++; } n = Math.max(n, Math.min(base, k)); }
+      return n;
+    }
     function render() {
       const ck = MT.simClock(spec, sim.t);
       top.querySelector('.sim-clock').textContent = (ck.day ? '다음 날 ' : '') + ck.str;
       cards.innerHTML = '';
       for (const k in sim.stocks) if (sim.stocks[k].def.display === 'summary') MT.put(cards, P.card(sim.stocks[k], k));
       cards.hidden = !cards.childNodes.length;
-      const n = watchKeys.length ? 8 : 10;
+      const n = bookRows();
       const hints = mode === 'guide';
       watchKeys.forEach((k) => P.book(bookEls[k], sim.stocks[k], { role: sim.stocks[k].def.role || '보기', n: n, hints: hints, key: k }));
       P.book(bookEls[tKey], sim.target(), { role: sim.target().def.role || '주문', trade: true, n: n, hints: hints, key: tKey });
