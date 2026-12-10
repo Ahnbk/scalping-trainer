@@ -6,7 +6,7 @@
 
   // 호가창 위 상태 띠: 상한가 잠김 / VI / 동시호가 / 대본 상태
   // 계산 보기 단추 (view.js가 data-calc로 한꺼번에 받는다)
-  const cb = P.cb = (key, sk, label) => h('button', { class: 'cb', 'data-calc': key, 'data-sk': sk || '', 'aria-label': (label || '') + ' 계산 보기', title: '계산 보기' }, ['계산']);
+  const cb = P.cb = (key, sk, label) => h('button', { class: 'cb', 'data-calc': key, 'data-sk': sk || '', 'aria-label': (label || '') + ' 계산 보기', title: (label || '') + ' — 어떻게 나온 숫자인지 보기' }, ['ⓘ']);
   function statusBand(s, hints, sk) {
     if (s.status === 'locked') return h('div', { class: 'band locked', 'data-spot': 'band' }, ['상한가 잠김 · 매수잔량 ' + MT.eok((s.book.lockedQty || 0) * s.limit) + ' ', cb('lock', sk, '상한가 잔량')]);
     if (s.status === 'vi') return h('div', { class: 'band vi', 'data-spot': 'band' }, ['VI 발동 · 2분 단일가 (체결 멈춤)']);
@@ -116,7 +116,8 @@
     const ch = el.clientWidth < 400 ? 96 : 130;
     if (cv.width !== w * 2 || cv.height !== ch * 2) { cv.width = w * 2; cv.height = ch * 2; cv.style.width = '100%'; cv.style.height = ch + 'px'; }
     const c = cv.getContext('2d');
-    const hs = s.hist.slice(-120); if (hs.length < 2) return;
+    const hs = s.hist.slice(-120);
+    if (hs.length < 2) { c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = '#9aa3ae'; c.font = '24px sans-serif'; c.textAlign = 'center'; c.fillText('시세가 쌓이면 여기에 그려집니다', cv.width / 2, cv.height / 2); c.textAlign = 'start'; return; }
     const lines = [];
     (s.def.lines || []).forEach((l) => lines.push([l.price, l.color, l.label]));
     const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '벽']);

@@ -146,11 +146,11 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .g-wait { font-weight: 700; color: #8a5a00; margin: 6px 0 0; }
 .g-go { margin-top: 6px; }
 @container (min-width: 900px) {
-  .d-guide { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
-  .d-guide .g-head, .d-guide .g-sit { grid-column: 1 / -1; }
-  .d-guide .g-look, .d-guide .g-why, .d-guide .g-calc { grid-column: 1; }
-  .d-guide .g-act, .d-guide .g-wait, .d-guide .g-go { grid-column: 2; grid-row: 3; }
-  .d-guide .g-wait { grid-row: 4; } .d-guide .g-go { grid-row: 4; justify-self: start; }
+  .d-guide:not(.floating) { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .d-guide:not(.floating) .g-head, .d-guide .g-sit { grid-column: 1 / -1; }
+  .d-guide:not(.floating) .g-look, .d-guide .g-why, .d-guide .g-calc { grid-column: 1; }
+  .d-guide:not(.floating) .g-act, .d-guide .g-wait, .d-guide .g-go { grid-column: 2; grid-row: 3; }
+  .d-guide:not(.floating) .g-wait { grid-row: 4; } .d-guide:not(.floating) .g-go { grid-row: 4; justify-self: start; }
 }
 /* 계산 보기 */
 .cb { font: inherit; font-size: 12px; font-weight: 700; color: var(--accent2); background: #eef4fd; border: 1px solid #c9d9f2; border-radius: 6px; padding: 0 6px; min-height: 26px; min-width: 40px; cursor: pointer; vertical-align: 1px; }

@@ -141,3 +141,23 @@ a.card:hover, .case-card:hover { box-shadow: var(--sh-2); transform: translateY(
 .g-marks.inline { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; }
 .dock { max-height: 40vh; }
 @media (max-height: 520px) { .dock { max-height: 50vh; } }
+
+/* v3.1: 지점 옆 말풍선(넓은 화면) */
+.dock.floating, .calc-pop.floating { position: absolute; z-index: 25; flex-basis: auto; max-height: min(72vh, 600px); overflow: auto; box-shadow: 0 14px 40px rgba(17,24,39,.22), 0 0 0 1px rgba(245,158,11,.25); padding: 14px 16px; animation: popin .18s ease-out; }
+.calc-pop.floating { box-shadow: 0 14px 40px rgba(17,24,39,.22), 0 0 0 1px rgba(36,87,197,.2); }
+.floating::after { content: ''; position: absolute; width: 14px; height: 14px; background: inherit; transform: rotate(45deg); bottom: auto; }
+.floating[data-side="r"]::after { left: -9px; top: calc(var(--ay) - 7px); border: 0; border-left: 2px solid; border-bottom: 2px solid; border-color: inherit; }
+.floating[data-side="l"]::after { left: auto; right: -9px; top: calc(var(--ay) - 7px); border: 0; border-right: 2px solid; border-top: 2px solid; border-color: inherit; }
+.floating[data-side="b"]::after { top: -9px; left: calc(var(--ax) - 7px); border: 0; border-left: 2px solid; border-top: 2px solid; border-color: inherit; }
+.floating[data-side="t"]::after { bottom: -9px; top: auto; left: calc(var(--ax) - 7px); border: 0; border-right: 2px solid; border-bottom: 2px solid; border-color: inherit; }
+.dock.floating { display: block; }
+.dock.floating .g-sit { font-size: 16px; }
+.dock.floating .g-act { font-size: 16px; }
+.dock.floating .g-go { width: 100%; margin-top: 10px; min-height: 42px; }
+.dock.floating .g-wait { background: #fff3d6; border-radius: 8px; padding: 6px 8px; }
+@keyframes popin { from { opacity: 0; transform: translateY(4px); } }
+/* ⓘ 계산 단추 */
+.cb { min-width: 26px; width: 26px; height: 26px; min-height: 26px; padding: 0; font-size: 15px; line-height: 1; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; vertical-align: -3px; }
+.band.empty { display: none; }
+.feed .f-empty { display: block; color: var(--muted); font-size: 14px; padding: 6px 4px; border: 0; }
+.sim-acts .btn:disabled { background: #eef0f3; border-color: #e2e5ea; color: #9aa1ab; box-shadow: none; opacity: 1; }

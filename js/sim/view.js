@@ -53,7 +53,7 @@
     const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [h('div', { class: 'p-h' }, ['가격 흐름 ', h('small', null, ['점선 = 기준선 · 점 = 내 매수/매도'])]), h('canvas', { height: 120 })]);
     const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' });
     const trades = h('section', { class: 'panel p-trades', 'data-panel': 'trades' });
-    const feed = h('section', { class: 'panel p-feed', 'data-panel': 'feed', hidden: mode !== 'guide' }, [h('div', { class: 'p-h' }, ['실시간 해설 ', h('small', null, ['화면에서 바뀐 것과 그 뜻'])]), h('ol', { class: 'feed' })]);
+    const feed = h('section', { class: 'panel p-feed', 'data-panel': 'feed', hidden: mode !== 'guide' }, [h('div', { class: 'p-h' }, ['실시간 해설 ', h('small', null, ['화면에서 바뀐 것과 그 뜻'])]), h('ol', { class: 'feed' }, [h('li', { class: 'f-empty' }, ['아직 변화가 없습니다. 잠김·프로그램 방향·체결 끊김 같은 변화가 생기면 여기에 뜹니다.'])])]);
     const watch = h('details', { class: 'panel p-watch' }, [
       h('summary', null, ['이 훈련에서 볼 것 (' + scen.watch.length + ')']),
       h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]]))),
@@ -96,6 +96,7 @@
     function addFeed(list) {
       if (mode !== 'guide' || !list.length) return;
       const ol = feed.querySelector('.feed');
+      ol.querySelectorAll('.f-empty').forEach((x) => x.remove());
       list.forEach((e) => { const li = feedItem(spec, e); li.classList.add('new'); ol.prepend(li); });
       while (ol.children.length > 12) ol.lastChild.remove();
       setTimeout(() => ol.querySelectorAll('.new').forEach((x) => x.classList.remove('new')), 1500);
@@ -147,9 +148,11 @@
       names.forEach((n) => pnl.querySelectorAll('[data-spot~="' + n + '"]').forEach((e) => els.push(e)));
       return els.length ? els : [pnl];
     }
+    let markRects = [];
     function placeMarks() {
       layer.innerHTML = '';
-      if (!marksNow) return;
+      markRects = [];
+      if (!marksNow) { placeCard(); return; }
       const br = box.getBoundingClientRect();
       marksNow.forEach((mk, i) => {
         const els = findSpot(mk[0]).filter((e) => e.offsetParent);
@@ -157,10 +160,53 @@
         const rs = els.map((e) => e.getBoundingClientRect());
         const L = Math.min(...rs.map((r) => r.left)) - br.left, T = Math.min(...rs.map((r) => r.top)) - br.top;
         const R = Math.max(...rs.map((r) => r.right)) - br.left, B = Math.max(...rs.map((r) => r.bottom)) - br.top;
+        markRects.push({ L: L - 6, T: T - 6, R: R + 6, B: B + 6 });
         MT.put(layer, h('div', { class: 'mk', style: 'left:' + (L - 3) + 'px;top:' + (T - 3) + 'px;width:' + (R - L + 6) + 'px;height:' + (B - T + 6) + 'px' }, [
           h('span', { class: 'mk-n' }, [NUM[i] || String(i + 1)]),
         ]));
       });
+      placeCard();
+    }
+    /* 말풍선 자리: 넓은 화면은 ①번 지점 바로 옆(오른쪽 → 왼쪽 → 아래 → 위)에, 다른 번호 지점은 가리지 않는 곳.
+       자리가 없거나 좁은 화면(휴대폰)은 아래 주문 단추 위 안내 칸으로. */
+    let floatCard = null;
+    function placeCard() {
+      const card = floatCard; if (!card) return;
+      const wide = box.clientWidth >= 720 && window.innerHeight >= 500;
+      const A = markRects[0];
+      const toDock = () => { if (card.parentNode !== acts) { acts.prepend(card); } card.classList.remove('floating'); card.removeAttribute('style'); acts.classList.add('docked'); };
+      if (!wide || !A) return toDock();
+      if (card.parentNode !== box) { MT.put(box, card); }
+      card.classList.add('floating'); acts.classList.remove('docked');
+      const W = Math.min(380, Math.max(300, box.clientWidth * 0.34));
+      card.style.width = W + 'px';
+      const H = card.offsetHeight, BW = box.clientWidth, BH = box.clientHeight, gap = 16;
+      const midY = (A.T + A.B) / 2, midX = (A.L + A.R) / 2;
+      const T0 = top.offsetTop + top.offsetHeight + 4;
+      const clampT = (t) => Math.max(T0, Math.min(t, BH - H - 8));
+      const clampL = (l) => Math.max(0, Math.min(l, BW - W));
+      const U = { L: Math.min(...markRects.map((m) => m.L)), T: Math.min(...markRects.map((m) => m.T)), R: Math.max(...markRects.map((m) => m.R)), B: Math.max(...markRects.map((m) => m.B)) };
+      const cands = [
+        ['r', A.R + gap, clampT(midY - 60)], ['r', U.R + gap, clampT(midY - 60)], ['r', U.R + gap, clampT(U.T)],
+        ['l', A.L - gap - W, clampT(midY - 60)], ['l', U.L - gap - W, clampT(midY - 60)], ['l', U.L - gap - W, clampT(U.T)],
+        ['b', clampL(midX - W / 2), A.B + gap], ['b', clampL(midX - W / 2), U.B + gap], ['t', clampL(midX - W / 2), A.T - gap - H],
+      ];
+      const hit = (l, t) => markRects.some((m) => l < m.R && l + W > m.L && t < m.B && t + H > m.T);
+      const ok = cands.find(([, l, t]) => l >= 0 && l + W <= BW && t >= T0 && t + H <= BH && !hit(l, t));
+      if (!ok) return toDock();
+      const [side, l, t] = ok;
+      card.style.left = l + 'px'; card.style.top = t + 'px';
+      card.dataset.side = side;
+      card.style.setProperty('--ay', Math.max(18, Math.min(H - 18, midY - t)) + 'px');
+      card.style.setProperty('--ax', Math.max(18, Math.min(W - 18, midX - l)) + 'px');
+    }
+    function showCard(card) {
+      if (floatCard && floatCard !== card) floatCard.remove();
+      floatCard = card;
+    }
+    function hideCard(card) {
+      card.remove(); if (floatCard === card) floatCard = null;
+      acts.classList.remove('docked');
     }
     function showMarks(list, scroll) {
       marksNow = list && list.length ? list : null;
@@ -169,9 +215,10 @@
       // 첫 지점이 화면 위쪽 빈 곳(아래 안내 칸에 가리지 않는 곳)에 오도록
       const first = findSpot(marksNow[0][0]);
       if (!first.length) return;
-      const r = first[0].getBoundingClientRect();
+      let top = first[0].getBoundingClientRect().top, bot = first[0].getBoundingClientRect().bottom;
+      if (floatCard && floatCard.classList.contains('floating')) { const c = floatCard.getBoundingClientRect(); top = Math.min(top, c.top); bot = Math.max(bot, c.bottom); }
       const limit = acts.getBoundingClientRect().top - 12;
-      if (r.top < 40 || r.bottom > limit) window.scrollBy({ top: r.top - Math.max(48, (limit - r.height) / 3), behavior: 'smooth' });
+      if (top < 40 || bot > limit) window.scrollBy({ top: top - Math.max(48, Math.min(120, (limit - (bot - top)) / 2)), behavior: 'smooth' });
       setTimeout(placeMarks, 450);
     }
     const ro = new ResizeObserver(() => { if (marksNow) placeMarks(); }); ro.observe(box);
@@ -205,17 +252,17 @@
           looks.length ? h('ol', { class: 'g-marks' + (calc && looks.length > 3 ? ' inline' : '') }, looks.map((m) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[marks.indexOf(m)]]), m[1]])))
             : h('span', null, [h('span', { class: 'mk-n s' }, ['①']), ' ' + g.look])]),
         calc ? h('details', { class: 'g-calc', open: true }, [h('summary', null, ['계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc)]) : null,
-        h('details', { class: 'g-why', open: box.clientWidth >= 720 && window.innerHeight >= 760 }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
+        h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), g.act]),
         g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
           : h('button', { class: 'btn small g-go', onclick: closeGuide }, ['알겠습니다, 계속 ▶']),
       ].filter(Boolean));
       dock.hidden = false;
-      acts.classList.add('docked');
+      showCard(dock);
       showMarks(marks, true);
     }
     function closeGuide() {
-      guideOn = -1; dock.hidden = true; acts.classList.remove('docked');
+      guideOn = -1; dock.hidden = true; floatCard = floatCard === dock ? null : floatCard; acts.prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
       showMarks(null);
     }
@@ -231,16 +278,16 @@
         h('button', { class: 'btn small', onclick: closeCalc }, [guideOn >= 0 ? '가이드로 돌아가기' : '닫고 계속 ▶']),
       ]);
       box.querySelectorAll('.calc-pop').forEach((x) => x.remove());
-      acts.prepend(card);
-      acts.classList.add('docked');
+      if (guideOn >= 0) { dock.hidden = true; }
+      showCard(card);
       const pn = sk && watchKeys.indexOf(sk) >= 0 ? 'lead' : key === 'prog' ? 'prog' : key === 'pnl' ? 'pos' : 'book';
-      showMarks(c && c.spots ? c.spots.map((sp) => [pn + ':' + sp, '']) : null, true);
+      showMarks(c && c.spots ? c.spots.map((sp) => [pn + ':' + sp, '']) : [[pn, '']], true);
     }
     function closeCalc() {
-      box.querySelectorAll('.calc-pop').forEach((x) => x.remove());
+      box.querySelectorAll('.calc-pop').forEach((x) => hideCard(x));
       calcOn = null;
-      if (guideOn >= 0) showMarks(guideMarks(built.guides[guideOn]), false);
-      else { showMarks(null); acts.classList.remove('docked'); setPause(pausedBefore); last = performance.now(); }
+      if (guideOn >= 0) { dock.hidden = false; showCard(dock); showMarks(guideMarks(built.guides[guideOn]), false); }
+      else { showMarks(null); setPause(pausedBefore); last = performance.now(); }
     }
     box.addEventListener('click', (e) => {
       const b = e.target.closest('[data-calc]'); if (!b || ended) return;
