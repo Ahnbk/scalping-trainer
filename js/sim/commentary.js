@@ -58,7 +58,7 @@
         if (s.status !== 'vi' && m.vi) { m.vi = false; say('info', 'VI 해제 — 다시 체결이 시작됩니다'); }
         if (s.status === 'auction' && !m.auction) { m.auction = true; if (!seg.newDay && !seg.why) say('info', '동시호가 시작 — 체결은 멈추고 예상체결가만 움직입니다'); }
         if (s.status !== 'auction' && m.auction) { m.auction = false; }
-        if (seg.newDay && !m.closeSaid) { m.closeSaid = true; out.unshift({ t: seg.from - 0.25, tone: 'info', who: who, text: '15:30 종가 ' + MT.fmt(s.dayClose) + '원에 한꺼번에 체결되었습니다' }); }
+        if ((seg.newDay || seg.after) && !m.closeSaid) { m.closeSaid = true; out.unshift({ t: seg.from - 0.25, tone: 'info', who: who, text: '15:30 종가 ' + MT.fmt(seg.after ? s.closeCand : s.dayClose) + '원에 한꺼번에 체결되었습니다' }); }
 
         // 프로그램 전환 (최근 5초, 1억 넘게)
         const hs = s.hist;
@@ -76,7 +76,11 @@
         if (seg.wall) {
           const wp = seg.wall.price || MT.roundTick(s.prev * (1 + seg.wall.pct / 100));
           const row = s.book.asks.find((x) => x.price === wp);
-          if (row && !m.wallWarn[wp] && row.qty < seg.wall.shares * 0.3) { m.wallWarn[wp] = true; say('good', MT.fmt(wp) + '원 매도벽 70% 넘게 소진 (' + MT.fmt(seg.wall.shares) + ' → ' + MT.fmt(row.qty) + '주) — 실제 체결로 먹힘'); }
+          if (row && !m.wallWarn[wp] && row.qty < seg.wall.shares * 0.3) {
+            m.wallWarn[wp] = true;
+            const real = s.recentBuys(t, 3) >= 4;
+            say(real ? 'good' : 'bad', MT.fmt(wp) + '원 매도벽 70% 넘게 사라짐 (' + MT.fmt(seg.wall.shares) + ' → ' + MT.fmt(row.qty) + '주) — ' + (real ? '붉은 체결로 실제로 먹힘' : '체결 없이 사라짐 = 주문 취소, 허수벽 의심'));
+          }
           if (m.above[wp] == null) m.above[wp] = s.price >= wp;
         }
         for (const wp in m.above) {

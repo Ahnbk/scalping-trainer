@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const ctx = { console: console, Math: Math, Date: Date, JSON: JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/score.js',
+const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/calc.js', 'js/sim/marks-map.js', 'js/sim/variant-info.js', 'js/sim/score.js',
   'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/srs.js'];
 for (const f of FILES) {
   const p = path.join(ROOT, f);
@@ -124,9 +124,32 @@ for (const scen of MT.scenarios) {
     if (scen.id === 'pair') ok(ev.some((e) => /상한가 잠김/.test(e.text)), 'commentary pair lock ' + v);
     if (scen.id === 'pair' && v === '상풀림') ok(ev.some((e) => /잔량 급감/.test(e.text)), 'commentary lock drain');
     if (scen.id === 'jongga') ok(ev.some((e) => /동시호가 시작/.test(e.text)) && ev.some((e) => /15:30 종가/.test(e.text)) && ev.some((e) => /다음 날 시초가/.test(e.text)), 'commentary auction/nextday ' + v);
-    if (scen.id === 'breakout') ok(ev.some((e) => /벽 70%/.test(e.text)), 'commentary wall ' + v);
+    if (scen.id === 'breakout') ok(ev.some((e) => /벽 70%/.test(e.text)) && (v !== '허수벽' || ev.some((e) => /허수벽/.test(e.text))) && (v === '허수벽' || ev.some((e) => /실제로 먹힘/.test(e.text))), 'commentary wall ' + v);
   }
 }
+// ---- 가이드마다 화면 지점·계산이 연결되어 있다 ----
+for (const scen of MT.scenarios) {
+  for (const v of scen.variants) {
+    const b = scen.build(3, v);
+    b.guides.forEach((g, i) => {
+      const lm = MT.lookMarks[g.look];
+      ok(!!lm || !!g.marks, 'guide marks ' + scen.id + '/' + v + '#' + i, g.look);
+      if (lm && lm[1]) ok(typeof MT.calc[lm[1]] === 'function', 'guide calc ' + lm[1]);
+    });
+  }
+}
+// ---- 계산 보기: 모든 훈련 중간 시점에서 오류 없이 값이 나온다 ----
+for (const scen of MT.scenarios) {
+  const b = scen.build(5); const sim = new MT.Sim(b.spec, 5); sim.runTo(b.spec.duration / 2);
+  let err = null;
+  try { ['safe', 'ratio', 'lock', 'prog', 'pct', 'pnl', 'order'].forEach((k) => { const c = MT.calc[k](sim); if (!c || !c.title || !c.result) throw new Error(k); }); MT.calc.wall(sim); } catch (e) { err = e.message; }
+  ok(!err, 'calc ' + scen.id, err);
+}
+{ const b = MT.scenarioById('pair').build(1, '성공'); const sim = new MT.Sim(b.spec, 1); sim.runTo(10);
+  const c = MT.calc.safe(sim); const sum = sim.target().book.bids.slice(0, 5).reduce((a, x) => a + x.price * x.qty, 0);
+  ok(c.rows.length === 8 && Math.abs(sim.target().sums().bid5Won - sum) < 1, 'calc safe sums 5 bids'); }
+// ---- 모든 상황에 한 줄 설명이 있다 ----
+for (const scen of MT.scenarios) scen.variants.forEach((v) => ok(!!(MT.variantInfo[scen.id] && MT.variantInfo[scen.id][v]), 'variantInfo ' + scen.id + '/' + v));
 // ---- 시계 ----
 const jb = MT.scenarioById('jongga').build(1, '갭상승').spec;
 ok(MT.simClock(jb, 0).str === '14:56:00' && MT.simClock(jb, 30).str === '15:20:00' && MT.simClock(jb, 50).str === '09:00:00' && MT.simClock(jb, 50).day === 1, 'jongga clock');

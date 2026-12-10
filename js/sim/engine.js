@@ -45,9 +45,9 @@
     if (idx !== this.segIdx) {
       this.segIdx = idx;
       if (s.newDay) { // 다음 날: 오늘 종가가 새 기준가
-        this.prev = this.price; this.limit = MT.limitUp(this.prev);
+        this.prev = this.closeCand || this.price; this.limit = MT.limitUp(this.prev);
         const lw = this.prev * 0.7; this.lower = Math.ceil(lw / MT.tickSize(lw)) * MT.tickSize(lw);
-        this.dayClose = this.price; this.openPx = null;
+        this.dayClose = this.prev; this.openPx = null;
       }
       this.segStartPct = s.jump && s.pct != null ? s.pct : MT.pct(this.price, this.prev);
     }
@@ -68,6 +68,7 @@
       this.price = p;
     }
     if (this.price > this.high) this.high = this.price;
+    if (s.auction && !s.after && !s.newDay) this.closeCand = this.price; // 정규장 종가 후보 (시간외는 제외)
 
     // 2) 프로그램
     this.progCum += (s.prog || 0) * DT;
@@ -135,6 +136,7 @@
           let frac = 0;
           if (t >= w.eatFrom) frac = Math.min(w.eatFrac || 0.75, (t - w.eatFrom) / Math.max(0.5, w.eatTo - w.eatFrom) * (w.eatFrac || 0.75));
           q = Math.round(w.shares * (1 - frac));
+          if (w.cancelAt != null && t >= w.cancelAt) q = Math.round(w.shares * 0.04); // 체결 없이 주문 취소(허수벽)
         }
       }
       asks.push({ price: p, qty: q });

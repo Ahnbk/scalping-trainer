@@ -33,7 +33,7 @@
     const nextBtn = next
       ? h('a', { class: 'btn big', href: '#learn/' + next.id }, ['다음 레슨: ' + next.chapter + ' ' + next.title + ' →'])
       : h('a', { class: 'btn big', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']);
-    view.append(
+    MT.put(view, 
       h('h1', null, ['오늘의 학습']),
       h('div', { class: 'kpis' }, [
         kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련·퀴즈를 하면 1일로 셉니다.'),
@@ -61,7 +61,7 @@
   // ---------- 훈련 목록 ----------
   function trainList() {
     const res = MT.store.get('results', []);
-    view.append(h('h1', null, ['훈련 (가상 HTS)']),
+    MT.put(view, h('h1', null, ['훈련 (가상 HTS)']),
       h('p', { class: 'muted' }, ['처음에는 가이드 모드로 한 번 따라 하고, 그다음 실전 연습 모드로 반복하십시오. 같은 훈련도 매번 가격·시점·결말이 바뀝니다.']));
     const grid = h('div', { class: 'cards' });
     MT.scenarios.forEach((s) => {
@@ -69,23 +69,43 @@
       const best = mine.length ? Math.max(...mine.map((r) => r.score)) : null;
       const last5 = mine.slice(-5);
       const avg = last5.length ? Math.round(last5.reduce((a, b) => a + b.score, 0) / last5.length) : null;
-      grid.append(h('div', { class: 'card' }, [
+      MT.put(grid, h('div', { class: 'card' }, [
         h('div', { class: 'c-top' }, [h('b', null, [s.title]), h('span', { class: 'tag' }, [s.chapter])]),
         h('p', null, [s.summary]),
         (function () { const cs = MT.cases.filter((c) => c.sim && c.sim[0] === s.id); return cs.length ? h('div', { class: 'c-meta' }, ['책 사례: '].concat(cs.map((c) => h('a', { href: '#cases/' + c.id, class: 'c-case' }, [c.title])))) : null; })(),
         h('div', { class: 'c-meta' }, [mine.length ? '횟수 ' + mine.length + ' · 최고 ' + best + '점 · 최근 5회 평균 ' + avg + '점' : '아직 안 해 봤습니다']),
-        h('div', { class: 'c-btns' }, [
-          h('a', { class: 'btn', href: '#train/' + s.id + '/guide' }, ['가이드 모드']),
-          h('a', { class: 'btn ghost', href: '#train/' + s.id + '/practice' }, ['실전 연습']),
-        ]),
+        variantPicker(s, mine),
       ]));
     });
-    view.append(grid);
+    MT.put(view, grid);
+  }
+  // 상황 고르기: 무작위(추천) 또는 특정 상황. 고른 상황은 가이드·실전 단추 주소에 붙는다.
+  function variantPicker(s, mine) {
+    const info = (MT.variantInfo || {})[s.id] || {};
+    let pick = '';
+    const desc = h('p', { class: 'vp-desc' });
+    const g = h('a', { class: 'btn' }, ['가이드 모드']);
+    const p = h('a', { class: 'btn ghost' }, ['실전 연습']);
+    const chips = h('div', { class: 'vp-chips', role: 'radiogroup', 'aria-label': s.title + ' 상황 고르기' });
+    const set = (v) => {
+      pick = v;
+      const tail = v ? '/' + encodeURIComponent(v) : '';
+      g.href = '#train/' + s.id + '/guide' + tail; p.href = '#train/' + s.id + '/practice' + tail;
+      chips.querySelectorAll('.chip').forEach((c) => { const on = c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      desc.textContent = v ? (info[v] ? info[v][1] : '') + ' · 결말을 알고 시작합니다' : '매번 상황이 바뀝니다. 실전 연습은 무작위를 권합니다.';
+    };
+    const chip = (v, label, kind, done) => h('button', { class: 'chip' + (kind ? ' k-' + kind : ''), 'data-v': v, role: 'radio', type: 'button', onclick: () => set(v) }, [
+      kind ? h('span', { class: 'chip-k' }, [kind]) : null, label, done ? h('span', { class: 'chip-ok', title: '80점 이상 해 봄' }, [' ✓']) : null,
+    ]);
+    MT.put(chips, chip('', '무작위', '', false));
+    s.variants.forEach((v) => MT.put(chips, chip(v, v, info[v] ? info[v][0] : '', mine.some((r) => r.v === v && r.score >= 80))));
+    set('');
+    return h('div', { class: 'vp' }, [h('div', { class: 'vp-h' }, ['상황 고르기 ', h('small', null, [s.variants.length + '가지'])]), chips, desc, h('div', { class: 'c-btns' }, [g, p])]);
   }
   function trainRun(id, mode, extra, back) {
     const box = h('div', { class: 'sim' });
-    view.append(box);
-    const keep = extra && extra.caseTitle ? { variant: extra.variant, caseTitle: extra.caseTitle } : {};
+    MT.put(view, box);
+    const keep = extra && (extra.caseTitle || extra.variant) ? { variant: extra.variant, caseTitle: extra.caseTitle } : {};
     const start = (o) => {
       if (cleanup) cleanup();
       cleanup = MT.trainView(box, id, Object.assign({ mode: mode, onExit: () => { location.hash = back || '#train'; }, onAgain: (n) => { mode = n.mode; start(Object.assign({ showIntro: false }, keep, n)); } }, o || {}));
@@ -97,7 +117,7 @@
   function stats() {
     const res = MT.store.get('results', []);
     const st = MT.srs.load();
-    view.append(h('h1', null, ['기록']));
+    MT.put(view, h('h1', null, ['기록']));
     const rows = MT.scenarios.map((s) => {
       const m = res.filter((r) => r.id === s.id);
       const last = m.slice(-10);
@@ -108,15 +128,15 @@
       const trend = last.map((r) => r.score);
       return h('tr', null, [h('td', null, [s.title]), h('td', null, [String(m.length)]), h('td', null, [String(avg)]), h('td', null, [mean(en)]), h('td', null, [mean(ex)]), h('td', { class: 'spark' }, [trend.length ? trend.map((x) => (x >= 80 ? '●' : x >= 50 ? '◐' : '○')).join('') : '—'])]);
     });
-    view.append(h('h2', null, ['훈련별 (최근 10회)']), h('div', { class: 'tbl-wrap' }, [h('table', { class: 'tbl' }, [
+    MT.put(view, h('h2', null, ['훈련별 (최근 10회)']), h('div', { class: 'tbl-wrap' }, [h('table', { class: 'tbl' }, [
       h('thead', null, [h('tr', null, ['훈련', '횟수', '평균', '진입 반응', '탈출 반응', '최근 (●80+ ◐50+ ○)'].map((x) => h('th', null, [x])))]),
       h('tbody', null, rows)])]));
-    view.append(h('p', { class: 'muted' }, ['반응 시간: 신호가 나온 뒤 버튼을 누르기까지 걸린 가상 초. 목표는 진입 2초, 탈출 1~3초 안쪽입니다.']));
+    MT.put(view, h('p', { class: 'muted' }, ['반응 시간: 신호가 나온 뒤 버튼을 누르기까지 걸린 가상 초. 목표는 진입 2초, 탈출 1~3초 안쪽입니다.']));
 
     const miss = {};
     MT.quizBank.forEach((q) => { const s = st[q.id]; if (s && s.miss) miss[q.tag] = (miss[q.tag] || 0) + s.miss; });
     const weak = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 3);
-    view.append(h('h2', null, ['퀴즈']),
+    MT.put(view, h('h2', null, ['퀴즈']),
       h('div', { class: 'kpis' }, [
         kpi('익힌 문제', MT.srs.mastered(st) + ' / ' + MT.quizBank.length, '4칸 이상 올라간 문제(여러 번 연속으로 맞힌 문제)입니다.'),
         kpi('안 푼 문제', MT.srs.newCount(st) + '개', '아직 한 번도 나오지 않은 고정 문제 수입니다.'),
@@ -142,7 +162,7 @@
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
-    else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide'); else trainList(); }
+    else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined); else trainList(); }
     else if (top === 'cases') {
       const c = parts[1] && MT.caseById(parts[1]);
       if (c && parts[2] && c.sim) trainRun(c.sim[0], parts[2] === 'practice' ? 'practice' : 'guide', { variant: c.sim[1], caseTitle: c.title }, '#cases/' + c.id);

@@ -132,7 +132,6 @@ main { flex: 1; min-width: 0; }
   :root { --nav-h: 48px; }
   .nav a { flex-direction: row; gap: 6px; }
   .practice-bar { position: static; }
-  .guide { position: static; font-size: 15px; }
   .sim-acts .btn { min-height: 44px; }
   .sim-acts { padding: 4px; }
 }

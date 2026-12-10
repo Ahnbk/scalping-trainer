@@ -5,21 +5,21 @@
 
   MT.lessonList = function (view) {
     const ls = MT.store.get('lessons', {});
-    view.append(h('h1', null, ['배우기']));
+    MT.put(view, h('h1', null, ['배우기']));
     if (MT.learnTabs) MT.learnTabs(view, 'learn');
-    view.append(h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
+    MT.put(view, h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
     let part = '';
     const list = h('div', { class: 'llist' });
     MT.lessons.forEach((L, i) => {
-      if (L.part !== part) { part = L.part; list.append(h('h2', null, [part])); }
+      if (L.part !== part) { part = L.part; MT.put(list, h('h2', null, [part])); }
       const s = ls[L.id];
-      list.append(h('a', { class: 'lrow' + (s ? ' done' : ''), href: '#learn/' + L.id }, [
+      MT.put(list, h('a', { class: 'lrow' + (s ? ' done' : ''), href: '#learn/' + L.id }, [
         h('span', { class: 'l-no' }, [String(i + 1)]),
         h('span', { class: 'l-t' }, [h('b', null, [L.title]), h('small', null, [L.chapter + (L.train ? ' · 훈련 있음' : '') + (L.drill ? ' · 계산 문제 있음' : '')])]),
         h('span', { class: 'l-st' }, [s ? (s.correct ? '✓ 완료' : '✓ 완료(복습)') : '읽기 →']),
       ]));
     });
-    view.append(list);
+    MT.put(view, list);
   };
 
   MT.lessonView = function (view, id) {
@@ -28,18 +28,18 @@
     if (!L) { location.hash = '#learn'; return; }
     let i = 0;
     const box = h('div', { class: 'lesson' });
-    view.append(h('div', { class: 'crumb' }, [h('a', { href: '#learn' }, ['← 레슨 목록']), ' · ' + L.part + ' · ' + L.chapter]), h('h1', null, [L.title]), box);
+    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#learn' }, ['← 레슨 목록']), ' · ' + L.part + ' · ' + L.chapter]), h('h1', null, [L.title]), box);
 
     function dots() {
       return h('div', { class: 'dots', 'aria-label': '진행' }, L.cards.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'past' : '' })).concat([h('i', { class: 'q' + (i >= L.cards.length ? ' on' : '') })]));
     }
     function show() {
       box.innerHTML = '';
-      box.append(dots());
+      MT.put(box, dots());
       if (i < L.cards.length) {
         const c = L.cards[i];
         const body = h('div', { class: 'lc-body', html: c.b });
-        box.append(h('section', { class: 'lcard' }, [
+        MT.put(box, h('section', { class: 'lcard' }, [
           h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body,
         ]), h('div', { class: 'lnav' }, [
           h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => { i--; show(); } }, ['← 이전']),
@@ -52,9 +52,9 @@
       const q = L.check;
       const wrap = h('section', { class: 'lcard' }, [h('h2', null, ['확인 문제']), h('p', { class: 'q-text' }, [q.q])]);
       const opts = h('div', { class: 'opts' });
-      q.opts.forEach((o, k) => opts.append(h('button', { class: 'opt', onclick: () => answer(k) }, [o])));
-      wrap.append(opts);
-      box.append(wrap);
+      q.opts.forEach((o, k) => MT.put(opts, h('button', { class: 'opt', onclick: () => answer(k) }, [o])));
+      MT.put(wrap, opts);
+      MT.put(box, wrap);
       function answer(k) {
         const ok = k === q.a;
         opts.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
@@ -63,7 +63,7 @@
         MT.store.set('lessons', ls);
         MT.markStudy();
         const nxt = MT.lessons[idx + 1];
-        wrap.append(
+        MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
           h('div', { class: 'c-btns' }, [
             L.train ? h('a', { class: 'btn', href: '#train/' + L.train + '/guide' }, ['이 장 훈련하기 (가이드) →']) : null,

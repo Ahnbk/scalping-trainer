@@ -106,6 +106,8 @@
   };
 
   // 작은 DOM 도우미
+  // 요소에 자식 붙이기 (null·undefined는 건너뜀 — 조건부 부품이 'null' 글자로 찍히지 않게)
+  MT.put = function (el, ...kids) { kids.forEach((c) => { if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(c)); }); return el; };
   MT.h = function (tag, attrs, kids) {
     const e = document.createElement(tag);
     if (attrs) for (const k in attrs) {

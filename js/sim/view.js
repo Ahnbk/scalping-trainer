@@ -41,13 +41,15 @@
         h('button', { class: 'btn small ghost', 'data-act': 'quit' }, ['그만']),
       ]),
     ]);
-    const guide = h('div', { class: 'guide', hidden: true, role: 'status' });
+    const dock = h('div', { class: 'dock', hidden: true, role: 'status', 'aria-live': 'polite' });
+    const layer = h('div', { class: 'marks', 'aria-hidden': 'true' });
+    let marksNow = null, calcOn = null, pausedBefore = false;
     const cards = h('div', { class: 'sim-cards', 'data-panel': 'cards' });
     const strip = h('div', { class: 'sim-strip' });
     const books = h('div', { class: 'books n' + (watchKeys.length + 1) });
     const bookEls = {};
-    watchKeys.forEach((k) => { bookEls[k] = h('section', { class: 'panel p-book', 'data-panel': 'lead' }); books.append(bookEls[k]); });
-    bookEls[tKey] = h('section', { class: 'panel p-book', 'data-panel': 'book' }); books.append(bookEls[tKey]);
+    watchKeys.forEach((k) => { bookEls[k] = h('section', { class: 'panel p-book', 'data-panel': 'lead' }); MT.put(books, bookEls[k]); });
+    bookEls[tKey] = h('section', { class: 'panel p-book', 'data-panel': 'book' }); MT.put(books, bookEls[tKey]);
     const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [h('div', { class: 'p-h' }, ['가격 흐름 ', h('small', null, ['점선 = 기준선 · 점 = 내 매수/매도'])]), h('canvas', { height: 120 })]);
     const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' });
     const trades = h('section', { class: 'panel p-trades', 'data-panel': 'trades' });
@@ -58,16 +60,17 @@
     ]);
     const pos = h('div', { class: 'sim-pos', 'data-panel': 'pos' });
     const acts = h('div', { class: 'sim-acts' });
-    box.append(top, guide, cards, strip, h('div', { class: 'sim-grid' + (watchKeys.length ? ' two' : '') }, [
+    MT.put(box, top, cards, strip, h('div', { class: 'sim-grid' + (watchKeys.length ? ' two' : '') }, [
       h('div', { class: 'g-books' }, [books]),
       h('div', { class: 'g-side' }, [chart, prog, trades]),
       h('div', { class: 'g-feed' }, [feed, watch]),
-    ]), pos, acts);
+    ]), pos, acts, layer);
     if (box.clientWidth >= 720) watch.open = true;
 
     // 버튼
-    function addBtn(key, label, cls, fn) { const b = h('button', { class: 'btn ' + cls, 'data-k': key, onclick: fn }, [label]); acts.append(b); return b; }
-    acts.append(h('div', { class: 'acts-for' }, [scen.judge ? '판별 종목: ' : '주문 종목: ', h('b', null, [sim.target().def.name]), ' · 가상 계좌']));
+    function addBtn(key, label, cls, fn) { const b = h('button', { class: 'btn ' + cls, 'data-k': key, onclick: fn }, [label]); MT.put(acts, b); return b; }
+    MT.put(acts, dock);
+    MT.put(acts, h('div', { class: 'acts-for' }, [scen.judge ? '판별 종목: ' : '주문 종목: ', h('b', null, [sim.target().def.name]), ' · 가상 계좌']));
     if (scen.judge) {
       addBtn('real', '진성 (진짜 매수세)', 'buy', () => act('real'));
       addBtn('fake', '허수 (가짜 받침)', 'sell', () => act('fake'));
@@ -77,14 +80,14 @@
       addBtn('sellHalf', '절반 매도', 'half', () => act('sellHalf'));
       addBtn('sellAll', '전량 매도', 'sell', () => act('sellAll'));
     }
-    top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0) setPause(!paused); };
+    top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); };
     top.querySelector('[data-act=quit]').onclick = () => finish(true);
 
     function setPause(p) { paused = p; top.querySelector('[data-act=pause]').textContent = p ? '▶ 계속' : '⏸ 멈춤'; }
     function flash(text, cls) {
       const f = h('div', { class: 'flash ' + (cls || '') }, [text]);
-      box.append(f); setTimeout(() => f.remove(), 1400);
+      MT.put(box, f); setTimeout(() => f.remove(), 1400);
     }
     function note(tone, text) {
       const e = { t: sim.t, tone: tone, text: text, mine: true, who: '' };
@@ -127,66 +130,141 @@
       render();
     }
 
-    // ---------- 가이드 ----------
-    function targetEl(g) {
-      if (g.target === 'lead') return watchKeys.length ? bookEls[watchKeys[0]] : cards.firstChild;
-      return box.querySelector('[data-panel="' + g.target + '"]');
+    // ---------- 지점 표시 (번호 + 얇은 테두리, 내용은 가리지 않음) ----------
+    const NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+    function panelOf(name) {
+      if (name === 'lead') return watchKeys.length ? bookEls[watchKeys[0]] : cards.firstChild;
+      if (name === 'cards') return cards;
+      return box.querySelector('[data-panel="' + name + '"]');
     }
-    function markTarget(g) {
-      const t = targetEl(g);
-      if (t && !t.querySelector(':scope > .hl-tag')) { t.classList.add('hl'); t.append(h('span', { class: 'hl-tag' }, ['여기를 보십시오'])); }
-      return t;
+    function findSpot(addr) { // 'book:bid1' · 'lead:band' · 'book:bid1-5' · 'cards:card-sam' · 'chart'
+      const [pn, sp] = addr.split(':');
+      const pnl = panelOf(pn); if (!pnl) return [];
+      if (!sp) return [pnl];
+      const m = sp.match(/^bid(\d)-(\d)$/);
+      const names = m ? Array.from({ length: m[2] - m[1] + 1 }, (_, i) => 'bid' + (Number(m[1]) + i)) : [sp];
+      const els = [];
+      names.forEach((n) => pnl.querySelectorAll('[data-spot~="' + n + '"]').forEach((e) => els.push(e)));
+      return els.length ? els : [pnl];
+    }
+    function placeMarks() {
+      layer.innerHTML = '';
+      if (!marksNow) return;
+      const br = box.getBoundingClientRect();
+      marksNow.forEach((mk, i) => {
+        const els = findSpot(mk[0]).filter((e) => e.offsetParent);
+        if (!els.length) return;
+        const rs = els.map((e) => e.getBoundingClientRect());
+        const L = Math.min(...rs.map((r) => r.left)) - br.left, T = Math.min(...rs.map((r) => r.top)) - br.top;
+        const R = Math.max(...rs.map((r) => r.right)) - br.left, B = Math.max(...rs.map((r) => r.bottom)) - br.top;
+        MT.put(layer, h('div', { class: 'mk', style: 'left:' + (L - 3) + 'px;top:' + (T - 3) + 'px;width:' + (R - L + 6) + 'px;height:' + (B - T + 6) + 'px' }, [
+          h('span', { class: 'mk-n' }, [NUM[i] || String(i + 1)]),
+        ]));
+      });
+    }
+    function showMarks(list, scroll) {
+      marksNow = list && list.length ? list : null;
+      placeMarks();
+      if (!scroll || !marksNow) return;
+      // 첫 지점이 화면 위쪽 빈 곳(아래 안내 칸에 가리지 않는 곳)에 오도록
+      const first = findSpot(marksNow[0][0]);
+      if (!first.length) return;
+      const r = first[0].getBoundingClientRect();
+      const limit = acts.getBoundingClientRect().top - 12;
+      if (r.top < 40 || r.bottom > limit) window.scrollBy({ top: r.top - Math.max(48, (limit - r.height) / 3), behavior: 'smooth' });
+      setTimeout(placeMarks, 450);
+    }
+    const ro = new ResizeObserver(() => { if (marksNow) placeMarks(); }); ro.observe(box);
+
+    // ---------- 가이드 (아래 안내 칸 = 말풍선) ----------
+    function guideMarks(g) {
+      if (g.marks) return g.marks;
+      const lm = MT.lookMarks[g.look]; if (lm) return lm[0];
+      if (g.calc) { const c = MT.calc[g.calc](sim, g.calcKey); return (c.spots || []).map((sp) => [(g.calcPanel || 'book') + ':' + sp, '']); }
+      return [[g.target, '']];
     }
     function openGuide(i) {
       guideOn = i; fired[i] = true; guideCount++;
       const g = built.guides[i];
-      const tgt = markTarget(g);
-      if (tgt && box.clientWidth < 720) tgt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const marks = guideMarks(g);
       let btn = null;
       if (g.wait) {
         btn = acts.querySelector('[data-k="' + (g.wait === 'buy' && scen.buyOptions ? 'buy:small' : g.wait) + '"]');
         if (btn) btn.classList.add('hl-btn');
       }
-      const why = h('dd', { class: 'g-why' }, [g.why]);
-      const narrow = box.clientWidth < 720;
-      guide.innerHTML = '';
-      guide.append(
-        h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 화면 멈춤'])]),
-        h('dl', { class: 'g-dl' }, [
-          h('dt', null, ['상황']), h('dd', null, [g.sit]),
-          h('dt', null, ['볼 곳']), h('dd', { class: 'g-look' }, [g.look]),
-          h('dt', null, ['해설']), narrow ? h('dd', null, [h('button', { class: 'g-more', onclick: (e) => { e.currentTarget.parentNode.replaceWith(why); } }, ['왜 그런지 보기 ▼'])]) : why,
-          h('dt', { class: 'g-act-t' }, ['할 일']), h('dd', { class: 'g-act' }, [g.act]),
-        ]),
-        g.wait ? h('p', { class: 'g-wait' }, ['▶ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
+      const lm = MT.lookMarks[g.look] || [];
+      const ck = g.calc || lm[1], cks = g.calcKey || lm[2];
+      const calc = ck ? MT.calc[ck](sim, cks === 'lead' ? watchKeys[0] : cks) : null;
+      const looks = marks.filter((m) => m[1]);
+      dock.innerHTML = '';
+      dock.className = 'dock d-guide';
+      MT.put(dock, ...[
+        h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤'])]),
+        h('p', { class: 'g-sit' }, [g.sit]),
+        h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']),
+          looks.length ? h('ol', { class: 'g-marks' + (calc && looks.length > 3 ? ' inline' : '') }, looks.map((m) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[marks.indexOf(m)]]), m[1]])))
+            : h('span', null, [h('span', { class: 'mk-n s' }, ['①']), ' ' + g.look])]),
+        calc ? h('details', { class: 'g-calc', open: true }, [h('summary', null, ['계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc)]) : null,
+        h('details', { class: 'g-why', open: box.clientWidth >= 720 && window.innerHeight >= 760 }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
+        h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), g.act]),
+        g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
           : h('button', { class: 'btn small g-go', onclick: closeGuide }, ['알겠습니다, 계속 ▶']),
-      );
-      guide.hidden = false;
+      ].filter(Boolean));
+      dock.hidden = false;
+      acts.classList.add('docked');
+      showMarks(marks, true);
     }
     function closeGuide() {
-      guideOn = -1; guide.hidden = true;
-      box.querySelectorAll('.hl, .hl-btn').forEach((x) => x.classList.remove('hl', 'hl-btn'));
-      box.querySelectorAll('.hl-tag').forEach((x) => x.remove());
+      guideOn = -1; dock.hidden = true; acts.classList.remove('docked');
+      box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
+      showMarks(null);
     }
+    // ---------- 계산 보기 ----------
+    function openCalc(key, sk) {
+      const fn = MT.calc[key]; if (!fn) return;
+      const c = fn(sim, sk || undefined);
+      if (!calcOn) pausedBefore = paused;
+      calcOn = { key: key, sk: sk };
+      setPause(true);
+      const card = h('div', { class: 'calc-pop', role: 'dialog', 'aria-label': c ? c.title : '계산' }, [
+        MT.calcRender(h, c),
+        h('button', { class: 'btn small', onclick: closeCalc }, [guideOn >= 0 ? '가이드로 돌아가기' : '닫고 계속 ▶']),
+      ]);
+      box.querySelectorAll('.calc-pop').forEach((x) => x.remove());
+      acts.prepend(card);
+      acts.classList.add('docked');
+      const pn = sk && watchKeys.indexOf(sk) >= 0 ? 'lead' : key === 'prog' ? 'prog' : key === 'pnl' ? 'pos' : 'book';
+      showMarks(c && c.spots ? c.spots.map((sp) => [pn + ':' + sp, '']) : null, true);
+    }
+    function closeCalc() {
+      box.querySelectorAll('.calc-pop').forEach((x) => x.remove());
+      calcOn = null;
+      if (guideOn >= 0) showMarks(guideMarks(built.guides[guideOn]), false);
+      else { showMarks(null); acts.classList.remove('docked'); setPause(pausedBefore); last = performance.now(); }
+    }
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-calc]'); if (!b || ended) return;
+      e.preventDefault(); openCalc(b.dataset.calc, b.dataset.sk);
+    });
 
     // ---------- 그리기 ----------
     function renderPos() {
       const p = sim.pos, pl = sim.pnl();
       pos.innerHTML = '';
-      if (scen.judge) { pos.append(h('span', null, ['진짜 매수세인지 가짜 받침인지 골라 보십시오. 고른 뒤 결과가 이어서 나옵니다.'])); return; }
-      if (!p.qty && !p.cost) { pos.append(h('span', null, ['보유 없음 · 가상 계좌 (실제 돈 아님)'])); return; }
+      if (scen.judge) { MT.put(pos, h('span', null, ['진짜 매수세인지 가짜 받침인지 골라 보십시오. 고른 뒤 결과가 이어서 나옵니다.'])); return; }
+      if (!p.qty && !p.cost) { MT.put(pos, h('span', null, ['보유 없음 · 가상 계좌 (실제 돈 아님)'])); return; }
       const first = sim.log.find((e) => e.type === 'buy');
       let el = '';
       if (first && p.qty) {
         const sec = MT.simClock(spec, sim.t).sec - MT.simClock(spec, first.t).sec;
         el = sec > 3 * 3600 ? '어제 산 물량' : '진입 뒤 ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + (sec % 60) + '초';
       }
-      pos.append(
+      MT.put(pos, ...[
         h('span', null, [p.qty ? '보유 ' + MT.fmt(p.qty) + '주' : '정리 완료']),
         p.qty ? h('span', null, ['평단 ' + MT.fmt(p.avg)]) : null,
-        h('span', { class: 'pl ' + (pl.pct >= 0 ? 'up' : 'dn') }, ['손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct)]),
-        el ? h('span', null, [el]) : null,
-      );
+        h('span', { class: 'pl ' + (pl.pct >= 0 ? 'up' : 'dn'), 'data-spot': 'pl' }, ['손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct), ' ', P.cb('pnl', '', '손익')]),
+        el ? h('span', { 'data-spot': 'elapsed' }, [el]) : null,
+      ].filter(Boolean));
     }
     function renderStrip() {
       const s = sim.target();
@@ -194,7 +272,7 @@
       const gap = sim.t - s.lastTradeT;
       const stop = s.status === 'auction' || s.status === 'vi';
       strip.innerHTML = '';
-      strip.append(
+      MT.put(strip, 
         h('span', { class: d5 >= 0 ? 'up' : 'dn' }, ['프로그램 ' + MT.arrow(d5) + ' ' + (d5 >= 0 ? '+' : '') + d5.toFixed(1) + '억/5초']),
         h('span', { class: stop ? '' : gap > 2 ? 'dn' : 'up' }, [stop ? '체결 멈춤 (' + (s.status === 'vi' ? 'VI' : '동시호가') + ')' : gap > 2 ? '체결 ' + gap.toFixed(0) + '초째 끊김' : '매수체결 ' + s.recentBuys(sim.t, 5) + '건/5초']),
       );
@@ -203,14 +281,14 @@
       const ck = MT.simClock(spec, sim.t);
       top.querySelector('.sim-clock').textContent = (ck.day ? '다음 날 ' : '') + ck.str;
       cards.innerHTML = '';
-      for (const k in sim.stocks) if (sim.stocks[k].def.display === 'summary') cards.append(P.card(sim.stocks[k]));
+      for (const k in sim.stocks) if (sim.stocks[k].def.display === 'summary') MT.put(cards, P.card(sim.stocks[k], k));
       cards.hidden = !cards.childNodes.length;
       const n = watchKeys.length ? 8 : 10;
       const hints = mode === 'guide';
-      watchKeys.forEach((k) => P.book(bookEls[k], sim.stocks[k], { role: sim.stocks[k].def.role || '보기', n: n, hints: hints }));
-      P.book(bookEls[tKey], sim.target(), { role: sim.target().def.role || '주문', trade: true, n: n, hints: hints });
+      watchKeys.forEach((k) => P.book(bookEls[k], sim.stocks[k], { role: sim.stocks[k].def.role || '보기', n: n, hints: hints, key: k }));
+      P.book(bookEls[tKey], sim.target(), { role: sim.target().def.role || '주문', trade: true, n: n, hints: hints, key: tKey });
       renderStrip(); P.trades(trades, sim, sim.target()); P.prog(prog, sim.target()); P.chart(chart, sim, sim.target()); renderPos();
-      if (guideOn >= 0) markTarget(built.guides[guideOn]); // 다시 그려도 표시 유지
+      if (marksNow) placeMarks(); // 다시 그려도 표시 유지
       if (!scen.judge) {
         const has = sim.pos.qty > 0;
         acts.querySelectorAll('[data-k=sellHalf],[data-k=sellAll]').forEach((b) => { b.disabled = !has; });
@@ -221,7 +299,7 @@
     function loop() {
       const now = performance.now(); const dt = Math.min(0.5, (now - last) / 1000); last = now;
       if (ended) return;
-      if (!paused && guideOn < 0) {
+      if (!paused && guideOn < 0 && !calcOn) {
         acc += dt * speed;
         let stepped = false;
         while (acc >= MT.Sim.DT && !sim.done) {
@@ -246,7 +324,7 @@
     document.addEventListener('keydown', onKey);
 
     function finish(quit) {
-      if (ended) return; ended = true; cancelAnimationFrame(timer); closeGuide();
+      if (ended) return; ended = true; cancelAnimationFrame(timer); closeGuide(); box.querySelectorAll('.calc-pop').forEach((x) => x.remove()); ro.disconnect();
       document.removeEventListener('keydown', onKey);
       const res = MT.scoreRun(sim, built.checks, { startPosition: spec.startPosition });
       if (!quit) {
@@ -272,7 +350,7 @@
           h('button', { class: 'btn ghost', onclick: opt.onExit }, ['훈련 목록']),
         ]),
       ]);
-      box.append(h('div', { class: 'result-wrap' }, [card]));
+      MT.put(box, h('div', { class: 'result-wrap' }, [card]));
       card.scrollIntoView({ block: 'nearest' });
     }
 
@@ -290,10 +368,10 @@
         h('p', { class: 'muted small' }, ['PC 단축키: B 매수 · H 절반 매도 · S 전량 매도 · 스페이스 멈춤']),
         h('button', { class: 'btn', onclick: () => { intro.remove(); paused = false; last = performance.now(); } }, ['시작 ▶']),
       ])]);
-      box.append(intro);
+      MT.put(box, intro);
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; ro.disconnect(); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
