@@ -169,40 +169,22 @@
     }
     /* 말풍선 자리: 넓은 화면은 ①번 지점 바로 옆(오른쪽 → 왼쪽 → 아래 → 위)에, 다른 번호 지점은 가리지 않는 곳.
        자리가 없거나 좁은 화면(휴대폰)은 아래 주문 단추 위 안내 칸으로. */
-    let floatCard = null;
-    function placeCard() {
-      const card = floatCard; if (!card) return;
-      const wide = box.clientWidth >= 720 && window.innerHeight >= 500;
-      const A = markRects[0];
-      const toDock = () => { if (card.parentNode !== acts) { acts.prepend(card); } card.classList.remove('floating'); card.removeAttribute('style'); acts.classList.add('docked'); };
-      if (!wide || !A) return toDock();
-      if (card.parentNode !== box) { MT.put(box, card); }
-      card.classList.add('floating'); acts.classList.remove('docked');
-      const W = Math.min(380, Math.max(300, box.clientWidth * 0.34));
-      card.style.width = W + 'px';
-      const H = card.offsetHeight, BW = box.clientWidth, BH = box.clientHeight, gap = 16;
-      const midY = (A.T + A.B) / 2, midX = (A.L + A.R) / 2;
-      const T0 = top.offsetTop + top.offsetHeight + 4;
-      const clampT = (t) => Math.max(T0, Math.min(t, BH - H - 8));
-      const clampL = (l) => Math.max(0, Math.min(l, BW - W));
-      const U = { L: Math.min(...markRects.map((m) => m.L)), T: Math.min(...markRects.map((m) => m.T)), R: Math.max(...markRects.map((m) => m.R)), B: Math.max(...markRects.map((m) => m.B)) };
-      const cands = [
-        ['r', A.R + gap, clampT(midY - 60)], ['r', U.R + gap, clampT(midY - 60)], ['r', U.R + gap, clampT(U.T)],
-        ['l', A.L - gap - W, clampT(midY - 60)], ['l', U.L - gap - W, clampT(midY - 60)], ['l', U.L - gap - W, clampT(U.T)],
-        ['b', clampL(midX - W / 2), A.B + gap], ['b', clampL(midX - W / 2), U.B + gap], ['t', clampL(midX - W / 2), A.T - gap - H],
-      ];
-      const hit = (l, t) => markRects.some((m) => l < m.R && l + W > m.L && t < m.B && t + H > m.T);
-      const ok = cands.find(([, l, t]) => l >= 0 && l + W <= BW && t >= T0 && t + H <= BH && !hit(l, t));
-      if (!ok) return toDock();
-      const [side, l, t] = ok;
-      card.style.left = l + 'px'; card.style.top = t + 'px';
-      card.dataset.side = side;
-      card.style.setProperty('--ay', Math.max(18, Math.min(H - 18, midY - t)) + 'px');
-      card.style.setProperty('--ax', Math.max(18, Math.min(W - 18, midX - l)) + 'px');
+    /* 자리는 말풍선을 열 때(또는 창 크기가 바뀔 때) 한 번만 정한다 → 'float'(지점 옆) 또는 'dock'(아래 칸).
+       다시 그릴 때는 정한 자리 안에서 위치만 맞춘다 (옆 ↔ 아래를 오가면 깜빡이고 단추가 안 눌리므로). */
+    let floatCard = null, cardMode = null, cardSide = null;
+    function toDock(card) {
+      if (card.parentNode !== acts) acts.prepend(card);
+      card.classList.remove('floating'); card.removeAttribute('style'); delete card.dataset.side;
+      acts.classList.add('docked');
     }
+    // 안내·계산은 늘 아래 칸 한 곳에만 (지점 옆에 띄우면 내용을 가리고 위치가 흔들림 — 사용자 결정 2026-12-10)
+    function placeCard() { if (floatCard) toDock(floatCard); }
+    let lastW = window.innerWidth;
+    const onWin = () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (marksNow) placeMarks(); } };
+    window.addEventListener('resize', onWin);
     function showCard(card) {
-      if (floatCard && floatCard !== card) floatCard.remove();
-      floatCard = card;
+      if (floatCard && floatCard !== card && floatCard !== dock) floatCard.remove();
+      floatCard = card; cardMode = null; cardSide = null;
     }
     function hideCard(card) {
       card.remove(); if (floatCard === card) floatCard = null;
@@ -244,14 +226,19 @@
       const calc = ck ? MT.calc[ck](sim, cks === 'lead' ? watchKeys[0] : cks) : null;
       const looks = marks.filter((m) => m[1]);
       dock.innerHTML = '';
-      dock.className = 'dock d-guide';
+      const narrow = box.clientWidth < 720;
+      dock.className = 'dock d-guide' + (calc ? ' has-calc' : '');
       MT.put(dock, ...[
         h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤'])]),
         h('p', { class: 'g-sit' }, [g.sit]),
-        h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']),
-          looks.length ? h('ol', { class: 'g-marks' + (calc && looks.length > 3 ? ' inline' : '') }, looks.map((m) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[marks.indexOf(m)]]), m[1]])))
-            : h('span', null, [h('span', { class: 'mk-n s' }, ['①']), ' ' + g.look])]),
-        calc ? h('details', { class: 'g-calc', open: true }, [h('summary', null, ['계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc)]) : null,
+        (function () {
+          const list = looks.length ? h('ol', { class: 'g-marks' + (looks.length > 3 ? ' inline' : '') }, looks.map((m) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[marks.indexOf(m)]]), m[1]])))
+            : h('span', null, [h('span', { class: 'mk-n s' }, ['①']), ' ' + g.look]);
+          // 좁은 화면: 안내 칸이 번호 지점을 가리지 않게 '볼 곳'은 접어 둔다 (화면의 번호가 이미 보임)
+          return narrow ? h('details', { class: 'g-look' }, [h('summary', null, ['볼 곳 ' + Math.max(1, looks.length) + '곳 — 화면의 ① 번호 ▼']), list])
+            : h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']), list]);
+        })(),
+        calc ? h('details', { class: 'g-calc', open: !narrow }, [h('summary', null, [narrow ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc)]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), g.act]),
         g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
@@ -262,7 +249,7 @@
       showMarks(marks, true);
     }
     function closeGuide() {
-      guideOn = -1; dock.hidden = true; floatCard = floatCard === dock ? null : floatCard; acts.prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
+      guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } acts.prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
       showMarks(null);
     }
@@ -425,6 +412,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; ro.disconnect(); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

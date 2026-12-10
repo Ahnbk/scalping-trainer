@@ -168,3 +168,46 @@ a.card:hover, .case-card:hover { box-shadow: var(--sh-2); transform: translateY(
 .r-next p { margin: 4px 0 8px; font-size: 15px; color: var(--ink2); }
 .r-next .btn.big { margin: 6px 0 8px; font-size: 18px; }
 .r-next .btn.ghost { width: 100%; }
+.dock[hidden], .calc-pop[hidden] { display: none !important; }
+/* 말풍선이 길어 스크롤돼도 '계속' 단추와 버튼 안내는 늘 보이게 */
+.dock .g-go, .dock .g-wait { position: sticky; bottom: -14px; z-index: 2; box-shadow: 0 -10px 12px -6px rgba(255,250,235,.95); }
+.dock .g-wait { background: #fff3d6; }
+.calc-pop > .btn { position: sticky; bottom: -14px; width: 100%; margin-top: 8px; }
+
+/* v3.3 정돈: 누르는 칸 크기(최소 32px, 주 단추 44px+), 여백 8의 배수, 아래 안내 칸 정렬 */
+.cb { width: 30px; height: 30px; min-width: 30px; min-height: 30px; font-size: 16px; margin-left: 2px; background: #f3f6fc; border-color: #d5e0f3; }
+.bk-top { align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+.bk-foot { align-items: center; padding-top: 8px; margin-top: 4px; }
+.bk-foot2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 4px 4px 10px; margin-top: 8px; }
+.p-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 8px; }
+.panel { padding: 12px; }
+.sim-grid, .g-side, .g-feed, .books { gap: 12px; }
+.sim-pos { padding: 10px 14px; margin-top: 12px; align-items: center; }
+.sim-acts { gap: 8px; margin-top: 12px; padding: 10px; }
+.sim-acts .btn { min-height: 56px; }
+/* 아래 안내 칸 */
+.dock { padding: 14px 18px 16px; max-height: 42vh; }
+.dock::after { display: none; }
+.g-head { margin-bottom: 4px; }
+.g-sit { margin: 2px 0 10px; }
+.g-look { margin-bottom: 10px; }
+.g-lab { margin-bottom: 4px; }
+.g-marks li { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.g-marks.inline { gap: 4px 16px; }
+.g-marks.inline li { margin: 0; }
+.g-why { margin: 4px 0 8px; }
+.g-act { margin: 8px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-go { min-height: 46px; padding: 8px 22px; font-size: 16px; margin-top: 12px; }
+.g-wait { margin-top: 12px; padding: 8px 12px; border-radius: 10px; }
+.g-calc { background: #fff; border: 1px solid #f3e1b0; border-radius: 12px; padding: 8px 12px; }
+.calc-pop { padding: 14px 18px 16px; max-height: 42vh; }
+.calc-pop > .btn { min-height: 46px; }
+.calc-tb th, .calc-tb .cf, .calc-tb .cv { padding-top: 5px; padding-bottom: 5px; }
+details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-ink); min-height: 32px; font-size: 14px; }
+@container (max-width: 719px) {
+  .dock, .calc-pop { padding: 12px 14px; max-height: 40vh; }
+  .g-sit { font-size: 16px; margin-bottom: 6px; }
+  .g-why { margin: 0; }
+  .g-go { width: 100%; }
+  .panel { padding: 10px; }
+}

@@ -146,11 +146,12 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .g-wait { font-weight: 700; color: #8a5a00; margin: 6px 0 0; }
 .g-go { margin-top: 6px; }
 @container (min-width: 900px) {
-  .d-guide:not(.floating) { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
-  .d-guide:not(.floating) .g-head, .d-guide .g-sit { grid-column: 1 / -1; }
-  .d-guide:not(.floating) .g-look, .d-guide .g-why, .d-guide .g-calc { grid-column: 1; }
-  .d-guide:not(.floating) .g-act, .d-guide .g-wait, .d-guide .g-go { grid-column: 2; grid-row: 3; }
-  .d-guide:not(.floating) .g-wait { grid-row: 4; } .d-guide:not(.floating) .g-go { grid-row: 4; justify-self: start; }
+  /* 넓은 화면: 왼쪽 = 상황·볼 곳·할 일·단추, 오른쪽 = 계산표 → 아래 칸 높이를 줄인다 */
+  .d-guide.has-calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+  .d-guide.has-calc > * { grid-column: 1; }
+  .d-guide.has-calc > .g-head { grid-column: 1 / -1; }
+  .d-guide.has-calc > .g-calc { grid-column: 2; grid-row: 2 / span 6; margin: 0; }
+}
 }
 /* 계산 보기 */
 .cb { font: inherit; font-size: 12px; font-weight: 700; color: var(--accent2); background: #eef4fd; border: 1px solid #c9d9f2; border-radius: 6px; padding: 0 6px; min-height: 26px; min-width: 40px; cursor: pointer; vertical-align: 1px; }
