@@ -26,6 +26,7 @@
     const comment = MT.makeCommentator(sim);
     const feedLog = [];
     const fired = {};
+    let clickFrac = 0.5, hand = null;
     let speed = opt.speed || 1, paused = false, guideOn = -1, timer = null, acc = 0, last = performance.now(), ended = false;
     const guideTotal = built.guides.length;
     let guideCount = 0;
@@ -90,6 +91,16 @@
       else addBtn('buy', '매수', 'buy', () => act('buy'));
       addBtn('sellHalf', '절반 매도', 'half', () => act('sellHalf'));
       addBtn('sellAll', '전량 매도', 'sell', () => act('sellAll'));
+      // 호가 칸 클릭 주문 (책 3.4): 매도 수량은 이 단추로
+      const fseg = h('div', { class: 'seg cfrac', role: 'group', 'aria-label': '칸 클릭 매도 수량' });
+      const setFrac = (v) => { clickFrac = v; fseg.querySelectorAll('button').forEach((b) => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+      [0.5, 1].forEach((v) => MT.put(fseg, h('button', { type: 'button', class: 'sb', 'data-v': v, 'data-k': 'frac' + (v * 100), onclick: () => setFrac(v) }, [v < 1 ? '50%' : '100%'])));
+      MT.put(acts, h('div', { class: 'acts-click' }, [h('span', null, ['호가 칸 클릭도 주문 — 매수: 오른쪽 칸 현재가 1~3호가 위 · 매도(', fseg, '): 왼쪽 칸 현재가·아래']), MT.tipBtn ? MT.tipBtn('주문 호가창의 오른쪽(매수잔량) 칸을 누르면 즉시 매수, 왼쪽(매도잔량) 칸을 누르면 즉시 매도입니다. 위 가격으로 넣어도 싼 매도 호가부터 차례로 체결됩니다(책 3.4절). 더블클릭/원클릭은 "호가창 클릭 주문 연습"에서 고른 설정을 따릅니다. 현재가 아래 매수·위 매도 같은 대기 주문은 그 연습에서 따로 익힙니다.') : null]));
+      setFrac(0.5);
+      if (MT.bookClick) MT.bookClick({ el: bookEls[tKey], stock: () => sim.target(), say: flash, on: () => !ended,
+        click: () => (MT.padSettings ? MT.padSettings().click : 'double'),
+        buy: () => act('buy', scen.buyOptions ? scen.buyOptions.find((o) => o.key === 'small') : null),
+        sell: () => act(clickFrac >= 1 ? 'sellAll' : 'sellHalf') });
     }
     top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); };
@@ -263,14 +274,25 @@
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), g.act]),
-        g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
+        g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼' + (!scen.judge && BTN[g.wait] ? ' 또는 손 모양처럼 호가창 칸을' : '') + ' 누르면 이어집니다'])
           : h('button', { class: 'btn small g-go', onclick: closeGuide }, ['알겠습니다, 계속 ▶']),
       ].filter(Boolean));
       dock.hidden = false;
       showCard(dock);
       showMarks(marks, true);
+      if (g.wait && BTN[g.wait] && !scen.judge && MT.ghostHand && MT.bookClickSpot) {
+        const side = g.wait === 'buy' ? 'buy' : 'sell';
+        const want = g.wait === 'sellAll' ? 1 : 0.5;
+        const dbl = !MT.padSettings || MT.padSettings().click === 'double';
+        const steps = [];
+        if (side === 'sell' && clickFrac !== want) steps.push({ do: 'tap', rect: () => { const b = acts.querySelector('[data-k="frac' + (want * 100) + '"]'); return b && b.getBoundingClientRect(); } });
+        steps.push({ do: dbl ? 'dbl' : 'tap', rect: () => { const c = MT.bookClickSpot(bookEls[tKey], side); return c && c.getBoundingClientRect(); } });
+        if (!hand) hand = MT.ghostHand();
+        setTimeout(() => { if (guideOn === i && hand) hand.play(steps); }, 500);
+      }
     }
     function closeGuide() {
+      if (hand) hand.stop();
       guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } holder().prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
       showMarks(null);
@@ -460,6 +482,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -32,8 +32,8 @@
       const bar = h('i', { style: 'width:' + Math.round(x.qty / max * 100) + '%' });
       const cls = 'br ' + side + (x.price === s.price ? ' cur' : '') + (x.price === wallPx ? ' wall' : '') + (x.price === s.limit ? ' lim' : '');
       const px = h('span', { class: 'px ' + (p >= 0 ? 'up' : 'dn') }, [MT.fmt(x.price), compact ? null : h('small', null, [MT.fmtPct(p, 1)])]);
-      if (compact) return h('div', { class: cls, 'data-spot': sp }, [h('span', { class: 'q ' + (side === 'ask' ? 'a' : 'b') }, [bar, MT.fmt(x.qty)]), px]);
-      return h('div', { class: cls, 'data-spot': sp }, [
+      if (compact) return h('div', { class: cls, 'data-spot': sp, 'data-p': x.price }, [h('span', { class: 'q ' + (side === 'ask' ? 'a' : 'b') }, [bar, MT.fmt(x.qty)]), px]);
+      return h('div', { class: cls, 'data-spot': sp, 'data-p': x.price }, [
         h('span', { class: 'q a' }, side === 'ask' ? [bar, MT.fmt(x.qty)] : ['']), px,
         h('span', { class: 'q b' }, side === 'bid' ? [bar, MT.fmt(x.qty)] : ['']),
       ]);
