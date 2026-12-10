@@ -17,6 +17,7 @@
     MT.put(view, h('div', { class: 'cards' }, [
       h('div', { class: 'card' }, [h('b', null, ['오늘 복습']), h('p', null, ['복습 차례 ' + due + '개 + 새 문제 ' + Math.min(fresh, Math.max(0, SESSION - due)) + '개']), h('a', { class: 'btn', href: '#quiz/review' }, ['시작 →'])]),
       h('div', { class: 'card' }, [h('b', null, ['계산·판단 문제 (무한)']), h('p', null, ['안전 베팅 한도, 프로그램 강도, 기대값, 호가 비율, 시간대, 종가 베팅 판단 등. 매번 숫자가 바뀝니다.']), h('a', { class: 'btn', href: '#quiz/drill' }, ['시작 →'])]),
+      h('div', { class: 'card' }, [h('b', null, ['암산 드릴 (시간 재기)']), h('p', null, ['가격 × 수량, 안전 한도, 수익률, 호가 비율, 프로그램 %, 상한가 가격 등을 어림으로. 문제마다 초를 잽니다.']), h('a', { class: 'btn', href: '#quiz/mental' }, ['시작 →'])]),
       h('div', { class: 'card' }, [h('b', null, ['틀린 문제만']), h('p', null, ['한 번이라도 틀린 문제를 다시 풉니다.']), h('a', { class: 'btn', href: '#quiz/miss' }, ['시작 →'])]),
     ]));
     MT.put(view, h('h2', null, ['레슨별']));
@@ -42,6 +43,7 @@
 
   MT.quizView = function (view, kind, arg) {
     if (!kind) return menu(view);
+    if (kind === 'mental') return MT.mentalView(view, arg);
     const r = MT.rng(Date.now() % 1e9);
     const infinite = kind === 'drill';
     const keys = Object.keys(MT.drills);

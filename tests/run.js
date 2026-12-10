@@ -8,7 +8,7 @@ const ctx = { console: console, Math: Math, Date: Date, JSON: JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
 const FILES = ['js/core.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/calc.js', 'js/sim/panels.js', 'js/sim/marks-map.js', 'js/sim/variant-info.js', 'js/sim/think-map.js', 'js/sim/vary.js', 'js/market-guide.js', 'js/sim/score.js',
-  'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/srs.js'];
+  'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/mental-math.js', 'js/srs.js'];
 for (const f of FILES) {
   const p = path.join(ROOT, f);
   if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
@@ -90,6 +90,22 @@ for (let i = 0; i < 320; i++) MT.addResult({ i: i });
 ok(MT.store.get('results', []).length === MT.MAX_RESULTS, 'results capped');
 
 // ---- 계산 문제·반복법 (파일이 있을 때) ----
+// ---- 암산 드릴: 보기 3~4개, 서로 다르고, 정답 하나, 설명 있음 ----
+for (const k in MT.mental) for (let sd = 1; sd <= 300; sd++) {
+  const q = MT.mental[k](MT.rng(sd));
+  const good = q && q.opts.length >= 3 && new Set(q.opts).size === q.opts.length && q.a >= 0 && q.a < q.opts.length && q.how && q.exact && !/NaN|undefined|Infinity/.test(JSON.stringify(q));
+  if (!good || sd % 100 === 0) ok(good, 'mental ' + k + ' seed' + sd, JSON.stringify(q && [q.q, q.opts, q.a]));
+}
+{ // 정답이 정확한 값에 가장 가까운 보기인지 (금액·수량·가격형)
+  const num = (t) => { let v = 0; const e = /(\d[\d,]*)억/.exec(t), m = /(\d[\d,]*)만/.exec(t); if (e) v += +e[1].replace(/,/g, '') * 1e8; if (m) v += +m[1].replace(/,/g, '') * 1e4; if (!e && !m) { const n = /(\d[\d,]*)/.exec(t); v = n ? +n[1].replace(/,/g, '') : NaN; } return v; };
+  let bad = 0;
+  for (const k of ['amount', 'shares', 'limitUp']) for (let sd = 1; sd <= 200; sd++) {
+    const q = MT.mental[k](MT.rng(sd)); const ex = num(q.exact);
+    const d = q.opts.map((o) => Math.abs(Math.log(num(o) / ex)));
+    if (d.indexOf(Math.min(...d)) !== q.a) { bad++; if (bad < 3) console.log('  closest?', k, sd, q.exact, q.opts, q.a); }
+  }
+  ok(bad === 0, 'mental answer is closest', bad);
+}
 if (MT.drills) {
   for (const k in MT.drills) {
     for (let s = 1; s <= 30; s++) {

@@ -278,3 +278,16 @@ details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-i
   .sim-acts .btn, .sim-acts button { min-height: 44px; }
   .d-guide .g-go { min-height: 40px; }
 }
+
+/* 암산 드릴 */
+.mm .qhead { align-items: center; }
+.mm-clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 16px; min-width: 4.5em; text-align: right; color: var(--ink2); }
+.mm-clock.late { color: #b4121b; }
+.mm-clock.late::before { content: '⏱ '; }
+.mm-book { border-collapse: collapse; margin: 4px 0 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.mm-book td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); text-align: right; }
+.mm-book td:first-child { text-align: left; }
+.mm-exact { margin: 6px 0; font-weight: 700; }
+.mm-kinds { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.mm-kind { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); min-height: 64px; }
+.mm-kind small { color: var(--muted); font-size: 13px; }
