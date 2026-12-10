@@ -23,7 +23,7 @@
 5. 낙주: 5분 -20% 투매 뒤 삼성전자·선물 멈춤 + 프로그램 매수 + VI 해제 때만 진입 (비중 15~20%)
 6. 허수·진성 판별: 움직이는 호가창을 보고 진짜 받침인지 가짜인지 고르기
 
-## 파일 자리 (새 폴더 `manju-trainer/`, 한 파일 700줄 미만)
+## 파일 자리 (새 폴더 `scalping-trainer/`, 한 파일 700줄 미만)
 - `index.html`, `css/app.css`
 - `js/core.js`(공용: 저장·난수·호가 단위), `js/app.js`(화면 전환)
 - `js/lessons-data.js`, `js/lessons.js`

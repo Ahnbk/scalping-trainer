@@ -1,7 +1,7 @@
 /* 오프라인 캐시: 설치한 앱이 인터넷 없이도 열리게.
    index.html은 늘 새로 받아 보고(실패하면 캐시), 그 안에 적힌 css/js(?v=번호)를 캐시에 담는다.
    ?v= 번호가 바뀌면 새 파일을 받으므로 고친 내용이 반영된다. 사용자 기록(localStorage)은 건드리지 않는다. */
-const CACHE = 'manju-trainer-v2';
+const CACHE = 'scalping-trainer-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 async function cacheAssetsFrom(html, cache) {

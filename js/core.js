@@ -64,7 +64,17 @@
     try { if (root.localStorage) { root.localStorage.setItem('_t', '1'); return root.localStorage; } } catch (e) { /* 사파리 사생활 모드 등 */ }
     return { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
   })();
-  const PFX = 'manju-trainer:';
+  const PFX = 'scalping-trainer:';
+  // 예전 이름으로 저장된 기록을 새 이름으로 한 번 옮긴다 (같은 주소 안에서만)
+  try {
+    const OLD = 'manju' + '-trainer:';
+    if (root.localStorage && ls.getItem(PFX + '_moved') == null) {
+      const keys = [];
+      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(OLD) === 0) keys.push(k); }
+      keys.forEach((k) => { const nk = PFX + k.slice(OLD.length); if (ls.getItem(nk) == null) ls.setItem(nk, ls.getItem(k)); ls.removeItem(k); });
+      ls.setItem(PFX + '_moved', '1');
+    }
+  } catch (e) { /* 옮기지 못해도 앱은 계속 */ }
   MT.store = {
     get(key, dflt) {
       try { const v = ls.getItem(PFX + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; }
