@@ -1,0 +1,77 @@
+/* 장면 판단 훈련 · 일봉 차트 · 정렬 표 */
+.sc-box { max-width: 980px; margin: 0 auto; }
+.sc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.sc-top b { font-size: 18px; }
+.sc-top .btn { margin-left: auto; min-height: 40px; }
+.sc-prog { color: var(--ink2); font-size: 14px; }
+.sc-sees { font-size: 14px; color: var(--ink2); margin: 0 0 8px; }
+.sc-sees .g-lab, .sc-guide .g-lab { display: inline-block; font-weight: 700; color: var(--ink); margin-right: 6px; }
+.sc-stage { position: relative; }
+.sc-note { margin: 0 0 6px; font-size: 14px; }
+.sc-q { margin-top: 10px; }
+.sc-qt { font-size: 16px; font-weight: 700; margin: 4px 0 8px; }
+.sc-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-opt { min-height: 44px; text-align: left; white-space: normal; }
+.sc-opt.right { background: var(--good-soft); border-color: var(--good); color: var(--ink); }
+.sc-opt.right::before { content: '✓ '; }
+.sc-opt.wrong { background: var(--up-soft); border-color: var(--up); color: var(--ink); }
+.sc-opt.wrong::before { content: '✗ '; }
+.sc-fb { margin-top: 8px; }
+.sc-fb .good { color: var(--good); font-weight: 700; }
+.sc-fb .bad { color: var(--up); font-weight: 700; }
+.sc-guide { margin: 0 0 8px; font-size: 14px; }
+.sc-look { margin: 4px 0; }
+.sc-mk { position: absolute; z-index: 3; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.sc-hl { outline: 3px solid #f59e0b; outline-offset: 1px; }
+rect.sc-hl, path.sc-hl, line.sc-hl { outline: none; stroke: #f59e0b !important; stroke-width: 3 !important; }
+rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
+.sc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.sc-chip { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; font-size: 14px; font-weight: 700; }
+.sc-chip.up { color: var(--up); } .sc-chip.dn { color: var(--dn); }
+.sc-grid2, .sc-grid3 { display: grid; gap: 8px; margin-top: 8px; }
+.sc-grid2 { grid-template-columns: 1fr 1fr; }
+.sc-grid3 { grid-template-columns: repeat(3, 1fr); }
+.sc-mini { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; min-width: 0; }
+.sc-mini > b { font-size: 14px; }
+.sc-mini .dc-leg { display: none; }
+.sc-end h2 { margin: 0 0 4px; }
+.sc-h2 { margin-top: 22px; }
+.c-sees { font-size: 14px; color: var(--ink2); margin: 4px 0; }
+
+/* 일봉 */
+.dc-wrap { width: 100%; }
+.dchart { width: 100%; height: auto; display: block; }
+.dc-bg { fill: #fff; }
+.dc-grid { stroke: #e5e7eb; stroke-width: 1; }
+.dc-ax { font-size: 13px; fill: #6b7280; }
+.dc-wick { stroke-width: 1; }
+.dc-wick.up, .dc-body.up { stroke: var(--up); fill: var(--up); }
+.dc-wick.dn, .dc-body.dn { stroke: var(--dn); fill: var(--dn); }
+.dc-vol.up { fill: var(--up); opacity: .35; } .dc-vol.dn { fill: var(--dn); opacity: .35; }
+.dc-ma { fill: none; stroke-width: 2; }
+.dc-hline { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.dc-hline.warn { stroke: #b45309; }
+.dc-hl { font-size: 14px; font-weight: 700; fill: #111827; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.dc-spot { fill: rgba(245, 158, 11, .08); stroke: rgba(245, 158, 11, .5); stroke-dasharray: 4 3; }
+.dc-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink2); margin-top: 2px; }
+.dc-leg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+
+/* 정렬 표 */
+.st-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.st { border-collapse: collapse; width: 100%; font-size: 14px; }
+.st caption { text-align: left; font-size: 13px; color: var(--ink2); padding: 2px 0 4px; }
+.st th, .st td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
+.st td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.st td.up { color: var(--up); } .st td.dn { color: var(--dn); }
+.st thead th { background: #f8fafc; }
+.st-sort { border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; min-height: 32px; padding: 0; }
+.st-x { border: 0; background: none; cursor: pointer; color: var(--ink2); min-width: 28px; min-height: 28px; }
+.st.board td { white-space: normal; }
+
+@media (max-width: 600px) {
+  .sc-grid2, .sc-grid3 { grid-template-columns: 1fr; }
+  .sc-opts { flex-direction: column; }
+  .sc-opt { width: 100%; }
+}
+.sc-grid2 .dchart, .sc-grid3 .dchart { max-height: 200px; }
+@media (max-height: 700px) and (min-width: 700px) { .sc-stage > .dc-wrap .dchart { max-height: 300px; } }

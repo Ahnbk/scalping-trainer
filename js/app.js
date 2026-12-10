@@ -92,6 +92,23 @@
       ]));
     }
     MT.put(view, grid);
+    if (MT.sceneDrills) {
+      const sr = MT.store.get('scene', []);
+      MT.put(view, h('h2', { class: 'sc-h2' }, ['장면 판단 훈련 — 차트·표·시황판으로 판단하는 매매']),
+        h('p', { class: 'muted' }, ['호가창보다 일봉·순위표·수급표·시황판을 보고 정하는 매매는 그 화면으로 연습합니다. 멈춘 화면 한 장마다 하나를 고릅니다.']));
+      const g2 = h('div', { class: 'cards' });
+      MT.sceneDrills.forEach((d) => {
+        const mine = sr.filter((x) => x.id === d.id); const best = mine.length ? Math.max(...mine.map((x) => x.score)) : null;
+        MT.put(g2, h('div', { class: 'card' }, [
+          h('div', { class: 'c-top' }, [h('b', null, [d.title]), h('span', { class: 'tag' }, [d.ref])]),
+          h('p', null, [d.intro]),
+          h('p', { class: 'c-sees' }, [h('b', null, ['보는 화면 ']), d.sees]),
+          h('div', { class: 'c-meta' }, [mine.length ? '실전 ' + mine.length + '회 · 최고 ' + best + '점' : '아직 안 해 봤습니다']),
+          h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#train/scene/' + d.id }, ['가이드 모드']), h('a', { class: 'btn ghost', href: '#train/scene/' + d.id + '/practice' }, ['실전 연습'])]),
+        ]));
+      });
+      MT.put(view, g2);
+    }
   }
   // 수치 변동: 고른 훈련의 줄거리·시각은 그대로, 속도·잔량·크기만 조금씩 (가이드도 그대로 작동)
   function varyPicker() {
@@ -190,6 +207,7 @@
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
+    else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
     else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide');
     else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined); else trainList(); }
     else if (top === 'cases') {

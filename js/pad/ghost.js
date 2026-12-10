@@ -43,6 +43,7 @@
           await move(cx, cy);
           if (s.do === 'tap') await press();
           else if (s.do === 'dbl') { await press(); await press(); }
+          else if (s.do === 'point') await wait(calm() ? 300 : 650);
           else if (s.do === 'drag') {
             const t = typeof s.to === 'function' ? s.to() : s.to;
             const [tx, ty] = t.width != null ? mid(t) : [t.x, t.y];
