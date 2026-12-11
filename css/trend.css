@@ -17,3 +17,13 @@ body.in-sim .course-bar { display: none; } /* 호가 훈련 중에는 세로 공
 .t-field span { font-weight: 700; font-size: 14px; }
 .t-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .chip.on { background: var(--accent-soft); border-color: var(--accent2); }
+
+/* 하루 판단 타임라인 (부록 F.1) */
+.t-tl { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; padding: 0; }
+.t-tl li { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: 13px; font-weight: 700; color: var(--muted); background: #fff; line-height: 1.3; overflow-wrap: anywhere; }
+.t-tl li small { display: block; font-weight: 400; font-size: 11px; }
+.t-tl li.done { color: var(--ink2); background: #f3f4f6; }
+.t-tl li.on { color: #fff; background: #0f766e; border-color: #0f766e; }
+@media (max-width: 480px) { .t-tl { grid-template-columns: repeat(5, minmax(0, 1fr)); } .t-tl li { padding: 3px; font-size: 11px; } .t-tl li small { display: none; } }
+.t-stage td:first-child { white-space: nowrap; font-weight: 700; }
+.t-form select { font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; min-height: 40px; }

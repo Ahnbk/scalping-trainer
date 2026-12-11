@@ -12,7 +12,7 @@ module.exports = function (MT, ok) {
     if (L.drill && !T.drills[L.drill]) badL.push(L.id + ' drill ' + L.drill);
     if (/만쥬|전황|이종호|수급단타왕/.test(JSON.stringify(L))) badL.push(L.id + ' person/channel name');
   });
-  ok(badL.length === 0 && T.lessons.length >= 18, 'trend lessons (' + T.lessons.length + ')', badL.join(' | '));
+  ok(badL.length === 0 && T.lessons.length >= 22, 'trend lessons (' + T.lessons.length + ')', badL.join(' | '));
   // 고정 문제
   const qids = new Set(); let badQ = [];
   T.quizBank.forEach((q) => {
@@ -45,9 +45,19 @@ module.exports = function (MT, ok) {
       if (!qs.length) bad++;
       qs.forEach((q) => { n++; tags[q.tag] = (tags[q.tag] || 0) + 1;
         const good = q.q && q.opts.length >= 2 && new Set(q.opts).size === q.opts.length && q.a >= 0 && q.a < q.opts.length && q.why && q.look && q.look.length && typeof q.screen === 'function' && !/NaN|undefined|Infinity/.test(q.q + q.why + q.opts.join() + JSON.stringify(q.look));
-        if (!good) { bad++; if (bad < 3) console.log('  bad', d.id, s, q.q, q.opts, q.a, q.why); } });
+        const gd = q.guide && q.guide.act && q.guide.size && q.guide.when && !/NaN|undefined/.test(JSON.stringify(q.guide));
+        if (!good || !gd) { bad++; if (bad < 3) console.log('  bad', d.id, s, q.q, q.opts, q.a, q.why, q.guide); } });
     }
     ok(bad === 0, 'trend scene ' + d.id + ' (' + n + ' q)', bad);
     console.log('  ' + d.id + ' ' + JSON.stringify(tags));
   });
+  // 하루 타임라인: 시간대 순서가 거꾸로 가지 않음 · 다변수 케이스: 10케이스 모두와 쌍둥이 경우가 나옴
+  let back = 0; const seen = {};
+  for (let s = 1; s <= 300; s++) {
+    const qs = T.scenes.find((d) => d.id === 't-day').set(MT.rng(s));
+    if (qs[0].tag !== T.STAGES[0][0]) back++;
+    T.scenes.find((d) => d.id === 't-cases').set(MT.rng(s)).forEach((q) => { seen[q.tag] = 1; });
+  }
+  ok(back === 0, 't-day starts at the night-before stage', back);
+  ok(Object.keys(seen).length >= 25, 't-cases covers cases and twins (' + Object.keys(seen).length + ')', Object.keys(seen).sort().join(' '));
 };

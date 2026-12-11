@@ -75,3 +75,9 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 }
 .sc-grid2 .dchart, .sc-grid3 .dchart { max-height: 200px; }
 @media (max-height: 700px) and (min-width: 700px) { .sc-stage > .dc-wrap .dchart { max-height: 300px; } }
+.sc-gd { margin: 8px 0; padding: 10px 12px; border: 1px solid #bfd3f6; border-left: 4px solid var(--accent2, #2457c5); border-radius: 8px; background: #f5f8ff; }
+.sc-gd-t { display: block; margin-bottom: 4px; }
+.sc-gd dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+.sc-gd dt { font-weight: 700; color: var(--ink2, #374151); font-size: 14px; }
+.sc-gd dd { margin: 0; font-size: 15px; }
+@media (max-width: 480px) { .sc-gd dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .sc-gd dd { margin-bottom: 6px; } }

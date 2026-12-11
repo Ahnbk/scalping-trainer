@@ -36,6 +36,12 @@
         MT.put(stage, h('span', { class: 'sc-mk mk-n', style: 'left:' + Math.max(0, r.left - base.left - 8) + 'px;top:' + Math.max(0, r.top - base.top - 10) + 'px' }, [NUM[k] || '•']));
       });
     }
+    // 대응 가이드 (있을 때만): 행동 · 비중 · 손절/청산 · 판단 시간대
+    const GD = [['act', '행동'], ['size', '비중'], ['exit', '손절·청산'], ['when', '언제·무엇을 보고']];
+    function guideBox(q) {
+      if (!q.guide) return null;
+      return h('div', { class: 'sc-gd' }, [h('b', { class: 'sc-gd-t' }, ['대응 가이드']), h('dl', null, GD.filter((g) => q.guide[g[0]]).map((g) => [h('dt', null, [g[1]]), h('dd', null, [q.guide[g[0]]])]).flat())]);
+    }
     function lookList(q) { return h('ol', { class: 'g-marks sc-look' }, q.look.map((lk, k) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[k] || '•']), lk[1]]))); }
     function render() {
       const q = qs[i];
@@ -44,7 +50,7 @@
       stage.replaceChildren(q.screen());
       const fb = h('div', { class: 'sc-fb', 'aria-live': 'polite' });
       const opts = h('div', { class: 'sc-opts' }, q.opts.map((o, k) => h('button', { type: 'button', class: 'btn sc-opt', 'data-k': k, onclick: () => pick(k, fb, opts) }, [o])));
-      qbox.replaceChildren(h('p', { class: 'sc-qt' }, [q.q]), mode === 'guide' ? h('div', { class: 'sc-guide' }, [h('span', { class: 'g-lab' }, ['볼 곳']), lookList(q)]) : null, opts, fb);
+      qbox.replaceChildren(...[h('p', { class: 'sc-qt' }, [q.q]), mode === 'guide' ? h('div', { class: 'sc-guide' }, [h('span', { class: 'g-lab' }, ['볼 곳']), lookList(q)]) : null, opts, fb].filter(Boolean)); // null을 그대로 넘기면 "null" 글자가 찍힌다
       if (mode === 'guide') {
         requestAnimationFrame(() => {
           if (ended || qs[i] !== q) return;
@@ -72,8 +78,8 @@
       if (okk && firstTry) right++;
       opts.querySelectorAll('.sc-opt').forEach((b) => { b.disabled = true; if (+b.dataset.k === q.a) b.classList.add('right'); });
       showMarks(q);
-      fb.replaceChildren(h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), mode === 'practice' ? lookList(q) : null,
-        h('button', { type: 'button', class: 'btn', onclick: next }, [i + 1 < qs.length ? '다음 문제 ▶' : '결과 보기']));
+      fb.replaceChildren(...[h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), mode === 'practice' ? lookList(q) : null,
+        h('button', { type: 'button', class: 'btn', onclick: next }, [i + 1 < qs.length ? '다음 문제 ▶' : '결과 보기'])].filter(Boolean));
       fb.querySelector('button.btn').focus({ preventScroll: true });
     }
     function go(hash) { if (location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = hash; }

@@ -46,7 +46,9 @@
       : ans === '공격' ? [['ma60', '60일선이 120일선 위'], ['ma120', '120일선'], ['ma20', '지수가 20일선 위'], ['fut', '외국인 선물 순매수']]
         : ans === '경계' ? [['ma60', '60일선은 아직 120일선 위'], ['ma20', '20일선 아래로 내려옴'], ['today', '오늘 지수']]
           : [['ma60', '60일선이 120일선 아래로'], ['ma120', '120일선'], ['today', '지수가 60일선 아래']];
-    return { tag: ans, q: '오늘 코스피입니다. 운용은?', opts: T.regimeOpts, a: a, why: why, look: look,
+    const guide = { act: { 공격: '신고가 대장 2~3종목 반복 파동 + JH ZONE 분할 매집', 경계: '신규 추격 중단 · 보유는 손절선 관리 · 메인 대장 -10~11% 투매만 단기 대응', 방어: '신규 매수 중단 · 개별 반등 매매 금지', 관망: '매매 휴식 — 일정이 지나고 외국인·기관이 돌아올 때까지' }[ans],
+      size: T.SIZE[ans], exit: ans === '공격' ? '평단 -2% · 15분봉 120선 이탈' : '보유분은 정해 둔 손절선에서 기계적으로 정리', when: T.when(0) };
+    return { tag: ans, q: '오늘 코스피입니다. 운용은?', opts: T.regimeOpts, a: a, why: why, look: look, guide: guide,
       screen: () => h('div', null, [h('div', { class: 'sc-chips' }, [chip('외국인 코스피200 선물 ' + MT.sgn(fut) + '계약', 'fut', MT.upDn(fut)), chip(evText, 'ev', ev ? 'dn' : '')]),
         MT.dailyChart(bars, { show: 100, mas: [20, 60, 120], label: '코스피 일봉 100일' })]) };
   }
@@ -102,7 +104,9 @@
     const look = [['sec', '등락률 상위 20 중 ' + main + ' ' + cnt + '개 — 오늘의 주도 섹터']].concat(tgt ? [[tgt._spot + ':val', '그 섹터에서 거래대금이 가장 큼'], [tgt._spot + ':sup', '기관·외국인 양매수']] : [[byRole('M')._spot + ':cap', '시총 3조 미만'], [byRole('F')._spot + ':sup', '양매수 아님']]);
     const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'sector', t: '섹터' }, { k: 'val', t: '거래대금', num: true, fmt: (v) => MT.fmt(v) + '억' }, { k: 'vr', t: '대금 순위', num: true, fmt: (v) => v + '위' },
       { k: 'pct', t: '등락률', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'rr', t: '상승률 순위', num: true, fmt: (v) => v + '위' }, { k: 'cap', t: '시총', num: true, fmt: (v) => v.toFixed(1) + '조' }, { k: 'supT', t: '[0763] 수급' }];
-    return { tag: ans === NONE ? '없음' : '대장', q: '장 마감 후 순위표입니다. 내일 시나리오를 쓸 대장주는?', opts: opts, a: opts.indexOf(ans), why: why, look: look,
+    const guide = { act: ans === NONE ? '내일 매수 후보 없음 — 트레이더 뷰에 "관망"이라고 적음' : '트레이더 뷰에 ' + ans + ' 시나리오: 일봉 위치 → 15분봉·3분봉 JH ZONE 지정가 구역 적기',
+      size: ans === NONE ? '0%' : '최대 손실 ÷ 손절폭 (예: 200만 원 ÷ 2% = 1억 원)을 상한으로, 장세에 따라 줄임', exit: ans === NONE ? '' : '평단 -2% · 15분봉 120선 이탈', when: T.when(0) };
+    return { tag: ans === NONE ? '없음' : '대장', q: '장 마감 후 순위표입니다. 내일 시나리오를 쓸 대장주는?', opts: opts, a: opts.indexOf(ans), why: why, look: look, guide: guide,
       screen: () => h('div', null, [h('div', { class: 'sc-chips' }, [chip('등락률 상위 20 중 ' + main + ' ' + cnt + '개', 'sec', 'up'), chip('코스피 ' + MT.sgn(kospi, 1) + '%', 'kospi', MT.upDn(kospi))]),
         MT.sceneTable(cols, shown, { caption: '거래대금 상위 종목 (머리글을 누르면 정렬)' })]) };
   }
@@ -111,8 +115,8 @@
     set(r) { return [0, 1, 2, 3, 4].map(() => leaderQ(r)); } });
 
   // ---------- ③ 일봉 자리 ----------
-  const DY = ['매매 대상 — 내일 시나리오 구역(JH ZONE)을 적는다', '추격 금지 — 20일선과 이격이 너무 벌어짐', '매매 대상에서 제외 — 관심은 두고 20일선 회복을 기다림', '매매 포인트 — 거래대금 실린 20일선 회복', '거래 중단 — 60·120일선 역배열'];
-  const DK = ['눌림', '이격', '이탈', '회복', '역배열'];
+  const DY = ['매매 대상 — 내일 시나리오 구역(JH ZONE)을 적는다', '추격 금지 — 20일선과 이격이 너무 벌어짐', '매매 대상에서 제외 — 관심은 두고 20일선 회복을 기다림', '매매 포인트 — 거래대금 실린 20일선 회복', '거래 중단 — 60·120일선 역배열', '쉼 — 종목은 좋아도 지수가 역배열 (지수를 이기는 종목은 없음)'];
+  const DK = ['눌림', '이격', '이탈', '회복', '역배열', '지수역배열'];
   function dayBars(r, kind) {
     const s = r.int(300, 2000) * 100;
     const up = [{ days: 80, drift: -0.02, vol: 1.2 }, { days: 70, drift: 0.32, vol: 1.2 }];
@@ -134,8 +138,11 @@
     return '?';
   }
   function dailyQ(r, kind) {
-    const bars = retry(r, () => dayBars(r, kind), (b) => dayState(b) === kind);
-    const st = dayState(bars);
+    const ck = kind === '지수역배열' ? r.pick(['눌림', '회복']) : kind; // 차트 모양
+    const cx = T.ctx(r, kind === '지수역배열' ? '방어' : r.pick(['공격', '공격', '경계']));
+    const bars = retry(r, () => dayBars(r, ck), (b) => dayState(b) === ck);
+    const cs = dayState(bars);
+    const st = cx.reg === '방어' && (cs === '눌림' || cs === '회복') ? '지수역배열' : cs;
     const a = DK.indexOf(st);
     const n = bars.length - 1, gap = (bars[n].c / ma(bars, 20, n) - 1) * 100;
     const why = {
@@ -144,30 +151,38 @@
       이탈: '정배열 주도주라도 종가가 20일선 아래(' + MT.sgn(gap, 1) + '%)면 매매 대상에서 즉시 뺍니다. 관심종목에서 지우지 않고 회복하는 날을 기다립니다.',
       회복: '20일선 아래에 있다가 오늘 거래량이 평소의 2배 넘게 실리며 20일선 위로 올라왔습니다 → 책이 말하는 최고의 매매 포인트.',
       역배열: '60일선이 120일선 아래(역배열)이고 가격도 그 아래입니다. 아무리 좋은 리포트가 나와도 거래를 중단합니다 (최종 방어선).',
-    }[st];
+      지수역배열: '종목 일봉은 ' + (cs === '회복' ? '20일선 회복' : '눌림 반등') + '으로 좋아 보이지만, 코스피가 60·120 역배열입니다. 지수를 이기는 종목은 없습니다 — 국면 판단(전날 밤)이 종목 판단보다 먼저입니다.',
+    }[st] + (cx.reg === '경계' && (st === '눌림' || st === '회복') ? ' 단, 지수가 20일선 아래(경계)라 비중은 평시의 절반 이하로.' : '');
     const look = {
       눌림: [['ma60', '60일선 위 120일선 아래 = 정배열'], ['ma20', '20일선 근처'], ['today', '오늘 반등']],
       이격: [['ma20', '20일선'], ['today', '20일선에서 멀리 벌어진 오늘 종가']],
       이탈: [['ma20', '20일선'], ['today', '종가가 20일선 아래']],
       회복: [['ma20', '20일선 회복'], ['today', '거래량 실린 오늘 양봉']],
       역배열: [['ma60', '60일선이 120일선 아래'], ['ma120', '120일선'], ['today', '가격도 아래']],
+      지수역배열: [['cx-reg', '코스피 역배열 — 이것이 먼저'], ['today', '종목은 좋아 보여도']],
     }[st];
-    return { tag: st, q: '관심 대형주의 일봉입니다 (오늘 장 마감). 판단은?', opts: DY, a: a, why: why, look: look,
-      screen: () => MT.dailyChart(bars, { show: 90, mas: [5, 20, 60, 120], label: '일봉 90일' }) };
+    const buy = st === '눌림' || st === '회복';
+    const guide = { act: { 눌림: '트레이더 뷰에 JH ZONE 지정가 구역과 손절선 적기', 이격: '추격 금지 — 다음 눌림(-2~-6%)까지 기다림', 이탈: '매매 대상에서 빼고 20일선 회복일을 기다림 (관심 목록엔 둠)', 회복: '내일 15분봉·3분봉 확인 뒤 적극 매수 시나리오', 역배열: '거래 중단 — 관심 목록 정리', 지수역배열: '신규 매수 중단 · 지수 회복까지 현금' }[st],
+      size: buy ? T.SIZE[cx.reg] : st === '지수역배열' ? T.SIZE.방어 : '0% (신규)', exit: buy ? '평단 -2% · 15분봉 120선 · 종가 20일선 이탈' : '', when: T.when(0) };
+    return { tag: st, q: '관심 대형주의 일봉입니다 (오늘 장 마감). 판단은?', opts: DY, a: a, why: why, look: look, guide: guide,
+      screen: () => h('div', null, [T.ctxChips(cx), MT.dailyChart(bars, { show: 90, mas: [5, 20, 60, 120], label: '일봉 90일' })]) };
   }
-  S.push({ id: 't-daily', title: '일봉 자리 판단', ref: '4.4절 · 5.3절', sees: '일봉 (5·20·60·120일선 · 거래량)',
+  S.push({ id: 't-daily', title: '일봉 자리 판단', ref: '4.4절 · 5.3절', sees: '일봉 (5·20·60·120일선 · 거래량) + 코스피 장세 · 외국인 선물 · 업황',
     intro: '60·120일선 정배열인가, 20일선 위에서 이격이 크지 않은 눌림인가, 20일선을 깼거나 회복했는가로 내일 매매 대상인지 정합니다.',
     set(r) { return G.shuffle(r, DK.concat([r.pick(['눌림', '이탈', '회복'])])).map((k) => dailyQ(r, k)); } });
 
   // ---------- ④ JH ZONE 타점 (15분봉 · 3분봉) ----------
-  const ZN = ['11시 이후 쉬는 박스 저점에서 분할 매수 (손절: 평단 -2% · 15분봉 120선)', '아직 기다림 — 11시 이후 흐름을 더 확인', '들어가지 않음 — 15분봉 첫 봉이 120선 아래', '들어가지 않음 — 3분봉 고점 대비 -2% · 20선 지지가 깨짐', '들어가지 않음 — 프로그램 매수가 꺾임'];
-  const ZK = ['성립', '11시전', '120아래', '2%깨짐', '프로그램'];
+  const ZN = ['11시 이후 쉬는 박스 저점에서 분할 매수 (손절: 평단 -2% · 15분봉 120선)', '아직 기다림 — 11시 이후 흐름을 더 확인', '들어가지 않음 — 15분봉 첫 봉이 120선 아래', '들어가지 않음 — 3분봉 고점 대비 -2% · 20선 지지가 깨짐', '들어가지 않음 — 프로그램 매수가 꺾임', '들어가지 않음 — 오늘 국면은 쉼 (지수 역배열·불확실성 일정)', '신규 진입 중단 — [0783] 외국인 선물 대량 매도 · 개인 매수'];
+  const ZK = ['성립', '11시전', '120아래', '2%깨짐', '프로그램', '국면', '외국인'];
   function ib(r, p, segs) { // 분봉 만들기: segs [[봉 수, 봉당 %, 흔들림 %]]
     const out = [];
     segs.forEach(([n, d, v]) => { for (let i = 0; i < n; i++) { const o = p; const c = p * (1 + (d + (r() - 0.5) * 2 * v) / 100); const hi = Math.max(o, c) * (1 + r() * v * 0.006); const lo = Math.min(o, c) * (1 - r() * v * 0.006); out.push({ o: MT.roundTick(o), h: MT.roundTick(hi), l: MT.roundTick(lo), c: MT.roundTick(c), v: Math.round(r.range(40, 120) * 1000 * (1 + Math.abs(d) * 3)) }); p = out[out.length - 1].c; } });
     return out;
   }
-  function zoneData(r, kind) {
+  function zoneData(r, kind0) {
+    const kind = kind0 === '국면' || kind0 === '외국인' ? '성립' : kind0; // 가격 모양
+    const cx = T.ctx(r, kind0 === '국면' ? r.pick(['방어', '관망']) : r.pick(['공격', '공격', '경계']));
+    if (kind0 === '외국인') { cx.fut = -r.int(8, 20) * 1000; cx.ind = '개인 순매수'; }
     const p0 = r.int(600, 4000) * 100;
     // 15분봉: 지난 5일 살짝 내림(60·120 역배열) → 오늘 첫 봉
     const prior = ib(r, p0, [[140, -0.045, 0.18]]);
@@ -188,9 +203,11 @@
     const t3 = ib(r, o, [[k1, (c / o - 1) * 100 / Math.max(1, k1) + 0.06, 0.06], [k2, -drop / Math.max(1, k2), 0.05], [rest, kind === '2%깨짐' ? -0.05 : 0.012, 0.04]]);
     const m3 = y3.concat(t3);
     const prog = kind === '프로그램' ? -r.int(60, 400) : r.int(80, 700);
-    return { m15: m15, fi: prior.length, m3: m3, ti: y3.length, minutes: minutes, prog: prog };
+    return { m15: m15, fi: prior.length, m3: m3, ti: y3.length, minutes: minutes, prog: prog, cx: cx };
   }
   function zoneState(d) {
+    if (d.cx.reg === '방어' || d.cx.reg === '관망') return '국면'; // 전날 밤·장 전 판단이 먼저
+    if (d.cx.fut <= -8000) return '외국인';
     const f = d.m15[d.fi], m120 = ma(d.m15, 120, d.fi);
     if (!(m120 && Math.min(f.o, f.c) > m120)) return '120아래';
     const today = d.m3.slice(d.ti), hi = Math.max(...today.map((x) => x.h)), n = d.m3.length - 1, last = d.m3[n].c;
@@ -212,21 +229,29 @@
       '120아래': '15분봉 장 초반 첫 봉의 몸통이 120선 위로 완전히 올라서지 못했습니다. 정배열 전환 조짐이 없으니 필살기 자리가 아닙니다.',
       '2%깨짐': '3분봉이 오전 고점 대비 -' + dr.toFixed(1) + '%로 -2%를 넘었거나 20선 아래로 내려갔습니다. 버티는 힘이 없는 흐름이라 들어가지 않습니다.',
       프로그램: '가격 조건은 맞지만 프로그램이 순매도(' + MT.sgn(d.prog) + '억)로 돌았습니다. 11시 이후 프로그램 매수 유지가 필살기의 마지막 조건입니다.',
-    }[st];
+      국면: '차트 조건이 아무리 좋아도 오늘 장세가 "' + T.REG_TEXT[d.cx.reg] + '"입니다. 쉴 장인지는 전날 밤·장 전에 이미 정해 두고, 장중 차트로 뒤집지 않습니다.',
+      외국인: '[0783] 외국인 선물이 ' + MT.sgn(d.cx.fut) + '계약 대량 매도이고 개인이 받고 있습니다. 장 초반 판단 기준 — 이 조합이면 신규 진입을 전면 중단합니다.',
+    }[st] + (st === '성립' && d.cx.reg === '경계' ? ' 다만 지수가 20일선 아래(경계)라 평시 비중의 절반 이하로.' : '');
     const look = { 성립: [['first', '15분봉 첫 봉 몸통이 120선 위'], ['hi', '3분봉 오전 고점'], ['ma20', '3분봉 20선 지지'], ['prog', '프로그램 순매수 유지'], ['tm', '11시 이후']],
       '11시전': [['tm', '아직 11시 전'], ['hi', '오전 고점 — 꺾이는지 볼 시간']],
       '120아래': [['first', '15분봉 첫 봉'], ['ma120', '15분봉 120선 — 몸통이 아래']],
       '2%깨짐': [['m2', '고점 대비 -2% 선'], ['ma20', '3분봉 20선'], ['c3', '3분봉 흐름 — 선 아래로']],
-      프로그램: [['prog', '프로그램 순매도 전환'], ['tm', '11시 이후']] }[st];
-    return { tag: st, q: '관심 대장주의 장중 화면입니다. 지금 할 일은?', opts: ZN, a: a, why: why, look: look,
-      screen: () => h('div', null, [
+      프로그램: [['prog', '프로그램 순매도 전환'], ['tm', '11시 이후']],
+      국면: [['cx-reg', '오늘 장세 — 쉬는 장']],
+      외국인: [['cx-fut', '외국인 선물 대량 매도 · 개인 매수']] }[st];
+    const guide = { act: { 성립: '11~12시 박스 저점에서 천천히 분할 매집 (물타기 없음) → 지정가 세팅 뒤 화면 이탈', '11시전': '12시 무렵까지 박스·프로그램을 지켜봄', '120아래': '이 종목은 오늘 패스 — 다른 관심 대장 확인', '2%깨짐': '패스 — 버티는 힘 없음', 프로그램: '패스 — 프로그램이 다시 들어오는지만 확인', 국면: '오늘 매매 휴식 (HTS 끄기)', 외국인: '신규 진입 전면 중단 · 보유분 손절선 점검' }[st],
+      size: st === '성립' ? T.SIZE[d.cx.reg] : st === '국면' ? T.SIZE[d.cx.reg] : '0% (신규)',
+      exit: st === '성립' ? '평단 -2% 또는 15분봉 120선 이탈 즉시 · 안 깨지면 오버나잇 후 NXT +3~5% 슈팅에 분할 익절' : '',
+      when: st === '국면' ? T.when(0) : st === '외국인' || st === '120아래' ? T.when(2) : T.when(3) };
+    return { tag: st, q: '관심 대장주의 장중 화면입니다. 지금 할 일은?', opts: ZN, a: a, why: why, look: look, guide: guide,
+      screen: () => h('div', null, [T.ctxChips(d.cx),
         h('div', { class: 'sc-chips' }, [chip('지금 ' + clock(d.minutes), 'tm'), chip('일봉: 60·120 정배열 · 어제 10일선 눌림', 'day'), chip('프로그램 ' + MT.sgn(d.prog) + '억', 'prog', MT.upDn(d.prog)), chip('오전 고점 대비 -' + dr.toFixed(1) + '%', 'dr')]),
         h('div', { class: 'sc-grid2' }, [
           h('div', { class: 'sc-mini', 'data-spot': 'c15' }, [h('b', null, ['15분봉 (60·120선)']), MT.dailyChart(d.m15, { show: 40, mas: [60, 120], spots: { first: [d.fi, d.fi] }, label: '15분봉' })]),
           h('div', { class: 'sc-mini', 'data-spot': 'c3' }, [h('b', null, ['3분봉 (20·60선)']), MT.dailyChart(d.m3, { show: 70, mas: [20, 60], lines: [{ price: hi, label: '오전 고점', spot: 'hi' }, { price: MT.roundTick(hi * 0.98), label: '-2%', spot: 'm2', cls: 'warn' }], label: '3분봉' })]),
         ])]) };
   }
-  S.push({ id: 't-zone', title: 'JH ZONE 타점 (15분봉·3분봉)', ref: '5.4절', sees: '15분봉 (60·120선 · 첫 봉) + 3분봉 (20·60선 · 오전 고점 -2%) + 프로그램 + 시각',
-    intro: '필살기 타점: 15분봉 첫 봉 몸통이 120선 위, 3분봉 고점 대비 -2% 안에서 20선 지지, 11시 이후에도 프로그램 매수. 하나라도 빠지면 들어가지 않습니다.',
+  S.push({ id: 't-zone', title: 'JH ZONE 타점 (15분봉·3분봉)', ref: '5.4절', sees: '코스피 장세 · [0783] 외국인 선물 + 15분봉 (60·120선 · 첫 봉) + 3분봉 (20·60선 · 오전 고점 -2%) + 프로그램 + 시각',
+    intro: '필살기 타점: 15분봉 첫 봉 몸통이 120선 위, 3분봉 고점 대비 -2% 안에서 20선 지지, 11시 이후에도 프로그램 매수. 하나라도 빠지면 들어가지 않습니다. 그 전에 오늘 장세와 외국인 선물부터 봅니다.',
     set(r) { return G.shuffle(r, ZK.concat(['성립'])).map((k) => zoneQ(r, k)); } });
 })(typeof window !== 'undefined' ? window : globalThis);
