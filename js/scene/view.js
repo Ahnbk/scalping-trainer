@@ -5,9 +5,11 @@
   const MT = root.MT;
   const NUM = ['①', '②', '③', '④', '⑤'];
 
-  MT.sceneView = function (view, id, mode) {
+  MT.sceneView = function (view, id, mode, C) {
+    C = C || MT.courses.s;
+    const T = C.base + 'train';
     const h = MT.h;
-    const d = MT.sceneDrill(id);
+    const d = C.scenes.find((x) => x.id === id);
     if (!d) { MT.put(view, h('p', null, ['없는 훈련입니다.'])); return () => {}; }
     const seed = Math.floor(Math.random() * 1e9);
     const qs = d.set(MT.rng(seed));
@@ -15,8 +17,8 @@
     const prog = h('span', { class: 'sc-prog' });
     const top = h('div', { class: 'sc-top' }, [
       h('b', null, [d.title]), h('span', { class: 'chip on' }, [mode === 'guide' ? '가이드' : '실전']), prog,
-      h('a', { class: 'btn small ghost', href: '#train' }, ['✕ 나가기'])]);
-    const sees = h('p', { class: 'sc-sees' }, [h('span', { class: 'g-lab' }, ['보는 화면']), d.sees, ' · 책 ' + d.ref]);
+      h('a', { class: 'btn small ghost', href: T }, ['✕ 나가기'])]);
+    const sees = h('p', { class: 'sc-sees' }, [h('span', { class: 'g-lab' }, ['보는 화면']), d.sees, ' · ' + C.book + ' ' + d.ref]);
     const stage = h('div', { class: 'sc-stage' });
     const qbox = h('div', { class: 'sc-q' });
     const box = h('div', { class: 'sc-box' }, [top, sees, stage, qbox]);
@@ -81,12 +83,13 @@
       const pct = Math.round(right / qs.length * 100);
       const slow = Math.max(0, Math.round(spent / qs.length - 25));
       const score = mode === 'practice' ? Math.max(0, pct - slow) : null;
-      if (mode === 'practice') { const all = MT.store.get('scene', []); all.push({ id: id, score: score, right: right, n: qs.length, t: Date.now() }); MT.store.set('scene', all.slice(-30)); }
+      if (mode === 'practice') { const all = MT.store.get(C.key + 'scene', []); all.push({ id: id, score: score, right: right, n: qs.length, t: Date.now() }); MT.store.set(C.key + 'scene', all.slice(-30)); }
+      MT.markStudy();
       stage.replaceChildren();
       qbox.replaceChildren(h('div', { class: 'card sc-end' }, [
         h('h2', null, [mode === 'practice' ? score + '점' : '가이드 끝']),
         h('p', null, [qs.length + '문제 중 ' + right + '문제를 한 번에 맞혔습니다.' + (mode === 'practice' && slow ? ' 문제당 평균 ' + Math.round(spent / qs.length) + '초 (25초 넘은 만큼 감점).' : '')]),
-        h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => go('#train/scene/' + id + '/practice') }, ['실전 연습 (새 문제)']), h('button', { type: 'button', class: 'btn ghost', onclick: () => go('#train/scene/' + id) }, ['가이드 다시']), h('a', { class: 'btn ghost', href: '#train' }, ['훈련 목록'])]),
+        h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => go(T + '/scene/' + id + '/practice') }, ['실전 연습 (새 문제)']), h('button', { type: 'button', class: 'btn ghost', onclick: () => go(T + '/scene/' + id) }, ['가이드 다시']), h('a', { class: 'btn ghost', href: T }, ['훈련 목록'])]),
       ]));
     }
     const onResize = () => { if (qs[i] && (mode === 'guide' || qbox.querySelector('.sc-opts[data-done]'))) showMarks(qs[i]); };

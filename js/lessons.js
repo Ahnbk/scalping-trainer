@@ -3,32 +3,34 @@
   const MT = window.MT;
   const h = (...a) => MT.h(...a);
 
-  MT.lessonList = function (view) {
-    const ls = MT.store.get('lessons', {});
+  MT.lessonList = function (view, C) {
+    C = C || MT.courses.s;
+    const ls = MT.store.get(C.key + 'lessons', {});
     MT.put(view, h('h1', null, ['배우기']));
-    if (MT.learnTabs) MT.learnTabs(view, 'learn');
+    if (MT.learnTabs && C.id === 's') MT.learnTabs(view, 'learn');
     MT.put(view, h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
     let part = '';
     const list = h('div', { class: 'llist' });
-    MT.lessons.forEach((L, i) => {
+    C.lessons.forEach((L, i) => {
       if (L.part !== part) { part = L.part; MT.put(list, h('h2', null, [part])); }
       const s = ls[L.id];
-      MT.put(list, h('a', { class: 'lrow' + (s ? ' done' : ''), href: '#learn/' + L.id }, [
+      MT.put(list, h('a', { class: 'lrow' + (s ? ' done' : ''), href: C.base + 'learn/' + L.id }, [
         h('span', { class: 'l-no' }, [String(i + 1)]),
-        h('span', { class: 'l-t' }, [h('b', null, [L.title]), h('small', null, [L.chapter + (L.train ? ' · 훈련 있음' : '') + (L.drill ? ' · 계산 문제 있음' : '')])]),
+        h('span', { class: 'l-t' }, [h('b', null, [L.title]), h('small', null, [L.chapter + (L.train || L.scene ? ' · 훈련 있음' : '') + (L.drill ? ' · 계산 문제 있음' : '')])]),
         h('span', { class: 'l-st' }, [s ? (s.correct ? '✓ 완료' : '✓ 완료(복습)') : '읽기 →']),
       ]));
     });
     MT.put(view, list);
   };
 
-  MT.lessonView = function (view, id) {
-    const idx = MT.lessons.findIndex((l) => l.id === id);
-    const L = MT.lessons[idx];
-    if (!L) { location.hash = '#learn'; return; }
+  MT.lessonView = function (view, id, C) {
+    C = C || MT.courses.s;
+    const idx = C.lessons.findIndex((l) => l.id === id);
+    const L = C.lessons[idx];
+    if (!L) { location.hash = C.base + 'learn'; return; }
     let i = 0;
     const box = h('div', { class: 'lesson' });
-    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#learn' }, ['← 레슨 목록']), ' · ' + L.part + ' · ' + L.chapter]), h('h1', null, [L.title]), box);
+    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: C.base + 'learn' }, ['← 레슨 목록']), ' · ' + L.part + ' · ' + L.chapter]), h('h1', null, [L.title]), box);
 
     function dots() {
       return h('div', { class: 'dots', 'aria-label': '진행' }, L.cards.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'past' : '' })).concat([h('i', { class: 'q' + (i >= L.cards.length ? ' on' : '') })]));
@@ -58,18 +60,20 @@
       function answer(k) {
         const ok = k === q.a;
         opts.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
-        const ls = MT.store.get('lessons', {});
+        const ls = MT.store.get(C.key + 'lessons', {});
         ls[L.id] = { correct: ok || (ls[L.id] && ls[L.id].correct) || false, at: Date.now() };
-        MT.store.set('lessons', ls);
+        MT.store.set(C.key + 'lessons', ls);
         MT.markStudy();
-        const nxt = MT.lessons[idx + 1];
+        const nxt = C.lessons[idx + 1];
+        const sc = L.scene && C.scenes.find((d) => d.id === L.scene);
         MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
           h('div', { class: 'c-btns' }, [
             L.train ? h('a', { class: 'btn', href: '#train/' + L.train + '/guide' }, ['이 장 훈련하기 (가이드) →']) : null,
             L.train2 ? h('a', { class: 'btn', href: '#train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련 →']) : null,
-            L.drill ? h('a', { class: 'btn', href: '#quiz/drill/' + L.drill }, [MT.drillNames[L.drill] + ' 계산 연습 →']) : null,
-            nxt ? h('a', { class: 'btn ghost', href: '#learn/' + nxt.id }, ['다음 레슨: ' + nxt.title]) : h('a', { class: 'btn ghost', href: '#train' }, ['훈련 목록']),
+            sc ? h('a', { class: 'btn', href: C.base + 'train/scene/' + sc.id }, [sc.title + ' 훈련 (가이드) →']) : null,
+            L.drill ? h('a', { class: 'btn', href: C.base + 'quiz/drill/' + L.drill }, [C.drillNames[L.drill] + ' 계산 연습 →']) : null,
+            nxt ? h('a', { class: 'btn ghost', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title]) : h('a', { class: 'btn ghost', href: C.base + 'train' }, ['훈련 목록']),
             h('button', { class: 'btn ghost', onclick: () => { i = 0; show(); } }, ['처음부터 다시 읽기']),
           ]));
       }

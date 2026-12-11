@@ -1,0 +1,19 @@
+/* 과정 고르기 막대 · 대형주 추세 과정 화면 */
+.course-bar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.course-bar .cb-l { font-size: 13px; color: var(--muted); flex: none; }
+.course-bar a { flex: none; min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.course-bar a.on { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.course-bar a.on::before { content: '✓ '; }
+body[data-course="t"] .course-bar a.on { background: #0f766e; border-color: #0f766e; }
+body[data-course="t"] .nav a.on { color: #0f766e; }
+@media (min-width: 900px) { body[data-course="t"] .nav a.on { background: #e6f4f1; box-shadow: inset 3px 0 0 #0f766e; } }
+body.in-sim .course-bar { display: none; } /* 호가 훈련 중에는 세로 공간을 훈련 화면에 (과정 바꾸기는 홈에서) */
+@media (max-height: 500px) { .course-bar { padding: 2px 10px; } .course-bar a { min-height: 30px; font-size: 13px; } }
+
+.t-phase { margin: 12px 0; }
+.t-phase summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
+.t-form { display: grid; gap: 10px; max-width: 820px; }
+.t-field { display: grid; gap: 4px; }
+.t-field span { font-weight: 700; font-size: 14px; }
+.t-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.chip.on { background: var(--accent-soft); border-color: var(--accent2); }

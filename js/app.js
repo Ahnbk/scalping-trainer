@@ -215,10 +215,14 @@
     document.querySelectorAll('.pop').forEach((x) => x.remove());
     sheet.hidden = true;
     view.innerHTML = '';
-    const parts = (location.hash || '#home').slice(1).split('/');
+    const all = (location.hash || '#home').slice(1).split('/');
+    const C = all[0] === 't' ? MT.courses.t : MT.courses.s;
+    const parts = C.id === 't' ? all.slice(1) : all;
     const top = parts[0] || 'home';
+    courseUI(C);
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top));
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
+    if (C.id === 't') { cleanup = (MT.trendRoute && MT.trendRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
@@ -234,6 +238,19 @@
     else home();
     window.scrollTo(0, 0);
   }
+  // ---------- 과정 고르기 (맨 위 막대) : 고른 과정에 따라 아래 메뉴 주소·이름이 바뀐다 ----------
+  function courseUI(C) {
+    if (document.body.dataset.course === C.id) return; // 과정이 그대로면 다시 칠하지 않음
+    MT.store.set('course', C.id);
+    document.body.dataset.course = C.id;
+    document.querySelectorAll('[data-nav]').forEach((a) => { a.setAttribute('href', C.base + a.dataset.nav); });
+    document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
+    const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
+    document.title = C.id === 't' ? '대형주 추세추종 연습' : '스캘핑 매매 연습';
+  }
+  MT.kpi = kpi;
+  MT.routeAgain = function () { route(); };
+  if (!location.hash && MT.store.get('course', 's') === 't') history.replaceState(null, '', '#t/home');
   window.addEventListener('hashchange', route);
   document.addEventListener('click', (e) => { if (!e.target.closest('.pop, .tip')) document.querySelectorAll('.pop').forEach((x) => x.remove()); });
   route();

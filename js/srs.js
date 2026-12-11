@@ -20,13 +20,13 @@
       const s = state[id];
       return !s || s.due <= d;
     },
-    load() { return MT.store.get('srs', {}); },
-    save(st) { MT.store.set('srs', st); },
-    dueCount(st) {
+    load(key) { return MT.store.get((key || '') + 'srs', {}); },
+    save(st, key) { MT.store.set((key || '') + 'srs', st); },
+    dueCount(st, bank) {
       const d = this.today();
-      return MT.quizBank.filter((q) => st[q.id] && st[q.id].due <= d).length;
+      return (bank || MT.quizBank).filter((q) => st[q.id] && st[q.id].due <= d).length;
     },
-    newCount(st) { return MT.quizBank.filter((q) => !st[q.id]).length; },
-    mastered(st) { return MT.quizBank.filter((q) => st[q.id] && st[q.id].box >= 4).length; },
+    newCount(st, bank) { return (bank || MT.quizBank).filter((q) => !st[q.id]).length; },
+    mastered(st, bank) { return (bank || MT.quizBank).filter((q) => st[q.id] && st[q.id].box >= 4).length; },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7,6 +7,10 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.
 async function cacheAssetsFrom(html, cache) {
   const urls = [...html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css)\?v=\d+)"/g)].map((m) => m[1]);
   await Promise.all(urls.map((u) => cache.match(u).then((hit) => hit || cache.add(u).catch(() => null))));
+  // 예전 ?v= 번호 파일은 지운다 (버전마다 쌓이지 않게: 지금 index.html이 쓰는 것만 남김)
+  if (!urls.length) return;
+  const keep = new Set(urls.map((u) => new URL(u, self.registration.scope).href));
+  for (const k of await cache.keys()) if (/\.(js|css)\?v=\d+$/.test(k.url) && !keep.has(k.url)) await cache.delete(k);
 }
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
