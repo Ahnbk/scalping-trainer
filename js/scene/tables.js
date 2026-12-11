@@ -37,6 +37,9 @@
     draw();
     return wrap;
   };
+  // 항목·내용 두 칸 판 (시황판·계좌판): rows = [[항목, 내용, 칸 class, 볼 곳 spot]]
+  MT.sceneBoard = (rows, caption) => MT.sceneTable([{ k: 'k', t: '항목', nosort: true }, { k: 'v', t: '내용', nosort: true, cls: (v, x) => x.c || '' }],
+    rows.map((x) => ({ k: x[0], v: x[1], c: x[2] || '', _spot: x[3] })), { caption: caption, cls: 'board' });
   MT.sgn = (v, d) => (v > 0 ? '+' : '') + (d != null ? v.toFixed(d) : MT.fmt(v));
   MT.upDn = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 })(typeof window !== 'undefined' ? window : globalThis);

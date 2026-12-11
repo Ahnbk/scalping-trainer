@@ -8,8 +8,7 @@
   const T = MT.trend;
   const S = T.scenes;
   const won = (x) => MT.wonText(x);
-  const board = (rows, caption) => MT.sceneTable([{ k: 'k', t: '항목', nosort: true }, { k: 'v', t: '내용', nosort: true, cls: (v, x) => x.c || '' }],
-    rows.map((x) => ({ k: x[0], v: x[1], c: x[2] || '', _spot: x[3] })), { caption: caption, cls: 'board' });
+  const board = MT.sceneBoard;
   // 다섯 시간대 막대 (지금 단계에 ▶, 지난 단계에 ✓ — 색만으로 구분하지 않음)
   const timeline = (k) => h('ol', { class: 't-tl', 'aria-label': '하루 판단 시간대' }, T.STAGES.map((s, i) => h('li', { class: i === k ? 'on' : i < k ? 'done' : '', 'data-spot': i === k ? 'stage' : null },
     [(i === k ? '▶ ' : i < k ? '✓ ' : '') + s[0].replace(/^\d단계 /, ''), h('small', null, [s[1]])])));

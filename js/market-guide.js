@@ -7,7 +7,7 @@
   MT.marketGuide = [
     ['강세 · 테마 확산장',
       '주도 테마 안에서 3종목 이상 동반 +10%, 테마 합산 거래대금 1,000억 원 이상, 1등주 상한가 직행',
-      ['pair', 'breakout', 'sangtta'], '짝꿍 적극 (100%)',
+      ['pair', 'pair-vi', 'breakout', 'sangtta'], '짝꿍 적극 (100%)',
       '무거운 대형주를 쫓기보다 짝꿍 회전율을 높입니다. 09:03~10:30이 주력 시간.',
       ['① 짝꿍 (주력): 1등주 상한가(+30%)·강한 VI 안착 순간 2등주의 키 맞추기',
         '② 돌파·상따 (병행): 일봉 신고가를 뚫는 1등주 돌파, 오전 10시 이전 큰 재료를 받은 1등주의 첫 상한가 상따'],
@@ -96,6 +96,7 @@
         h('p', { class: 'muted small' }, [MT.always]),
       ];
     }
+    if (i > MT.marketGuide.length && MT.common) return MT.common.timePane();
     const m = MT.marketGuide[i - 1];
     const name = (x) => { const [id, v] = x.split(':'); const s = MT.scenarioById ? MT.scenarioById(id) : null; return h('a', { class: 'mg-link', href: '#train/' + id + '/guide' + (v ? '/' + encodeURIComponent(v) : '') }, [(s ? s.title : id) + (v ? ' · ' + v : '') + ' →']); };
     return [h('div', { class: 'mg-row' }, [
@@ -116,7 +117,7 @@
     if (tab != null) lastTab = tab;
     const body = h('div', { class: 'mgm-body' });
     const tabs = h('div', { class: 'mgm-tabs', role: 'tablist' });
-    const labels = ['⚡ 한눈에'].concat(MT.marketShort);
+    const labels = ['⚡ 한눈에'].concat(MT.marketShort, MT.common ? ['🕘 세 자료 시간표'] : []);
     const show = (i) => {
       lastTab = i;
       [...tabs.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.classList.toggle('on', k === i); });

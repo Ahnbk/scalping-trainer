@@ -81,3 +81,7 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 .sc-gd dt { font-weight: 700; color: var(--ink2, #374151); font-size: 14px; }
 .sc-gd dd { margin: 0; font-size: 15px; }
 @media (max-width: 480px) { .sc-gd dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .sc-gd dd { margin-bottom: 6px; } }
+/* 세 자료 시간표 (장세 안내 창 · js/common/principles.js): 긴 글은 줄바꿈, 칸마다 최소 너비 */
+.st.cm-t th, .st.cm-t td { white-space: normal; vertical-align: top; min-width: 150px; font-size: 14px; line-height: 1.45; }
+.st.cm-t th[scope=row], .st.cm-t thead th:first-child { min-width: 84px; }
+.st.cm-t caption { text-align: left; font-weight: 700; padding: 6px 0; }

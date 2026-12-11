@@ -16,10 +16,13 @@
   PG.CLEAR_DAYS = 3; // 다음 단계: 원칙 평균 80점 이상인 하루 3번
 
   // 판 카드 선택: 비중 (책 7장 장세표)
+  PG.eokS = (x) => (x < 1 ? MT.fmt(Math.round(x * 1e4)) + '만' : x.toFixed(1) + '억');
+  PG.betOf = (k) => Math.round(PG.ACCOUNT * PG.SIZES.find((s) => s.k === k).frac);
   PG.SIZES = [
     { k: 'full', label: '적극 100%', frac: 1 },
     { k: 'std', label: '표준 60%', frac: 0.6 },
     { k: 'min', label: '최소 20%', frac: 0.2 },
+    // 주문은 처음 계좌(1,000만) 기준 고정 금액 — 비율(%) 주문은 시드가 커질 때 몰빵 사고를 낸다 (시황 매뉴얼 8장)
     { k: 'pass', label: '이번엔 패스', frac: 0 },
   ];
 
@@ -32,6 +35,7 @@
     nolock: { name: '잠김 실패', trap: true, src: '7~9장 진입 신호', sig: '1등주가 상한가 문턱까지 갔다가 매도벽을 못 넘고 밀림', act: '잠김 확인 전에는 사지 않음 (예측 매수 금지)' },
     theme: { name: '테마 오인', trap: true, src: '9장 사례 4 · 함정 ④', sig: '이름·업종이 비슷해 보이지만 1등주와 돈이 같이 움직이는 관계가 아님', act: '판 카드에서 패스 — 짝꿍 5유형에 없으면 짝꿍이 아님' },
     high: { name: '이미 오른 2등주', trap: true, src: '7~9장 매수 구간', sig: '1등주가 잠길 때 2등주가 이미 +20% 넘게 올라 있음', act: '패스 — 2등주 매수 구간은 +12~18%, 위는 먹을 폭보다 떨어질 폭이 큼' },
+    thin: { name: '호가 얇은 잡주', trap: true, src: '시황 매뉴얼 2장 · 9장 실패 사례 · 스캘핑 책 매수 10초 전 체크', sig: '2등주 시총이 900억 미만이고 매수 1~5호가 합계가 넣을 금액보다 얇음', act: '패스 — 넣을 금액은 매수 1~5호가 합계의 30~50% 안, 시총 900억 미만은 뺌' },
     dry: { name: '고갈장', trap: true, src: '9장 함정 ③ · 7장 장세표', sig: '대장주조차 거래대금 300억 미만 · 테마 확산 없음', act: '짝꿍을 접거나 최소(0~20%)로' },
   };
 
@@ -73,6 +77,7 @@
   function buildRound(kind, seed) {
     if (VAR[kind]) return base(seed, VAR[kind]);
     if (kind === 'nolock') return nolock(seed);
+    if (kind === 'thin') { const b = base(seed, '횡보'); b.spec.stocks.tgt.liqEok = 0.15; b.variantName = '호가 얇은 잡주'; return b; }
     if (kind === 'high') { const b = base(seed, '상풀림'); shiftTgt(b.spec.stocks.tgt, 9); b.variantName = '이미 오른 2등주'; return b; }
     const b = base(seed, MT.rng(seed + 7)() < 0.5 ? '횡보' : '디커플링'); // 테마 오인 · 고갈장: 들어가도 돈이 안 따라옴
     b.variantName = PG.KINDS[kind].name;
@@ -92,8 +97,10 @@
     let sec2 = th;
     if (kind === 'theme') { sec2 = r.pick(['건설', '화장품', '여행', '게임', '제지'].concat(THEME.map((x) => x[1]).filter((x) => x !== th))); rel = ['관계 없음', '이름이 비슷해 보이지만 같은 그룹·공급망·테마가 아님']; }
     const pts = { bull: { full: 100, std: 85, min: 65, pass: 0 }, rot: { full: 55, std: 100, min: 80, pass: 0 }, dry: { full: 15, std: 35, min: 100, pass: 100 } }[reg];
-    const sc = kind === 'theme' || kind === 'high' ? { full: 10, std: 15, min: 25, pass: 100 } : pts;
-    return { reg: reg, market: market, lead: lead.name, leadSec: th, tgt: tgt.name, tgtSec: sec2, rel: rel, tgtPct: tgt.startPct, leadPct: lead.startPct, score: sc,
+    const sc = kind === 'theme' || kind === 'high' || kind === 'thin' ? { full: 10, std: 15, min: 25, pass: 100 } : pts;
+    const cap = kind === 'thin' ? r.int(38, 85) * 10 : r.int(12, 60) * 100;
+    const bidSum = +((tgt.liqEok || 2) * (kind === 'thin' ? 1 : r.range(0.9, 1.3))).toFixed(2); // 매수 1~5호가 합계(억)와 같은 눈금
+    return { reg: reg, market: market, lead: lead.name, leadSec: th, tgt: tgt.name, tgtSec: sec2, rel: rel, tgtPct: tgt.startPct, leadPct: lead.startPct, cap: cap, bidSum: bidSum, score: sc,
       best: Object.keys(sc).filter((k) => sc[k] === 100) };
   }
 
@@ -101,7 +108,7 @@
   PG.makeDay = function (seed, lv) {
     const L = PG.LEVELS[lv - 1];
     const r = MT.rng(seed);
-    const traps = ['unlock', 'flat', 'decouple', 'nolock', 'theme', 'high', 'dry'];
+    const traps = ['unlock', 'flat', 'decouple', 'nolock', 'theme', 'high', 'dry', 'thin'];
     const pick = MT.sceneGen.shuffle(r, traps).slice(0, L.traps);
     let kinds = pick.concat(Array(PG.ROUNDS - L.traps).fill('ok'));
     kinds = MT.sceneGen.shuffle(r, kinds);
@@ -138,6 +145,7 @@
   function cardWhy(round, choice) {
     const c = round.card, lab = PG.SIZES.find((s) => s.k === choice).label;
     if (round.kind === 'theme') return '테마 오인: ' + c.lead + '(' + c.leadSec + ')와 ' + c.tgt + '(' + c.tgtSec + ')는 짝꿍 관계가 아닙니다. 패스가 정답.';
+    if (round.kind === 'thin') return '2등주 시총 ' + MT.fmt(c.cap) + '억 · 매수 1~5호가 합계 ' + PG.eokS(c.bidSum) + ' — 얇은 잡주입니다. 시총 900억 미만은 빼고, 넣을 금액은 호가 합계의 30~50% 안이어야 합니다. 패스가 정답.';
     if (round.kind === 'high') return '2등주가 이미 ' + MT.fmtPct(c.tgtPct) + '였습니다. 매수 구간(+12~18%) 위라 패스가 정답.';
     const want = { bull: '적극 100%', rot: '표준 50~70%', dry: '최소 20% 또는 패스' }[c.reg];
     return c.score[choice] === 100 ? '장세(' + c.market[0] + ')에 맞는 비중 ' + lab + '.' : '장세가 ' + c.market[0] + '이면 ' + want + '입니다 (고른 것: ' + lab + ').';

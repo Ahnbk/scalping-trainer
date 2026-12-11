@@ -96,3 +96,21 @@
   .pg-big { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .pg-burst { animation: none; } .pg-g-bar i, .pg-timer i { transition: none; } }
+
+/* 넓은 화면(태블릿 가로·PC): 호가창 2개 | 오른쪽 열(보유 손익 · 경고 · 프로그램) — 손익과 경고가 스크롤 없이 보이게 */
+.pg-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+@media (min-width: 800px) {
+  .pg-live-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 8px; align-items: start; }
+  .pg-side { position: sticky; top: 52px; }
+  .pg-side .pg-pos, .pg .pg-side .p-prog { margin-top: 0; }
+  .pg-side .pg-alerts { margin: 0; flex-direction: column; align-items: stretch; }
+}
+
+/* 키가 낮은 화면(휴대폰 가로): 위 상태 막대는 따라오지 않게, 줄 간격·게이지를 줄여 호가창 자리를 넓힘 */
+@media (max-height: 520px) {
+  .pg-hud { position: static; padding: 3px 8px; margin-bottom: 4px; font-size: 13px; }
+  .pg-live-top { margin-bottom: 3px; font-size: 13px; }
+  .pg-gauge { padding: 3px 8px; margin-bottom: 4px; }
+  .pg-side { position: static; }
+  .pg-burst { font-size: 20px; padding: 6px 14px; }
+}

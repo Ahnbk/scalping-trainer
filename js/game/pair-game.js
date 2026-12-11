@@ -59,6 +59,14 @@
 
   // ---------- 엔진 보조 ----------
   PG.d5 = (s) => { const hs = s.hist; return s.progCum - (hs.length > 5 ? hs[hs.length - 6].prog : s.def.progStart || 0); };
+  // 1등주 상한가 매수잔량 기록 → 급감(상풀림 조짐) 판단. 자동 플레이어와 화면 경고가 같은 기준을 쓴다
+  PG.lockTrack = () => {
+    const hist = [];
+    return {
+      push(lead) { const locked = lead.status === 'locked'; hist.push(locked ? lead.book.lockedQty || 0 : 0); if (hist.length > 12) hist.shift(); return locked; },
+      drain(ratio) { return hist.length > 8 && hist[0] > 0 && hist[hist.length - 1] > 0 && hist[hist.length - 1] < hist[0] * ratio; },
+    };
+  };
   PG.makeSim = (round) => new MT.Sim(round.built.spec, round.seed);
   // 판이 끝났는가: 다 팔았거나 · 대본 끝 · 안 들어가고 신호 창이 지남
   PG.roundOver = function (round, sim, soldAt) {
@@ -71,34 +79,33 @@
 
   // ---------- 자동 플레이어 (시험·난이도 측정) ----------
   // style 'rule' = 책대로 (잠김 1초 뒤 진입 · +1.5% 절반 · 상풀림/잔량 급감/프로그램 ▼/5분에 전량) · 'random' = 아무렇게나
-  PG.bot = function (round, style, r, bet) {
+  PG.bot = function (round, style, r) {
     const L = round.card;
     const choice = style === 'rule' ? L.best[0] : r.pick(PG.SIZES).k;
     if (choice === 'pass') return { choice: choice, sim: null };
-    const frac = PG.SIZES.find((s) => s.k === choice).frac;
+    const amt = PG.betOf(choice);
     const sim = PG.makeSim(round);
     const lead = sim.stocks.lead, tgt = sim.target();
-    let lockAt = null, buyAt = null, soldAt = null, wasLocked = false, lockHist = [];
+    let lockAt = null, buyAt = null, soldAt = null, wasLocked = false; const lt = PG.lockTrack();
     const rb = r.range(5, 50), rs = r.range(5, 60);
     while (!PG.roundOver(round, sim, soldAt)) {
       sim.step();
       if (soldAt != null) continue;
       if (style === 'random') {
-        if (buyAt == null && sim.t >= rb) { if (sim.buy(bet * frac)) buyAt = sim.t; }
+        if (buyAt == null && sim.t >= rb) { if (sim.buy(amt)) buyAt = sim.t; }
         else if (buyAt != null && sim.t >= buyAt + rs) { sim.sell(1); soldAt = sim.t; }
         continue;
       }
-      const locked = lead.status === 'locked';
-      lockHist.push(locked ? lead.book.lockedQty || 0 : 0); if (lockHist.length > 12) lockHist.shift();
+      const locked = lt.push(lead);
       if (locked && lockAt == null) lockAt = sim.t;
       if (buyAt == null) {
-        if (lockAt != null && sim.t >= lockAt + 1 && locked) { if (sim.buy(bet * frac)) buyAt = sim.t; }
+        if (lockAt != null && sim.t >= lockAt + 1 && locked) { if (sim.buy(amt)) buyAt = sim.t; }
         continue;
       }
       if (locked) wasLocked = true;
       const pl = sim.pnl().pct;
       if (pl >= 1.5 && !sim.log.some((e) => e.type === 'sellHalf')) sim.sell(0.5);
-      const drain = locked && lockHist[0] > 0 && lockHist[lockHist.length - 1] < lockHist[0] * 0.6;
+      const drain = locked && lt.drain(0.6);
       if ((wasLocked && !locked) || drain || PG.d5(tgt) < -0.3 || sim.t - buyAt >= 92) { sim.sell(1); soldAt = sim.t; }
     }
     return { choice: choice, sim: sim };
@@ -109,7 +116,7 @@
     const r = MT.rng(seed + 99);
     while (!st.over) {
       const round = st.rounds[st.i];
-      const p = PG.bot(round, style, r, st.account);
+      const p = PG.bot(round, style, r);
       PG.applyRound(st, p.choice, p.sim, 0);
     }
     return Object.assign(PG.summary(st), { results: st.results });

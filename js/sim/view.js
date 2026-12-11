@@ -28,7 +28,7 @@
     const feedLog = [];
     const fired = {};
     let clickFrac = 0.5, hand = null;
-    let speed = opt.speed || 1, paused = false, guideOn = -1, timer = null, acc = 0, last = performance.now(), ended = false;
+    let speed = opt.speed || 1, paused = false, guideOn = -1, timer = null, acc = 0, last = performance.now(), ended = false, lastDraw = 0, dirty = false;
     const guideTotal = built.guides.length;
     let guideCount = 0;
     const tKey = spec.trade || 'tgt';
@@ -409,7 +409,8 @@
           if (mode === 'guide') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { render(); openGuide(gi); stepped = false; break; } }
           if (scen.judge && built.checks.judgeBy && sim.t >= built.checks.judgeBy + 8 && sim.log.some((e) => e.type === 'judge')) { sim.done = true; }
         }
-        if (stepped) render();
+        if (stepped) dirty = true;
+        if (dirty && now - lastDraw >= 100) { render(); dirty = false; lastDraw = now; } // 빠른 배속에서도 초당 10번까지만 다시 그림
         if (sim.done) return finish(false);
       }
       timer = requestAnimationFrame(loop);
@@ -418,7 +419,7 @@
       if (ended || e.target.tagName === 'SELECT') return;
       const k = e.key.toLowerCase();
       if (k === ' ') { e.preventDefault(); if (guideOn < 0) setPause(!paused); else if (!built.guides[guideOn].wait) closeGuide(); }
-      else if (k === 'b') act('buy', scen.buyOptions ? scen.buyOptions[1] : null);
+      else if (k === 'b') act('buy', scen.buyOptions ? scen.buyOptions[scen.buyOptions.length - 1] : null); // 마지막 = 작은 비중 (단추가 하나면 그것)
       else if (k === 'h') act('sellHalf');
       else if (k === 's') act('sellAll');
     }

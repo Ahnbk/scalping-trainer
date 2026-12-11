@@ -100,10 +100,11 @@
         h('dl', { class: 'pg-facts' }, [
           h('dt', null, ['장세']), h('dd', null, [h('b', null, [c.market[0]]), ' — ' + c.market[1]]),
           h('dt', null, ['짝꿍']), h('dd', null, [c.lead + ' (' + c.leadSec + ', ' + MT.fmtPct(c.leadPct, 0) + ') ↔ ' + c.tgt + ' (' + c.tgtSec + ')', h('br'), h('b', null, [c.rel[0]]), L.fx >= 1 ? h('small', null, [' — ' + c.rel[1]]) : null]),
+          h('dt', null, ['2등주 체급']), h('dd', { class: c.cap < 900 ? 'dn' : '' }, ['시총 ' + MT.fmt(c.cap) + '억 · 매수 1~5호가 합계 ' + PG.eokS(c.bidSum) + '', L.fx >= 2 ? h('small', null, [' (시총 900억+ · 넣을 금액 ≤ 합계의 30~50%)']) : null]),
           h('dt', null, ['2등주 지금']), h('dd', { class: c.tgtPct > 20 ? 'dn' : '' }, [MT.fmtPct(c.tgtPct, 1), L.fx >= 2 ? h('small', null, [' (매수 구간 +12~18%)']) : null]),
         ]),
-        h('p', { class: 'pg-q' }, ['비중은? 들어가면 실시간 호가창으로 넘어갑니다.']),
-        h('div', { class: 'pg-sizes' }, PG.SIZES.map((s) => h('button', { type: 'button', class: 'btn ' + (s.k === 'pass' ? 'ghost' : 'buy'), onclick: () => choose(s.k) }, [s.label, s.frac ? h('small', null, [' ' + manS(st.account * s.frac)]) : null]))),
+        h('p', { class: 'pg-q' }, ['비중은? 주문은 처음 계좌 기준 고정 금액입니다 (비율 주문 금지). 들어가면 실시간 호가창으로 넘어갑니다.']),
+        h('div', { class: 'pg-sizes' }, PG.SIZES.map((s) => h('button', { type: 'button', class: 'btn ' + (s.k === 'pass' ? 'ghost' : 'buy'), onclick: () => choose(s.k) }, [s.label, s.frac ? h('small', null, [' ' + manS(PG.betOf(s.k)) + ' 고정']) : null]))),
       ]));
       if (L.cardSec) {
         const t0 = Date.now();
@@ -115,9 +116,10 @@
       if (choice === 'pass') return resultPhase(round, choice, null, 0);
       const sim = PG.makeSim(round);
       const spec = round.built.spec;
-      const bet = st.account * PG.SIZES.find((s) => s.k === choice).frac;
+      const bet = PG.betOf(choice);
       const lead = sim.stocks.lead, tgt = sim.target();
-      let soldAt = null, userFF = false, hints = 0, lastLock = false, lockHist = [], fired = {}, acc = 0, last = performance.now();
+      let soldAt = null, userFF = false, hints = 0, lastLock = false, fired = {}, acc = 0, last = performance.now(), lastDraw = 0, dirty = false;
+      const lt = PG.lockTrack();
       const bLead = h('section', { class: 'panel p-book', 'data-panel': 'lead' });
       const bTgt = h('section', { class: 'panel p-book', 'data-panel': 'book' });
       const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' });
@@ -139,8 +141,11 @@
       stage.replaceChildren(
         h('div', { class: 'pg-live-top' }, [h('b', null, ['판 ' + (st.i + 1)]), ' 주문: ' + tgt.def.name + ' · ' + manS(bet) + '원', clk, ffBadge]),
         gauge,
-        h('div', { class: 'pg-books-wrap' }, [h('div', { class: 'books n2' }, [bLead, bTgt]), burst]),
-        alerts, prog, pos, toast,
+        h('div', { class: 'pg-live-main' }, [
+          h('div', { class: 'pg-books-wrap' }, [h('div', { class: 'books n2' }, [bLead, bTgt]), burst]),
+          h('div', { class: 'pg-side' }, [pos, alerts, prog]), // 넓은 화면: 오른쪽 열 (손익이 늘 보이게) · 좁은 화면: 호가창 아래
+        ]),
+        toast,
         h('div', { class: 'sim-acts pg-acts' }, [bBuy, bHalf, bAll, bFF, bHint].filter(Boolean)),
       );
       function say(t, cls) { toast.textContent = t; toast.className = 'pg-toast ' + (cls || ''); toast.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { toast.hidden = true; }, 1600); }
@@ -170,7 +175,7 @@
       }
       function draw() {
         clk.textContent = MT.simClock(spec, sim.t).str;
-        const n = window.innerWidth < 700 ? 5 : 7;
+        const n = window.innerWidth < 700 || window.innerHeight < 760 ? 5 : 7; // 낮은 화면(태블릿 가로·휴대폰 가로)은 5호가
         P().book(bLead, lead, { role: lead.def.role || '1등주 · 보기', n: n, hints: L.fx >= 1, key: 'lead' });
         P().book(bTgt, tgt, { role: tgt.def.role || '2등주 · 주문', trade: true, n: n, hints: L.fx >= 1, key: 'tgt' });
         P().prog(prog, tgt);
@@ -183,7 +188,7 @@
         }
         // 경고 (1단계): 잔량 급감 · 2등주 프로그램 ▼ · 5분 막대 (1~2단계)
         const al = [];
-        const drain = locked && lockHist.length > 8 && lockHist[0] > 0 && lockHist[lockHist.length - 1] < lockHist[0] * 0.7;
+        const drain = locked && lt.drain(0.7);
         if (L.fx >= 2 && drain) al.push(h('span', { class: 'pg-al bad' }, ['⚠ 1등주 상한가 잔량 급감']));
         if (L.fx >= 2 && sim.pos.qty && PG.d5(tgt) < -0.3) al.push(h('span', { class: 'pg-al bad' }, ['⚠ 2등주 프로그램 ▼ 매도 전환']));
         const first = sim.log.find((e) => e.type === 'buy');
@@ -206,14 +211,14 @@
         let stepped = false;
         while (acc >= MT.Sim.DT && !PG.roundOver(round, sim, soldAt)) {
           acc -= MT.Sim.DT; sim.step(); stepped = true;
-          const locked = lead.status === 'locked';
-          lockHist.push(locked ? lead.book.lockedQty || 0 : 0); if (lockHist.length > 12) lockHist.shift();
+          const locked = lt.push(lead);
           if (locked && !lastLock) pop('🔒 잠김!', 'lock');
           if (!locked && lastLock) pop('💥 상풀림!', 'bad');
           lastLock = locked;
           round.built.guides.forEach((x, i) => { if (x.t != null && sim.t >= x.t) fired[i] = true; });
         }
-        if (stepped) draw();
+        if (stepped) dirty = true;
+        if (dirty && now - lastDraw >= 100) { draw(); dirty = false; lastDraw = now; } // 빨리 감기에서도 초당 10번까지만 다시 그림
         if (PG.roundOver(round, sim, soldAt)) {
           if (sim.pos.qty) sim.sell(1, 'sellAll'); // 판 끝: 남은 물량은 정리 (5분 룰·탈출 실패는 채점에 반영됨)
           return setTimeout(() => resultPhase(round, choice, sim, hints), 400);

@@ -66,6 +66,21 @@
     // ----- 진입 (40) -----
     if (o.startPosition) {
       a = 0; // 들고 시작하는 훈련은 탈출 판단만 본다 (아래에서 두 배로 매김)
+    } else if (checks.zones) { // 정해 둔 구간에서만 사는 훈련 (디앤서식 짝꿍: 2차 VI · 상한가 직전)
+      const zs = checks.zones;
+      const zoneOf = (e) => zs.find((z) => e.t >= z.from && e.t <= z.to);
+      const mine = buys.filter((e) => !e.auto);
+      if (!first) {
+        add('✗', '진입 구간(' + zs.map((z) => z.label).join(' · ') + ')이 왔는데 사지 않았습니다.');
+        return { score: 0, items: items, react: react };
+      }
+      react.entry = first.t - zs[0].from;
+      const out = mine.filter((e) => !zoneOf(e));
+      if (!out.length) { a = 40; add('✓', '정해 둔 구간(' + [...new Set(mine.map((e) => zoneOf(e).label))].join(' · ') + ')에서만 샀습니다.'); }
+      else {
+        a = out.length === mine.length ? 10 : 20;
+        add('✗', out[0].t < zs[0].from ? (checks.outText || '신호 구간 전에 미리 샀습니다.') : '구간이 지난 뒤 따라 샀습니다 (추격 매수).');
+      }
     } else if (checks.entry) {
       const en = checks.entry;
       if (!first) {
@@ -113,7 +128,12 @@
       else { c = 10; add('△', '수익이 +1.5~2.5%일 때 절반을 먼저 파는 분할 매도를 연습하십시오.'); }
     } else c = 20;
     const nb = buys.filter((e) => !e.auto).length;
-    if (checks.split) {
+    if (checks.adds) { // 나눠 싣기: 몇 번이 맞는지는 상황마다 (직행이면 3분할, 애매하면 1번)
+      const A = checks.adds;
+      if (nb < A.min) { c = Math.max(0, c - 8); add('△', A.low || '비중을 너무 적게 실었습니다.'); }
+      else if (nb > A.max) { c = 0; add('✗', A.high || '너무 여러 번 샀습니다.'); }
+      else add('✓', A.ok || '비중을 상황에 맞게 나눠 실었습니다.');
+    } else if (checks.split) {
       const inWin = buys.filter((e) => !e.auto && e.t <= checks.split.by).length;
       if (inWin >= 2 && nb <= 3) add('✓', '한 번에 다 사지 않고 ' + inWin + '번에 나눠 담았습니다 (분할 진입).');
       else if (nb > 3) { c = Math.max(0, c - 10); add('✗', '너무 여러 번 나눠 샀습니다. 1~3종목·2~3번이면 충분합니다.'); }
