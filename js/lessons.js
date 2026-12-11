@@ -69,8 +69,8 @@
         MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
           h('div', { class: 'c-btns' }, [
-            L.train ? h('a', { class: 'btn', href: '#train/' + L.train + '/guide' }, ['이 장 훈련하기 (가이드) →']) : null,
-            L.train2 ? h('a', { class: 'btn', href: '#train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련 →']) : null,
+            L.train ? h('a', { class: 'btn', href: (C.simBase || '#') + 'train/' + L.train + '/guide' }, ['이 장 훈련하기 (가이드) →']) : null,
+            L.train2 ? h('a', { class: 'btn', href: (C.simBase || '#') + 'train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련 →']) : null,
             sc ? h('a', { class: 'btn', href: C.base + 'train/scene/' + sc.id }, [sc.title + ' 훈련 (가이드) →']) : null,
             L.drill ? h('a', { class: 'btn', href: C.base + 'quiz/drill/' + L.drill }, [C.drillNames[L.drill] + ' 계산 연습 →']) : null,
             nxt ? h('a', { class: 'btn ghost', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title]) : h('a', { class: 'btn ghost', href: C.base + 'train' }, ['훈련 목록']),

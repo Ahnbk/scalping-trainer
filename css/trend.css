@@ -27,3 +27,16 @@ body.in-sim .course-bar { display: none; } /* 호가 훈련 중에는 세로 공
 @media (max-width: 480px) { .t-tl { grid-template-columns: repeat(5, minmax(0, 1fr)); } .t-tl li { padding: 3px; font-size: 11px; } .t-tl li small { display: none; } }
 .t-stage td:first-child { white-space: nowrap; font-weight: 700; }
 .t-form select { font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; min-height: 40px; }
+
+/* 공통 과정 (#c/) */
+body[data-course="c"] .course-bar a.on { background: #7c3aed; border-color: #7c3aed; }
+.cc-path { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.cc-path > li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+.cc-path > li.done { border-color: #16a34a; background: #f0fdf4; }
+.cc-path .cc-ck { font-size: 14px; color: var(--ink2); }
+.cc-path .cc-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.cc-today ol, .cc-weak { margin: 6px 0 0; padding-left: 22px; }
+.cc-today li, .cc-weak li { margin: 4px 0; line-height: 1.5; }
+.cc-today a { display: inline-block; min-height: 32px; padding: 4px 0; }
+.cc-weak small { display: block; color: var(--muted); font-size: 13px; }
+@media (max-width: 400px) { .course-bar { gap: 4px; padding: 6px 8px; } .course-bar .cb-l { display: none; } .course-bar a { padding: 0 7px; font-size: 14px; } }

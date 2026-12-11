@@ -88,7 +88,7 @@
         return { score: 0, items: items, react: react };
       }
       react.entry = first.t - en.from;
-      if (first.t < en.from) { a = 10; add('✗', '신호가 나오기 전에 미리 샀습니다. 예측 매수는 금지입니다.'); }
+      if (first.t < en.from) { a = 10; add('✗', en.earlyText || '신호가 나오기 전에 미리 샀습니다. 예측 매수는 금지입니다.'); }
       else if (first.t <= en.to) { a = 40; add('✓', '신호 뒤 ' + react.entry.toFixed(1) + '초 만에 진입했습니다.'); }
       else if (first.t <= en.lateTo) { a = 25; add('△', '진입이 ' + react.entry.toFixed(1) + '초 늦었습니다. 2등주로 돈이 옮겨 가는 데는 0.5~2초면 충분합니다.'); }
       else { a = 10; add('✗', '너무 늦게 따라 샀습니다(추격 매수). 이미 튄 뒤에는 들어가지 않습니다.'); }

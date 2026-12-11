@@ -223,13 +223,18 @@
     sheet.hidden = true;
     view.innerHTML = '';
     const all = (location.hash || '#home').slice(1).split('/');
-    const C = all[0] === 't' ? MT.courses.t : MT.courses.s;
-    const parts = C.id === 't' ? all.slice(1) : all;
+    const C = all[0] === 't' ? MT.courses.t : all[0] === 'c' && MT.courses.c ? MT.courses.c : MT.courses.s;
+    const parts = C.id !== 's' ? all.slice(1) : all;
     const top = parts[0] || 'home';
     courseUI(C);
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top));
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (C.id === 't') { cleanup = (MT.trendRoute && MT.trendRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
+    if (C.id === 'c') { // 공통 과정: 실전 훈련은 스캘핑 훈련 화면을 빌려 쓰고 나가면 #c/train
+      if (top === 'train' && parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined, '#c/train');
+      else cleanup = (MT.commonRoute && MT.commonRoute(view, parts)) || null;
+      window.scrollTo(0, 0); return;
+    }
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
@@ -254,11 +259,12 @@
     document.querySelectorAll('[data-nav]').forEach((a) => { a.setAttribute('href', C.base + a.dataset.nav); });
     document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
-    document.title = C.id === 't' ? '대형주 추세추종 연습' : '스캘핑 매매 연습';
+    const on = document.querySelector('.course-bar a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 좁은 화면: 고른 과정이 보이게
+    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : '스캘핑 매매 연습';
   }
   MT.kpi = kpi;
   MT.routeAgain = function () { route(); };
-  if (!location.hash && MT.store.get('course', 's') === 't') history.replaceState(null, '', '#t/home');
+  if (!location.hash && MT.store.get('course', 's') !== 's' && MT.courses[MT.store.get('course', 's')]) history.replaceState(null, '', MT.courses[MT.store.get('course', 's')].base + 'home');
   window.addEventListener('hashchange', route);
   document.addEventListener('click', (e) => { if (!e.target.closest('.pop, .tip')) document.querySelectorAll('.pop').forEach((x) => x.remove()); });
   route();

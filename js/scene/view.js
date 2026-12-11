@@ -76,6 +76,7 @@
       opts.dataset.done = '1';
       spent += Math.min(120, (Date.now() - t0) / 1000);
       if (okk && firstTry) right++;
+      if (d.onAnswer) d.onAnswer(q, okk && firstTry); // 공통 과정: 틀린 규칙 모으기
       opts.querySelectorAll('.sc-opt').forEach((b) => { b.disabled = true; if (+b.dataset.k === q.a) b.classList.add('right'); });
       showMarks(q);
       fb.replaceChildren(...[h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), mode === 'practice' ? lookList(q) : null,
