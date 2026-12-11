@@ -8,7 +8,7 @@ const ctx = { console: console, Math: Math, Date: Date, JSON: JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
 const FILES = ['js/core.js', 'js/course.js', 'js/sim/engine.js', 'js/sim/scenarios.js', 'js/sim/scen-jongga.js', 'js/sim/commentary.js', 'js/sim/calc.js', 'js/sim/panels.js', 'js/sim/marks-map.js', 'js/sim/variant-info.js', 'js/sim/think-map.js', 'js/sim/vary.js', 'js/market-guide.js', 'js/sim/scen-vi.js', 'js/sim/scen-leader.js', 'js/sim/scen-open.js', 'js/sim/score.js',
-  'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/mental-math.js', 'js/srs.js', 'js/scene/gen.js', 'js/scene/tables.js', 'js/scene/drills.js', 'js/trend/lessons-data.js', 'js/trend/quiz-data.js', 'js/trend/calc.js', 'js/trend/context.js', 'js/trend/drills-a.js', 'js/trend/drills-b.js', 'js/trend/drills-c.js', 'js/pad/book.js', 'js/pad/missions.js'];
+  'js/lessons-data.js', 'js/cases-data.js', 'js/quiz-data.js', 'js/drills.js', 'js/mental-math.js', 'js/srs.js', 'js/scene/gen.js', 'js/scene/tables.js', 'js/scene/drills.js', 'js/trend/lessons-data.js', 'js/trend/quiz-data.js', 'js/trend/calc.js', 'js/trend/context.js', 'js/trend/drills-a.js', 'js/trend/drills-b.js', 'js/trend/drills-c.js', 'js/game/pair-rounds.js', 'js/game/pair-game.js', 'js/pad/book.js', 'js/pad/missions.js'];
 for (const f of FILES) {
   const p = path.join(ROOT, f);
   if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
@@ -195,6 +195,7 @@ if (MT.cases) {
 require('./pad-test.js')(MT, ok);
 require('./scene-test.js')(MT, ok);
 require('./trend-test.js')(MT, ok);
+require('./game-test.js')(MT, ok);
 
 console.log((fail ? 'FAILED ' : 'OK ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

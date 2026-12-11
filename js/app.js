@@ -80,6 +80,13 @@
       h('p', { class: 'muted' }, ['처음에는 가이드 모드로 한 번 따라 하고, 그다음 실전 연습 모드로 반복하십시오. 같은 훈련도 매번 가격·시점·결말이 바뀝니다.']),
       varyPicker(),
       MT.marketCard ? MT.marketCard(h, false) : null);
+    if (MT.pairGameView) { // 게임 모드 (짝꿍부터 시험 제작)
+      const gp = MT.pairGame.load();
+      MT.put(view, h('a', { class: 'card pg-entry', href: '#train/game/pair' }, [
+        h('div', { class: 'c-top' }, [h('b', null, ['🎮 게임 모드 · 짝꿍 골든타임 챌린지']), h('span', { class: 'tag' }, ['새로 · ' + gp.level + '단계'])]),
+        h('p', null, ['실전 호가창 그대로, 하루 6판을 가상 계좌로 버팁니다. 장세별 비중 · 상풀림 · 5분 룰 · 가짜 신호. 원칙 점수로 단계가 오르고 상황 도감을 모읍니다.']),
+      ]));
+    }
     const grid = h('div', { class: 'cards' });
     MT.scenarios.forEach((s) => {
       const mine = res.filter((r) => r.id === s.id);
@@ -226,6 +233,7 @@
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
+    else if (top === 'train' && parts[1] === 'game' && MT.pairGameView) cleanup = MT.pairGameView(view, parts.slice(3));
     else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide', +parts[3] || 0);
     else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined); else trainList(); }
     else if (top === 'cases') {

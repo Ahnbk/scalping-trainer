@@ -19,7 +19,8 @@
     const mode = opt.mode || 'guide';
     const seed = opt.seed || (Date.now() % 1e9);
     const varyLv = opt.vary || (MT.store ? MT.store.get('vary', 'low') : 'off');
-    const vr = MT.varyApply ? MT.varyApply(scen.build(seed, opt.variant), seed, varyLv) : { built: scen.build(seed, opt.variant), notes: [] };
+    // opt.built: 이미 만든 대본을 그대로 재생 (게임 판 해설 다시 보기)
+    const vr = opt.built ? { built: opt.built, notes: [] } : MT.varyApply ? MT.varyApply(scen.build(seed, opt.variant), seed, varyLv) : { built: scen.build(seed, opt.variant), notes: [] };
     const built = vr.built;
     const spec = built.spec;
     const sim = new MT.Sim(spec, seed);
