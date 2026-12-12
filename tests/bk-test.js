@@ -16,6 +16,10 @@ module.exports = function (MT, ok) {
   ok(cb === 0, 'bk: calc questions valid', cb);
   ok(C.lessons.every((L) => L.cards.length >= 3 && L.check && L.check.opts[L.check.a] && (!L.scene || B.drills.some((d) => d.id === L.scene))), 'bk: lessons and scene links');
   ok(C.lessons.length === 15 && C.lessons[2].id === 'B2a' && C.lessons[5].id === 'B3a' && C.bank.filter((q) => /^bs/.test(q.id)).length >= 14 && C.bank.filter((q) => /^bg/.test(q.id)).length >= 12 && B.methods.length >= 6 && C.bank.filter((q) => /^bw/.test(q.id)).length >= 20, 'bk: research part (lessons 9-12, methods, questions)');
+  let fb = 0; const fa = { c: new Set(), j: new Set() };
+  for (let s = 1; s <= 300; s++) { const r = MT.rng(s * 31337); const c = B.cmpQ(r), j = B.journalQ(r); [c, j].forEach((q) => { if (!good(q) || !q.verdict || typeof q.screen !== 'function' || !C.lessons.some((L) => L.id === q.tag)) fb++; }); fa.c.add(c.a); fa.j.add(j.a); }
+  ok(fb === 0 && fa.c.size === 4 && fa.j.size === 5, 'bk: new formats (compare, journal) valid and varied', fb);
+  ok([1, 2].includes(B.pathMix(MT.rng(5)).length), 'bk: path mixes one or two new-format questions');
   const txt = JSON.stringify([C.lessons, C.bank, B.RULES]);
   ok(!/만쥬|전황|디앤서|이진호|이종호|원정연/.test(txt), 'bk: no person names');
 };

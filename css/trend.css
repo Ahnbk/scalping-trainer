@@ -47,3 +47,10 @@ body[data-course="b"] .course-bar a.on { background: #b45309; border-color: #b45
 .bk-flow { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 8px 0; }
 .bk-flow li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 15px; line-height: 1.5; }
 .bk-fix li { margin: 4px 0; line-height: 1.5; }
+/* BK 새 문제 형식: 두 종목 비교 표 · 매매일지 */
+.cmp-wrap { overflow-x: auto; margin: 8px 0; }
+.cmp { border-collapse: collapse; width: 100%; font-size: 14px; }
+.cmp th, .cmp td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; line-height: 1.4; }
+.cmp thead th { background: #f3f4f6; text-align: center; }
+.jr { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.jr li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 15px; line-height: 1.5; }

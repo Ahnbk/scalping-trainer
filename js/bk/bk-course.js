@@ -5,7 +5,7 @@
   const h = (...a) => MT.h(...a);
   const BASE = '#b/';
   const C = MT.courses.b = { id: 'b', name: 'BK 매매', short: 'BK', brand: 'BK 매매', base: BASE, key: 'b-', book: 'BK 정리', mental: false, simBase: BASE,
-    get lessons() { return B.lessons; }, get bank() { return B.bank; }, get drills() { return B.calc; }, get drillNames() { return B.calcNames; }, get scenes() { return B.drills; },
+    get lessons() { return B.lessons; }, get bank() { return B.bank; }, get drills() { return B.calc; }, get drillNames() { return B.calcNames; }, get scenes() { return B.drills; }, get pathMix() { return B.pathMix; },
     drillDesc: '고점 대비 하락률, 안전마진율, 익절 목표가, 손익비, 현금 여유, F-스코어 판정. 매번 숫자가 바뀝니다.' };
 
   const best = (id) => { const m = MT.store.get('b-scene', []).filter((x) => x.id === id); return m.length ? Math.max(...m.map((x) => x.score)) : null; };

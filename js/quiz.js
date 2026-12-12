@@ -54,6 +54,11 @@
       const byL = order.map((id) => left.filter((q) => q.tag === id)).concat([left.filter((q) => !order.includes(q.tag))]);
       const out = [];
       byL.forEach((g) => { const a = g.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } a.forEach((q) => { if (out.length < SESSION) out.push(Object.assign({ fixed: true, path: true }, q)); }); });
+      if (C.pathMix && out.length >= 4) { // 새 형식 문제를 한두 개 섞는다 (기록에는 안 남음)
+        const extra = C.pathMix(r);
+        out.splice(out.length - extra.length, extra.length);
+        extra.forEach((q) => out.splice(1 + Math.floor(r() * out.length), 0, Object.assign({ path: true }, q)));
+      }
       return out;
     }
     const out = fixed.map((q) => Object.assign({ fixed: true }, q));
@@ -86,11 +91,11 @@
       if (!infinite && n >= set.length) return done();
       let q = infinite ? null : set[n];
       if (!q) { const k = arg && C.drills[arg] ? arg : r.pick(keys); q = C.drills[k](r); q.drillKey = k; }
-      else q = shuffleQ(q, r);
+      else q = q.noShuffle ? q : shuffleQ(q, r);
       n++;
       box.innerHTML = '';
       MT.put(box, h('div', { class: 'qhead' }, [h('span', null, [infinite ? n + '번째 · 맞힘 ' + right : n + ' / ' + set.length]), h('span', { class: 'tag' }, [q.kind || (q.step != null && MT.road ? MT.road.STEP_LABEL[q.step] + ' · ' : '') + (C.lessons.find((l) => l.id === q.tag) || {}).chapter || ''])]));
-      const card = h('section', { class: 'lcard' }, [h('p', { class: 'q-text' }, [q.q])]);
+      const card = h('section', { class: 'lcard' }, [h('p', { class: 'q-text' }, [q.q]), q.screen ? q.screen() : null]);
       const opts = h('div', { class: 'opts' });
       q.opts.forEach((o, k) => MT.put(opts, h('button', { class: 'opt', onclick: () => answer(k) }, [o])));
       MT.put(card, opts); MT.put(box, card);
