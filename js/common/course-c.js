@@ -36,7 +36,7 @@
     const qp = quizPct(s[1]);
     const scenes = s[2].every((id) => (best(id) || 0) >= 90);
     const sims = s[3].every((id) => (simBest(id) || 0) >= 90);
-    return { lessons: lessons, quiz: qp != null && qp >= 80, qp: qp, scenes: scenes, sims: sims, done: lessons && qp != null && qp >= 80 && scenes && sims };
+    return { lessons: lessons, quiz: qp != null && qp >= 80, qp: qp, scenes: scenes, sims: sims, done: qp != null && qp >= 80 && scenes && sims }; // 레슨 읽기는 선택 (문제 풀이 중심)
   }
   C.stageState = stageState;
   const title = (id) => { const d = sceneList().find((x) => x.id === id); return d ? d.title : id; };
@@ -45,12 +45,10 @@
 
   // 다음 할 것 하나
   function nextStep() {
-    const ls = MT.store.get('c-lessons', {});
     for (const s of STAGES) {
       const st = stageState(s);
       if (st.done) continue;
-      const L = s[1].find((id) => !ls[id]); if (L) { const l = C.lessons.find((x) => x.id === L); return [B + 'learn/' + L, '읽기: ' + l.title]; }
-      if (!st.quiz) { const t = s[1].find((id) => { const p = quizPct([id]); return p == null || p < 80; }) || s[1][0]; return [B + 'quiz/lesson/' + t, '퀴즈: ' + t + ' 레슨 문제 (80% 목표)']; }
+      if (!st.quiz) return [B + 'quiz/path', '문제로 배우기 — ' + s[0] + ' (10문제씩, 답 뒤에 해설·지식)'];
       const sc = s[2].find((id) => (best(id) || 0) < 90); if (sc) return [B + 'train/scene/' + sc + (best(sc) == null ? '' : '/practice'), '판별 훈련: ' + title(sc) + (best(sc) == null ? ' (가이드)' : ' (실전 90점 목표)')];
       const sm = s[3].find((id) => (simBest(id) || 0) < 90); if (sm) return [B + 'train/' + sm + '/practice', '실전 훈련: ' + simTitle(sm) + ' (90점 목표)'];
     }
@@ -73,15 +71,16 @@
       const x = stageState(s);
       return h('li', { class: x.done ? 'done' : '' }, [
         h('b', null, [(x.done ? '✓ ' : '') + s[0]]),
-        h('span', { class: 'cc-ck' }, [ck(x.lessons) + ' 레슨 · ' + ck(x.quiz) + ' 퀴즈' + (x.qp != null ? ' ' + x.qp + '%' : '') + ' · ' + ck(x.scenes) + ' 판별 90점' + (s[3].length ? ' · ' + ck(x.sims) + ' 실전 90점' : '')]),
+        h('span', { class: 'cc-ck' }, [ck(x.quiz) + ' 문제 80%' + (x.qp != null ? ' ' + x.qp + '%' : '') + ' · ' + ck(x.scenes) + ' 판별 90점' + (s[3].length ? ' · ' + ck(x.sims) + ' 실전 90점' : '')]),
         h('span', { class: 'cc-links' }, s[1].map((id) => h('a', { class: 'chip', href: B + 'learn/' + id }, [id])).concat(s[2].map((id) => h('a', { class: 'chip', href: B + 'train/scene/' + id }, [title(id)])), s[3].map((id) => h('a', { class: 'chip', href: B + 'train/' + id + '/guide' }, ['▶ ' + simTitle(id)])))),
       ]);
     }));
     MT.put(view,
       h('h1', null, ['공통 과정 — 시황·금기 체화']),
-      h('p', { class: 'muted' }, ['스캘핑이든 대형주 추세든 먼저 몸에 익혀야 하는 것: 하지 말 것, 시황 3단계, 종목 자격, 돈·멘탈. 단계마다 읽기 → 퀴즈 → 판별 훈련 → 실전 훈련으로 익히고, 통과 기준은 원칙 성적표처럼 90점입니다.']),
+      h('p', { class: 'muted' }, ['스캘핑이든 대형주 추세든 먼저 몸에 익혀야 하는 것: 하지 말 것, 시황 3단계, 종목 자격, 돈·멘탈. 문제부터 풉니다 — 답을 고르면 바로 정답·해설과 "알아야 할 지식" 카드가 펼쳐집니다. 단계마다 문제 → 판별 훈련 → 실전 훈련 순이고, 레슨은 필요할 때만 읽습니다. 통과 기준은 원칙 성적표처럼 90점입니다.']),
       h('a', { class: 'btn big', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']),
       h('div', { class: 'card cc-today' }, [h('b', null, ['오늘의 10분']), h('ol', null, [
+        h('li', null, [h('a', { href: B + 'quiz/path' }, ['문제로 배우기 10문제'])]),
         h('li', null, [due ? h('a', { href: B + 'quiz/review' }, ['복습 퀴즈 ' + due + '개']) : '복습 퀴즈 — 오늘은 없음 ✓']),
         h('li', null, [h('a', { href: B + 'train/scene/c-sort/practice' }, ['하지 말 것 구분 1세트 (10장)'])]),
         h('li', null, [h('a', { href: B + 'train/scene/c-day/practice' }, ['오늘 시황 판정 1판'])]),
@@ -129,7 +128,7 @@
       h('div', { class: 'kpis' }, [
         MT.kpi('레슨 완료', C.lessons.filter((l) => MT.store.get('c-lessons', {})[l.id]).length + ' / ' + C.lessons.length, '확인 문제까지 푼 레슨 수입니다.'),
         MT.kpi('익힌 문제', MT.srs.mastered(st, C.bank) + ' / ' + C.bank.length, '4칸 이상 올라간 문제입니다.'),
-        MT.kpi('단계 통과', STAGES.filter((s) => stageState(s).done).length + ' / ' + STAGES.length, '레슨 · 퀴즈 80% · 판별 90점 · 실전 90점을 모두 넘은 단계 수입니다.'),
+        MT.kpi('단계 통과', STAGES.filter((s) => stageState(s).done).length + ' / ' + STAGES.length, '문제 80% · 판별 90점 · 실전 90점을 모두 넘은 단계 수입니다 (레슨 읽기는 선택).'),
       ]),
       h('h2', null, ['판별 훈련 (실전 최근 10회)']),
       MT.sceneTable([{ k: 'name', t: '훈련', nosort: true }, { k: 'n', t: '횟수', num: true }, { k: 'avg', t: '평균', num: true, fmt: (v) => v + '점' }, { k: 'best', t: '최고', num: true, fmt: (v) => v + '점' }], rows, { caption: '머리글을 누르면 정렬' }),

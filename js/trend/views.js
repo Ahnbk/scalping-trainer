@@ -54,7 +54,8 @@
         MT.kpi('트레이더 뷰', todayView, '장 마감 후 15분, 내일 볼 종목과 시나리오를 적습니다 (책 2장 · 부록 A).'),
         MT.kpi('원칙 준수율', ox.pct == null ? '—' : ox.pct + '% (' + ox.n + '회)', '트레이더 뷰의 장 마감 O/X 칸으로 셉니다. 수익과 상관없이 원칙대로 했으면 O, 어겼으면 X. 100회 누적 95% 이상이 목표입니다 (부록 F.3).'),
       ]),
-      next ? h('a', { class: 'btn big', href: B + 'learn/' + next.id }, ['다음 레슨: ' + next.chapter + ' ' + next.title + ' →'])
+      h('a', { class: 'btn big', href: B + 'quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
+      next ? h('a', { class: 'btn big ghost', href: B + 'learn/' + next.id }, ['다음 레슨 읽기: ' + next.chapter + ' ' + next.title + ' →'])
         : h('a', { class: 'btn big', href: B + 'train' }, ['모든 레슨 완료! 장면 훈련 실전 연습 →']),
       due ? h('a', { class: 'btn big ghost', href: B + 'quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
       h('a', { class: 'btn big ghost', href: B + 'view' }, ['오늘 트레이더 뷰 쓰기 →']),

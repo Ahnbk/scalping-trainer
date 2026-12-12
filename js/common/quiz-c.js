@@ -106,6 +106,15 @@
     Q('C14', '종배 5대 체크 가격이 아닌 것은?', ['전일 고가', '전일 저가', '당일 고가', '52주 최저가'], 3, '전일 저·고·종가 · 당일 종가 · 당일 고가.'),
   ];
 
+  // ---- 보강: 규칙 36개 · 6국면 · 사례 18선을 고정 문제로 (답 뒤 지식 카드 = 그 규칙·국면·사례 설명) ----
+  const KA = { do: 0, no: 1, cond: 2 };
+  X.RULES.forEach((x) => X.quizBank.push({ id: 'cr-' + x.id, tag: x.kind === 'cond' ? 'C3' : x.kind === 'do' ? 'C2' : 'C1', q: (x.acts[0].includes('"') ? x.acts[0] : '"' + x.acts[0] + '"') + ' — 어느 쪽입니까?', opts: K3, a: KA[x.kind],
+    why: X.FAM[x.fam] + ' 갈래 — ' + x.rule + '.', know: { t: x.rule, b: x.why + (x.kind === 'cond' ? '<br><b>조건부</b>: 조건이 하나라도 빠지면 하지 않습니다.' : x.kind === 'no' ? '<br><b>절대 금지</b>: 예외가 없습니다.' : '<br><b>늘 할 것</b>: 매번 빠짐없이.') } }));
+  X.PHASES.forEach((p, i) => X.quizBank.push({ id: 'cp-' + p.k, tag: 'C8', q: '판별 신호: ' + p.look.map((x) => x[1]).join(' · ') + ' — 어느 국면입니까?', opts: X.PHASES.map((y) => y.name), a: i,
+    why: p.name + '.', know: { t: p.name, b: '<b>무기</b>: ' + p.arm + '<br><b>비중</b>: ' + p.size + '<br><b>특히 금지</b>: ' + X.rule(p.no).rule } }));
+  X.CASES.forEach((c, i) => X.quizBank.push({ id: 'cc-' + i, tag: 'C13', q: c[1] + ' — ' + c[2].map((f) => f[0] + ' ' + f[1]).join(' · ') + '. ' + c[3], opts: c[4], a: c[5],
+    why: '[책 사례 · ' + c[0] + '] ' + c[6], know: { t: '책 사례 · ' + c[0] + ' — ' + c[1], b: c[6] + (c[7] ? '<br>관련 규칙: <b>' + X.rule(c[7]).rule + '</b> — ' + X.rule(c[7]).why : '') } }));
+
   // 무한 계산·판단 문제 (매번 숫자가 바뀜)
   const mix = (r, o, a, rest) => { const right = o[a]; const sh = MT.sceneGen.shuffle(r, o.slice()); return Object.assign({ opts: sh, a: sh.indexOf(right) }, rest); };
   X.calc = {

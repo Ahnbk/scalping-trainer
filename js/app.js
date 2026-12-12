@@ -30,9 +30,9 @@
     const recent = res.slice(-20);
     const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
     const next = MT.lessons.find((l) => !ls[l.id]);
-    const nextBtn = next
-      ? h('a', { class: 'btn big', href: '#learn/' + next.id }, ['다음 레슨: ' + next.chapter + ' ' + next.title + ' →'])
-      : h('a', { class: 'btn big', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']);
+    const nextBtn = [h('a', { class: 'btn big', href: '#quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
+      next ? h('a', { class: 'btn big ghost', href: '#learn/' + next.id }, ['다음 레슨 읽기: ' + next.chapter + ' ' + next.title + ' →'])
+        : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →'])];
     MT.put(view, 
       h('h1', null, ['오늘의 학습']),
       h('div', { class: 'kpis' }, [
@@ -41,7 +41,7 @@
         kpi('오늘 복습', due + '문제', '예전에 푼 문제 중 오늘 다시 볼 차례인 문제 수입니다. 틀린 문제는 다음 날, 맞힌 문제는 1·3·7·14·30일 뒤에 다시 나옵니다.'),
         kpi('훈련 평균', avg == null ? '—' : avg + '점', '최근 20번 훈련의 평균 점수입니다. 진입 40 + 탈출 40 + 원칙 20 = 100점.'),
       ]),
-      nextBtn,
+      ...nextBtn,
       due ? h('a', { class: 'btn big ghost', href: '#quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
       MT.installCard ? MT.installCard(h) : null,
       MT.marketCard ? MT.marketCard(h, false) : null,
