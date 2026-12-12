@@ -15,6 +15,7 @@ module.exports = function (MT, ok) {
   let cb = 0; Object.keys(B.calc).forEach((k) => { for (let s = 1; s <= 300; s++) { if (!good(B.calc[k](MT.rng(s * 7 + k.length)))) cb++; } });
   ok(cb === 0, 'bk: calc questions valid', cb);
   ok(C.lessons.every((L) => L.cards.length >= 3 && L.check && L.check.opts[L.check.a] && (!L.scene || B.drills.some((d) => d.id === L.scene))), 'bk: lessons and scene links');
+  ok(C.lessons.length === 12 && B.methods.length >= 6 && C.bank.filter((q) => /^bw/.test(q.id)).length >= 20, 'bk: research part (lessons 9-12, methods, questions)');
   const txt = JSON.stringify([C.lessons, C.bank, B.RULES]);
   ok(!/만쥬|전황|디앤서|이진호|이종호|원정연/.test(txt), 'bk: no person names');
 };
