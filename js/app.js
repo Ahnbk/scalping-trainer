@@ -224,13 +224,14 @@
     sheet.hidden = true;
     view.innerHTML = '';
     const all = (location.hash || '#home').slice(1).split('/');
-    const C = all[0] === 't' ? MT.courses.t : all[0] === 'c' && MT.courses.c ? MT.courses.c : MT.courses.s;
+    const C = all[0] === 't' ? MT.courses.t : all[0] === 'c' && MT.courses.c ? MT.courses.c : all[0] === 'b' && MT.courses.b ? MT.courses.b : MT.courses.s;
     const parts = C.id !== 's' ? all.slice(1) : all;
     const top = parts[0] || 'home';
     courseUI(C);
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top));
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (C.id === 't') { cleanup = (MT.trendRoute && MT.trendRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
+    if (C.id === 'b') { cleanup = (MT.bkRoute && MT.bkRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
     if (C.id === 'c') { // 공통 과정: 실전 훈련은 스캘핑 훈련 화면을 빌려 쓰고 나가면 #c/train
       if (top === 'train' && parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined, '#c/train');
       else cleanup = (MT.commonRoute && MT.commonRoute(view, parts)) || null;
@@ -261,7 +262,7 @@
     document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
     const on = document.querySelector('.course-bar a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 좁은 화면: 고른 과정이 보이게
-    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : '스캘핑 매매 연습';
+    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : C.id === 'b' ? 'BK 매매 — 바닥권 재무·수급 스윙' : '스캘핑 매매 연습';
   }
   MT.kpi = kpi;
   MT.routeAgain = function () { route(); };

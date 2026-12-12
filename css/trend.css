@@ -40,3 +40,10 @@ body[data-course="c"] .course-bar a.on { background: #7c3aed; border-color: #7c3
 .cc-today a { display: inline-block; min-height: 32px; padding: 4px 0; }
 .cc-weak small { display: block; color: var(--muted); font-size: 13px; }
 @media (max-width: 400px) { .course-bar { gap: 4px; padding: 6px 8px; } .course-bar .cb-l { display: none; } .course-bar a { padding: 0 7px; font-size: 14px; } }
+/* BK 매매 과정 (네 번째 탭) */
+body[data-course="b"] .course-bar a.on { background: #b45309; border-color: #b45309; }
+@media (max-width: 760px) { .course-bar .cb-l2 { display: none; } }
+.bk-def { font-size: 16px; line-height: 1.6; }
+.bk-flow { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 8px 0; }
+.bk-flow li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 15px; line-height: 1.5; }
+.bk-fix li { margin: 4px 0; line-height: 1.5; }
