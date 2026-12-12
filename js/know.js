@@ -33,7 +33,7 @@
     return h('details', { class: 'know', open: true }, [
       h('summary', null, ['📘 알아야 할 지식 — ' + (k.L ? k.L.chapter + ' · ' : '') + k.card.t]),
       h('div', { class: 'lc-body', html: k.card.b }),
-      k.L ? h('a', { class: 'btn ghost small', href: C.base + 'learn/' + k.L.id }, ['이 레슨 전체 보기 →']) : null,
+      k.L ? h('a', { class: 'btn ghost small', href: (q.src && MT.courses[q.src] ? MT.courses[q.src].base : C.base) + 'learn/' + k.L.id }, ['이 레슨 전체 보기 →']) : null,
     ]);
   };
   MT.knowWords = words;

@@ -32,7 +32,8 @@
     const next = MT.lessons.find((l) => !ls[l.id]);
     const nextBtn = [h('a', { class: 'btn big', href: '#quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
       next ? h('a', { class: 'btn big ghost', href: '#learn/' + next.id }, ['다음 레슨 읽기: ' + next.chapter + ' ' + next.title + ' →'])
-        : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →'])];
+        : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
+      h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])];
     MT.put(view, 
       h('h1', null, ['오늘의 학습']),
       h('div', { class: 'kpis' }, [

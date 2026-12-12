@@ -14,7 +14,7 @@
   // 단계: [이름, 레슨 id들, 장면 훈련 id들, 실전 훈련 id들]
   const STAGES = [
     ['1단계 하지 말 것', ['C1', 'C2', 'C3', 'C4'], ['c-sort', 'c-spot', 'c-cond'], ['tempt']],
-    ['2단계 시황 3단계', ['C5', 'C6', 'C7', 'C8'], ['c-day', 'c-news'], []],
+    ['2단계 시황 3단계', ['C5', 'C6', 'C7', 'C8'], ['c-day', 'c-news', 'c-flow'], []],
     ['3단계 종목 자격 · 10초 체크', ['C9'], ['c-check', 'x-common'], []],
     ['4단계 돈 · 멘탈 · 복기', ['C10', 'C11', 'C12'], ['c-money'], []],
     ['5단계 사례 18선 · 4대 한계', ['C13'], ['c-cases'], []],
@@ -78,7 +78,8 @@
     MT.put(view,
       h('h1', null, ['공통 과정 — 시황·금기 체화']),
       h('p', { class: 'muted' }, ['스캘핑이든 대형주 추세든 먼저 몸에 익혀야 하는 것: 하지 말 것, 시황 3단계, 종목 자격, 돈·멘탈. 문제부터 풉니다 — 답을 고르면 바로 정답·해설과 "알아야 할 지식" 카드가 펼쳐집니다. 단계마다 문제 → 판별 훈련 → 실전 훈련 순이고, 레슨은 필요할 때만 읽습니다. 통과 기준은 원칙 성적표처럼 90점입니다.']),
-      h('a', { class: 'btn big', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']),
+      MT.road ? h('a', { class: 'btn big', href: B + 'road' }, ['🧭 기본기 로드맵 — 시황부터 결정 순서대로 문제 풀기 →']) : null,
+      h('a', { class: 'btn big ghost', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']),
       h('div', { class: 'card cc-today' }, [h('b', null, ['오늘의 10분']), h('ol', null, [
         h('li', null, [h('a', { href: B + 'quiz/path' }, ['문제로 배우기 10문제'])]),
         h('li', null, [due ? h('a', { href: B + 'quiz/review' }, ['복습 퀴즈 ' + due + '개']) : '복습 퀴즈 — 오늘은 없음 ✓']),
@@ -148,6 +149,7 @@
     else if (top === 'train') trainList(view);
     else if (top === 'quiz') MT.quizView(view, parts[1], parts[2], C);
     else if (top === 'stats') stats(view);
+    else if (top === 'road' && MT.roadView) MT.roadView(view, parts[1]);
     else home(view);
     return null;
   };
