@@ -6,7 +6,7 @@
   const MT = root.MT;
   const X = MT.cc = MT.cc || {};
   const board = MT.sceneBoard;
-  const KIND = { do: '✅ 늘 할 것', no: '⛔ 절대 금지', cond: '⚠️ 조건부 — 조건이 다 맞을 때만' };
+  const KIND = { do: '✅ 해야 한다 (늘 할 것)', no: '⛔ 하면 안 된다 (절대 금지)', cond: '⚠️ 조건이 다 맞을 때만 (조건부)' };
   const FAM = { why: '근거', stock: '종목', time: '시간', money: '돈', state: '상태' };
   X.KIND = KIND; X.FAM = FAM;
 
@@ -50,6 +50,9 @@
   ];
   X.RULES = R.map((x) => ({ id: x[0], kind: x[1], fam: x[2], rule: x[3], acts: x[4], why: x[5] }));
   X.rule = (id) => X.RULES.find((x) => x.id === id);
+  // 규칙을 보여 줄 때는 늘 "해야 한다 / 하면 안 된다 / 조건이 맞을 때만"을 앞에 붙인다 (금지 규칙 글이 행동처럼 읽히지 않게)
+  X.SAY = { do: '✅ 해야 한다', no: '⛔ 하면 안 된다', cond: '⚠️ 조건이 다 맞을 때만 해도 된다' };
+  X.say = (x) => X.SAY[x.kind] + ': ' + x.rule;
 
   // ---- 틀린 규칙 모으기 (최근 200건) ----
   X.miss = function (id, ok) {
@@ -68,8 +71,8 @@
     const x = rl || r.pick(X.RULES);
     const act = r.pick(x.acts);
     const rows = [['행동', act, '', 'act'], ['갈래', '근거 · 종목 · 시간 · 돈 · 상태 중 어디?', '', 'fam'], ['거르는 질문', '① 3줄로 설명되나 ② 손절가가 정해졌나 ③ 오늘 장세·시간·계좌가 허락하나', '', 'q3']];
-    return { tag: '종류·' + FAM[x.fam], rule: x.id, ctx: act, q: '이 행동은 어느 쪽입니까?', opts: KOPTS, a: KA[x.kind],
-      why: KIND[x.kind] + ' · ' + FAM[x.fam] + ' 갈래 — ' + x.rule + '. ' + x.why,
+    return { tag: '종류·' + FAM[x.fam], rule: x.id, ctx: act, q: '이 행동, 해도 됩니까?', opts: KOPTS, a: KA[x.kind],
+      why: X.say(x) + ' (' + FAM[x.fam] + ' 갈래). ' + x.why,
       look: [['act', '행동 자체'], ['q3', '거르는 질문 3개']], guide: gd(x.kind === 'do' ? '매번 한다' : x.kind === 'no' ? '하지 않는다 (예외 없음)' : '조건을 하나씩 확인하고, 하나라도 빠지면 하지 않는다'),
       screen: () => board(rows, '행동 카드') };
   }
@@ -79,7 +82,7 @@
   function famQ(r) {
     const x = r.pick(X.RULES.filter((y) => y.kind === 'no'));
     const rows = [['하지 말 것', r.pick(x.acts), 'dn', 'act'], ['갈래 뜻', '근거=왜 사나 · 종목=무엇을 · 시간=언제 · 돈=얼마나·어떻게 · 상태=내 계좌·마음', '', 'fam']];
-    return { tag: '갈래·' + FAM[x.fam], rule: x.id, q: '이 금지는 어느 갈래입니까?', opts: FOPTS, a: FA[x.fam], why: FAM[x.fam] + ' 갈래 — ' + x.rule + '. ' + x.why,
+    return { tag: '갈래·' + FAM[x.fam], rule: x.id, q: '이 금지는 어느 갈래입니까?', opts: FOPTS, a: FA[x.fam], why: FAM[x.fam] + ' 갈래 — ' + X.say(x) + '. ' + x.why,
       look: [['act', '무엇이 문제인가'], ['fam', '갈래 뜻']], guide: gd('하지 않는다'), screen: () => board(rows, '금지 카드') };
   }
 
@@ -110,8 +113,9 @@
     const opts = rows.map((x, i) => (i + 1) + '. ' + x[0] + ' 칸').concat(['위반 없음 — 사도 된다']);
     const a = clean ? 4 : bad;
     const x = rule && X.rule(rule);
-    const why = clean ? '네 칸 모두 원칙 안입니다. 근거·종목·시간·주문·상태가 다 맞을 때만 삽니다.' : rows[bad][0] + ' 칸 "' + rows[bad][1] + '" — ' + KIND[x.kind] + ': ' + x.rule + '. ' + x.why + ' 하나라도 걸리면 사지 않습니다.';
+    const why = clean ? '네 칸 모두 원칙 안입니다. 근거·종목·시간·주문·상태가 다 맞을 때만 삽니다.' : rows[bad][0] + ' 칸 "' + rows[bad][1] + '" — ' + X.say(x) + '. ' + x.why + ' 하나라도 걸리면 사지 않습니다.';
     return { tag: '틀린곳·' + (clean ? '없음' : FAM[x.fam]), rule: rule, q: '매수 직전 계획서입니다. 원칙에 어긋난 칸은?', opts: opts, a: a, why: why,
+      verdict: clean ? ['do', '✅ 위반 없음 — 이 계획대로 사도 된다'] : ['no', '⛔ 이 계획대로 사면 안 된다 — ' + x.rule],
       look: clean ? rows.map((y) => [y[3], y[0]]).slice(0, 2) : [[rows[bad][3], '여기가 걸림']], guide: gd(clean ? '계획대로 산다' : '사지 않는다 — 걸린 칸을 고칠 수 없으면 이번 판은 버림'),
       screen: () => board(rows, '매수 직전 계획서') };
   }
@@ -137,8 +141,9 @@
     const opts = ['된다 — 조건이 다 맞음'].concat(cs.map((c) => '안 된다 — ' + c[0] + '이(가) 안 맞음'));
     const why = (allOk ? '조건이 모두 맞습니다. ' : cs[bad][0] + ' 칸이 걸립니다 ("' + cs[bad][2] + '" → 맞으려면 "' + cs[bad][1] + '"). 조건부 규칙은 하나만 빠져도 하지 않습니다. ') + '규칙: ' + x.why;
     return { tag: '조건·' + x.rule, rule: id, ctx: rows.map((y) => y[0] + ': ' + y[1]).join(' / '), q: q, opts: opts, a: allOk ? 0 : bad + 1, why: why,
+      verdict: allOk ? ['do', '✅ 지금은 해도 된다 — 조건이 다 맞음'] : ['no', '⛔ 지금은 하면 안 된다 — ' + cs[bad][0] + ' 조건이 안 맞음'],
       look: allOk ? [[rows[0][3], '조건 하나씩 확인']] : [[rows[bad][3], '빠진 조건']], guide: gd(allOk ? '조건 안에서 한다 (비중·손절은 규칙대로)' : '하지 않는다'),
-      screen: () => board(rows, x.rule + ' — 조건 확인') };
+      screen: () => board(rows, '⚠️ ' + x.rule + ' — 조건이 다 맞을 때만') };
   }
   X.sortQ = sortQ; X.famQ = famQ; X.spotQ = spotQ; X.condQ = condQ; X.CONDS = CONDS; X.PLAN = PLAN;
 

@@ -28,4 +28,11 @@ module.exports = function (MT, ok) {
   ok(dryOk > 0 && dryOk + full === 200, 'road: flow stops on rest day, else 5 steps in order', dryOk + '+' + full);
   const d = MT.courses.c.scenes.find((x) => x.id === 'c-flow');
   ok(d && d.set(MT.rng(3)).length >= 4, 'road: c-flow registered as scene drill');
+  // 금지·조건 문제는 답 뒤 판정 띠가 반드시 뜨고, 금지 규칙은 ⛔ 하면 안 된다로 시작
+  let noV = 0, wrongV = 0;
+  MT.courses.c.bank.filter((q) => /^cr-/.test(q.id) || /^"/.test(q.q) && MT.courses.c.bank && q.opts && /^[✅⛔⚠]/.test(q.opts[q.a])).forEach((q) => {
+    const v = MT.verdictOf(q); if (!v) noV++; else if (v.t[0] !== q.opts[q.a][0]) wrongV++;
+  });
+  ['c-sort', 'c-spot', 'c-cond'].forEach((id) => { const d = MT.courses.c.scenes.find((x) => x.id === id); for (let i = 1; i <= 40; i++) d.set(MT.rng(i * 31)).forEach((q) => { const v = MT.verdictOf(q); if (!v) noV++; else if (q.rule && MT.cc.rule(q.rule).kind === 'no' && !q.verdict && !/^⛔ 하면 안 된다/.test(v.t)) wrongV++; }); });
+  ok(noV === 0 && wrongV === 0, 'verdict band on every rule question', noV + ' missing, ' + wrongV + ' wrong');
 };

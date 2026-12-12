@@ -43,7 +43,7 @@
       { tag: '판정·국면', rule: null, q: '① 오늘 국면은?', opts: PH.map((x) => x.name), a: PH.indexOf(p), why: p.name + ' — 판별 신호: ' + p.look.map((x) => x[1]).join(' · ') + '.', look: p.look, guide: gd, screen: scr },
       { tag: '판정·무기', q: '② ' + p.name.slice(3) + ' 장에서 꺼낼 무기는?', opts: (() => { const o = pickOpts(r, PH.map((x) => x.arm), p.arm, 4); return o; })(), a: null, why: '통합본 국면표: ' + p.arm + '.', look: p.look.slice(0, 1), guide: gd, screen: scr, _right: p.arm },
       { tag: '판정·비중', q: '③ 오늘 허용 비중은?', opts: null, a: null, why: '국면이 비중을 정합니다: ' + p.size + '. 주문창은 이 비중을 고정 금액으로 미리 바꿔 둡니다.', look: p.look.slice(0, 1), guide: gd, screen: scr, _right: p.size, _all: PH.map((x) => x.size) },
-      { tag: '판정·금지', rule: p.no, q: '④ 오늘 특히 하지 말 것 하나는?', opts: noOpts.map((id) => X.rule(id).rule), a: noOpts.indexOf(p.no), why: p.name.slice(3) + ' 장에서 가장 자주 계좌를 깨는 행동: ' + no.rule + '. ' + no.why, look: p.look.slice(-1), guide: gd, screen: scr },
+      { tag: '판정·금지', rule: p.no, q: '④ 오늘 특히 하지 말 것 하나는?', opts: noOpts.map((id) => X.rule(id).rule), a: noOpts.indexOf(p.no), verdict: ['no', '⛔ 오늘 하면 안 된다: ' + no.rule], why: p.name.slice(3) + ' 장에서 가장 자주 계좌를 깨는 행동: ' + no.rule + '. ' + no.why, look: p.look.slice(-1), guide: gd, screen: scr },
     ].map((q) => {
       if (q._right && !q.opts) { const all = [...new Set(q._all)]; q.opts = pickOpts(r, all, q._right, Math.min(4, all.length)); }
       if (q._right) q.a = q.opts.indexOf(q._right);

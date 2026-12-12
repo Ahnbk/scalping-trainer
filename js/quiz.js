@@ -103,7 +103,7 @@
         if (howBox) howBox.open = false; // 첫 답 뒤에는 접어 둔다 (누르면 다시 펼침)
         const L = C.lessons.find((l) => l.id === q.tag);
         const LB = q.src && MT.courses[q.src] ? MT.courses[q.src].base : C.base;
-        MT.put(card, h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. 정답: ' + q.opts[q.a] + '. ']), q.why]),
+        MT.put(card, MT.verdictBox ? MT.verdictBox(q) : null, h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. 정답: ' + q.opts[q.a] + '. ']), q.why]),
           MT.knowBox ? MT.knowBox(q, C) : null,
           h('div', { class: 'c-btns' }, [
             h('button', { class: 'btn', onclick: nextQ }, [!infinite && n >= set.length ? '결과 보기' : '다음 문제 →']),

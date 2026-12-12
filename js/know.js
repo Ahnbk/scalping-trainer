@@ -37,4 +37,23 @@
     ]);
   };
   MT.knowWords = words;
+
+  // 판정 띠: 규칙이 걸린 문제는 답 바로 위에 "✅ 해야 한다 / ⛔ 하면 안 된다 / ⚠️ 조건이 맞을 때만"을 크게 보여 준다.
+  // q.verdict [종류, 글] 이 있으면 그것 (상황 판정), 없으면 q.rule·cr- 번호의 규칙, 없으면 정답 보기의 ✅⛔⚠️.
+  MT.verdictOf = function (q) {
+    if (q.verdict) return { k: q.verdict[0], t: q.verdict[1] };
+    const X = MT.cc;
+    const id = q.rule || (/(^|:)cr-/.test(q.id || '') ? String(q.id).split('cr-')[1] : null);
+    const x = id && X && X.rule ? X.rule(id) : null;
+    if (x) return { k: x.kind, t: X.say(x) };
+    const right = q.opts ? String(q.opts[q.a]) : '';
+    const k = right.startsWith('⛔') ? 'no' : right.startsWith('✅') ? 'do' : right.startsWith('⚠️') ? 'cond' : null;
+    if (!k || !X || !X.SAY) return null;
+    const m = String(q.q).match(/"([^"]+)"/);
+    return { k: k, t: X.SAY[k] + (m ? ': ' + m[1] : '') };
+  };
+  MT.verdictBox = function (q) {
+    const v = MT.verdictOf(q);
+    return v ? MT.h('div', { class: 'verdict v-' + v.k, role: 'note' }, [v.t]) : null;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4,7 +4,7 @@
   const X = MT.cc = MT.cc || {};
   let n = 0;
   const Q = (tag, q, opts, a, why) => ({ id: 'cq' + (++n), tag: tag, q: q, opts: opts, a: a, why: why });
-  const K3 = ['✅ 늘 할 것', '⛔ 절대 금지', '⚠️ 조건부'];
+  const K3 = [X.KIND.do, X.KIND.no, X.KIND.cond]; // 해야 한다 / 하면 안 된다 / 조건이 맞을 때만
   X.quizBank = [
     // C1 구분법
     Q('C1', '세 고수가 만장일치로 합의한 순서는?', ['무엇을 살까 → 무엇을 안 할까', '무엇을 절대 안 할까 → 무엇을 살까', '차트 → 뉴스', '기법 → 시황'], 1, '하지 말 것을 먼저 없애면 계좌는 저절로 나아집니다.'),
@@ -108,12 +108,12 @@
 
   // ---- 보강: 규칙 36개 · 6국면 · 사례 18선을 고정 문제로 (답 뒤 지식 카드 = 그 규칙·국면·사례 설명) ----
   const KA = { do: 0, no: 1, cond: 2 };
-  X.RULES.forEach((x) => X.quizBank.push({ id: 'cr-' + x.id, tag: x.kind === 'cond' ? 'C3' : x.kind === 'do' ? 'C2' : 'C1', q: (x.acts[0].includes('"') ? x.acts[0] : '"' + x.acts[0] + '"') + ' — 어느 쪽입니까?', opts: K3, a: KA[x.kind],
-    why: X.FAM[x.fam] + ' 갈래 — ' + x.rule + '.', know: { t: x.rule, b: x.why + (x.kind === 'cond' ? '<br><b>조건부</b>: 조건이 하나라도 빠지면 하지 않습니다.' : x.kind === 'no' ? '<br><b>절대 금지</b>: 예외가 없습니다.' : '<br><b>늘 할 것</b>: 매번 빠짐없이.') } }));
+  X.RULES.forEach((x) => X.quizBank.push({ id: 'cr-' + x.id, tag: x.kind === 'cond' ? 'C3' : x.kind === 'do' ? 'C2' : 'C1', q: (x.acts[0].includes('"') ? x.acts[0] : '"' + x.acts[0] + '"') + ' — 해도 됩니까?', opts: K3, a: KA[x.kind],
+    why: '이유 (' + X.FAM[x.fam] + ' 갈래): ' + x.why, know: { t: X.say(x), b: (x.kind === 'cond' ? '<b>조건부</b>: 조건이 하나라도 빠지면 하지 않습니다.' : x.kind === 'no' ? '<b>절대 금지</b>: 예외가 없습니다.' : '<b>늘 할 것</b>: 매번 빠짐없이.') + '<br>이런 행동이 여기에 해당합니다:<ul>' + x.acts.map((t) => '<li>' + t + '</li>').join('') + '</ul>' } }));
   X.PHASES.forEach((p, i) => X.quizBank.push({ id: 'cp-' + p.k, tag: 'C8', q: '판별 신호: ' + p.look.map((x) => x[1]).join(' · ') + ' — 어느 국면입니까?', opts: X.PHASES.map((y) => y.name), a: i,
-    why: p.name + '.', know: { t: p.name, b: '<b>무기</b>: ' + p.arm + '<br><b>비중</b>: ' + p.size + '<br><b>특히 금지</b>: ' + X.rule(p.no).rule } }));
+    why: p.name + '.', know: { t: p.name, b: '<b>무기</b>: ' + p.arm + '<br><b>비중</b>: ' + p.size + '<br><b>⛔ 오늘 하면 안 되는 것</b>: ' + X.rule(p.no).rule } }));
   X.CASES.forEach((c, i) => X.quizBank.push({ id: 'cc-' + i, tag: 'C13', q: c[1] + ' — ' + c[2].map((f) => f[0] + ' ' + f[1]).join(' · ') + '. ' + c[3], opts: c[4], a: c[5],
-    why: '[책 사례 · ' + c[0] + '] ' + c[6], know: { t: '책 사례 · ' + c[0] + ' — ' + c[1], b: c[6] + (c[7] ? '<br>관련 규칙: <b>' + X.rule(c[7]).rule + '</b> — ' + X.rule(c[7]).why : '') } }));
+    why: '[책 사례 · ' + c[0] + '] ' + c[6], know: { t: '책 사례 · ' + c[0] + ' — ' + c[1], b: c[6] + (c[7] ? '<br>관련 규칙: <b>' + X.say(X.rule(c[7])) + '</b> — ' + X.rule(c[7]).why : '') } }));
 
   // 무한 계산·판단 문제 (매번 숫자가 바뀜)
   const mix = (r, o, a, rest) => { const right = o[a]; const sh = MT.sceneGen.shuffle(r, o.slice()); return Object.assign({ opts: sh, a: sh.indexOf(right) }, rest); };

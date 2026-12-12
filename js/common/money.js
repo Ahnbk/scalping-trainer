@@ -22,7 +22,7 @@
     const opts = CHK.map((c, i) => (i + 1) + '. ' + c[0]).concat(['모두 통과 — 산다']);
     const x = bad >= 0 && X.rule(CHK[bad][3]);
     return { tag: '10초·' + (clean ? '통과' : CHK[bad][0]), rule: bad >= 0 ? CHK[bad][3] : null, q: '매수 직전 10초 체크 — 걸리는 항목은?', opts: opts, a: clean ? 6 : bad,
-      why: clean ? '여섯 항목 모두 통과입니다. 그래도 손절선은 미리 걸어 둡니다.' : CHK[bad][0] + ' — "' + rows[bad][1] + '". ' + x.rule + ': ' + x.why + ' 한 항목이라도 걸리면 사지 않습니다.',
+      why: clean ? '여섯 항목 모두 통과입니다. 그래도 손절선은 미리 걸어 둡니다.' : CHK[bad][0] + ' — "' + rows[bad][1] + '". ' + X.say(x) + '. ' + x.why + ' 한 항목이라도 걸리면 사지 않습니다.',
       look: clean ? [['c0', '위에서부터 차례로']] : [[rows[bad][3], '걸린 항목']], guide: { act: clean ? '산다 (계획대로)' : '사지 않는다', size: clean ? '계획한 고정 금액' : '0', exit: clean ? '미리 정한 손절·청산' : '—', when: '매수 버튼 누르기 10초 전' },
       screen: () => board(rows, '매수 직전 10초 체크') };
   }

@@ -157,3 +157,9 @@ main { flex: 1; min-width: 0; }
 .road-how { border: 1px solid #ddd6fe; background: #faf8ff; border-radius: 10px; padding: 6px 12px; margin: 6px 0 10px; font-size: 15px; line-height: 1.6; }
 .road-how > summary { cursor: pointer; font-weight: 700; color: #5b21b6; min-height: 36px; display: flex; align-items: center; }
 .road-how ol { padding-left: 20px; margin: 6px 0; }
+
+/* 판정 띠: 해야 한다 / 하면 안 된다 / 조건이 맞을 때만 (글자 + 기호 + 색) */
+.verdict { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 16px; font-weight: 700; line-height: 1.5; border: 2px solid; }
+.verdict.v-no { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+.verdict.v-do { background: #f0fdf4; border-color: #16a34a; color: #166534; }
+.verdict.v-cond { background: #fffbeb; border-color: #d97706; color: #92400e; }

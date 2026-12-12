@@ -74,7 +74,7 @@
       }
       const x = MT.cc && MT.cc.rule ? MT.cc.rule(RULE[variant]) : null;
       const checks = { noEntry: true, noEntryOk: '사지 않았습니다 — 정답입니다. 유혹을 견딘 것이 오늘의 수익입니다.',
-        noEntryBad: '샀습니다. 어긴 규칙: ' + (x ? x.rule + ' — ' + x.why : variant) };
+        noEntryBad: '샀습니다. 어긴 규칙: ' + (x ? MT.cc.say(x) + ' — ' + x.why : variant) };
       return { variantName: variant, guides: guides, checks: checks, spec: { duration: dur, clockStart: clock, clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } } };
     },
   });

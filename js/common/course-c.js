@@ -87,7 +87,7 @@
         h('li', null, [h('a', { href: B + 'train/scene/c-day/practice' }, ['오늘 시황 판정 1판'])]),
       ])]),
       h('div', { class: 'card' }, [h('b', null, ['자주 어기는 규칙']), wk.length
-        ? h('ol', { class: 'cc-weak' }, wk.map((w) => h('li', null, [X.KIND[w[0].kind].slice(0, 1) + ' ' + w[0].rule + ' — ' + w[1] + '번', h('small', null, [w[0].why])])))
+        ? h('ol', { class: 'cc-weak' }, wk.map((w) => h('li', null, [X.say(w[0]) + ' — ' + w[1] + '번 어김', h('small', null, [w[0].why])])))
         : h('p', { class: 'muted small' }, ['아직 기록이 없습니다. 판별 훈련에서 틀린 규칙과 유혹 훈련에서 산 판이 여기에 모입니다.'])]),
       h('h2', null, ['6단계 길']), path,
       h('p', { class: 'muted small' }, ['이 과정의 숫자·종목은 학습용 가상 자료이고, 사례는 책 내용입니다. 투자 권유가 아닙니다.']));
@@ -134,7 +134,7 @@
       h('h2', null, ['판별 훈련 (실전 최근 10회)']),
       MT.sceneTable([{ k: 'name', t: '훈련', nosort: true }, { k: 'n', t: '횟수', num: true }, { k: 'avg', t: '평균', num: true, fmt: (v) => v + '점' }, { k: 'best', t: '최고', num: true, fmt: (v) => v + '점' }], rows, { caption: '머리글을 누르면 정렬' }),
       h('h2', null, ['자주 어기는 규칙']),
-      wk.length ? MT.sceneTable([{ k: 'r', t: '규칙', nosort: true }, { k: 'k', t: '종류' }, { k: 'n', t: '횟수', num: true }], wk.map((w) => ({ r: w[0].rule, k: X.KIND[w[0].kind].slice(0, 1) + ' ' + X.FAM[w[0].fam], n: w[1] })), { caption: '틀린 판별 + 유혹 훈련에서 산 판' }) : h('p', { class: 'muted' }, ['아직 없습니다.']),
+      wk.length ? MT.sceneTable([{ k: 'r', t: '규칙', nosort: true }, { k: 'k', t: '종류' }, { k: 'n', t: '횟수', num: true }], wk.map((w) => ({ r: X.say(w[0]), k: X.FAM[w[0].fam], n: w[1] })), { caption: '틀린 판별 + 유혹 훈련에서 산 판' }) : h('p', { class: 'muted' }, ['아직 없습니다.']),
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }

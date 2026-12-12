@@ -79,7 +79,7 @@
       if (d.onAnswer) d.onAnswer(q, okk && firstTry); // 공통 과정: 틀린 규칙 모으기
       opts.querySelectorAll('.sc-opt').forEach((b) => { b.disabled = true; if (+b.dataset.k === q.a) b.classList.add('right'); });
       showMarks(q);
-      fb.replaceChildren(...[h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), MT.knowBox ? MT.knowBox(q, C, C.lessons.find((L) => L.scene === d.id)) : null, mode === 'practice' ? lookList(q) : null,
+      fb.replaceChildren(...[MT.verdictBox ? MT.verdictBox(q) : null, h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), MT.knowBox ? MT.knowBox(q, C, C.lessons.find((L) => L.scene === d.id)) : null, mode === 'practice' ? lookList(q) : null,
         h('button', { type: 'button', class: 'btn', onclick: next }, [i + 1 < qs.length ? '다음 문제 ▶' : '결과 보기'])].filter(Boolean));
       fb.querySelector('button.btn').focus({ preventScroll: true });
     }
