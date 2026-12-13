@@ -15,11 +15,16 @@ module.exports = function (MT, ok) {
   let cb = 0; Object.keys(B.calc).forEach((k) => { for (let s = 1; s <= 300; s++) { if (!good(B.calc[k](MT.rng(s * 7 + k.length)))) cb++; } });
   ok(cb === 0, 'bk: calc questions valid', cb);
   ok(C.lessons.every((L) => L.cards.length >= 3 && L.check && L.check.opts[L.check.a] && (!L.scene || B.drills.some((d) => d.id === L.scene))), 'bk: lessons and scene links');
-  ok(C.lessons.length === 15 && C.lessons[2].id === 'B2a' && C.lessons[5].id === 'B3a' && C.bank.filter((q) => /^bs/.test(q.id)).length >= 14 && C.bank.filter((q) => /^bg/.test(q.id)).length >= 12 && B.methods.length >= 6 && C.bank.filter((q) => /^bw/.test(q.id)).length >= 20, 'bk: research part (lessons 9-12, methods, questions)');
+  ok(C.lessons.length === 16 && C.lessons[2].id === 'B2a' && C.lessons[4].id === 'B2c' && C.lessons[6].id === 'B3a' && C.bank.filter((q) => /^bs/.test(q.id)).length >= 14 && C.bank.filter((q) => /^bg/.test(q.id)).length >= 12 && B.methods.length >= 6 && C.bank.filter((q) => /^bw/.test(q.id)).length >= 20, 'bk: research part (lessons 9-12, methods, questions)');
   let fb = 0; const fa = { c: new Set(), j: new Set() };
   for (let s = 1; s <= 300; s++) { const r = MT.rng(s * 31337); const c = B.cmpQ(r), j = B.journalQ(r); [c, j].forEach((q) => { if (!good(q) || !q.verdict || typeof q.screen !== 'function' || !C.lessons.some((L) => L.id === q.tag)) fb++; }); fa.c.add(c.a); fa.j.add(j.a); }
   ok(fb === 0 && fa.c.size === 4 && fa.j.size === 5, 'bk: new formats (compare, journal) valid and varied', fb);
   ok([1, 2].includes(B.pathMix(MT.rng(5)).length), 'bk: path mixes one or two new-format questions');
+  // v8.2 지수 편입 수급 (B2c · bi · b-index)
+  const bd = B.drills.find((d) => d.id === 'b-index');
+  const bt = {}; let bbad = 0;
+  for (let s = 1; s <= 300; s++) bd.set(MT.rng(s)).forEach((q) => { bt[q.tag] = 1; if (!q.verdict || !q.know || !q.know.t || q.a < 0 || q.a >= q.opts.length || /NaN|undefined/.test(q.why)) bbad++; });
+  ok(bbad === 0 && ['①~③', '④', '⑤·⑥', '적용 뒤', '탈락'].every((t) => bt[t]) && C.bank.filter((q) => /^bi/.test(q.id)).length >= 12 && B.drills[B.drills.findIndex((d) => d.id === 'b-regime') + 1] === bd, 'bk: index-inclusion drill and questions', bbad + ' ' + Object.keys(bt).join(','));
   const txt = JSON.stringify([C.lessons, C.bank, B.RULES]);
   ok(!/만쥬|전황|디앤서|이진호|이종호|원정연/.test(txt), 'bk: no person names');
 };

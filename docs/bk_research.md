@@ -29,3 +29,11 @@
 - 대차잔고 감소는 반등 신호일 수 있지만 지속은 단정 어려움, 2주 만에 다시 늘기도, 연말엔 배당·의결권 때문에 상환, 대차·공매도 잔고가 함께 줄고 실적이 좋아질 때 오래감. https://www.fnnews.com/news/202612011549562578 · https://www.mt.co.kr/stock/2026/08/06/2026080617060094807
 - 2025.8.1~2026.7.30 반도체 쏠림으로 코스피 +79.31% 동안 저평가 가치주 포트폴리오 −3.92% (한경). https://www.hankyung.com/article/2026073180536
 - 역발상에서 가장 중요한 실전 기술은 분할매수 (한경비즈니스 인터뷰). https://magazine.hankyung.com/business/article/202606034815b
+
+## 7. 지수 편입 수급 6단계 (v8.2, 2026-12-14)
+사용자가 준 틀: 실적 개선 → 시총 증가 → 외국인·액티브 기관 선취매 → 편입 기대 → 실제 편입·비중 조정 → 패시브 기계적 매수.
+- 편입은 실적이 아니라 시총·거래대금 순위 규칙으로 정해짐 → 실적이 시총을 키워야 후보.
+- 국내: 코스피200 신규 편입 종목은 발표~적용 전 평균 13~24% 상승, 적용 뒤 한 달은 대체로 약함. 2017~2019 편입 17종목 중 13개가 변경일 직후 하락. 이유로 익절·공매도 가능을 꼽음. (언론·증권사 자료 위주)
+- 미국: S&P500 편입 발표 효과가 2010~2020년 거의 사라짐, 발표 전 선취매는 강해짐 (Greenwood·Sammon, Journal of Finance 2025).
+- 결론: 돈이 남는 구간은 ①~④, ⑥ 패시브 매수는 앞에서 산 사람이 파는 자리가 되기 쉬움. BK 규칙(재무·낙폭·수급)이 먼저, 편입 기대는 덤.
+- 출처: 아주경제 2021-06-10 https://www.ajunews.com/view/20210610141725095 · 뉴스토마토 https://newstomato.com/ReadNews.aspx?no=977218 · 이코노미스트 https://economist.co.kr/article/view/ecn202205090077 · KoreaScience https://koreascience.or.kr/article/JAKO200920149325697.pdf · NBER w30748 https://www.nber.org/system/files/working_papers/w30748/w30748.pdf · Morningstar https://www.morningstar.com/funds/sp-500-bump-that-doesnt-last

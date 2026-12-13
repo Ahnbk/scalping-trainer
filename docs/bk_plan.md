@@ -49,3 +49,9 @@
 
 ## v7.8 (2026-12-12) — 새 문제 형식 2가지
 - 사용자: 문제가 단조로우니 한두 개씩 다양화. → '문제로 배우기' 10문제마다 1~2개: 🆚 두 종목 비교(A·B·둘 다 아님·둘 다), 📒 매매일지 틀린 줄 찾기(다섯 줄 중 규칙 위반 1줄). js/bk/bk-formats.js, quiz.js에 C.pathMix·q.screen·q.noShuffle. 기록(srs)에는 안 남김.
+
+## v7.9 ~ v8.2 (2026-12-13~14)
+- v7.9 새 문제 형식을 다른 과정에도 (js/formats.js · js/formats-data.js)
+- v8.0 종배 정석 (스캘핑 L11a~c · jg 문제 · jongga-std 훈련, docs/jongga_standard.md)
+- v8.1 모의 화면 장 뒤 구간을 애프터마켓 실시간 체결로
+- v8.2 BK 2-3 지수 편입 수급 지도 (B2c · bi 12문제 · b-index 훈련, js/bk/bk-index.js, 근거 bk_research.md 7절)
