@@ -10,7 +10,7 @@
   function statusBand(s, hints, sk) {
     if (s.status === 'locked') return h('div', { class: 'band locked', 'data-spot': 'band' }, ['상한가 잠김 · 매수잔량 ' + MT.eok((s.book.lockedQty || 0) * s.limit) + ' ', cb('lock', sk, '상한가 잔량')]);
     if (s.status === 'vi') return h('div', { class: 'band vi', 'data-spot': 'band' }, ['VI 발동 · 2분 단일가 (체결 멈춤)']);
-    if (s.status === 'auction' && s.curSeg && s.curSeg.after) return h('div', { class: 'band auction', 'data-spot': 'band' }, ['시간외 단일가 · 예상 ' + MT.fmt(s.price) + ' (종가 대비 ' + MT.fmtPct((s.price / (s.closeCand || s.prev) - 1) * 100) + ')']);
+    if (s.status === 'auction' && s.curSeg && s.curSeg.after) return h('div', { class: 'band auction', 'data-spot': 'band' }, ['시간외(애프터마켓) · 예상 ' + MT.fmt(s.price) + ' (종가 대비 ' + MT.fmtPct((s.price / (s.closeCand || s.prev) - 1) * 100) + ')']);
     if (s.status === 'auction') return h('div', { class: 'band auction', 'data-spot': 'band' }, ['동시호가 · 예상체결가 ' + MT.fmt(s.price) + ' (' + MT.fmtPct(s.pctNow()) + ')']);
     if (s.status && hints) return h('div', { 'data-spot': 'band', class: 'band' + (/풀림|급락|이탈|하락|매도|주춤|밀림|투매/.test(s.status) ? ' bad' : '') }, [s.status]);
     return h('div', { class: 'band empty', 'data-spot': 'band' }, [' ']);

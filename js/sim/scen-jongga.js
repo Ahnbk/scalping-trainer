@@ -59,7 +59,7 @@
         if (variant === '시간외급등') {
           clock = [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 40 }, { from: 45, at: '16:00:00', scale: 720 }, { from: 55, at: '09:00:00', scale: 30, day: 1 }];
           st.segs.push({ from: 30, to: 45, auction: true, pct: 7.2, prog: 0.8, status: '동시호가', why: auctionWhy },
-            { from: 45, to: 55, auction: true, after: true, pct: 12.8, prog: 0, status: '시간외 단일가', why: '장 마감 뒤 호재 공시가 나와 시간외 단일가(16:00~18:00, 10분마다 한 번 체결, 오늘 종가 ±10% 안)가 급등합니다.' },
+            { from: 45, to: 55, auction: true, after: true, pct: 12.8, prog: 0, status: '시간외(애프터마켓)', why: '장 마감 뒤 호재 공시가 나와 시간외(애프터마켓)(16:00~18:00, 10분마다 한 번 체결, 오늘 종가 ±10% 안)가 급등합니다.' },
             { from: 55, to: 56, newDay: true, jump: true, pct: 6, auction: true, noise: 0, status: '다음 날 시초가' },
             { from: 56, to: 66, pct: 7.2, tempo: 8, buy: 0.68, size: 0.06, prog: 1, noise: 0, status: '갭상승 출발', why: '시간외 급등을 이어받아 갭상승으로 시작했습니다.' },
             { from: 66, to: 90, pct: 1.5, tempo: 7, buy: 0.22, size: 0.06, prog: -2, noise: 0, status: '밀림', why: '갭을 메우며 시가 아래로 밀립니다.' });
@@ -67,7 +67,7 @@
           checks.partial = { gain: 3 };
           guides.push(
             { t: 44, target: 'book', sit: '예상체결가가 고가권을 지킵니다. 그대로 들고 마감합니다.', look: '예상체결가 등락률', why: '동시호가 점검 통과입니다.', act: '팔지 않습니다.' },
-            { t: 50, target: 'book', wait: 'sellHalf', sit: '장 마감 뒤 호재로 시간외 단일가가 오늘 종가보다 +5% 넘게 올랐습니다.', look: '호가창 위 "시간외 단일가"', why: '시간외에서 크게 오르면 흔히 그 자리에서 절반을 챙깁니다. 다음 날 시초가가 시간외 가격보다 낮게 시작하는 일이 잦기 때문입니다. 나머지는 내일 아침 시가를 보고 정합니다.', act: '[절반 매도]를 누르십시오. (시간외 단일가로 체결)' },
+            { t: 50, target: 'book', wait: 'sellHalf', sit: '장 마감 뒤 호재로 시간외(애프터마켓)가 오늘 종가보다 +5% 넘게 올랐습니다.', look: '호가창 위 "시간외(애프터마켓)"', why: '시간외에서 크게 오르면 흔히 그 자리에서 절반을 챙깁니다. 다음 날 시초가가 시간외 가격보다 낮게 시작하는 일이 잦기 때문입니다. 나머지는 내일 아침 시가를 보고 정합니다.', act: '[절반 매도]를 누르십시오. (시간외(애프터마켓)로 체결)' },
             { t: 55.5, target: 'chart', sit: '다음 날 09:00. 갭상승으로 시작했습니다.', look: '차트의 "다음 날" 구분선 뒤 가격', why: '남은 절반은 시가(회색 점선)를 지키는 동안만 들고 갑니다.', act: '시가를 지키는지 보십시오.' },
             { when: (sim) => sim.t > 60 && sim.target().price < sim.target().openPx, target: 'chart', wait: 'sellAll', sit: '가격이 오늘 시가 아래로 내려왔습니다.', look: '차트의 "시가" 점선', why: '시가 이탈이면 남은 물량을 전량 정리합니다.', act: '[전량 매도]를 누르십시오.' });
         } else if (variant === '갭상승') {
