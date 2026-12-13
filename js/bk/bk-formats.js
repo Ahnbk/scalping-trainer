@@ -3,35 +3,17 @@
 (function (root) {
   const MT = root.MT;
   const B = MT.bk;
-  const h = (...a) => MT.h(...a);
 
   // ---------- ① 두 종목 비교 ----------
   const F = {
     pbr: { t: 'PBR', ok: (r) => (r.int(30, 65) / 100).toFixed(2), bad: (r) => (r.int(11, 18) / 10).toFixed(1), why: 'PBR 0.7 초과', L: 'B3' },
     debt: { t: '부채비율', ok: (r) => r.int(15, 80) + '%', bad: (r) => r.int(130, 190) + '%', why: '부채비율 100% 초과', L: 'B3' },
-    cash: { t: '순현금', ok: (r) => '+' + r.int(50, 900) + '억', bad: (r) => '−' + r.int(100, 500) + '억', why: '순현금 마이너스 (증자·CB 위험)', L: 'B3' },
+    cash: { t: '순현금', ok: (r) => '+' + r.int(50, 900) + '억', bad: (r) => '−' + r.int(100, 500) + '억', why: '순현금 마이너스 (증자·CB 위험)', L: 'B3', card: 1 },
     drop: { t: '2년 고점 대비', ok: (r) => '−' + r.int(50, 70) + '%', bad: (r) => '−' + r.int(8, 25) + '%', why: '낙폭 부족 (고점 대비 50% 안쪽)', L: 'B4' },
-    flow: { t: '수급', ok: (r) => '기관 순매수 ' + r.int(2, 6) + '일째', bad: (r) => '기관·외국인 ' + r.int(2, 5) + '일 연속 순매도', why: '수급 없음 (순매도)', L: 'B4' },
+    flow: { t: '수급', ok: (r) => '기관 순매수 ' + r.int(2, 6) + '일째', bad: (r) => '기관·외국인 ' + r.int(2, 5) + '일 연속 순매도', why: '수급 없음 (순매도)', L: 'B4', card: 1 },
   };
-  const CMP_OPTS = ['A', 'B', '둘 다 아니다', '둘 다 후보'];
-  function cmpQ(r) {
-    const keys = Object.keys(F);
-    const mode = r.pick(['one', 'one', 'one', 'none', 'both']);
-    const failA = mode === 'one' && r() < 0.5 || mode === 'none' ? r.pick(keys) : null;
-    const failB = mode === 'one' && !failA || mode === 'none' ? r.pick(keys.filter((k) => k !== failA)) : null;
-    const val = (k, fail) => (fail === k ? F[k].bad(r) : F[k].ok(r));
-    const rows = keys.map((k) => [F[k].t, val(k, failA), val(k, failB), k]);
-    const ans = mode === 'none' ? 2 : mode === 'both' ? 3 : failA ? 1 : 0;
-    const fail = failA || failB;
-    const why = mode === 'both' ? '둘 다 재무·낙폭·수급을 모두 통과합니다. 둘 다 관심에 넣고 막판 음전을 기다립니다.' :
-      mode === 'none' ? 'A는 ' + F[failA].why + ', B는 ' + F[failB].why + ' — 둘 다 후보가 아닙니다.' :
-      (failA ? 'A' : 'B') + '는 ' + F[fail].t + ' "' + rows.find((x) => x[3] === fail)[failA ? 1 : 2] + '" — ' + F[fail].why + '. ' + (failA ? 'B' : 'A') + '는 모두 통과합니다.';
-    const verdict = mode === 'none' ? ['no', '⛔ 둘 다 사면 안 된다 — 각각 한 칸씩 걸림'] : mode === 'both' ? ['do', '✅ 둘 다 BK 후보 — 모두 통과'] : ['do', '✅ ' + (failA ? 'B' : 'A') + '가 BK 후보 — ' + (failA ? 'A' : 'B') + '는 ' + F[fail].why];
-    const L = B.lessons.find((l) => l.id === (fail ? F[fail].L : 'B3'));
-    return { noShuffle: true, kind: '🆚 두 종목 비교', tag: L.id, q: 'BK 후보로 맞는 쪽은?', opts: CMP_OPTS.slice(), a: ans, why: why, verdict: verdict, know: L.cards[fail === 'cash' ? 1 : fail === 'flow' ? 1 : 0],
-      screen: () => h('div', { class: 'cmp-wrap' }, [h('table', { class: 'cmp' }, [h('thead', null, [h('tr', null, [h('th', null, ['항목']), h('th', null, ['A']), h('th', null, ['B'])])]),
-        h('tbody', null, rows.map((x) => h('tr', null, [h('th', null, [x[0]]), h('td', null, [x[1]]), h('td', null, [x[2]])])))])]) };
-  }
+  const CMP = { course: 'b', noun: '후보', fallbackL: 'B3', q: 'BK 후보로 맞는 쪽은?', fields: F };
+  const cmpQ = (r) => MT.qfmt.cmp(CMP, r);
 
   // ---------- ② 매매일지 틀린 줄 찾기 ----------
   const J = [
@@ -46,19 +28,10 @@
     { s: '매도', L: 'B6', good: ['+6%에 절반, +8.7%에 나머지 익절', '+5.4%에 일부 익절, 나머지는 +9% 목표'],
       bad: [['+9% 닿았지만 더 갈 것 같아 목표를 +30%로 올림', 'BK 익절은 +5~9% 나눠서 — 혼조장 반등은 짧습니다.'], ['−3%에서 본전 오면 팔려고 익절 주문 취소', '본전 기준은 감정입니다.']] },
   ];
-  const NUM = ['①', '②', '③', '④', '⑤'];
-  function journalQ(r) {
-    const badAt = r.int(0, J.length - 1);
-    const lines = J.map((x, i) => (i === badAt ? r.pick(x.bad) : [r.pick(x.good)]));
-    const opts = J.map((x, i) => NUM[i] + ' ' + x.s);
-    const b = lines[badAt];
-    const L = B.lessons.find((l) => l.id === J[badAt].L);
-    return { noShuffle: true, kind: '📒 매매일지 틀린 줄', tag: L.id, q: '이 매매일지에서 BK 규칙을 어긴 줄은?', opts: opts, a: badAt, why: NUM[badAt] + ' "' + b[0] + '" — ' + b[1] + ' 나머지 줄은 규칙대로입니다.',
-      verdict: ['no', '⛔ 하면 안 된다: ' + b[0]], know: L.cards[0],
-      screen: () => h('ol', { class: 'jr' }, lines.map((x, i) => h('li', null, [h('b', null, [NUM[i] + ' ' + J[i].s]), ' ', x[0]]))) };
-  }
+  const JR = { course: 'b', q: '이 매매일지에서 BK 규칙을 어긴 줄은?', steps: J };
+  const journalQ = (r) => MT.qfmt.journal(JR, r);
 
   B.cmpQ = cmpQ; B.journalQ = journalQ;
   // 10문제마다 한두 개: 둘 다 또는 하나
-  B.pathMix = (r) => (r() < 0.5 ? [cmpQ(r), journalQ(r)] : [r() < 0.5 ? cmpQ(r) : journalQ(r)]);
+  B.pathMix = MT.qfmt.mix(CMP, JR);
 })(typeof window !== 'undefined' ? window : globalThis);
