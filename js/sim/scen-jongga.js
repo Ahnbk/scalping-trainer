@@ -57,9 +57,9 @@
           { t: 20, target: 'chart', wait: 'buy', sit: '15:10. 여전히 고가권을 지킵니다. 2차 분할 매수 시간입니다.', look: '현재가가 1차 매수 가격 근처에서 버티는지', why: '고가권을 지킬 때만 나머지를 채웁니다. 이미 밀렸다면 2차는 건너뜁니다.', act: '[매수]를 한 번 더 누르십시오.' },
           { t: 30.5, target: 'book', sit: '15:20 장 마감 동시호가가 시작되었습니다.', look: '호가창 위 "동시호가 · 예상체결가"와 프로그램 칸', why: auctionWhy + ' 오버나잇 포기 기준 3번: 예상가가 프로그램 매도 폭탄으로 -3% 넘게 무너지면 들고 가지 않습니다. 동시호가 중에 낸 매도는 15:30 종가로 체결됩니다.', act: '예상체결가를 지켜보십시오.' });
         if (variant === '시간외급등') {
-          clock = [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 40 }, { from: 45, at: '16:00:00', scale: 720 }, { from: 55, at: '09:00:00', scale: 30, day: 1 }];
+          clock = [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 40 }, { from: 45, at: '16:00:00', scale: 1440 }, { from: 55, at: '09:00:00', scale: 30, day: 1 }];
           st.segs.push({ from: 30, to: 45, auction: true, pct: 7.2, prog: 0.8, status: '동시호가', why: auctionWhy },
-            { from: 45, to: 55, auction: true, after: true, pct: 12.8, prog: 0, status: '시간외(애프터마켓)', why: '장 마감 뒤 호재 공시가 나와 시간외(애프터마켓)(16:00~18:00, 10분마다 한 번 체결, 오늘 종가 ±10% 안)가 급등합니다.' },
+            { from: 45, to: 55, after: true, pct: 12.8, prog: 0, tempo: 4, buy: 0.72, size: 0.03, status: '시간외(애프터마켓)', why: '장 마감 뒤 호재 공시가 나와 애프터마켓(16:00~20:00, 정규장처럼 실시간 체결, 호가는 얇음)에서 급등합니다.' },
             { from: 55, to: 56, newDay: true, jump: true, pct: 6, auction: true, noise: 0, status: '다음 날 시초가' },
             { from: 56, to: 66, pct: 7.2, tempo: 8, buy: 0.68, size: 0.06, prog: 1, noise: 0, status: '갭상승 출발', why: '시간외 급등을 이어받아 갭상승으로 시작했습니다.' },
             { from: 66, to: 90, pct: 1.5, tempo: 7, buy: 0.22, size: 0.06, prog: -2, noise: 0, status: '밀림', why: '갭을 메우며 시가 아래로 밀립니다.' });
