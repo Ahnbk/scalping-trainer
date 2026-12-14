@@ -55,4 +55,14 @@ module.exports = function (MT, ok) {
   PG.applyRound(st, 'full', fake, 0); PG.applyRound(st, 'full', fake, 0);
   PG.scoreRound = orig;
   ok(st.over === 'stops' && st.results.length === 2, 'game ends on consecutive stops (level 3: 2)', st.over);
+  // 호가 얇은 짝꿍: 줄여서(최소) 들어가는 것이 정답 · 최소 금액만 합계의 30~50% 안 · 2,000원대 5원 단위
+  { let bad = 0, n = 0, ex = '';
+    for (let s = 1; s <= 300 && n < 60; s++) {
+      const d = PG.makeDay(s, 3); const x = d.find((y) => y.kind === 'thinPair'); if (!x) continue; n++;
+      const c = x.card, wonSum = c.bidSum * 1e8;
+      const good = c.best.indexOf('min') >= 0 && c.score.std < 50 && c.score.full < 50 && PG.betOf('min') <= wonSum * 0.5 && PG.betOf('std') > wonSum * 0.5 && MT.tickSize(c.px) === 5 && c.cap >= 900;
+      if (!good) { bad++; if (!ex) ex = s + ' ' + JSON.stringify({ best: c.best, bid: c.bidSum, px: c.px, cap: c.cap }); }
+    }
+    ok(n >= 20 && bad === 0, 'game thinPair card: size down to min (' + n + ')', ex); }
+  ok(MT.lessons.find((l) => l.id === 'L7').cards.some((c) => c.t.indexOf('호가 단위') >= 0) && MT.quizBank.filter((q) => /^q7[5-9]$/.test(q.id)).length === 5 && MT.tickSize(4980) === 5 && MT.tickSize(5010) === 10, 'L7 book depth · tick card and quiz');
 };

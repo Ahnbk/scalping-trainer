@@ -36,6 +36,7 @@
     theme: { name: '테마 오인', trap: true, src: '9장 사례 4 · 함정 ④', sig: '이름·업종이 비슷해 보이지만 1등주와 돈이 같이 움직이는 관계가 아님', act: '판 카드에서 패스 — 짝꿍 5유형에 없으면 짝꿍이 아님' },
     high: { name: '이미 오른 2등주', trap: true, src: '7~9장 매수 구간', sig: '1등주가 잠길 때 2등주가 이미 +20% 넘게 올라 있음', act: '패스 — 2등주 매수 구간은 +12~18%, 위는 먹을 폭보다 떨어질 폭이 큼' },
     thin: { name: '호가 얇은 잡주', trap: true, src: '시황 매뉴얼 2장 · 9장 실패 사례 · 스캘핑 책 매수 10초 전 체크', sig: '2등주 시총이 900억 미만이고 매수 1~5호가 합계가 넣을 금액보다 얇음', act: '패스 — 넣을 금액은 매수 1~5호가 합계의 30~50% 안, 시총 900억 미만은 뺌' },
+    thinPair: { name: '호가 얇은 짝꿍', trap: true, src: '스캘핑 책 매수 10초 전 체크 · 단타 자료 "얇은 2등주는 금액 한도" · 7~9장 실행 디테일', sig: '짝꿍 관계·시총은 맞는데 매수 1~5호가 합계가 넣으려던 금액의 2배도 안 됨 (가격이 호가 단위 경계 바로 위라 1틱도 큼)', act: '버리지 말고 줄인다 — 넣을 금액 = 호가 합계의 30~50%(최소 비중) · +2~3호가 지정가, 안 잡힌 잔량은 취소 · 익절은 매수 잔량이 있을 때 먼저 나눠서' },
     dry: { name: '고갈장', trap: true, src: '9장 함정 ③ · 7장 장세표', sig: '대장주조차 거래대금 300억 미만 · 테마 확산 없음', act: '짝꿍을 접거나 최소(0~20%)로' },
   };
 
@@ -78,6 +79,16 @@
     if (VAR[kind]) return base(seed, VAR[kind]);
     if (kind === 'nolock') return nolock(seed);
     if (kind === 'thin') { const b = base(seed, '횡보'); b.spec.stocks.tgt.liqEok = 0.15; b.variantName = '호가 얇은 잡주'; return b; }
+    if (kind === 'thinPair') { // 짝꿍은 맞다 — 호가만 얇다 (줄여서 들어가는 판)
+      const b = base(seed, '성공'), tgt = b.spec.stocks.tgt;
+      tgt.liqEok = +MT.rng(seed + 11).range(0.06, 0.09).toFixed(3); // 매수 1~5호가 합계 600만~900만
+      tgt.prev = MT.rng(seed + 13).int(1800, 2040); // 지금 가격 2,050~2,330원 → 호가 단위 5원 (1틱 0.2%대)
+      b.variantName = '호가 얇은 짝꿍';
+      const g = b.guides.find((x) => x.t === 8);
+      if (g) Object.assign(g, { sit: '이 2등주는 짝꿍은 맞는데 호가가 얇습니다. 넣을 금액을 줄여 정합니다.', look: '오른쪽 2등주 호가창 아래 "매수 1~5호가 합계"와 가격의 호가 단위(2,000원대 = 5원)', why: '넣을 금액은 매수 1~5호가 합계의 30~50%까지입니다. 합계가 800만 원이면 240만~400만 원. 더 넣으면 살 때·팔 때 내가 가격을 몇 칸씩 밀어 버립니다. 2,000원대는 1틱이 5원(약 0.23%)이라 한 칸 미끄러짐도 큽니다.', act: '줄인 금액을 확인하고, 신호가 나면 +2~3호가 지정가로 한 번에 넣습니다.' });
+      b.guides.push({ t: 60, target: 'book', sit: '얇은 종목은 나올 때가 더 어렵습니다.', look: '2등주 매수 1호가 잔량 — 내 남은 물량보다 적어지는지', why: '팔 사람이 늘면 얇은 매수 잔량부터 사라지고, 시장가 매도는 빈 칸을 건너뛰며 체결됩니다. 매수 잔량이 쌓여 있을 때 먼저 나눠 팔아야 합니다.', act: '절반은 이미 익절했는지 확인하고, 매수 잔량이 줄거나 프로그램이 ▼로 돌면 나머지를 바로 정리하십시오.' });
+      return b;
+    }
     if (kind === 'high') { const b = base(seed, '상풀림'); shiftTgt(b.spec.stocks.tgt, 9); b.variantName = '이미 오른 2등주'; return b; }
     const b = base(seed, MT.rng(seed + 7)() < 0.5 ? '횡보' : '디커플링'); // 테마 오인 · 고갈장: 들어가도 돈이 안 따라옴
     b.variantName = PG.KINDS[kind].name;
@@ -97,10 +108,12 @@
     let sec2 = th;
     if (kind === 'theme') { sec2 = r.pick(['건설', '화장품', '여행', '게임', '제지'].concat(THEME.map((x) => x[1]).filter((x) => x !== th))); rel = ['관계 없음', '이름이 비슷해 보이지만 같은 그룹·공급망·테마가 아님']; }
     const pts = { bull: { full: 100, std: 85, min: 65, pass: 0 }, rot: { full: 55, std: 100, min: 80, pass: 0 }, dry: { full: 15, std: 35, min: 100, pass: 100 } }[reg];
-    const sc = kind === 'theme' || kind === 'high' || kind === 'thin' ? { full: 10, std: 15, min: 25, pass: 100 } : pts;
+    let sc = kind === 'theme' || kind === 'high' || kind === 'thin' ? { full: 10, std: 15, min: 25, pass: 100 } : pts;
+    if (kind === 'thinPair') sc = { full: 10, std: 30, min: 100, pass: reg === 'dry' ? 100 : 60 }; // 짝꿍이 맞으니 줄여서 들어감 (고갈장이면 패스도 정답)
+    const px = Math.round(tgt.prev * (1 + tgt.startPct / 100)), tick = MT.tickSize(px);
     const cap = kind === 'thin' ? r.int(38, 85) * 10 : r.int(12, 60) * 100;
-    const bidSum = +((tgt.liqEok || 2) * (kind === 'thin' ? 1 : r.range(0.9, 1.3))).toFixed(2); // 매수 1~5호가 합계(억)와 같은 눈금
-    return { reg: reg, market: market, lead: lead.name, leadSec: th, tgt: tgt.name, tgtSec: sec2, rel: rel, tgtPct: tgt.startPct, leadPct: lead.startPct, cap: cap, bidSum: bidSum, score: sc,
+    const bidSum = +((tgt.liqEok || 2) * (kind === 'thin' || kind === 'thinPair' ? 1 : r.range(0.9, 1.3))).toFixed(2); // 매수 1~5호가 합계(억)와 같은 눈금
+    return { reg: reg, market: market, lead: lead.name, leadSec: th, tgt: tgt.name, tgtSec: sec2, rel: rel, tgtPct: tgt.startPct, leadPct: lead.startPct, cap: cap, bidSum: bidSum, px: px, tickPct: tick / px * 100, score: sc,
       best: Object.keys(sc).filter((k) => sc[k] === 100) };
   }
 
@@ -108,7 +121,7 @@
   PG.makeDay = function (seed, lv) {
     const L = PG.LEVELS[lv - 1];
     const r = MT.rng(seed);
-    const traps = ['unlock', 'flat', 'decouple', 'nolock', 'theme', 'high', 'dry', 'thin'];
+    const traps = ['unlock', 'flat', 'decouple', 'nolock', 'theme', 'high', 'dry', 'thin', 'thinPair'];
     const pick = MT.sceneGen.shuffle(r, traps).slice(0, L.traps);
     let kinds = pick.concat(Array(PG.ROUNDS - L.traps).fill('ok'));
     kinds = MT.sceneGen.shuffle(r, kinds);
@@ -132,6 +145,7 @@
       total = cs;
       if (cs === 100) items.push({ mark: '✓', text: '패스가 정답이었습니다 — ' + kn.name + ': ' + kn.act });
       else if (LIVE_TRAP[round.kind]) { total = Math.max(cs, 40); items.push({ mark: '△', text: '결과적으로 함정(' + kn.name + ')을 피했지만, 카드 정보로는 들어갈 판이었습니다. 이 함정은 실시간 화면에서 가려냅니다 — ' + kn.act }); }
+      else if (round.kind === 'thinPair') items.push({ mark: '△', text: '잃지는 않았지만, 짝꿍이 맞는 판이라 줄여서 들어가는 것이 정답입니다 — ' + kn.act });
       else items.push({ mark: '✗', text: '기회를 놓쳤습니다. 장세와 짝꿍 관계가 맞으면 들어가고, 판단은 잠김 신호에서 합니다.' });
     } else {
       simRes = MT.scoreRun(sim, round.built.checks, {});
@@ -146,6 +160,10 @@
     const c = round.card, lab = PG.SIZES.find((s) => s.k === choice).label;
     if (round.kind === 'theme') return '테마 오인: ' + c.lead + '(' + c.leadSec + ')와 ' + c.tgt + '(' + c.tgtSec + ')는 짝꿍 관계가 아닙니다. 패스가 정답.';
     if (round.kind === 'thin') return '2등주 시총 ' + MT.fmt(c.cap) + '억 · 매수 1~5호가 합계 ' + PG.eokS(c.bidSum) + ' — 얇은 잡주입니다. 시총 900억 미만은 빼고, 넣을 금액은 호가 합계의 30~50% 안이어야 합니다. 패스가 정답.';
+    if (round.kind === 'thinPair') {
+      const lo = Math.round(c.bidSum * 1e4 * 0.3), hi = Math.round(c.bidSum * 1e4 * 0.5);
+      return '짝꿍 관계·시총은 맞지만 매수 1~5호가 합계가 ' + PG.eokS(c.bidSum) + '뿐입니다. 넣을 금액은 ' + MT.fmt(lo) + '만~' + MT.fmt(hi) + '만 원(합계의 30~50%) → 최소 20%(' + MT.fmt(PG.betOf('min') / 1e4) + '만)가 맞습니다 (고른 것: ' + lab + ').' + (choice === 'full' || choice === 'std' ? ' 그 이상은 들어갈 때·나올 때 내가 가격을 밀어 버립니다.' : '');
+    }
     if (round.kind === 'high') return '2등주가 이미 ' + MT.fmtPct(c.tgtPct) + '였습니다. 매수 구간(+12~18%) 위라 패스가 정답.';
     const want = { bull: '적극 100%', rot: '표준 50~70%', dry: '최소 20% 또는 패스' }[c.reg];
     return c.score[choice] === 100 ? '장세(' + c.market[0] + ')에 맞는 비중 ' + lab + '.' : '장세가 ' + c.market[0] + '이면 ' + want + '입니다 (고른 것: ' + lab + ').';

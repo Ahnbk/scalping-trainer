@@ -100,7 +100,7 @@
         h('dl', { class: 'pg-facts' }, [
           h('dt', null, ['장세']), h('dd', null, [h('b', null, [c.market[0]]), ' — ' + c.market[1]]),
           h('dt', null, ['짝꿍']), h('dd', null, [c.lead + ' (' + c.leadSec + ', ' + MT.fmtPct(c.leadPct, 0) + ') ↔ ' + c.tgt + ' (' + c.tgtSec + ')', h('br'), h('b', null, [c.rel[0]]), L.fx >= 1 ? h('small', null, [' — ' + c.rel[1]]) : null]),
-          h('dt', null, ['2등주 체급']), h('dd', { class: c.cap < 900 ? 'dn' : '' }, ['시총 ' + MT.fmt(c.cap) + '억 · 매수 1~5호가 합계 ' + PG.eokS(c.bidSum) + '', L.fx >= 2 ? h('small', null, [' (시총 900억+ · 넣을 금액 ≤ 합계의 30~50%)']) : null]),
+          h('dt', null, ['2등주 체급', MT.tipBtn ? MT.tipBtn(MT.bookDepthTip) : null]), h('dd', { class: c.cap < 900 || c.bidSum < 0.1 ? 'dn' : '' }, ['시총 ' + MT.fmt(c.cap) + '억 · 매수 1~5호가 합계 ' + PG.eokS(c.bidSum), c.px ? ' · ' + MT.fmt(c.px) + '원(1틱 ' + c.tickPct.toFixed(2) + '%)' : '', L.fx >= 2 ? h('small', null, [' (시총 900억+ · 넣을 금액 ≤ 합계의 30~50%)']) : null]),
           h('dt', null, ['2등주 지금']), h('dd', { class: c.tgtPct > 20 ? 'dn' : '' }, [MT.fmtPct(c.tgtPct, 1), L.fx >= 2 ? h('small', null, [' (매수 구간 +12~18%)']) : null]),
         ]),
         h('p', { class: 'pg-q' }, ['비중은? 주문은 처음 계좌 기준 고정 금액입니다 (비율 주문 금지). 들어가면 실시간 호가창으로 넘어갑니다.']),
