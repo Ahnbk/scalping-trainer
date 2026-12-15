@@ -41,7 +41,15 @@
       if (!spot || practice) return;
       spot.on(() => {
         const rs = [task.getBoundingClientRect(), msg.getBoundingClientRect()];
-        if (!solved) (ms.ghost(pad) || []).forEach((s) => { rs.push(locate(s.at || s.from)); if (s.to) rs.push(locate(s.to)); });
+        if (!solved) {
+          const st = ms.ghost(pad) || [], many = st.length > 1;
+          st.forEach((s, k) => {
+            const no = many ? '①②③④⑤'[k] + ' ' : '';
+            const lab = s.do === 'drag' ? '여기서 끌어' : s.do === 'swipe' ? '여기를 밀기' : s.at && s.at.cell ? '여기를 ' + (ui.click === 'double' ? '두 번' : '한 번') : '여기 누르기';
+            rs.push({ rect: locate(s.at || s.from), ring: true, label: no + lab });
+            if (s.to) rs.push({ rect: locate(s.to), ring: true, label: '여기에 놓기' });
+          });
+        }
         return rs;
       });
     }

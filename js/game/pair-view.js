@@ -43,10 +43,12 @@
       h('ol', { class: 'steps pg-how' }, [
         h('li', null, [h('b', null, ['판 카드']), ' — 장세·짝꿍 관계·2등주 위치를 보고 비중을 고르거나 패스 (책 7장 장세표)']),
         h('li', null, [h('b', null, ['실시간']), ' — 1등주 상한가 잠김을 보고 2등주 매수, +1.5~2% 절반 익절, 상풀림·프로그램 ▼·5분이면 전량']),
+        h('li', null, [h('b', null, ['주문']), ' — 2등주 호가창 칸을 눌러 주문 (매수: 오른쪽 칸 현재가 1~3호가 위 · 매도: 수량 50%/100% 고른 뒤 왼쪽 칸 현재가). 더블/원클릭은 호가창 클릭 주문 연습 설정을 따릅니다. 아래 단추도 됩니다.']),
         h('li', null, [h('b', null, ['점수']), ' — 손익이 아니라 원칙 점수로 단계가 오릅니다. 80점 이상이 이어지면 콤보 🔥']),
         h('li', null, [h('b', null, ['HTS 종료']), ' — 연속 손절 한도나 하루 손실 한도에 닿으면 그날은 끝 (책: 연속 2~3회 손절 · -2~-3%)']),
       ]),
       h('div', { class: 'cards' }, lvCards),
+      MT.speedPicker ? MT.speedPicker(MT.simSpeed()) : null,
       h('h2', null, ['상황 도감 ' + seen + '/' + Object.keys(PG.KINDS).length + ' · ★ ' + stars]),
       h('p', { class: 'muted small' }, ['처음 만나면 열리고, 80점 이상으로 대응하면 ★. 눌러서 신호·대응·책 출처를 봅니다.']),
       h('div', { class: 'pg-codex' }, cx),
@@ -138,7 +140,18 @@
       const bHint = st.hintsLeft ? btn('hint', '💡', 'ghost pg-sbtn', () => useHint()) : null;
       if (bHint) bHint.setAttribute('aria-label', '힌트 — 지금 볼 곳 (−10점)');
       const toast = h('div', { class: 'pg-toast', hidden: true, role: 'status' });
-      const acts = h('div', { class: 'sim-acts pg-acts' }, [bBuy, bHalf, bAll, bFF, bHint].filter(Boolean));
+      // 호가창 칸 클릭 주문 (모의 훈련·호가창 클릭 연습과 같은 방식): 매도 수량은 이 단추로
+      let frac = 0.5;
+      const fseg = h('div', { class: 'seg cfrac', role: 'group', 'aria-label': '칸 클릭 매도 수량' });
+      const setFrac = (v) => { frac = v; fseg.querySelectorAll('button').forEach((b) => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+      [0.5, 1].forEach((v) => MT.put(fseg, h('button', { type: 'button', class: 'sb', 'data-v': v, onclick: () => setFrac(v) }, [v < 1 ? '50%' : '100%'])));
+      setFrac(0.5);
+      const dblS = () => (!MT.padSettings || MT.padSettings().click === 'double' ? '더블클릭' : '원클릭');
+      const acts = h('div', { class: 'sim-acts pg-acts' }, [bBuy, bHalf, bAll, bFF, bHint,
+        h('div', { class: 'acts-click' }, [h('span', null, ['호가창 클릭 주문(' + dblS() + ') — 매수: 오른쪽 칸 현재가 1~3호가 위 · 매도(', fseg, '): 왼쪽 칸 현재가·아래'])])].filter(Boolean));
+      if (MT.bookClick) MT.bookClick({ el: bTgt, stock: () => tgt, say: (t, c) => say(t, c || 'hint'), on: () => !dead && soldAt == null,
+        click: () => (MT.padSettings ? MT.padSettings().click : 'double'),
+        buy: () => doAct('buy'), sell: () => doAct(frac >= 1 ? 'all' : 'half') });
       const left = h('div', { class: 'pg-left' }, [h('div', { class: 'pg-books-wrap' }, [h('div', { class: 'books n2' }, [bLead, bTgt]), burst])]);
       // 넓은 화면: 주문 단추를 두 호가창 바로 아래로 (모의 훈련과 같은 자리) · 좁은·낮은 화면은 맨 아래 고정
       const wideActs = () => window.innerWidth >= 800 && window.innerHeight > 520;
@@ -218,7 +231,7 @@
         const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
         const pre = !sim.pos.cost && lead.status !== 'locked' && lead.pctNow() < 28.3; // 신호 전 지루한 구간
         ffBadge.hidden = !(pre || userFF);
-        acc += dt * L.speed * (pre ? 4 : 1) * (userFF ? 3 : 1);
+        acc += dt * L.speed * MT.simSpeed() / 2 * (pre ? 4 : 1) * (userFF ? 3 : 1); // 기본 ×2 = 단계 속도 그대로, 고른 속도에 비례
         let stepped = false;
         while (acc >= MT.Sim.DT && !PG.roundOver(round, sim, soldAt)) {
           acc -= MT.Sim.DT; sim.step(); stepped = true;

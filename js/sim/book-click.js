@@ -8,7 +8,7 @@
   // cfg: { el, stock(), buy(), sell(), say(text, cls), click(): 'double'|'one', on(): 주문 받을 때인지 }
   MT.bookClick = function (cfg) {
     let arm = null;
-    function where(t) {
+    function where(t, x) {
       const row = t.closest('.br');
       if (!row || !row.dataset.p) return null;
       const p = +row.dataset.p;
@@ -17,6 +17,10 @@
       if (compact) side = row.classList.contains('ask') ? 'buy' : row.classList.contains('bid') ? 'sell' : null;
       else if (t.closest('.q.b')) side = 'buy';
       else if (t.closest('.q.a')) side = 'sell';
+      else if (x != null && !t.closest('.px')) { // 칸 사이 틈을 눌렀을 때: 가로 위치로 판단
+        const a = row.querySelector('.q.a'), b = row.querySelector('.q.b');
+        if (b && x >= b.getBoundingClientRect().left) side = 'buy'; else if (a && x <= a.getBoundingClientRect().right) side = 'sell';
+      }
       return side ? { side: side, price: p } : null;
     }
     function go(c) {
@@ -33,7 +37,7 @@
     }
     cfg.el.addEventListener('pointerdown', (e) => {
       if (!cfg.on() || e.target.closest('.cb')) return;
-      const c = where(e.target);
+      const c = where(e.target, e.clientX);
       if (!c) return;
       e.preventDefault();
       const key = c.side + c.price;

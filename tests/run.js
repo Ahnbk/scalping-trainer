@@ -203,6 +203,7 @@ require('./road-test.js')(MT, ok);
 require('./bk-test.js')(MT, ok);
 require('./formats-test.js')(MT, ok);
 require('./jongga-test.js')(MT, ok);
+require('./ui-guard-test.js')(MT, ok);
 // 문제로 배우기: 고정 문제마다 답 뒤에 보여 줄 지식 카드가 찾아진다
 ['s', 't', 'c'].forEach((k) => { const C = MT.courses[k]; const miss = C.bank.filter((q) => !MT.knowFor(q, C)); ok(miss.length <= Math.ceil(C.bank.length * 0.05), 'knowledge card coverage ' + k, miss.length + '/' + C.bank.length + ' ' + miss.slice(0, 3).map((q) => q.id).join(',')); });
 
