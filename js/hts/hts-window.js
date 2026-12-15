@@ -17,7 +17,7 @@
     const click = () => MT.padSettings().click;
     let w = null, si = 0, arm = null, down = null, drag = null, ext = false, midOn = false, prints = [], vol = 0;
     const el = h('div', { class: 'hx' });
-    const bar1 = h('div', { class: 'hx-b1' }), bar2 = h('div', { class: 'hx-b2' }), lad = h('div', { class: 'hx-lad', role: 'group', 'aria-label': '호가 주문 영역 — 왼쪽 파란 칸 매도, 오른쪽 붉은 칸 매수' });
+    const bar1 = h('div', { class: 'hx-b1' }), bar2 = h('div', { class: 'hx-b2' }), lad = h('div', { class: 'hx-lad', role: 'group', 'aria-label': '호가 주문 영역 — 왼쪽 파란 칸 매도, 오른쪽 분홍 칸 매수' });
     const extEl = h('div', { class: 'hx-ext' }), chart = h('div', { class: 'hx-chart' }), st = h('div', { class: 'hx-st', 'aria-live': 'polite' }), popEl = h('div', { class: 'hx-pop', hidden: true });
     const say = (t, c) => { st.className = 'hx-st ' + (c || ''); st.textContent = t; };
     const emit = (e) => { if (e) hook.on(e); };

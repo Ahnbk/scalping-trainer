@@ -50,7 +50,7 @@
 - 화면: 6가지 크기 넘침, 둘러보기 끝까지 자동 진행, 콘솔 오류 0.
 
 ## 만든 결과 (v9.0, 2026-12-15)
-- 파일: js/hts/ hts-core(계산) · hts-window(창) · hts-chart(미니 차트) · hts-tour(21걸음 + 실전 과제 9개) · hts-view(화면·연계 연습) · hts-lessons(레슨 L5b, 퀴즈 h1~h10), css/hts.css, tests/hts-test.js. 주소 #train/hts · /practice · /link.
+- 파일: js/hts/ hts-core(계산) · hts-window(창) · hts-chart(미니 차트) · hts-tour(22걸음 + 실전 과제 9개) · hts-view(화면·연계 연습) · hts-lessons(레슨 L5b, 퀴즈 h1~h10), css/hts.css, tests/hts-test.js. 주소 #train/hts · /practice · /link.
 - 공식 도움말로 확인해 요청 글과 다르게 넣은 것:
   1. **다중호가매매는 수량을 나누지 않는다** — 도움말 그림에서 10주 × 2호가 = 10(1) 두 줄, 합계 20주. (기존 호가창 연습의 '다중 3'은 나눠 깔므로 주의 문구를 붙임)
   2. **미수 체크 해제 ≠ 미수 방지** — 수량 조회용 체크.

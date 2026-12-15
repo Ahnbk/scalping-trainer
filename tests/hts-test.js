@@ -57,6 +57,12 @@ module.exports = function (MT, ok) {
   // 둘러보기 · 과제 자료
   ok(H.TOUR.length >= 20 && H.TOUR.every((s) => s.title && s.say && Array.isArray(s.at) && s.chapter) && H.CHAPTERS.every((c, i) => H.TOUR.some((s) => s.ch === i)), 'hts: tour steps complete');
   H.TOUR.concat(H.TASKS).forEach((s, i) => { const m = {}, x = H.newWin(i, s.pos); if (s.setup) s.setup(x, m); const t = typeof s.say === 'function' ? s.say(m) : s.say; if (/undefined|NaN/.test(t)) ok(false, 'hts: step text', s.title || s.id); });
+  // 왼쪽(매도)·오른쪽(매수) 비교: 같은 줄에서 매수는 바로 체결, 매도는 대기. 주식 없이 왼쪽부터 누르면 안 됨
+  const lr = H.TOUR.find((s) => /왼쪽 파랑/.test(s.title)), lw = H.newWin(3), lm = {}; lr.setup(lw, lm);
+  ok(lr.check(lw.order('sell', lm.p)[0], lw, lm).bad, 'hts: left first needs shares');
+  ok(lr.check(lw.order('buy', lm.p)[0], lw, lm).wait && lw.pad.pos.qty > 0, 'hts: right above price buys now');
+  ok(lr.check(lw.order('sell', lm.p)[0], lw, lm).done && lw.pad.orders.length === 1 && lw.pad.pos.qty > 0, 'hts: left above price rests');
+  lw.cancelSide('sell'); ok(lw.order('sell', lw.pad.price)[0].filled > 0 && lr.check(lw.order('buy', up(lw.pad.price, -1))[0], lw, lm).bad, 'hts: left at price sells now, right below rests');
   const bar = H.TASKS.find((s) => s.id === 'multi'), bw = H.newWin(1), bm = {}; bar.setup(bw, bm); bw.multi = { on: true, n: 3, gap: 1 };
   bw.order('buy', bm.p); ok(bar.check(bw.log[bw.log.length - 1], bw, bm).bad, 'hts: task catches 90 x 3'); bw.cancelSide('buy'); bw.setQty(30, '주'); bw.order('buy', bm.p); ok(bar.check(bw.log[bw.log.length - 1], bw, bm).done, 'hts: task accepts 30 x 3');
   // 실전 과제 9개: 바른 동작이면 통과, 엉뚱한 동작이면 통과하지 않음
