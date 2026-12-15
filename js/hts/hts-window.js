@@ -93,14 +93,14 @@
       const tot = (s) => MT.fmt(rows.filter((r) => r.side === s).reduce((a, r) => a + r.qty, 0));
       const type = sel('hx-type', '주문 종류', H.TYPES[w.ex], w.type, (v) => { w.type = v; if (v !== '시장가주문') say(v + ': 정해진 시간·값으로 나가는 주문입니다. 이 연습판은 지정가와 시장가만 됩니다.', 'info'); renderLad(); emit({ k: 'type', v: v }); });
       const exs = sel('hx-ex', '거래소', ['KRX 시세', 'NXT 시세'], w.ex + ' 시세', (v) => { const e = w.setEx(v.slice(0, 3)); say(w.ex === 'NXT' ? 'NXT: 시세·미체결이 NXT 기준으로 바뀌고 주문도 NXT로 갑니다. 시장가주문이 목록에서 사라졌습니다.' : 'KRX: 시장가주문을 쓸 수 있습니다.', 'info'); renderLad(); emit(e); });
-      const drop = () => h('div', { class: 'drop', 'data-drop': '1' }, ['취소주문']), hint = () => cell('sm', ['◆ 끌어 놓기']);
+      const drop = (lo) => h('div', { class: 'drop' + (lo || ''), 'data-drop': '1' }, ['취소주문']), hint = () => cell('sm', ['◆ 끌어 놓기']);
       const mid = btn(midOn ? '중간가' : '합계', 'xs hx-mid', () => { midOn = !midOn; renderLad(); if (midOn) say('중간가 = 매도 1호가와 매수 1호가의 한가운데 값', 'info'); emit({ k: 'mid', on: midOn }); }, { title: '합계 ↔ 중간가' });
       lad.replaceChildren(
         line('hd', [zone('sell', 0, off, mt, 'm'), cell('c2', [type]), cell('', [exs]), zone('buy', 0, off, mt, 'm')]),
         line('hd', [zone('sell', pad.limit), cell('', [btn('일괄취소', 'xs ca-sell', () => cancelSide('sell'))]), cell('px lim up', [h('small', null, ['상한']), MT.fmt(pad.limit)]), drop(), zone('buy', pad.limit)]),
         line('hd', [cell('z0 sell'), cell('', [btn('기타매도', 'xs', () => openPop('etc', 'sell'))]), cell('px', [btn('▲', 'xs', () => shift(3), { 'aria-label': '높은 가격 보기' })]), hint(), cell('z0 buy')]),
         bodyOf(rows, rh),
-        line('hd', [cell('z0 sell'), drop(), cell('px', [btn('▼', 'xs', () => shift(-3), { 'aria-label': '낮은 가격 보기' })]), cell('', [btn('기타매수', 'xs', () => openPop('etc', 'buy'))]), cell('z0 buy')]),
+        line('hd', [cell('z0 sell'), drop(' lo'), cell('px', [btn('▼', 'xs', () => shift(-3), { 'aria-label': '낮은 가격 보기' })]), cell('', [btn('기타매수', 'xs', () => openPop('etc', 'buy'))]), cell('z0 buy')]),
         line('hd', [zone('sell', pad.floor), hint(), cell('px lim dn', [h('small', null, ['하한']), MT.fmt(pad.floor)]), cell('', [btn('일괄취소', 'xs ca-buy', () => cancelSide('buy'))]), zone('buy', pad.floor)]),
         line('hd tot', [cell('z0 sell sumc', [sum('sell')]), cell('q', [midOn ? '' : tot('ask')]), cell('px', [mid]), cell('q', [midOn ? MT.fmt(w.mid()) : tot('bid')]), cell('z0 buy sumc', [sum('buy')])]));
     }

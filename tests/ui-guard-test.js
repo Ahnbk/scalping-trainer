@@ -23,4 +23,21 @@ module.exports = function (MT, ok) {
   ok(/get\('simSpeed', 2\)/.test(sp) && /MT\.speedPicker\(speed/.test(view) && /MT\.simSpeed\(\)/.test(game), 'default speed x2 with picker (sim + game)');
   ok(html.indexOf('js/sim/speed.js') >= 0 && html.indexOf('js/sim/speed.js') < html.indexOf('js/sim/view.js'), 'speed loaded before sim view');
   ok(html.indexOf('js/sim/spotlight.js') >= 0 && html.indexOf('js/sim/spotlight.js') < html.indexOf('js/sim/view.js'), 'spotlight loaded before sim view');
+  // 휴대폰 가이드: 접힌 할 일 줄이 누를 곳을 가리지 않음 (js/sim/guide-strip.js)
+  ok(html.indexOf('js/sim/guide-strip.js') > 0 && html.indexOf('js/sim/guide-strip.js') < html.indexOf('js/sim/view.js'), 'guide strip loaded before sim view');
+  ok(/MT\.guideStrip\(/.test(view) && /MT\.guideStrip\(/.test(rd('js/hts/hts-view.js')), 'guide strip used by sim and hts');
+  const box = { MT: {} }; new Function('window', rd('js/sim/guide-strip.js'))(box); const M = box.MT, H = 90;
+  let hid = 0, off = 0, jump = 0;
+  [[390, 342], [880, 700], [800, 620], [1280, 1150]].forEach((z) => { // [화면 높이, 쓸 수 있는 아래 끝]
+    for (let y = -400; y < z[0] + 400; y += 7) {
+      let s = [{ top: y, bottom: y + 28 }];
+      const d = M.stripScroll(s, 36, z[1], H); s = [{ top: y - d, bottom: y - d + 28 }];
+      const zt = { top: 36, bottom: 36 + H }, zb = { top: z[1] - H, bottom: z[1] }, side = M.stripSide(s, zt, zb, null);
+      if (M.stripOver(s, side === 'top' ? zt : zb)) hid++;
+      if (s[0].top < 36 || s[0].bottom > z[1]) off++;
+      if (M.stripSide(s, zt, zb, side) !== side) jump++;
+    }
+  });
+  ok(!hid && !off && !jump, 'guide strip never covers the target', hid + '/' + off + '/' + jump);
+  ok(M.stripSide([{ top: 600, bottom: 628 }], { top: 36, bottom: 126 }, { top: 610, bottom: 700 }, null) === 'top', 'low target puts the strip on top');
 };

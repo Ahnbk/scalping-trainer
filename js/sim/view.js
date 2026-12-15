@@ -104,7 +104,7 @@
       const cseg = h('div', { class: 'seg cmode', role: 'group', 'aria-label': '클릭 방식' });
       const setMode = (v) => { if (MT.store) MT.store.set('padSet', Object.assign({}, MT.store.get('padSet', {}), { click: v })); cseg.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
       [['double', '더블'], ['one', '원클릭']].forEach((m) => MT.put(cseg, h('button', { type: 'button', class: 'sb', 'data-v': m[0], 'data-k': 'click-' + m[0], onclick: () => setMode(m[0]) }, [m[1]])));
-      MT.put(acts, h('div', { class: 'acts-click' }, [h('span', null, ['호가창 클릭 주문 — 매수: 오른쪽 칸 현재가 1~3호가 위 · 매도(', fseg, '): 왼쪽 칸 현재가·아래 · 클릭(', cseg, ')']), MT.tipBtn ? MT.tipBtn('주문 호가창의 오른쪽(매수잔량) 칸을 누르면 즉시 매수, 왼쪽(매도잔량) 칸을 누르면 즉시 매도입니다. 위 가격으로 넣어도 싼 매도 호가부터 차례로 체결됩니다(책 3.4절). 더블클릭/원클릭은 "호가창 클릭 주문 연습"에서 고른 설정을 따릅니다. 현재가 아래 매수·위 매도 같은 대기 주문은 그 연습에서 따로 익힙니다.') : null]));
+      MT.put(acts, h('div', { class: 'acts-click' }, [h('span', null, [h('span', { class: 'ac-t' }, ['호가창 클릭 주문 — 매수: 오른쪽 칸 현재가 1~3호가 위 · 매도(']), h('span', { class: 'ac-s' }, ['매도 수량 ']), fseg, h('span', { class: 'ac-t' }, ['): 왼쪽 칸 현재가·아래 · 클릭(']), cseg, h('span', { class: 'ac-t' }, [')'])]), MT.tipBtn ? MT.tipBtn('주문 호가창의 오른쪽(매수잔량) 칸을 누르면 즉시 매수, 왼쪽(매도잔량) 칸을 누르면 즉시 매도입니다. 위 가격으로 넣어도 싼 매도 호가부터 차례로 체결됩니다(책 3.4절). 더블클릭/원클릭은 "호가창 클릭 주문 연습"에서 고른 설정을 따릅니다. 현재가 아래 매수·위 매도 같은 대기 주문은 그 연습에서 따로 익힙니다.') : null]));
       setFrac(0.5);
       setMode(MT.padSettings ? MT.padSettings().click : 'double');
       if (MT.bookClick) MT.bookClick({ el: bookEls[tKey], stock: () => sim.target(), say: flash, on: () => !ended,
@@ -118,6 +118,7 @@
 
     function setPause(p) { paused = p; top.querySelector('[data-act=pause]').textContent = p ? '▶ 계속' : '⏸ 멈춤'; }
     function flash(text, cls) {
+      box.querySelectorAll('.flash').forEach((x) => x.remove()); // 앞 알림과 겹치지 않게
       const f = h('div', { class: 'flash ' + (cls || '') }, [text]);
       MT.put(box, f); setTimeout(() => f.remove(), 1400);
     }
@@ -141,7 +142,7 @@
         const want = built.guides[guideOn].wait;
         if (!want) return;
         const ok = type === want && (type !== 'buy' || !scen.buyOptions || (o && o.key === 'small'));
-        if (!ok) { flash(want === 'sellHalf' && type === 'sellAll' ? '이번은 절반 매도입니다 — 수량 50%를 고른 뒤 매도 칸을 누르십시오' : want === 'sellAll' && type === 'sellHalf' ? '이번은 전량 매도입니다 — 수량 100%를 고른 뒤 매도 칸을 누르십시오' : '가이드 칸의 "호가창으로 주문" 순서대로 눌러 보십시오', 'warn'); return; }
+        if (!ok) { flash(want === 'sellHalf' && type === 'sellAll' ? '이번은 절반 매도입니다 — 수량 50%를 고른 뒤 매도 칸을 누르십시오' : want === 'sellAll' && type === 'sellHalf' ? '이번은 전량 매도입니다 — 수량 100%를 고른 뒤 매도 칸을 누르십시오' : '가이드 칸의 "호가창으로 주문" 순서대로, 주황 테두리 자리를 눌러 보십시오', 'warn'); return; }
       }
       if (type === 'real' || type === 'fake') {
         if (sim.log.some((e) => e.type === 'judge')) return;
@@ -236,16 +237,25 @@
     requestAnimationFrame(fitFeed);
     /* 가이드가 떠 있는 동안: 튜토리얼처럼 화면 전체를 어둡게 하고 가이드 창 · 번호 지점 · 눌러야 할 단추만 밝게 (사용자 요청 2026-12-15) */
     const spot = MT.spotlight ? MT.spotlight() : null;
+    // 휴대폰: 설명을 읽은 뒤에는 접힌 '할 일' 줄만 (js/sim/guide-strip.js)
+    const gWait = () => (guideOn >= 0 && built.guides[guideOn].wait) || null;
+    const wantFrac = () => (gWait() === 'sellAll' ? 1 : 0.5);
+    const byBook = () => !!(gWait() && BTN[gWait()] && !scen.judge && MT.bookClickSpot && bookEls[tKey]);
+    const bookCell = () => (byBook() ? MT.bookClickSpot(bookEls[tKey], gWait() === 'buy' ? 'buy' : 'sell') : null); // 손 모양이 가리키는 호가 칸
+    const rectOf = (e) => e.getBoundingClientRect();
+    const strip2 = MT.guideStrip ? MT.guideStrip({ bottom: () => rectOf(acts).top, spots: () => { const c = bookCell(); return c ? [rectOf(c)] : gWait() ? [] : [...layer.querySelectorAll('.mk')].map(rectOf); } }) : null;
+    const folded = () => !!(strip2 && strip2.on());
     function dimOthers(marks) {
       box.classList.toggle('guiding', !!marks);
       if (!spot) return;
       if (!marks) { spot.off(); return; }
       spot.on(() => {
-        const card = [dock].concat([...box.querySelectorAll('.calc-pop')]).filter((c) => !c.hidden && c.isConnected);
-        const gw = guideOn >= 0 && built.guides[guideOn].wait;
-        const cell = gw && BTN[gw] && !scen.judge && MT.bookClickSpot ? MT.bookClickSpot(bookEls[tKey], gw === 'buy' ? 'buy' : 'sell') : null; // 손 모양이 가리키는 호가 칸
+        if (strip2) strip2.place();
+        const card = [dock].concat(strip2 ? [strip2.el] : [], [...box.querySelectorAll('.calc-pop')]).filter((c) => !c.hidden && c.isConnected);
+        const gw = gWait();
+        const cell = folded() || sideMode() || !strip2 ? bookCell() : null; // 휴대폰에서 읽는 동안은 설명과 번호 지점만
         const seg = gw && gw !== 'buy' && cell ? acts.querySelector('.cfrac') : null; // 매도 수량 고르기
-        const want = gw === 'sellAll' ? 1 : 0.5, needSeg = seg && clickFrac !== want;
+        const want = wantFrac(), needSeg = seg && clickFrac !== want;
         const dbl = !MT.padSettings || MT.padSettings().click === 'double';
         const rs = card.concat([...layer.querySelectorAll('.mk')], [...box.querySelectorAll('.hl-btn')]).map((e) => e.getBoundingClientRect());
         // 눌러야 할 곳: 주황 테두리 + 짧은 글 (매도면 수량부터)
@@ -254,7 +264,7 @@
         return rs;
       });
     }
-    const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (marksNow) placeMarks(); } };
+    const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (folded()) unfold(); if (marksNow) placeMarks(); } };
     window.addEventListener('resize', onWin);
     function showCard(card) {
       if (floatCard && floatCard !== card && floatCard !== dock) floatCard.remove();
@@ -295,7 +305,7 @@
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조
-      const bookMode = !!(g.wait && BTN[g.wait] && !scen.judge && MT.bookClick && MT.bookClickSpot && bookEls[tKey]);
+      const bookMode = byBook() && !!MT.bookClick;
       if (g.wait) {
         btn = acts.querySelector('[data-k="' + (g.wait === 'buy' && scen.buyOptions ? 'buy:small' : g.wait) + '"]');
         if (btn && !bookMode) btn.classList.add('hl-btn');
@@ -307,22 +317,25 @@
       dock.innerHTML = '';
       const narrow = box.clientWidth < 720;
       const side = sideMode();
+      const fold = !side && !!strip2;
       dock.className = 'dock d-guide' + (calc ? ' has-calc' : '') + (side ? ' in-side' : '');
       MT.put(dock, ...[
-        h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤'])]),
+        h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤']),
+          fold && !g.wait ? h('button', { type: 'button', class: 'btn small ghost g-fold', onclick: foldUp }, ['접기 ▼']) : null]),
         h('p', { class: 'g-sit' }, [g.sit]),
         (function () {
           const list = looks.length ? h('ol', { class: 'g-marks' + (looks.length > 3 ? ' inline' : '') }, looks.map((m) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[marks.indexOf(m)]]), m[1]])))
             : h('span', null, [h('span', { class: 'mk-n s' }, ['①']), ' ' + g.look]);
           // 좁은 화면: 안내 칸이 번호 지점을 가리지 않게 '볼 곳'은 접어 둔다 (화면의 번호가 이미 보임)
-          return narrow ? h('details', { class: 'g-look' }, [h('summary', null, ['볼 곳 ' + Math.max(1, looks.length) + '곳 — 화면의 ① 번호 ▼']), list])
+          return narrow || fold ? h('details', { class: 'g-look' }, [h('summary', null, ['볼 곳 ' + Math.max(1, looks.length) + '곳 — 화면의 ① 번호 ▼']), list])
             : h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']), list]);
         })(),
         MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), (bookMode || (!scen.judge && MT.bookClick)) ? bookify(g.act) : g.act]),
-        bookMode ? bookSteps(g.wait)
+        fold && g.wait ? h('button', { class: 'btn small g-go', 'data-k': 'try', onclick: foldUp }, ['해 보기 ▶'])
+          : bookMode ? bookSteps(g.wait)
           : g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
             : h('button', { class: 'btn small g-go', onclick: closeGuide }, ['알겠습니다, 계속 ▶']),
       ].filter(Boolean));
@@ -330,7 +343,32 @@
       showCard(dock);
       showMarks(marks, true);
       dimOthers(marks);
-      if (bookMode && MT.ghostHand) setTimeout(() => { if (guideOn === i) demo(g.wait); }, 500);
+      if (bookMode && !fold && MT.ghostHand) setTimeout(() => { if (guideOn === i) demo(g.wait); }, 500);
+    }
+    /* 휴대폰 [해 보기]·[접기]: 설명창을 접고 할 일 한두 줄만. 주문 칸에는 지금 쓸 단추만 남긴다 */
+    function foldUp() {
+      const i = guideOn, g = built.guides[i]; if (!g || !strip2) return;
+      if (hand) hand.stop();
+      dock.hidden = true; floatCard = null; acts.classList.remove('docked'); acts.classList.add('press');
+      if (g.wait) {
+        const k = g.wait === 'buy' && scen.buyOptions ? 'buy:small' : g.wait;
+        acts.querySelectorAll('.btn[data-k]').forEach((b) => b.classList.toggle('pk', scen.judge ? b.dataset.k === 'real' || b.dataset.k === 'fake' : b.dataset.k === k));
+        acts.classList.toggle('sell', byBook() && g.wait !== 'buy');
+        showMarks(null);
+      }
+      const press = !MT.padSettings || MT.padSettings().click === 'double' ? '<b>두 번</b>' : '<b>한 번</b>';
+      const book = byBook(), n = marksNow ? marksNow.length : 0;
+      strip2.show(g.wait ? {
+        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '호가창의 <b>주황 테두리 줄</b>(현재가 2호가 위)을 ' + press + ' 눌러 매수하십시오' : '① 아래 수량 <b>' + wantFrac() * 100 + '%</b> → ② 호가창의 <b>주황 테두리 줄</b>을 ' + press + ' 눌러 매도하십시오',
+        btns: book && MT.ghostHand ? [['손 동작', () => { strip2.fit(); demo(g.wait); }]] : [], open: unfold,
+      } : { tone: 'look', text: n > 1 ? '화면의 번호 ①~' + NUM[n - 1] + '을 차례로 보십시오' : '화면의 ① 번호를 보십시오', btns: [['계속 ▶', closeGuide, true]], open: unfold });
+      strip2.fit();
+      if (book && MT.ghostHand) setTimeout(() => { if (guideOn === i && folded()) { strip2.fit(); demo(g.wait); } }, 350);
+    }
+    function offStrip() { if (strip2) strip2.hide(); acts.classList.remove('press', 'sell'); acts.querySelectorAll('.pk').forEach((b) => b.classList.remove('pk')); }
+    function unfold() { // 설명 다시 펼치기
+      if (hand) hand.stop();
+      offStrip(); guideCount--; openGuide(guideOn);
     }
     // 손 동작 보여 주기: (매도면 수량 고르기 →) 호가창 칸 누르기
     function demo(wait) {
@@ -365,6 +403,7 @@
       ]);
     }
     function closeGuide() {
+      offStrip();
       if (hand) hand.stop();
       guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } holder().prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
@@ -383,7 +422,7 @@
         h('button', { class: 'btn small', onclick: closeCalc }, [guideOn >= 0 ? '가이드로 돌아가기' : '닫고 계속 ▶']),
       ]);
       box.querySelectorAll('.calc-pop').forEach((x) => x.remove());
-      if (guideOn >= 0) { dock.hidden = true; }
+      if (guideOn >= 0) { offStrip(); dock.hidden = true; }
       showCard(card);
       const pn = sk && watchKeys.indexOf(sk) >= 0 ? 'lead' : key === 'prog' ? 'prog' : key === 'pnl' ? 'pos' : 'book';
       const cm = c && c.spots ? c.spots.map((sp) => [pn + ':' + sp, '']) : [[pn, '']];
@@ -560,6 +599,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; dimOthers(null); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -250,3 +250,29 @@ body.in-sim .view { max-width: 1760px; }
 .acts-for { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .amt-w { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .amt .sb { min-height: 34px; min-width: 40px; padding: 0 7px; font-size: 13px; white-space: nowrap; }
+
+/* 휴대폰 가이드: 접힌 '할 일' 줄 (js/sim/guide-strip.js) — 누를 곳의 반대편에 붙는다 */
+.gstrip { position: fixed; left: 6px; right: 6px; z-index: 35; display: flex; align-items: center; gap: 8px; max-width: 720px; margin: 0 auto; padding: 5px 8px; background: #fffdf3; border: 2px solid #f59e0b; border-radius: 12px; box-shadow: 0 4px 18px rgba(15, 23, 42, .25); }
+.gstrip[hidden] { display: none; }
+.gstrip .gs-t { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 1.4; color: var(--ink); text-align: left; }
+.gstrip button.gs-t { cursor: pointer; } .gstrip div.gs-t { display: flex; align-items: center; } .gstrip div.gs-t > * { flex: none; }
+.gstrip .gs-b { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.gstrip .gs-b .btn { min-height: 34px; padding: 2px 8px; font-size: 13px; white-space: nowrap; }
+.gstrip.ok { background: #ecfdf3; border-color: #15803d; } .gstrip.bad { background: #fef2f2; border-color: #b42318; }
+@media (min-width: 600px) { .gstrip .gs-b { flex-direction: row; } .gstrip .gs-b .btn { min-height: 40px; } }
+.g-head .g-fold { margin-left: auto; min-height: 32px; padding: 0 10px; font-size: 13px; }
+/* 설명을 읽는 동안은 주문 단추를, 해 보는 동안은 지금 쓰지 않는 단추를 숨긴다 (아래 칸이 화면을 다 차지하지 않게) */
+.sim-acts.docked > :not(.dock):not(.calc-pop), .sim-acts.press > .acts-for, .sim-acts.press > .btn:not(.pk), .sim-acts.press:not(.sell) > .acts-click { display: none !important; }
+.sim-acts.press .ac-t, .sim-acts.press .cmode, .sim-acts.press .acts-click > :not(span) { display: none; }
+.sim-acts.press .acts-click { flex: none; margin: 0; } .sim-acts.press .sim-pos { display: none; }
+.sim-acts.press .cfrac .sb { min-height: 44px; min-width: 54px; }
+.sim-acts.press .btn.pk { min-height: 44px; }
+.sim-acts.press:not(:has(.pk)) { padding: 0; }
+.ac-s { display: none; } .sim-acts.press .ac-s { display: inline; font-weight: 700; }
+/* 휴대폰: 주문 칸을 얇게 (긴 설명은 ⓘ 안에 있음) */
+@container (max-width: 480px) {
+  .acts-click { flex-wrap: nowrap; } .acts-click > span { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .acts-click .ac-t { display: none; } .acts-click .ac-s { display: inline; } .acts-click .sb { padding: 0 6px; }
+  .amt-w { flex-wrap: nowrap; width: 100%; } .amt-w > span { display: none; } .amt { flex: 1 1 auto; } .amt .sb { flex: 1 1 auto; min-width: 0; padding: 0 3px; font-size: 12px; min-height: 36px; }
+  .sim-pos.in-acts .ps-time { display: none; }
+}

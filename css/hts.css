@@ -9,6 +9,7 @@
 .ht-grid { display: grid; grid-template-columns: minmax(0, 620px) minmax(280px, 1fr); gap: 14px; align-items: start; }
 .ht-win { min-width: 0; }
 .ht-card { position: sticky; top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.ht-card[hidden] { display: none; }
 .ht-card h2 { font-size: 17px; margin: 8px 0 6px; }
 .ht-card h2.ht-task { font-weight: 500; line-height: 1.5; margin-top: 0; }
 .ht-say { font-size: 15px; line-height: 1.6; }
@@ -145,7 +146,7 @@
   .hx-lad.stops { --cols: 44px minmax(0, 1fr) minmax(0, .8fr) 60px minmax(0, .9fr) minmax(0, 1fr) 44px; }
   .stops .hx-info { display: none; }
   .hx-r .px { font-size: 13px; padding-left: 8px; } .hx-r > div { font-size: 12px; } .hx-r .q { padding: 0 3px; }
-  .hx-pr small { display: none; } .hx-o { font-size: 11px; padding: 0 2px; } .hx-s { font-size: 11px; padding: 0 1px; }
+  .hx-pr small { display: none; } .hx-o { font-size: 11px; padding: 0 2px; } .hx-o:has(.hx-x) { gap: 0; padding: 0 0 0 1px; font-size: 10.5px; letter-spacing: -.5px; } .hx-o:has(.hx-x) i { display: none; } .hx-o .hx-x { margin: 0 0 0 auto; min-width: 22px; font-size: 12px; } .hx-s { font-size: 11px; padding: 0 1px; }
   .hx button.hb { padding: 0 6px; }
   .hx.ext .hx-main { grid-template-columns: minmax(0, 1fr); }
   .hx.ext .hx-ext { order: -1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }

@@ -34,7 +34,7 @@
       at: [{ t: '.hx-body .hx-o', l: '① 끌어서' }, { t: 'buy:-2', l: '② 여기에' }], ghost: [{ do: 'drag', at: '.hx-body .hx-o', to: 'buy:-2' }], setup: (w) => ord(w, 'buy', -4),
       check: (e) => (e.k === 'modify' ? { done: won(e.from) + ' → ' + won(e.to) + ' 정정했습니다.' } : e.k === 'cancel' ? { bad: '취소됐습니다. 가격 줄에 놓아야 정정입니다.' } : null) },
     { ch: 2, title: '취소: 취소주문 칸에 놓기', say: '◆를 끌어 <b>[취소주문]</b> 칸에 놓으면 그 주문이 취소됩니다.', act: '◆를 잡아 <b>[취소주문]</b>에 놓으십시오.',
-      at: [{ t: '.hx-body .hx-o', l: '① 끌어서' }, { t: '.drop', l: '② 여기에' }], ghost: [{ do: 'drag', at: '.hx-body .hx-o', to: '.drop' }], setup: (w) => ord(w, 'buy', -2),
+      at: [{ t: '.hx-body .hx-o', l: '① 끌어서' }, { t: '.drop.lo', l: '② 여기에' }], ghost: [{ do: 'drag', at: '.hx-body .hx-o', to: '.drop.lo' }], setup: (w) => ord(w, 'buy', -3),
       check: (e) => (e.k === 'cancel' ? { done: '취소했습니다.' } : e.k === 'modify' ? { bad: '다른 가격에 놓아 정정됐습니다.' } : null) },
     { ch: 2, title: '한꺼번에 취소', say: '주문이 여러 건이면 맨 아랫줄 <b>합계 숫자</b>를 [취소주문]에 놓거나 <b>[일괄취소]</b>를 누릅니다. 위의 일괄취소는 매도, 아래의 일괄취소는 매수입니다.', act: '매수 주문 3건을 아래 <b>[일괄취소]</b>로 모두 지우십시오.',
       at: [{ t: '.ca-buy', l: '여기 누르기' }, { t: '.sum[data-sum="buy"]', l: '또는 끌기' }], ghost: [{ do: 'tap', at: '.ca-buy' }], setup: (w) => { [-1, -2, -3].forEach((n) => ord(w, 'buy', n)); },

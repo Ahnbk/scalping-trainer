@@ -21,6 +21,18 @@
     let idx = 0, step = null, memo = {}, solved = false, ended = false, miss = 0, fails = 0, lock = false, timers = [], t0 = Date.now();
     const ctl = { drift: 0 };
     const later = (fn, ms) => { timers.push(setTimeout(() => { if (!ended) fn(); }, ms)); };
+    // 휴대폰: 설명(카드)을 읽고 [해 보기]를 누르면 접힌 '할 일' 줄만 남는다 (js/sim/guide-strip.js)
+    const spots = () => { const pop = holder.querySelector('.hx-pop:not([hidden])'); return pop ? [pop.getBoundingClientRect()] : solved ? [] : (step.at || []).map((a) => win.rect(a.t)); };
+    const strip = guide ? MT.guideStrip({ spots: spots, bottom: () => innerHeight - (parseFloat(box.style.getPropertyValue('--ht-nav')) || 0), busy: () => win.busy }) : null;
+    const narrow = () => getComputedStyle(card).position === 'fixed';
+    const folded = () => !!(strip && strip.on());
+    function foldUp() {
+      card.hidden = true;
+      const say = step.act || '테두리 친 곳을 차례로 보십시오';
+      strip.show({ tone: step.act ? 'do' : 'look', text: say, open: unfold, btns: step.check ? (step.ghost ? [['손 동작', () => { strip.fit(); play(); }]] : []) : [['다음 ▶', next, true]] });
+      strip.fit(); later(play, 400);
+    }
+    function unfold() { ghost.stop(); strip.hide(); card.hidden = false; later(fit, 30); }
     const win = H.window(holder, { on: judge, drag: () => ghost.stop() });
 
     function start(i) {
@@ -32,19 +44,22 @@
       win.openExt(!!step.ext); win.render();
       win.say(guide ? '가상 계좌입니다. 마음껏 눌러 보십시오.' : '시세가 움직입니다. 과제대로 정확하게.', 'info');
       if (guide) MT.store.set('htsTour', i);
-      draw(); if (guide) { spot.on(rects); later(fit, 60); later(play, 700); }
+      card.hidden = false; if (strip) strip.hide();
+      draw(); if (guide) { spot.on(rects); later(fit, 60); if (!narrow()) later(play, 700); }
     }
     const presses = () => (MT.padSettings().click === 'double' ? '두 번 누르기' : '한 번 누르기');
     function rects() {
-      const rs = [card.getBoundingClientRect()], pop = holder.querySelector('.hx-pop:not([hidden])');
+      if (strip) strip.place();
+      const rs = [(folded() ? strip.el : card).getBoundingClientRect()], pop = holder.querySelector('.hx-pop:not([hidden])');
       if (pop) rs.push(pop.getBoundingClientRect());
       if (!solved) (step.at || []).forEach((a) => { if (pop && a.t.indexOf('.hx-pop') < 0) return; rs.push({ rect: win.rect(a.t), ring: true, label: a.l.replace('*', presses()) }); });
-      const c = rs[0], under = (r) => getComputedStyle(card).position === 'fixed' && r.top + r.height / 2 > c.top && r.top < c.bottom; // 안내 카드 밑에 깔린 자리는 빼고
+      const c = rs[0], under = (r) => !folded() && narrow() && r.top + r.height / 2 > c.top && r.top < c.bottom; // 안내 카드 밑에 깔린 자리는 빼고
       return rs.filter((r, i) => r && (!('rect' in r) || (r.rect && !under(r.rect))));
     }
     // 좁은 화면: 아래 붙은 안내 카드에 가리지 않게 눌러야 할 자리를 위로 올린다
     // last = 한 동작을 마친 뒤에는 다음(마지막) 자리만 맞춘다
     function fit(last) {
+      if (folded()) { strip.fit(last === true ? spots().slice(-1) : null); return; }
       let r = (step.at || []).map((a) => win.rect(a.t)).filter(Boolean); if (!r.length) return;
       if (last) r = r.slice(-1);
       const top = Math.min(...r.map((x) => x.top)), bot = Math.max(...r.map((x) => x.bottom)), c = card.getBoundingClientRect(), fixed = getComputedStyle(card).position === 'fixed', lo = fixed ? c.top - 12 : innerHeight - 12;
@@ -58,12 +73,13 @@
       if (solved || ended || !step || !step.check || lock) return;
       const r = step.check(e, win.w, memo);
       if (!r) { if (guide) fit(true); return; }
-      if (r.wait) { note('info', r.wait); ghost.stop(); if (step.after) step.after(ctl); else ctl.drift = -1; return; }
+      if (r.wait) { note('info', r.wait); if (folded()) strip.show({ tone: 'info', text: r.wait }); ghost.stop(); if (step.after) step.after(ctl); else ctl.drift = -1; return; }
       if (r.done) {
         solved = true; ctl.drift = 0; ghost.stop(); draw(r.done);
+        if (folded()) strip.show({ tone: 'ok', text: '✓ ' + r.done, btns: [[idx + 1 < list.length ? '다음 ▶' : '끝내기 ▶', next, true]] });
         if (!guide) later(next, 1100); else { const b = card.querySelector('.ht-next'); if (b && getComputedStyle(card).position !== 'fixed') b.focus({ preventScroll: true }); }
       } else if (r.bad) {
-        miss++; fails++; lock = true; note('bad', r.bad + (guide ? ' 다시 해 봅니다.' : '')); later(() => start(idx), guide ? 2200 : 1700);
+        miss++; fails++; lock = true; note('bad', r.bad + (guide ? ' 다시 해 봅니다.' : '')); if (folded()) strip.show({ tone: 'bad', text: '✗ ' + r.bad + ' 다시 해 봅니다.' }); const again = folded(); later(() => { start(idx); if (again) foldUp(); }, guide ? 2200 : 1700);
       }
     }
     function note(tone, text) { const n = card.querySelector('.ht-note'); n.className = 'ht-note ' + tone; n.innerHTML = (tone === 'bad' ? '✗ ' : '') + text; }
@@ -80,7 +96,7 @@
       kids.push(h('p', { class: 'ht-note' + (done ? ' ok' : ''), html: done ? '✓ ' + done : '' }));
       if (guide) kids.push(h('div', { class: 'ht-btns' }, [
         h('button', { type: 'button', class: 'btn small ghost', disabled: idx === 0, onclick: () => start(idx - 1) }, ['◀ 이전']),
-        step.ghost && !done ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => { fit(); play(); } }, ['손 동작 보기']) : null,
+        narrow() && !done && (step.check || step.at) ? h('button', { type: 'button', class: 'btn small ht-try', onclick: foldUp }, [step.check ? '해 보기 ▶' : '접고 보기']) : step.ghost && !done ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => { fit(); play(); } }, ['손 동작 보기']) : null,
         h('button', { type: 'button', class: 'btn small ht-next' + (done || read ? '' : ' ghost'), onclick: next }, [done || read ? (idx + 1 < list.length ? '다음 ▶' : '끝내기 ▶') : '건너뛰기'])]));
       card.replaceChildren(...kids);
     }
@@ -106,7 +122,7 @@
       MT.put(box, res);
     }
     let again = null;
-    function stop() { ended = true; clearInterval(beat); timers.forEach(clearTimeout); spot.off(); ghost.remove(); win.close(); document.querySelectorAll('.hx-o.fly').forEach((x) => x.remove()); }
+    function stop() { ended = true; clearInterval(beat); timers.forEach(clearTimeout); spot.off(); ghost.remove(); if (strip) strip.remove(); win.close(); document.querySelectorAll('.hx-o.fly').forEach((x) => x.remove()); }
     const want = parts[1] != null && parts[1] !== '' ? +parts[1] - 1 : guide ? MT.store.get('htsTour', 0) : 0; // #train/hts/guide/5 = 5번째 걸음
     start(want > 0 && want < list.length ? want : 0);
     return function cleanup() { if (!ended) stop(); if (again) again(); };

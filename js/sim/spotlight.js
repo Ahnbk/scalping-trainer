@@ -8,6 +8,7 @@
     let el = null, raf = 0, getRects = null, last = '';
     const PAD = 6;
     function frame() {
+      if (!el) return;
       raf = requestAnimationFrame(frame);
       const W = window.innerWidth, H = window.innerHeight;
       const items = getRects().map((x) => (x && x.rect ? x : { rect: x }))
