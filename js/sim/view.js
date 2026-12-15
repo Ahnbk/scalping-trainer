@@ -214,8 +214,8 @@
     /* PC 넓은 화면: 보유 줄·주문 단추는 두 호가창 바로 아래 빈 곳으로 (사용자 요청 2026-12-15). 좁은 화면은 맨 아래 그대로 */
     function placeActs() {
       const gB = grid.querySelector('.g-books');
-      if (sideMode()) { if (acts.parentNode !== gB) gB.append(pos, acts); }
-      else if (acts.parentNode !== box) { grid.after(pos); pos.after(acts); }
+      if (sideMode()) { if (acts.parentNode !== gB) { gB.append(acts); if (pos.parentNode !== acts) gB.insertBefore(pos, acts); } }
+      else if (acts.parentNode !== box) grid.after(acts); // 보유 줄 자리는 renderPos가 정함
     }
     function fitFeed() {
       placeActs();
@@ -366,7 +366,7 @@
       // 좁은·세로 화면: 보유 줄을 아래 고정 칸(주문 단추 위)에 넣어 늘 보이게. PC 3칸은 화면 안에 들어오므로 본문에.
       const inActs = !sideMode();
       if (inActs && pos.parentNode !== acts) acts.insertBefore(pos, acts.querySelector('.acts-for'));
-      else if (!inActs && pos.parentNode !== box) box.insertBefore(pos, acts);
+      else if (!inActs && pos.nextSibling !== acts) acts.parentNode.insertBefore(pos, acts); // PC: 주문 칸 바로 위 (호가창 아래)
       pos.classList.toggle('in-acts', inActs);
       pos.innerHTML = '';
       if (scen.judge) { MT.put(pos, h('span', null, ['진짜 매수세인지 가짜 받침인지 골라 보십시오. 고른 뒤 결과가 이어서 나옵니다.'])); return; }
