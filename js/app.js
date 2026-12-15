@@ -29,9 +29,9 @@
     const res = MT.store.get('results', []);
     const recent = res.slice(-20);
     const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
-    const next = MT.lessons.find((l) => !ls[l.id]);
+    const next = MT.lessonResume(MT.courses.s);
     const nextBtn = [h('a', { class: 'btn big', href: '#quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
-      next ? h('a', { class: 'btn big ghost', href: '#learn/' + next.id }, ['다음 레슨 읽기: ' + next.chapter + ' ' + next.title + ' →'])
+      next ? h('a', { class: 'btn big ghost', href: next.href }, [next.text])
         : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
       h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])];
     MT.put(view, 
@@ -222,7 +222,7 @@
       h('button', { class: 'btn ghost small', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
-        ['results', 'srs', 'lessons', 'days'].forEach((k) => MT.store.remove(k)); route();
+        ['results', 'srs', 'lessons', 'lessonAt', 'days'].forEach((k) => MT.store.remove(k)); route();
       } }, ['기록 모두 지우기']));
   }
 

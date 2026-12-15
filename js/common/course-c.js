@@ -79,7 +79,7 @@
       h('h1', null, ['공통 과정 — 시황·금기 체화']),
       h('p', { class: 'muted' }, ['스캘핑이든 대형주 추세든 먼저 몸에 익혀야 하는 것: 하지 말 것, 시황 3단계, 종목 자격, 돈·멘탈. 문제부터 풉니다 — 답을 고르면 바로 정답·해설과 "알아야 할 지식" 카드가 펼쳐집니다. 단계마다 문제 → 판별 훈련 → 실전 훈련 순이고, 레슨은 필요할 때만 읽습니다. 통과 기준은 원칙 성적표처럼 90점입니다.']),
       MT.road ? h('a', { class: 'btn big', href: B + 'road' }, ['🧭 기본기 로드맵 — 시황부터 결정 순서대로 문제 풀기 →']) : null,
-      h('a', { class: 'btn big ghost', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']),
+      h('a', { class: 'btn big ghost', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']), ((r) => (r && r.reading ? h('a', { class: 'btn big ghost', href: r.href }, [r.text]) : null))(MT.lessonResume(C)),
       h('div', { class: 'card cc-today' }, [h('b', null, ['오늘의 10분']), h('ol', null, [
         h('li', null, [h('a', { href: B + 'quiz/path' }, ['문제로 배우기 10문제'])]),
         h('li', null, [due ? h('a', { href: B + 'quiz/review' }, ['복습 퀴즈 ' + due + '개']) : '복습 퀴즈 — 오늘은 없음 ✓']),
@@ -138,7 +138,7 @@
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
-        ['c-scene', 'c-srs', 'c-lessons', 'c-weak'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
+        ['c-scene', 'c-srs', 'c-lessons', 'c-lessonAt', 'c-weak'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
       } }, ['이 과정 기록 지우기']));
   }
 

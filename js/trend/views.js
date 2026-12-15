@@ -41,7 +41,7 @@
     const st = MT.srs.load(C.key);
     const due = MT.srs.dueCount(st, C.bank);
     const sr = sceneRes().filter((x) => x.score != null).slice(-20);
-    const next = C.lessons.find((l) => !ls[l.id]);
+    const next = MT.lessonResume(C);
     const ox = oxRate();
     const todayView = (MT.store.get('t-view', {})[MT.dayKey()]) ? '오늘 씀 ✓' : '오늘 아직';
     MT.put(view,
@@ -56,7 +56,7 @@
       ]),
       h('a', { class: 'btn big', href: B + 'quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
       h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →']),
-      next ? h('a', { class: 'btn big ghost', href: B + 'learn/' + next.id }, ['다음 레슨 읽기: ' + next.chapter + ' ' + next.title + ' →'])
+      next ? h('a', { class: 'btn big ghost', href: next.href }, [next.text])
         : h('a', { class: 'btn big', href: B + 'train' }, ['모든 레슨 완료! 장면 훈련 실전 연습 →']),
       due ? h('a', { class: 'btn big ghost', href: B + 'quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
       h('a', { class: 'btn big ghost', href: B + 'view' }, ['오늘 트레이더 뷰 쓰기 →']),
@@ -170,7 +170,7 @@
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기 (트레이더 뷰는 남김)'; } }, 4000); return; }
-        ['t-scene', 't-srs', 't-lessons'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
+        ['t-scene', 't-srs', 't-lessons', 't-lessonAt'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
       } }, ['이 과정 기록 지우기 (트레이더 뷰는 남김)']));
   }
 

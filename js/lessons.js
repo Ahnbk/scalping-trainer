@@ -9,15 +9,17 @@
     MT.put(view, h('h1', null, ['배우기']));
     if (MT.learnTabs && C.id === 's') MT.learnTabs(view, 'learn');
     MT.put(view, h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
+    const rs = MT.lessonResume(C), nd = C.lessons.filter((l) => ls[l.id]).length;
+    MT.put(view, h('div', { class: 'l-resume' }, [h('span', null, ['지금까지 ', h('b', null, [nd + ' / ' + C.lessons.length]), ' 레슨을 마쳤습니다.']), rs ? h('a', { class: 'btn', href: rs.href }, [rs.text]) : h('b', null, ['✓ 모두 마쳤습니다'])]));
     let part = '';
     const list = h('div', { class: 'llist' });
     C.lessons.forEach((L, i) => {
       if (L.part !== part) { part = L.part; MT.put(list, h('h2', null, [part])); }
-      const s = ls[L.id];
-      MT.put(list, h('a', { class: 'lrow' + (s ? ' done' : ''), href: C.base + 'learn/' + L.id }, [
+      const s = ls[L.id], p = MT.lessonPos(C, L), here = !!rs && rs.lesson === L;
+      MT.put(list, h('a', { class: 'lrow' + (s ? ' done' : '') + (here ? ' here' : ''), href: C.base + 'learn/' + L.id }, [
         h('span', { class: 'l-no' }, [String(i + 1)]),
         h('span', { class: 'l-t' }, [h('b', null, [L.title]), h('small', null, [L.chapter + (L.train || L.scene ? ' · 훈련 있음' : '') + (L.drill ? ' · 계산 문제 있음' : '')])]),
-        h('span', { class: 'l-st' }, [s ? (s.correct ? '✓ 완료' : '✓ 완료(복습)') : '읽기 →']),
+        h('span', { class: 'l-st' }, [p ? '▶ ' + (p >= L.cards.length ? '확인 문제' : p + 1 + '/' + L.cards.length) + '부터' : here ? '▶ 여기부터' : s ? (s.correct ? '✓ 완료' : '✓ 완료(복습)') : '읽기 →']),
       ]));
     });
     MT.put(view, list);
@@ -28,7 +30,7 @@
     const idx = C.lessons.findIndex((l) => l.id === id);
     const L = C.lessons[idx];
     if (!L) { location.hash = C.base + 'learn'; return; }
-    let i = 0;
+    let i = MT.lessonPos(C, L), back = i > 0; // 보던 카드부터
     const box = h('div', { class: 'lesson' });
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: C.base + 'learn' }, ['← 레슨 목록']), ' · ' + L.part + ' · ' + L.chapter]), h('h1', null, [L.title]), box);
 
@@ -37,7 +39,9 @@
     }
     function show() {
       box.innerHTML = '';
-      MT.put(box, dots());
+      MT.lessonSave(C, L, i);
+      MT.put(box, dots(), back ? h('p', { class: 'l-back', role: 'status' }, ['지난번에 보던 곳부터 이어집니다. ', h('button', { type: 'button', class: 'btn small ghost', onclick: () => { i = 0; show(); } }, ['처음부터 보기'])]) : null);
+      back = false;
       if (i < L.cards.length) {
         const c = L.cards[i];
         const body = h('div', { class: 'lc-body', html: c.b });
@@ -62,7 +66,7 @@
         opts.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
         const ls = MT.store.get(C.key + 'lessons', {});
         ls[L.id] = { correct: ok || (ls[L.id] && ls[L.id].correct) || false, at: Date.now() };
-        MT.store.set(C.key + 'lessons', ls);
+        MT.store.set(C.key + 'lessons', ls); MT.lessonSave(C, L, null);
         MT.markStudy();
         const nxt = C.lessons[idx + 1];
         const later = L.scene && C.lessons.slice(idx + 1, idx + 4).filter((l) => l.scene === L.scene).pop(); // 같은 실습을 쓰는 바로 뒤 레슨 (예: 시황 ①②③)

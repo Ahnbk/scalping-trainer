@@ -75,6 +75,9 @@ main { flex: 1; min-width: 0; }
 .l-t small { color: var(--muted); font-size: 13px; }
 .l-st { font-size: 14px; color: var(--accent2); white-space: nowrap; }
 .lrow.done .l-st { color: var(--good); }
+.lrow.here { border-color: var(--accent2); border-width: 2px; } .lrow.here .l-st { color: var(--accent2); font-weight: 700; }
+.l-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0; }
+.l-back { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; font-size: 14px; color: var(--muted); }
 
 /* ---------- 레슨·퀴즈 ---------- */
 .lesson, .quiz { max-width: 760px; }

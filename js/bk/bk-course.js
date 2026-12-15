@@ -17,7 +17,7 @@
       h('h1', null, ['⚓ BK 매매']),
       h('p', { class: 'bk-def' }, [h('b', null, ['바닥권 재무 + 수급 전환 + 음봉 매수 + 짧은 익절 스윙']), MT.tipBtn ? MT.tipBtn('많이 빠졌지만 망하지 않을 회사(재무 6줄) 중에서, 기관·외국인이 사기 시작한 종목을, 수급이 살아 있는 날의 막판 음봉에 사서 +5~9%에 나눠 팝니다. 정해진 이름은 없고, 흔히 역발상 가치투자의 한 갈래인 "낙폭과대 가치주 스윙"에 수급 확인을 붙인 것으로 설명합니다. 뿌리: 역발상 바닥주 책의 재무 필터 + 스크리너 추린 목록의 수급·버팀 기준.') : null]),
       h('a', { class: 'btn big', href: BASE + 'quiz/path' }, ['📘 문제로 배우기 — 10문제 (맞힘 ' + qp.got + ' / ' + qp.n + ') →']),
-      h('a', { class: 'btn big ghost', href: BASE + 'learn/B1' }, ['BK란 무엇인가 — 1장부터 읽기 →']),
+      ((r) => h('a', { class: 'btn big ghost', href: r ? r.href : BASE + 'learn' }, [r ? r.text : '레슨 다시 보기 →']))(MT.lessonResume(C)),
       h('a', { class: 'btn big ghost', href: BASE + 'train/scene/b-regime/practice' }, ['🧭 오늘 장 · 업종 · 보유 점검 훈련 →']),
       h('a', { class: 'btn big ghost', href: BASE + 'train/scene/b-index/practice' }, ['🏛️ 지수 편입 수급 — 지금 몇 단계인가 →']),
       h('a', { class: 'btn big ghost', href: BASE + 'learn/B9' }, ['🔎 비슷한 매매법 · 연구 근거 (5부) →']),
