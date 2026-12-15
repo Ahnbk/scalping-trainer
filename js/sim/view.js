@@ -319,7 +319,7 @@
         MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
-        h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), bookMode ? bookify(g.act) : g.act]),
+        h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), (bookMode || (!scen.judge && MT.bookClick)) ? bookify(g.act) : g.act]),
         bookMode ? bookSteps(g.wait)
           : g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
             : h('button', { class: 'btn small g-go', onclick: closeGuide }, ['알겠습니다, 계속 ▶']),

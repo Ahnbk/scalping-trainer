@@ -64,7 +64,7 @@
             { from: 46, to: 50, pct: 14.2, tempo: 6, buy: 0.35, size: 0.4, prog: -3 },
             { from: 50, to: 200, pct: 11.8, tempo: 8, buy: 0.2, size: 0.5, prog: -4, bidMul: 0.6, status: '프로그램 매도 전환' });
           guides.push(
-            { t: T + 0.25, target: 'book', sit: '내 종목이 상승 VI에 걸렸습니다. 2분 동안 단일가로 멈춥니다.', look: LOOK.myVi, why: 'VI 중에는 방향을 알 수 없습니다. 해제 순간 위로 갈지(매수세 지속) 아래로 갈지(차익 투매) 보고 바로 움직일 준비를 합니다.', act: '호가창에 손을 올리고 해제를 기다리십시오.' },
+            { t: T + 0.25, target: 'book', sit: '내 종목이 상승 VI에 걸렸습니다. 2분 동안 단일가로 멈춥니다.', look: LOOK.myVi, why: 'VI 중에는 방향을 알 수 없습니다. 해제 순간 위로 갈지(매수세 지속) 아래로 갈지(차익 투매) 보고 바로 움직일 준비를 합니다.', act: '마우스를 호가창(매수·매도 칸)에 올려 두고 해제를 기다리십시오.' },
             { t: R + 1.5, target: 'trades', sit: 'VI가 풀리며 위로 갭이 뜨고 붉은 체결이 이어집니다.', look: LOOK.afterUp, why: '해제 뒤 매수세가 이어지면 파동을 즐기며 나눠 팝니다. 한 번에 다 팔 필요는 없습니다.', act: '수익이 +2%를 넘으면 절반을 파십시오.' },
             MT.halfGuide(2, ' VI 해제 뒤 갭상승 파동입니다.'),
             { t: 47, target: 'prog', wait: 'sellAll', sit: '가격은 버티는데 프로그램 순매수가 매도로 돌아섰습니다.', look: LOOK.progTurn, why: '파동이 끝나는 신호입니다. 남은 절반도 정리합니다.', act: '[전량 매도]를 누르십시오.' });
@@ -74,7 +74,7 @@
           st.segs.push({ from: R, to: R + 4, jump: true, pct: 8.6, tempo: 16, buy: 0.12, size: 0.8, prog: -6, bidMul: 0.4, status: 'VI 해제 · 차익 투매', why: '예상체결가가 밀린 채 풀리고 파란 대량 매도가 쏟아집니다.' },
             { from: R + 4, to: 200, pct: 4, tempo: 10, buy: 0.15, size: 0.5, prog: -4, bidMul: 0.5 });
           guides.push(
-            { t: T + 0.25, target: 'book', sit: '내 종목이 상승 VI에 걸렸습니다. 2분 동안 단일가로 멈춥니다.', look: LOOK.myVi, why: 'VI 해제 순간은 양날의 검입니다. 거래가 폭발하지만 차익 물량도 함께 쏟아집니다.', act: '호가창에 손을 올리고 해제를 기다리십시오.' },
+            { t: T + 0.25, target: 'book', sit: '내 종목이 상승 VI에 걸렸습니다. 2분 동안 단일가로 멈춥니다.', look: LOOK.myVi, why: 'VI 해제 순간은 양날의 검입니다. 거래가 폭발하지만 차익 물량도 함께 쏟아집니다.', act: '마우스를 호가창(매수·매도 칸)에 올려 두고 해제를 기다리십시오.' },
             { t: R + 0.5, target: 'trades', wait: 'sellAll', sit: 'VI가 풀리자마자 파란 대량 매도가 쏟아지고 가격이 밀립니다.', look: LOOK.afterDump, why: '해제 직후 차익 투매는 1초의 망설임도 비쌉니다. 매수가를 위협하면 바로 던집니다.', act: '[전량 매도]를 누르십시오.' });
           checks.exit = { at: R, within: 3, early: true, label: 'VI 해제 직후 투매' };
         }

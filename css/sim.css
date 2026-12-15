@@ -243,3 +243,7 @@ body.in-sim .view { max-width: 1760px; }
 @media (prefers-reduced-motion: reduce) { .spot-ov .spot-ring { animation: none; } }
 .i-speed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0; }
 .i-speed .seg .sb { min-height: 40px; padding: 0 10px; }
+.bc-flash { position: fixed; z-index: 60; transform: translate(-50%, -50%); pointer-events: none; padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; animation: bcf 1.1s ease-out forwards; }
+.bc-flash.buy { background: #dc2626; } .bc-flash.sell { background: #2563eb; }
+@keyframes bcf { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%); } }
+@media (prefers-reduced-motion: reduce) { .bc-flash { animation: none; } }

@@ -23,16 +23,26 @@
       }
       return side ? { side: side, price: p } : null;
     }
+    // 누른 칸에 '◆ 주문' 표시 → 바로 체결되면 잠깐 뒤 사라짐 (실제 HTS: 즉시 체결 주문은 미체결 칸에 남지 않음)
+    function flash(r, side) {
+      if (!r || typeof document === 'undefined') return;
+      const f = document.createElement('div');
+      f.className = 'bc-flash ' + side;
+      f.textContent = '◆ ' + (side === 'buy' ? '매수' : '매도') + ' 주문 → 체결';
+      f.style.left = Math.round(r.left + r.width / 2) + 'px'; f.style.top = Math.round(r.top + r.height / 2) + 'px';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 1100);
+    }
     function go(c) {
       const s = cfg.stock();
       if (c.side === 'buy') {
         if (c.price <= s.price) { cfg.say('현재가와 같거나 아래 칸 = 대기 주문 — 이 훈련은 즉시 주문만 받습니다 (대기는 "호가창 클릭 주문 연습")', 'warn'); return; }
         const n = ticks(s.price, c.price);
         if (n > 3) cfg.say(n + '호가 위 — 1~3호가 위가 한도입니다 (미끄러짐 주의)', 'warn');
-        cfg.buy();
+        cfg.buy(); flash(c.r, 'buy');
       } else {
         if (c.price > s.price) { cfg.say('현재가 위 매도 칸 = 목표가에 걸어 두는 대기 주문 — 이 훈련은 즉시 매도만 받습니다', 'warn'); return; }
-        cfg.sell();
+        cfg.sell(); flash(c.r, 'sell');
       }
     }
     cfg.el.addEventListener('pointerdown', (e) => {
@@ -40,6 +50,7 @@
       const c = where(e.target, e.clientX);
       if (!c) return;
       e.preventDefault();
+      c.r = (e.target.closest('.q') || e.target.closest('.br') || e.target).getBoundingClientRect();
       const key = c.side + c.price;
       if (cfg.click() === 'one') { arm = null; go(c); return; }
       if (arm && arm.key === key && Date.now() - arm.t < 900) { arm = null; go(c); return; }
