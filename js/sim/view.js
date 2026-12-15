@@ -73,11 +73,12 @@
     const sideMode = () => box.clientWidth >= 1060;
     const holder = () => (sideMode() ? coachSlot : acts);
     const acts = h('div', { class: 'sim-acts' });
-    MT.put(box, top, cards, strip, h('div', { class: 'sim-grid' + (watchKeys.length ? ' two' : '') }, [
+    const grid = h('div', { class: 'sim-grid' + (watchKeys.length ? ' two' : '') }, [
       h('div', { class: 'g-books' }, spec.chartFirst ? [chart, books] : [books]),
       h('div', { class: 'g-side' }, spec.chartFirst ? [prog, trades] : [chart, prog, trades]),
       h('div', { class: 'g-feed' }, [coachSlot, feed, watch]),
-    ]), pos, acts, layer);
+    ]);
+    MT.put(box, top, cards, strip, grid, pos, acts, layer);
     if (box.clientWidth >= 720) watch.open = true;
 
     // 버튼
@@ -209,7 +210,26 @@
     // 안내·계산은 늘 아래 칸 한 곳에만 (지점 옆에 띄우면 내용을 가리고 위치가 흔들림 — 사용자 결정 2026-12-10)
     function placeCard() { if (floatCard) toDock(floatCard); }
     let lastW = window.innerWidth;
-    const onWin = () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (marksNow) placeMarks(); } };
+    /* PC 넓은 화면: 시세 칸들을 화면 아래(주문 단추 위)까지 늘려 오른쪽 해설 칸이 괜히 스크롤되지 않게 (사용자 요청 2026-12-15) */
+    function fitFeed() {
+      if (!sideMode()) { grid.style.removeProperty('--fill'); return; }
+      const gt = grid.getBoundingClientRect().top + window.scrollY;
+      const f = Math.floor(window.innerHeight - gt - pos.offsetHeight - acts.offsetHeight - 28);
+      const v = Math.max(0, f) + 'px';
+      if (grid.style.getPropertyValue('--fill') !== v) grid.style.setProperty('--fill', v);
+    }
+    requestAnimationFrame(fitFeed);
+    /* 가이드가 떠 있는 동안: 볼 곳이 없는 칸은 살짝 어둡게 → 가이드 창과 번호 지점이 눈에 띄게 (사용자 요청 2026-12-15) */
+    function dimOthers(marks) {
+      const panels = grid.querySelectorAll('.panel');
+      panels.forEach((p) => p.classList.remove('g-dim'));
+      box.classList.toggle('guiding', !!marks);
+      if (!marks) return;
+      const keep = new Set();
+      marks.forEach((m) => findSpot(m[0]).forEach((e) => { const p = e.closest('.panel'); if (p) keep.add(p); }));
+      panels.forEach((p) => { if (!keep.has(p) && !p.contains(dock)) p.classList.add('g-dim'); });
+    }
+    const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (marksNow) placeMarks(); } };
     window.addEventListener('resize', onWin);
     function showCard(card) {
       if (floatCard && floatCard !== card && floatCard !== dock) floatCard.remove();
@@ -281,6 +301,7 @@
       dock.hidden = false;
       showCard(dock);
       showMarks(marks, true);
+      dimOthers(marks);
       if (g.wait && BTN[g.wait] && !scen.judge && MT.ghostHand && MT.bookClickSpot) {
         const side = g.wait === 'buy' ? 'buy' : 'sell';
         const want = g.wait === 'sellAll' ? 1 : 0.5;
@@ -297,6 +318,7 @@
       guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } holder().prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
       showMarks(null);
+      dimOthers(null);
     }
     // ---------- 계산 보기 ----------
     function openCalc(key, sk) {
@@ -313,12 +335,14 @@
       if (guideOn >= 0) { dock.hidden = true; }
       showCard(card);
       const pn = sk && watchKeys.indexOf(sk) >= 0 ? 'lead' : key === 'prog' ? 'prog' : key === 'pnl' ? 'pos' : 'book';
-      showMarks(c && c.spots ? c.spots.map((sp) => [pn + ':' + sp, '']) : [[pn, '']], true);
+      const cm = c && c.spots ? c.spots.map((sp) => [pn + ':' + sp, '']) : [[pn, '']];
+      showMarks(cm, true);
+      if (guideOn >= 0) dimOthers(cm);
     }
     function closeCalc() {
       box.querySelectorAll('.calc-pop').forEach((x) => hideCard(x));
       calcOn = null;
-      if (guideOn >= 0) { dock.hidden = false; showCard(dock); showMarks(guideMarks(built.guides[guideOn]), false); }
+      if (guideOn >= 0) { dock.hidden = false; showCard(dock); showMarks(guideMarks(built.guides[guideOn]), false); dimOthers(guideMarks(built.guides[guideOn])); }
       else { showMarks(null); setPause(pausedBefore); last = performance.now(); }
     }
     box.addEventListener('click', (e) => {
