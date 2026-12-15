@@ -21,23 +21,24 @@
 .sb.on { background: #1f2937; color: #fff; font-weight: 700; }
 .sb.fix { border: 1px solid var(--line); border-radius: 8px; }
 .sb.fix.on { background: #fff8e6; color: #7a4b00; border-color: #f2d27a; }
-.pad-wrap { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; gap: 4px; }
-.pad-drop { border: 1px dashed #d0d5dd; border-radius: 8px; color: #98a2b3; font-size: 11px; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; user-select: none; }
+.pad-wrap { display: block; --pcols: minmax(0, 1.1fr) minmax(0, 1fr) 6.6em minmax(0, 1fr) minmax(0, 1.1fr); }
+.pad-drop { background: #f3e6c8; border: 1px solid #d9c48f; border-radius: 0 0 8px 8px; color: #5c4300; font-size: 12px; font-weight: 700; min-height: 26px; display: flex; align-items: center; justify-content: center; user-select: none; }
 .pad.dragging .pad-drop { border-color: #f04438; color: #b42318; background: #fff5f5; }
 .pad-mid { min-width: 0; }
-.pad-head { display: grid; grid-template-columns: 1fr 7.2em 1fr; font-size: 13px; color: var(--ink2); text-align: center; padding: 2px 0; }
+.pad-head { display: grid; grid-template-columns: var(--pcols); font-size: 13px; color: var(--ink2); text-align: center; padding: 2px 0; }
 .pad-lad { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
-.pr { display: grid; grid-template-columns: 1fr 7.2em 1fr; height: var(--rh, 40px); border-bottom: 1px solid #eef0f3; }
+.pr { display: grid; grid-template-columns: var(--pcols); height: var(--rh, 40px); border-bottom: 1px solid #eef0f3; }
 .pr:last-child { border-bottom: 0; }
-.pr.ask .pc.sell { background: #f3f7ff; }
-.pr.bid .pc.buy { background: #fff5f5; }
-.pc { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 6px; cursor: pointer; overflow: hidden; }
-.pc.sell { justify-content: flex-end; }
-.pc.buy { justify-content: flex-start; }
-.pc i { position: absolute; top: 6px; bottom: 6px; opacity: .22; }
-.pc.sell i { right: 0; background: #2563eb; }
-.pc.buy i { left: 0; background: #dc2626; }
-.pc .qn { position: relative; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pr.ask { background: #f6f9ff; } .pr.bid { background: #fff7f7; }
+.pc.sell, .pad-head .sell { background: #cfe0f5; color: #173f8a; } .pc.buy, .pad-head .buy { background: #f8d3d3; color: #8f1d1d; } /* HTS 호가주문창과 같은 색 */
+.pad-head .sell, .pad-head .buy { font-weight: 700; }
+.pc, .pq { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 6px; overflow: hidden; min-width: 0; }
+.pc { cursor: pointer; justify-content: center; }
+.pq.a { justify-content: flex-end; }
+.pq i { position: absolute; top: 6px; bottom: 6px; opacity: .22; }
+.pq.a i { right: 0; background: #2563eb; }
+.pq.b i { left: 0; background: #dc2626; }
+.pq .qn { position: relative; font-size: 14px; font-variant-numeric: tabular-nums; }
 .pc:hover { outline: 2px solid #c7d2fe; outline-offset: -2px; }
 .pc.arm { outline: 3px solid #f59e0b; outline-offset: -3px; background: #fffbeb !important; }
 .pp { display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; border-left: 1px solid #eef0f3; border-right: 1px solid #eef0f3; line-height: 1.1; }
@@ -71,9 +72,11 @@
 .gh-trail.on { opacity: 1; }
 .gh-trail path { stroke: #f59e0b; stroke-width: 3; stroke-dasharray: 7 6; fill: none; }
 @media (max-width: 480px) {
-  .pad-wrap { grid-template-columns: 22px minmax(0, 1fr) 22px; gap: 3px; }
-  .pad-drop { font-size: 11px; }
-  .pad-head, .pr { grid-template-columns: 1fr 6em 1fr; }
+  /* 좁은 화면: 파랑 | 가격 | 잔량 | 분홍 */
+  .pad-wrap { --pcols: minmax(0, 1.25fr) minmax(0, 1.05fr) minmax(0, .9fr) minmax(0, 1.25fr); }
+  .pq:empty, .pad-head .qb { display: none; } .pad-head .qa { font-size: 0; } .pad-head .qa::after { content: '잔량'; font-size: 13px; }
+  .pr .sell, .pad-head .sell { order: 1; } .pp, .pad-head .p { order: 2; } .pq, .pad-head .qa { order: 3; justify-content: flex-start !important; } .pr .buy, .pad-head .buy { order: 4; }
+  .pq i { left: 0 !important; right: auto !important; } .pc { padding: 0 2px; }
   .pc-l { display: none; }
   .sb { padding: 0 7px; min-width: 36px; }
   .pad-top { flex-wrap: nowrap; gap: 6px; white-space: nowrap; } .pad-top b { font-size: 15px; } .pad-x span { display: none; } .pad-x { min-width: 40px; }
@@ -84,17 +87,10 @@
   .pad-top, .pad-task, .pad-ctl, .pad-msg, .pad-nav { grid-column: 1; }
   .pad-wrap { grid-column: 2; grid-row: 1 / span 7; }
 }
-/* 기존 훈련: 호가 칸 클릭 주문 */
-.p-book.trade .q { cursor: pointer; }
-.p-book.trade .q:hover { outline: 2px solid #c7d2fe; outline-offset: -2px; }
-.acts-click { flex-basis: 100%; font-size: 13px; color: var(--ink2); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.acts-click .seg { vertical-align: middle; }
-.acts-click .sb { min-height: 32px; min-width: 44px; font-size: 13px; }
 @media (max-height: 500px) { /* 휴대폰 가로: 왼쪽 글·단추, 오른쪽 호가창이 스크롤 없이 */
   .pad { gap: 5px; } .pad-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 4px 10px; }
   .pt-say { grid-column: 1 / -1; grid-row: 2; margin: 2px 0; font-size: 14px; line-height: 1.45; } .pt-h small { display: none; }
   .pad-msg { padding: 5px 10px; min-height: 32px; font-size: 13px; } .pad-ctl { gap: 4px 8px; } .pad-ctl .sb { min-height: 34px; }
   .ochip { height: 24px; } .pad-foot { margin-top: 3px; flex-wrap: nowrap; white-space: nowrap; font-size: 13px; gap: 8px; } .pad-foot .btn { min-height: 32px; padding: 0 10px; }
 }
-.ochip { flex: none; } .ochip .cq, .pc .qn { white-space: nowrap; }
-@media (max-width: 480px) { .pc:has(.ochip) .qn { display: none; } .pc:has(.ochip) { padding: 0 3px; } } /* 좁은 칸에서는 내 주문 숫자가 먼저 (잔량은 막대로) */
+.ochip { flex: none; } .ochip .cq, .pq .qn { white-space: nowrap; }

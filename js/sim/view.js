@@ -4,7 +4,7 @@
   const MT = root.MT;
   const h = (...a) => MT.h(...a);
   const P = MT.simPanels;
-  const BTN = { buy: '매수', sellHalf: '절반 매도', sellAll: '전량 매도' };
+  const BTN = { buy: '매수', sellHalf: '절반 매도', sellAll: '전량 매도' }, SIDE = { buy: '매수', sell: '매도' };
 
   function feedItem(spec, e) {
     return h('li', { class: 'f-' + e.tone + (e.mine ? ' mine' : '') }, [
@@ -27,7 +27,7 @@
     const comment = MT.makeCommentator(sim);
     const feedLog = [];
     const fired = {};
-    let clickFrac = 0.5, hand = null;
+    let ob = null, hand = null;
     // 기본 속도: 시작 전에 고른 값(저장) · 처음엔 ×2 (보통 장의 체감 속도 — 사용자 2026-12-15)
     let speed = opt.speed || MT.simSpeed(), paused = false, guideOn = -1, timer = null, acc = 0, last = performance.now(), ended = false, lastDraw = 0, dirty = false;
     const guideTotal = built.guides.length;
@@ -87,30 +87,27 @@
     MT.put(acts, dock);
     const forRow = h('div', { class: 'acts-for' });
     MT.put(acts, MT.put(forRow, h('span', null, [scen.judge ? '판별 종목: ' : '주문 종목: ', h('b', null, [sim.target().def.name]), ' · 가상 계좌'])));
-    let buyWon = 0; // 0 = 이 훈련의 기본 금액
+    let buyWon = 0, optKey = 'small'; // buyWon 0 = 이 훈련의 기본 금액
+    const bookOpt = () => (scen.buyOptions ? scen.buyOptions.find((o) => o.key === optKey) : null); // 비중을 고르는 훈련
     if (scen.judge) {
       addBtn('real', '진성 (진짜 매수세)', 'buy', () => act('real'));
       addBtn('fake', '허수 (가짜 받침)', 'sell', () => act('fake'));
     } else {
-      if (scen.buyOptions) scen.buyOptions.forEach((o) => addBtn('buy:' + o.key, o.label, 'buy', () => act('buy', o)));
-      else { addBtn('buy', '매수', 'buy', () => act('buy')); MT.put(forRow, MT.amountPicker(built.spec.betWon || 1e7, (v) => { buyWon = v; })); }
+      let buyPick = null;
+      if (scen.buyOptions) {
+        scen.buyOptions.forEach((o) => addBtn('buy:' + o.key, o.label, 'buy', () => act('buy', o)));
+        buyPick = h('span', { class: 'ob-g' }, [h('span', null, ['매수']), MT.orderSeg('cbuy', '매수 비중', scen.buyOptions.map((o) => [o.key, o.label.replace(/^매수 ?/, '').replace(/[()]/g, '')]), optKey, (v) => { optKey = v; })]);
+      } else { addBtn('buy', '매수', 'buy', () => act('buy')); buyPick = MT.amountPicker(built.spec.betWon || 1e7, (v) => { buyWon = v; }); }
       addBtn('sellHalf', '절반 매도', 'half', () => act('sellHalf'));
       addBtn('sellAll', '전량 매도', 'sell', () => act('sellAll'));
-      // 호가 칸 클릭 주문 (책 3.4): 매도 수량은 이 단추로
-      const fseg = h('div', { class: 'seg cfrac', role: 'group', 'aria-label': '칸 클릭 매도 수량' });
-      const setFrac = (v) => { clickFrac = v; fseg.querySelectorAll('button').forEach((b) => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
-      [0.5, 1].forEach((v) => MT.put(fseg, h('button', { type: 'button', class: 'sb', 'data-v': v, 'data-k': 'frac' + (v * 100), onclick: () => setFrac(v) }, [v < 1 ? '50%' : '100%'])));
-      // 클릭 방식: 호가창 클릭 주문 연습과 같은 설정(padSet)을 여기서도 바꾼다
-      const cseg = h('div', { class: 'seg cmode', role: 'group', 'aria-label': '클릭 방식' });
-      const setMode = (v) => { if (MT.store) MT.store.set('padSet', Object.assign({}, MT.store.get('padSet', {}), { click: v })); cseg.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
-      [['double', '더블'], ['one', '원클릭']].forEach((m) => MT.put(cseg, h('button', { type: 'button', class: 'sb', 'data-v': m[0], 'data-k': 'click-' + m[0], onclick: () => setMode(m[0]) }, [m[1]])));
-      MT.put(acts, h('div', { class: 'acts-click' }, [h('span', null, [h('span', { class: 'ac-t' }, ['호가창 클릭 주문 — 매수: 오른쪽 칸 현재가 1~3호가 위 · 매도(']), h('span', { class: 'ac-s' }, ['매도 수량 ']), fseg, h('span', { class: 'ac-t' }, ['): 왼쪽 칸 현재가·아래 · 클릭(']), cseg, h('span', { class: 'ac-t' }, [')'])]), MT.tipBtn ? MT.tipBtn('주문 호가창의 오른쪽(매수잔량) 칸을 누르면 즉시 매수, 왼쪽(매도잔량) 칸을 누르면 즉시 매도입니다. 위 가격으로 넣어도 싼 매도 호가부터 차례로 체결됩니다(책 3.4절). 더블클릭/원클릭은 "호가창 클릭 주문 연습"에서 고른 설정을 따릅니다. 현재가 아래 매수·위 매도 같은 대기 주문은 그 연습에서 따로 익힙니다.') : null]));
-      setFrac(0.5);
-      setMode(MT.padSettings ? MT.padSettings().click : 'double');
-      if (MT.bookClick) MT.bookClick({ el: bookEls[tKey], stock: () => sim.target(), say: flash, on: () => !ended,
-        click: () => (MT.padSettings ? MT.padSettings().click : 'double'),
-        buy: () => act('buy', scen.buyOptions ? scen.buyOptions.find((o) => o.key === 'small') : null),
-        sell: () => act(clickFrac >= 1 ? 'sellAll' : 'sellHalf') });
+      // 주문 호가창 = HTS 호가주문창 방식 (order-book.js): 수량 줄은 호가창 위, 주문은 양쪽 색칠된 끝 칸
+      ob = MT.orderBook({ el: bookEls[tKey], sim: sim, buyPick: buyPick, say: flash, on: () => !ended, redraw: () => render(),
+        buy: () => act('buy', bookOpt()), sell: (f) => act(f >= 1 ? 'sellAll' : 'sellHalf'),
+        restOpt: () => { const o = bookOpt(); return { won: o ? o.won : buyWon || null, tag: o ? o.key : null }; },
+        canRest: () => (guideOn >= 0 ? '지금은 주황 테두리 칸에서 바로 체결되는 주문을 해 보십시오' : null),
+        onRest: (k, o) => note('info', { rest: '걸어 둠: ' + SIDE[o.side] + ' ' + MT.fmt(o.qty || 0) + '주 @' + MT.fmt(o.price || 0), cancel: SIDE[o.side] + ' 주문 취소', cancelAll: SIDE[o.side] + ' 주문 ' + o.n + '건 모두 취소', modify: SIDE[o.side] + ' 정정 ' + MT.fmt(o.from || 0) + ' → ' + MT.fmt(o.to || 0) }[k]),
+        onFill: restFill, onFrac: () => { if (folded()) { strip2.fit(); if (guideOn >= 0) demo(gWait()); } } });
+      books.prepend(ob.bar);
     }
     top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); MT.simSpeed(speed); };
@@ -156,12 +153,17 @@
         if (!e) flash(sim.target().status === 'locked' ? '상한가 잠김 — 살 수 없습니다 (이미 늦음)' : '지금은 체결되지 않습니다 (VI 단일가)', 'warn');
         else { flash('매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price), 'buy'); note('info', '매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (o ? ' (' + o.label.replace('매수 ', '') + ')' : '')); }
       } else {
-        const e = sim.sell(type === 'sellAll' ? 1 : 0.5, type);
+        const e = sim.sellNow(type === 'sellAll' ? 1 : 0.5, type);
         if (!e) flash('팔 물량이 없습니다', 'warn');
-        else { const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')'; flash(tx, 'sell'); note('info', tx); }
+        else { const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : ''); flash(tx, 'sell'); note('info', tx); }
       }
       if (guideOn >= 0) closeGuide();
       render();
+    }
+
+    function restFill(e) { // 걸어 둔 주문이 체결됨
+      const buy = e.type === 'buy', tx = '◆ 걸어 둔 ' + (buy ? '매수' : '매도') + ' 체결 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (buy ? '' : ' (' + MT.fmtPct(e.ret) + ')');
+      flash(tx, buy ? 'buy' : 'sell'); note('info', tx);
     }
 
     // ---------- 지점 표시 (번호 + 얇은 테두리, 내용은 가리지 않음) ----------
@@ -240,10 +242,11 @@
     // 휴대폰: 설명을 읽은 뒤에는 접힌 '할 일' 줄만 (js/sim/guide-strip.js)
     const gWait = () => (guideOn >= 0 && built.guides[guideOn].wait) || null;
     const wantFrac = () => (gWait() === 'sellAll' ? 1 : 0.5);
-    const byBook = () => !!(gWait() && BTN[gWait()] && !scen.judge && MT.bookClickSpot && bookEls[tKey]);
+    const byBook = () => !!(gWait() && BTN[gWait()] && ob);
     const bookCell = () => (byBook() ? MT.bookClickSpot(bookEls[tKey], gWait() === 'buy' ? 'buy' : 'sell') : null); // 손 모양이 가리키는 호가 칸
+    const fracBtn = () => (ob && gWait() && gWait() !== 'buy' && ob.frac !== wantFrac() ? ob.bar.querySelector('.cfrac') : null); // 매도 수량부터 골라야 할 때
     const rectOf = (e) => e.getBoundingClientRect();
-    const strip2 = MT.guideStrip ? MT.guideStrip({ bottom: () => rectOf(acts).top, spots: () => { const c = bookCell(); return c ? [rectOf(c)] : gWait() ? [] : [...layer.querySelectorAll('.mk')].map(rectOf); } }) : null;
+    const strip2 = MT.guideStrip ? MT.guideStrip({ bottom: () => rectOf(acts).top, spots: () => { const c = fracBtn() || bookCell(); return c ? [rectOf(c)] : gWait() ? [] : [...layer.querySelectorAll('.mk')].map(rectOf); } }) : null;
     const folded = () => !!(strip2 && strip2.on());
     function dimOthers(marks) {
       box.classList.toggle('guiding', !!marks);
@@ -254,8 +257,8 @@
         const card = [dock].concat(strip2 ? [strip2.el] : [], [...box.querySelectorAll('.calc-pop')]).filter((c) => !c.hidden && c.isConnected);
         const gw = gWait();
         const cell = folded() || sideMode() || !strip2 ? bookCell() : null; // 휴대폰에서 읽는 동안은 설명과 번호 지점만
-        const seg = gw && gw !== 'buy' && cell ? acts.querySelector('.cfrac') : null; // 매도 수량 고르기
-        const want = wantFrac(), needSeg = seg && clickFrac !== want;
+        const seg = gw && gw !== 'buy' && cell ? ob.bar.querySelector('.cfrac') : null; // 매도 수량 고르기
+        const want = wantFrac(), needSeg = !!fracBtn();
         const dbl = !MT.padSettings || MT.padSettings().click === 'double';
         const rs = card.concat([...layer.querySelectorAll('.mk')], [...box.querySelectorAll('.hl-btn')]).map((e) => e.getBoundingClientRect());
         // 눌러야 할 곳: 주황 테두리 + 짧은 글 (매도면 수량부터)
@@ -305,7 +308,7 @@
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조
-      const bookMode = byBook() && !!MT.bookClick;
+      const bookMode = byBook();
       if (g.wait) {
         btn = acts.querySelector('[data-k="' + (g.wait === 'buy' && scen.buyOptions ? 'buy:small' : g.wait) + '"]');
         if (btn && !bookMode) btn.classList.add('hl-btn');
@@ -333,7 +336,7 @@
         MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
-        h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), (bookMode || (!scen.judge && MT.bookClick)) ? bookify(g.act) : g.act]),
+        h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), ob ? bookify(g.act) : g.act]),
         fold && g.wait ? h('button', { class: 'btn small g-go', 'data-k': 'try', onclick: foldUp }, ['해 보기 ▶'])
           : bookMode ? bookSteps(g.wait)
           : g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
@@ -353,19 +356,18 @@
       if (g.wait) {
         const k = g.wait === 'buy' && scen.buyOptions ? 'buy:small' : g.wait;
         acts.querySelectorAll('.btn[data-k]').forEach((b) => b.classList.toggle('pk', scen.judge ? b.dataset.k === 'real' || b.dataset.k === 'fake' : b.dataset.k === k));
-        acts.classList.toggle('sell', byBook() && g.wait !== 'buy');
         showMarks(null);
       }
       const press = !MT.padSettings || MT.padSettings().click === 'double' ? '<b>두 번</b>' : '<b>한 번</b>';
       const book = byBook(), n = marksNow ? marksNow.length : 0;
       strip2.show(g.wait ? {
-        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '호가창의 <b>주황 테두리 줄</b>(현재가 2호가 위)을 ' + press + ' 눌러 매수하십시오' : '① 아래 수량 <b>' + wantFrac() * 100 + '%</b> → ② 호가창의 <b>주황 테두리 줄</b>을 ' + press + ' 눌러 매도하십시오',
+        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '<b>오른쪽 분홍 끝 칸</b>의 주황 테두리(현재가 2호가 위)를 ' + press + ' 눌러 매수하십시오' : '① 매도 수량 <b>' + wantFrac() * 100 + '%</b> → ② <b>왼쪽 파란 끝 칸</b>의 주황 테두리를 ' + press + ' 눌러 매도하십시오',
         btns: book && MT.ghostHand ? [['손 동작', () => { strip2.fit(); demo(g.wait); }]] : [], open: unfold,
       } : { tone: 'look', text: n > 1 ? '화면의 번호 ①~' + NUM[n - 1] + '을 차례로 보십시오' : '화면의 ① 번호를 보십시오', btns: [['계속 ▶', closeGuide, true]], open: unfold });
       strip2.fit();
       if (book && MT.ghostHand) setTimeout(() => { if (guideOn === i && folded()) { strip2.fit(); demo(g.wait); } }, 350);
     }
-    function offStrip() { if (strip2) strip2.hide(); acts.classList.remove('press', 'sell'); acts.querySelectorAll('.pk').forEach((b) => b.classList.remove('pk')); }
+    function offStrip() { if (strip2) strip2.hide(); acts.classList.remove('press'); acts.querySelectorAll('.pk').forEach((b) => b.classList.remove('pk')); }
     function unfold() { // 설명 다시 펼치기
       if (hand) hand.stop();
       offStrip(); guideCount--; openGuide(guideOn);
@@ -376,29 +378,30 @@
       const want = wait === 'sellAll' ? 1 : 0.5;
       const dbl = !MT.padSettings || MT.padSettings().click === 'double';
       const steps = [];
-      if (side === 'sell' && clickFrac !== want) steps.push({ do: 'tap', rect: () => { const b = acts.querySelector('[data-k="frac' + (want * 100) + '"]'); return b && b.getBoundingClientRect(); } });
-      steps.push({ do: dbl ? 'dbl' : 'tap', rect: () => { const c = MT.bookClickSpot(bookEls[tKey], side); return c && c.getBoundingClientRect(); } });
+      const pickFirst = side === 'sell' && ob.frac !== want;
+      if (pickFirst) steps.push({ do: 'tap', rect: () => { const b = ob.bar.querySelector('[data-k="frac' + (want * 100) + '"]'); return b && b.getBoundingClientRect(); } });
+      if (!pickFirst || !folded()) steps.push({ do: dbl ? 'dbl' : 'tap', rect: () => { const c = MT.bookClickSpot(bookEls[tKey], side); return c && c.getBoundingClientRect(); } });
       if (!hand) hand = MT.ghostHand();
       hand.play(steps);
     }
     // 대본의 "[매수]를 누르십시오" 같은 말을 호가창 클릭 말로 (단추 이름은 남김 — 보조 수단)
     function bookify(t) {
-      return String(t || '').replace(/\[매수\]/g, '[매수](호가창 매수 칸)').replace(/\[절반 매도\]/g, '[절반 매도](50% → 매도 칸)').replace(/\[전량 매도\]/g, '[전량 매도](100% → 매도 칸)');
+      return String(t || '').replace(/\[매수\]/g, '[매수](오른쪽 분홍 칸)').replace(/\[절반 매도\]/g, '[절반 매도](50% → 왼쪽 파란 칸)').replace(/\[전량 매도\]/g, '[전량 매도](100% → 왼쪽 파란 칸)');
     }
     function bookSteps(wait) {
       const dbl = !MT.padSettings || MT.padSettings().click === 'double';
       const press = dbl ? '<b>두 번</b>(더블클릭)' : '<b>한 번</b>(원클릭)';
       const name = sim.target().def.name;
       const li = wait === 'buy'
-        ? ['주문 호가창(' + name + ')의 <b>오른쪽 매수 칸</b>을 봅니다', '현재가보다 <b>2호가 위</b> 줄(손 모양 자리)을 ' + press + ' 누릅니다', '1~3호가 위 = 바로 체결 · 현재가와 같거나 아래 = 대기 주문이 되니 주의']
+        ? ['주문 호가창(' + name + ')의 <b>오른쪽 분홍 끝 칸 = 매수</b>입니다', '현재가보다 <b>2호가 위</b> 줄(손 모양 자리)을 ' + press + ' 누릅니다', '1~3호가 위 = 바로 체결 · 현재가와 같거나 아래 = ◆로 걸려 기다립니다']
           .concat(scen.buyOptions ? ['호가창 클릭 매수는 <b>' + (scen.buyOptions.find((o) => o.key === 'small') || scen.buyOptions[0]).label.replace('매수 ', '') + '</b>로 들어갑니다'] : [])
-        : ['아래 매도 수량에서 <b>' + (wait === 'sellAll' ? '100%' : '50%') + '</b>를 고릅니다', '주문 호가창(' + name + ')의 <b>왼쪽 매도 칸</b>에서 현재가(매수 1호가 줄)를 ' + press + ' 누릅니다', '현재가·아래 = 바로 체결 · 현재가 위 = 걸어 두는 대기 주문'];
+        : ['호가창 위 <b>매도 수량</b>에서 <b>' + (wait === 'sellAll' ? '100%' : '50%') + '</b>를 고릅니다', '주문 호가창(' + name + ')의 <b>왼쪽 파란 끝 칸</b>에서 현재가 줄을 ' + press + ' 누릅니다', '현재가·아래 = 바로 체결 · 현재가 위 = ◆로 걸려 기다립니다'];
       return h('div', { class: 'g-book' }, [
         h('span', { class: 'g-lab' }, ['호가창으로 주문']),
         h('ol', null, li.map((x) => h('li', { html: x }))),
         h('div', { class: 'g-book-btns' }, [
           h('button', { type: 'button', class: 'btn small ghost', onclick: () => demo(wait) }, ['▶ 손 동작 다시 보기']),
-          h('small', null, ['급할 때는 아래 [' + BTN[wait] + '] 단추도 됩니다 · 클릭 방식은 아래에서 더블/원클릭']),
+          h('small', null, ['급할 때는 아래 [' + BTN[wait] + '] 단추도 됩니다 · 클릭 방식은 호가창 위에서 더블/원클릭']),
         ]),
       ]);
     }
@@ -451,7 +454,7 @@
       pos.innerHTML = '';
       if (scen.judge) { MT.put(pos, h('span', null, ['진짜 매수세인지 가짜 받침인지 골라 보십시오. 고른 뒤 결과가 이어서 나옵니다.'])); return; }
       pos.hidden = false;
-      if (!p.qty && !p.cost) { if (inActs) { pos.hidden = true; return; } MT.put(pos, h('span', null, ['보유 없음 · 가상 계좌 (실제 돈 아님)'])); return; }
+      if (!p.qty && !p.cost && !sim.resting().length) { if (inActs) { pos.hidden = true; return; } MT.put(pos, h('span', null, ['보유 없음 · 가상 계좌 (실제 돈 아님)'])); return; }
       const first = sim.log.find((e) => e.type === 'buy');
       let el = '';
       if (first && p.qty) {
@@ -462,13 +465,14 @@
       const tile = (lab, val, cls, spot) => h('div', { class: 'ps ' + (cls || ''), 'data-spot': spot || null }, [h('span', { class: 'ps-l' }, [lab]), h('b', { class: 'ps-v' }, val)]);
       const wonS = (pl.won >= 0 ? '+' : '−') + MT.fmt(Math.abs(Math.round(pl.won))) + '원';
       MT.put(pos, ...[
-        tile(p.qty ? '보유' : '상태', [p.qty ? MT.fmt(p.qty) + '주' : '정리 완료']),
+        tile(p.qty ? '보유' : '상태', [p.qty ? MT.fmt(p.qty) + '주' : p.cost ? '정리 완료' : '보유 없음']),
         p.qty ? tile('평단', [MT.fmt(p.avg) + '원'], 'ps-opt') : null,
         p.qty ? tile('지금가', [MT.fmt(sim.target().price) + '원'], 'ps-opt') : null,
         h('div', { class: 'ps ps-pl ' + (pl.pct > 0.005 ? 'up' : pl.pct < -0.005 ? 'dn' : 'flat'), 'data-spot': 'pl' }, [
           h('span', { class: 'ps-l' }, ['손익', h('span', { class: 'ps-sub' }, [' (세금·수수료 뺀 값)']), ' ', P.cb('pnl', '', '손익')]),
           h('b', { class: 'ps-v' }, [MT.arrow(pl.pct) + ' ' + MT.fmtPct(pl.pct), h('small', null, [' ' + wonS])]),
         ]),
+        sim.resting().length ? tile('미체결', ['◆ ' + [['buy', '매수'], ['sell', '매도']].filter((x) => sim.resting(x[0]).length).map((x) => x[1] + ' ' + MT.fmt(sim.restQty(x[0])) + '주').join(' · ')], 'ps-rest') : null,
         el ? tile('진입 뒤', [el.replace('진입 뒤 ', '')], 'ps-time', 'elapsed') : null,
       ].filter(Boolean));
     }
@@ -488,7 +492,7 @@
     function bookRows() {
       const base = watchKeys.length ? 8 : 10;
       if (box.clientWidth < 1060) return base;
-      let n = Math.max(5, Math.min(base, Math.floor((window.innerHeight - 460 - (cards.hidden ? 0 : cards.offsetHeight + 8)) / 48)));
+      let n = Math.max(5, Math.min(base, Math.floor((window.innerHeight - (ob ? 500 : 460) - (cards.hidden ? 0 : cards.offsetHeight + 8)) / 48)));
       if (wallPx) { let p = sim.target().price, k = 1; while (p < wallPx && k <= 10) { p = MT.upTicks(p, 1); k++; } n = Math.max(n, Math.min(base, k)); }
       return n;
     }
@@ -501,7 +505,7 @@
       const n = bookRows();
       const hints = mode === 'guide';
       watchKeys.forEach((k) => P.book(bookEls[k], sim.stocks[k], { role: sim.stocks[k].def.role || '보기', n: n, hints: hints, key: k }));
-      P.book(bookEls[tKey], sim.target(), { role: sim.target().def.role || '주문', trade: true, n: n, hints: hints, key: tKey });
+      P.book(bookEls[tKey], sim.target(), { role: sim.target().def.role || '주문', trade: true, ob: ob, mate: watchKeys.length ? bookEls[watchKeys[0]] : null, n: n, hints: hints, key: tKey });
       renderStrip(); P.trades(trades, sim, sim.target()); P.prog(prog, sim.target()); P.chart(chart, sim, sim.target()); renderPos();
       if (marksNow) placeMarks(); // 다시 그려도 표시 유지
       if (!scen.judge) {
@@ -518,7 +522,7 @@
         acc += dt * speed;
         let stepped = false;
         while (acc >= MT.Sim.DT && !sim.done) {
-          acc -= MT.Sim.DT; sim.step(); stepped = true;
+          acc -= MT.Sim.DT; sim.step(); sim.checkRest().forEach(restFill); stepped = true;
           const ev = comment(); if (ev.length) { feedLog.push(...ev); addFeed(ev); }
           if (mode === 'guide') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { render(); openGuide(gi); stepped = false; break; } }
           if (scen.judge && built.checks.judgeBy && sim.t >= built.checks.judgeBy + 8 && sim.log.some((e) => e.type === 'judge')) { sim.done = true; }
@@ -541,7 +545,8 @@
 
     function finish(quit) {
       if (ended) return; ended = true; cancelAnimationFrame(timer); closeGuide(); box.querySelectorAll('.calc-pop').forEach((x) => x.remove()); ro.disconnect();
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey); if (ob) ob.stop();
+      const left = sim.resting().length;
       const res = MT.scoreRun(sim, built.checks, { startPosition: spec.startPosition });
       if (!quit) {
         MT.addResult({ id: scen.id, v: built.variantName, mode: mode, score: res.score, react: res.react, pnl: +sim.pnl().pct.toFixed(2), at: Date.now() });
@@ -553,6 +558,7 @@
         h('div', { class: 'r-score ' + (res.score >= 80 ? 'good' : res.score >= 50 ? 'mid' : 'bad') }, [quit ? '중단' : res.score + '점']),
         h('div', { class: 'r-var' }, ['이번 상황: ', h('b', null, [built.variantName]), ' · ', mode === 'guide' ? '가이드 모드' : '실전 연습 모드']),
         sim.pos.cost ? h('div', { class: 'r-pnl ' + (pl.pct >= 0 ? 'up' : 'dn') }, ['가상 손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct) + ' (세금·수수료 0.22% 뺌)']) : null,
+        left ? h('p', { class: 'muted small' }, ['체결되지 않고 끝난 주문 ' + left + '건 — 점수와는 상관없지만, 실전에서는 나가기 전에 미체결을 모두 거둡니다.']) : null,
         mode === 'guide' ? h('div', { class: 'r-next' }, [
           h('b', null, ['이제 가이드 없이 직접 해 보십시오']),
           h('p', null, ['방금과 똑같은 시세가 흐릅니다. 멈춤·설명 없이 스스로 신호를 보고 누릅니다.']),
@@ -599,6 +605,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; if (ob) ob.stop(); dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

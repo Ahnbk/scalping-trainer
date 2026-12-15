@@ -57,7 +57,7 @@
 .pg-acts .pg-sbtn { flex: 0 0 52px; font-size: 20px; }
 .pg-acts .pg-sbtn.on { background: #ede9fe; border-color: #7c3aed; }
 .pg-hint { outline: 4px solid #f59e0b !important; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(245, 158, 11, .25) !important; }
-.pg-toast { position: sticky; bottom: calc(var(--nav-h, 56px) + 72px); z-index: 22; margin: 6px auto; max-width: 560px; padding: 8px 12px; border-radius: 10px; background: #111827; color: #fff; font-weight: 700; text-align: center; }
+.pg-toast { pointer-events: none; position: sticky; bottom: calc(var(--nav-h, 56px) + 72px); z-index: 22; margin: 6px auto; max-width: 560px; padding: 8px 12px; border-radius: 10px; background: #111827; color: #fff; font-weight: 700; text-align: center; }
 .pg-toast.warn, .pg-toast.bad { background: #9a3412; }
 .pg-toast.hint { background: #92400e; }
 .pg-toast.buy { background: #b91c1c; } .pg-toast.sell { background: #1d4ed8; }

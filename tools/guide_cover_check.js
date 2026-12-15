@@ -28,13 +28,13 @@
             const b = dock.querySelector('.g-go'); if (!b) { res.unfinished.push(id + ' no go'); break; } b.click(); await zz(60);
           } else if (st && !st.hidden) {
             await zz(80); const s = share([st, acts]); res.maxPress = Math.max(res.maxPress, s); res.presses++;
-            const txt = st.innerText.replace(/\s+/g, ' ').slice(0, 60), bk = all('[data-panel=book].trade')[0], sell = acts.classList.contains('sell');
+            const txt = st.innerText.replace(/\s+/g, ' ').slice(0, 60), bk = all('[data-panel=book].trade')[0], sell = /매도하십시오/.test(st.innerText.replace(/\s+/g, ' '));
             const pk = all('.sim-acts .pk').filter(seen);
-            if (/호가창/.test(txt) && bk) {
-              if (sell) { const f = $('[data-k="frac' + (/100%/.test(txt) ? 100 : 50) + '"]'); if (!hit(f)) res.covered.push(id + ' frac: ' + txt); f.click(); }
+            if (/끝 칸/.test(st.innerText) && bk) {
+              if (sell) { const f = $('[data-k="frac' + (/100%/.test(txt) ? 100 : 50) + '"]'); if (!f.classList.contains('on')) { if (!hit(f)) res.covered.push(id + ' frac: ' + txt); f.click(); await zz(60); } }
               const c = MT.bookClickSpot(bk, sell ? 'sell' : 'buy');
               if (!c || !hit(c)) res.covered.push(id + ' cell ' + (c ? mid(c).map(Math.round) : 'none') + ' strip ' + Math.round(st.getBoundingClientRect().top) + ': ' + txt);
-              for (let i = 0; i < 2 && c; i++) { const [x, y] = mid(c); pe(c, 'pointerdown', x, y); }
+              for (let i = 0; i < 2 && c; i++) { const [x, y] = mid(c); pe(c, 'pointerdown', x, y); pe(c, 'pointerup', x, y); }
             } else if (pk.length) { if (!pk.every(hit)) res.covered.push(id + ' button'); pk[0].click(); } else { res.covered.push(id + ' nothing to press: ' + txt); $('.sim-acts .btn').click(); }
             await zz(80); if (!st.hidden) { res.unfinished.push(id + ' stuck: ' + txt); break; }
           } else await zz(30);

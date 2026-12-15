@@ -23,13 +23,12 @@
     const top = h('div', { class: 'pad-top' });
     const task = h('div', { class: 'pad-task', 'aria-live': 'polite' });
     const ctl = h('div', { class: 'pad-ctl' });
-    const lad = h('div', { class: 'pad-lad', role: 'grid', 'aria-label': '호가창 — 오른쪽 칸 누르면 매수, 왼쪽 칸 누르면 매도' });
+    const lad = h('div', { class: 'pad-lad', role: 'grid', 'aria-label': '호가창 — 오른쪽 분홍 끝 칸 매수, 왼쪽 파란 끝 칸 매도' });
     const nav = h('div', { class: 'pad-nav' });
     const foot = h('div', { class: 'pad-foot' }); // 호가창 바로 아래 (휴대폰 가로에서도 함께 보이게)
     const wrap = h('div', { class: 'pad-wrap' }, [
-      h('div', { class: 'pad-drop l', 'data-drop': '1' }, ['✕ 끌어 놓으면 취소']),
-      h('div', { class: 'pad-mid' }, [h('div', { class: 'pad-head' }, [h('span', null, ['매도']), h('span', null, ['호가']), h('span', null, ['매수'])]), lad, foot]),
-      h('div', { class: 'pad-drop r', 'data-drop': '1' }, ['✕ 끌어 놓으면 취소']),
+      h('div', { class: 'pad-mid' }, [h('div', { class: 'pad-head' }, [['매도', 'sell'], ['매도잔량', 'qa'], ['호가', 'p'], ['매수잔량', 'qb'], ['매수', 'buy']].map((x) => h('span', { class: x[1] }, [x[0]]))), lad,
+        h('div', { class: 'pad-drop', 'data-drop': '1' }, ['취소주문 (◆를 끌어 놓기)']), foot]),
     ]);
     const msg = h('div', { class: 'pad-msg', 'aria-live': 'polite' });
     MT.put(box, top, task, msg, ctl, wrap, nav); // 결과 안내(msg)는 과제 바로 아래: 맨 밑에 두면 휴대폰 메뉴 막대에 가린다
@@ -73,7 +72,7 @@
       if (a.btn) { const b = ctl.querySelector('[data-b="' + a.btn + '"]') || foot.querySelector('[data-b="' + a.btn + '"]'); return b && b.getBoundingClientRect(); }
       if (a.ochip || a.chip) { const c = lad.querySelector('.ochip[data-id="' + (a.ochip || a.chip) + '"] .cq'); return c && c.getBoundingClientRect(); }
       if (a.cell) { const r = lad.querySelector('.pr[data-p="' + a.price + '"] .pc.' + a.cell); return r && r.getBoundingClientRect(); }
-      if (a.outside) return wrap.querySelector('.pad-drop.' + (a.outside === 'left' ? 'l' : 'r')).getBoundingClientRect();
+      if (a.outside) return wrap.querySelector('.pad-drop').getBoundingClientRect();
       if (a.ladder) return lad.getBoundingClientRect();
       return null;
     }
@@ -129,12 +128,12 @@
     let rh = 40; // 줄 높이: 8줄이 메뉴 막대 위에 다 들어오게 28~40px (과제의 주문이 현재가 3호가 아래까지 있어 8줄은 늘 보여야 함)
     function rowH() { return rh; }
     function rowCount() {
-      const low = innerHeight < 500, avail = innerHeight - (lad.getBoundingClientRect().top + window.scrollY) - (low ? 90 : 120);
+      const low = innerHeight < 500, avail = innerHeight - (lad.getBoundingClientRect().top + window.scrollY) - (low ? 112 : 146);
       rh = Math.max(28, Math.min(low ? 28 : 40, Math.floor(avail / 8)));
       return Math.max(8, Math.min(14, Math.floor(avail / rh)));
     }
     function chip(o) {
-      return h('span', { class: 'ochip', 'data-id': o.id }, [h('span', { class: 'cq' }, [MT.fmt(o.qty)]), h('button', { type: 'button', class: 'cx', 'data-x': o.id, 'aria-label': '이 주문 취소' }, ['✕'])]);
+      return h('span', { class: 'ochip', 'data-id': o.id }, [h('span', { class: 'cq' }, ['◆' + MT.fmt(o.qty)]), h('button', { type: 'button', class: 'cx', 'data-x': o.id, 'aria-label': '이 주문 취소' }, ['✕'])]);
     }
     function renderLadder() {
       const n = rowCount(), a = Math.ceil(n / 2);
@@ -146,9 +145,11 @@
         const pct = MT.pct(r.price, pad.prev);
         const bar = (on) => on ? [h('i', { style: 'width:' + Math.round(r.qty / max * 100) + '%' }), h('span', { class: 'qn' }, [r.qty ? MT.fmt(r.qty) : ''])] : [];
         lad.append(h('div', { class: 'pr ' + r.side + (r.cur ? ' cur' : '') + (r.lim ? ' lim' : ''), 'data-p': r.price, role: 'row' }, [
-          h('div', { class: 'pc sell' + (arm && arm.key === 'sell' + r.price ? ' arm' : ''), role: 'gridcell', 'aria-label': won(r.price) + ' 매도' }, bar(r.side === 'ask').concat(r.sells.map(chip))),
+          h('div', { class: 'pc sell' + (arm && arm.key === 'sell' + r.price ? ' arm' : ''), role: 'gridcell', 'aria-label': won(r.price) + ' 매도' }, r.sells.map(chip)),
+          h('div', { class: 'pq a' }, bar(r.side === 'ask')),
           h('div', { class: 'pp ' + (pct >= 0 ? 'up' : 'dn') }, [MT.fmt(r.price), h('small', null, [r.lim ? '상한' : MT.fmtPct(pct, 1)])]),
-          h('div', { class: 'pc buy' + (arm && arm.key === 'buy' + r.price ? ' arm' : ''), role: 'gridcell', 'aria-label': won(r.price) + ' 매수' }, bar(r.side === 'bid').concat(r.buys.map(chip))),
+          h('div', { class: 'pq b' }, bar(r.side === 'bid')),
+          h('div', { class: 'pc buy' + (arm && arm.key === 'buy' + r.price ? ' arm' : ''), role: 'gridcell', 'aria-label': won(r.price) + ' 매수' }, r.buys.map(chip)),
         ]));
       });
       nav.innerHTML = '';
@@ -218,13 +219,14 @@
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const row = el && el.closest('.pr');
       const wr = lad.getBoundingClientRect();
-      if ((el && el.closest('[data-drop]')) || e.clientX < wr.left || e.clientX > wr.right) { pad.cancel(d.id, 'drag'); say('주문 취소 (밖으로 끌기)', 'info'); }
+      if ((el && el.closest('[data-drop]')) || e.clientX < wr.left || e.clientX > wr.right) { pad.cancel(d.id, 'drag'); say('주문 취소 (끌어 놓기)', 'info'); }
       else if (row && lad.contains(row)) { const p = +row.dataset.p; const m = pad.modify(d.id, p); if (!m.same) say('정정 ' + won(m.from) + ' → ' + won(p), 'info'); }
       after();
     }
     lad.addEventListener('pointerup', (e) => {
       if (drag) { endDrag(e); return; }
       const d = down; down = null;
+      if (d && !d.moved && !d.c) say('주문은 양쪽 끝 색칠된 칸에서 나갑니다 — 왼쪽 파랑 매도 · 오른쪽 분홍 매수', 'info');
       if (!d || d.moved || !d.c) return;
       const c = cellOf(document.elementFromPoint(e.clientX, e.clientY));
       if (c && c.side === d.c.side && c.price === d.c.price) tap(c);

@@ -14,7 +14,7 @@
 
   MT.padMissions = [
     { id: 'buyNow', title: '즉시 매수', ref: '3.4 · 즉시 매수',
-      say: (p) => '돌파 순간! 오른쪽 <b>매수</b> 칸에서 현재가(' + won(p.price) + ')보다 <b>2호가 위</b>를 눌러 바로 사세요. (1~3호가 위면 정답)',
+      say: (p) => '돌파 순간! 오른쪽 <b>분홍 매수</b> 칸에서 현재가(' + won(p.price) + ')보다 <b>2호가 위</b>를 눌러 바로 사세요. (1~3호가 위면 정답)',
       setup: (p, ui) => { ui.pct = 30; },
       ghost: (p) => [{ do: 'tap', at: { cell: 'buy', price: up(p.price, 2) } }],
       judge: (es, p) => {
@@ -26,7 +26,7 @@
         return { done: '체결: ' + fillText(e) + '. ' + won(cur) + '은 "여기까지는 사겠다"는 한도일 뿐, 싼 매도 호가부터 긁었습니다.' };
       } },
     { id: 'buyWait', title: '대기 매수', ref: '3.4 · 지정가 대기',
-      say: (p) => '눌림 받치기: 오른쪽 <b>매수</b> 칸에서 현재가보다 <b>2호가 아래</b>에 매수를 걸어 두세요.',
+      say: (p) => '눌림 받치기: 오른쪽 <b>분홍 매수</b> 칸에서 현재가보다 <b>2호가 아래</b>에 매수를 걸어 두세요.',
       setup: (p, ui) => { ui.pct = 30; },
       ghost: (p) => [{ do: 'tap', at: { cell: 'buy', price: up(p.price, -2) } }],
       judge: (es, p) => {
@@ -36,7 +36,7 @@
         return { done: won(e.price) + '에 ' + MT.fmt(e.qty) + '주를 깔아 두었습니다. 시세가 이 가격을 <b>뚫고 내려와야</b> 체결됩니다.' };
       } },
     { id: 'sellHalf', title: '절반 매도', ref: '3.4 · 분할 청산 · 8장 50% 익절',
-      say: () => '+2% 슈팅! 수량 <b>50%</b>를 누른 뒤 왼쪽 <b>매도</b> 칸의 <b>현재가</b>를 눌러 절반만 파세요.',
+      say: () => '+2% 슈팅! 수량 <b>50%</b>를 누른 뒤 왼쪽 <b>파란 매도</b> 칸의 <b>현재가</b>를 눌러 절반만 파세요.',
       setup: (p, ui) => { ui.pct = 100; p.pos = { qty: 1000, avg: up(p.price, -10) }; p.cash -= 1000 * p.pos.avg; },
       ghost: (p) => [{ do: 'tap', at: { btn: 'pct50' } }, { do: 'tap', at: { cell: 'sell', price: p.price } }],
       judge: (es, p) => {
@@ -47,7 +47,7 @@
         return { done: '절반 체결: ' + fillText(e) + '. 남은 절반은 저항선·체결 둔화 때 정리합니다.' };
       } },
     { id: 'modify', title: '가격 정정 (끌기)', ref: '3.4 · 드래그 정정',
-      say: () => '걸어 둔 매수(노란 숫자)를 <b>2칸 위</b>로 올리세요. 주문 칸의 <b>숫자를 잡고</b> 위 칸으로 끌어 놓습니다.',
+      say: () => '걸어 둔 매수(◆ 숫자)를 <b>2칸 위</b>로 올리세요. 주문 칸의 <b>숫자를 잡고</b> 위 칸으로 끌어 놓습니다.',
       setup: (p, ui) => { ui.pct = 30; p.place('buy', up(p.price, -3), 300, { setup: true }); },
       ghost: (p) => { const o = p.orders[0]; return o ? [{ do: 'drag', from: { chip: o.id }, to: { cell: 'buy', price: up(o.price, 2) } }] : []; },
       judge: (es) => {
@@ -56,15 +56,15 @@
         if (m.to < m.from) return { bad: '아래로 내렸습니다. 위로 올리세요.' };
         return { done: won(m.from) + ' → ' + won(m.to) + ' 정정. 새 가격 대기열 <b>맨 뒤</b>로 섭니다.' };
       } },
-    { id: 'cancelDrag', title: '취소 (밖으로 끌기)', ref: '3.4 · 주문 취소 ①',
-      say: () => '돌파 실패 — 걸어 둔 매수를 <b>호가창 바깥(왼쪽·오른쪽 여백)</b>으로 끌어 버리세요.',
+    { id: 'cancelDrag', title: '취소 (취소주문 칸에 놓기)', ref: '3.4 · 주문 취소 ①',
+      say: () => '돌파 실패 — 걸어 둔 매수 ◆를 호가창 아래 <b>[취소주문]</b> 칸에 끌어 놓으세요. (호가창 바깥에 놓아도 됩니다)',
       setup: (p) => { p.place('buy', up(p.price, -2), 300, { setup: true }); },
       ghost: (p) => { const o = p.orders[0]; return o ? [{ do: 'drag', from: { chip: o.id }, to: { outside: 'right' } }] : []; },
       judge: (es) => {
         if (blank(es)) return { bad: '빈 칸을 눌러 <b>신규 주문</b>이 들어갔습니다.' };
-        const m = last(es, 'modify'); if (m && !m.err && !m.same) return { bad: '다른 가격 칸에 놓아 <b>정정</b>이 되었습니다. 호가창 <b>바깥</b>에 놓으세요.' };
+        const m = last(es, 'modify'); if (m && !m.err && !m.same) return { bad: '다른 가격 칸에 놓아 <b>정정</b>이 되었습니다. <b>[취소주문]</b> 칸에 놓으세요.' };
         const c = last(es, 'cancel'); if (!c || c.err) return null;
-        return { done: c.how === 'drag' ? '취소 완료. 끌어 버리기는 가장 빠른 취소입니다.' : '취소 완료 (X 단추). 끌어 버리기도 손에 익혀 두세요.' };
+        return { done: c.how === 'drag' ? '취소 완료. ◆를 끌어 [취소주문]에 놓는 것이 기본 취소입니다.' : '취소 완료 (X 단추). 끌어 놓기도 손에 익혀 두세요.' };
       } },
     { id: 'cancelAll', title: '일괄취소', ref: '3.4 · 주문 취소 ③',
       say: () => '미체결 3개를 <b>한 번에</b> 거두세요 — 아래 <b>일괄취소</b>.',

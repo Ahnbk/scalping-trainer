@@ -165,7 +165,7 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .calc-r { font-weight: 800; margin: 6px 0 2px; color: var(--accent); }
 .calc-n { font-size: 14px; color: #3c4654; margin: 4px 0 6px; }
 @container (max-width: 480px) { .calc-tb .cf { display: block; padding: 0 0 3px; font-size: 13px; } .calc-tb tr { display: grid; grid-template-columns: 1fr auto; } .calc-tb .cf { grid-column: 1 / -1; grid-row: 2; } }
-.flash { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 70; background: rgba(29,36,48,.92); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; max-width: 90vw; text-align: center; pointer-events: none; }
+.flash { position: fixed; left: 50%; top: 14%; transform: translate(-50%, -50%); z-index: 70; background: rgba(29,36,48,.92); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; max-width: 90vw; text-align: center; pointer-events: none; }
 .flash.buy { background: rgba(212,42,42,.95); } .flash.sell { background: rgba(31,95,209,.95); } .flash.warn { background: rgba(178,106,0,.95); }
 
 /* 결과·소개 */
@@ -227,7 +227,6 @@ body.in-sim .view { max-width: 1760px; }
   .g-books { display: flex; flex-direction: column; gap: 12px; }
   .g-books > .sim-pos { margin-top: 0; }
   .g-books > .sim-acts { margin-top: 0; box-shadow: var(--sh-1); } /* 낮은 화면에서도 단추가 화면 아래에 붙어 보이게 (sticky 유지) */
-  .g-books > .sim-acts .acts-click { font-size: 13px; }
 }
 
 /* 가이드: 호가창으로 주문 (호가창 클릭 주문 연습과 같은 방식) */
@@ -235,7 +234,6 @@ body.in-sim .view { max-width: 1760px; }
 .g-book ol { margin: 4px 0 6px; padding-left: 20px; line-height: 1.5; }
 .g-book-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .g-book-btns small { color: var(--muted); font-size: 13px; }
-.acts-click .cmode { display: inline-flex; vertical-align: middle; }
 /* 눌러야 할 곳: 주황 테두리 깜빡임 + 짧은 글 */
 .spot-ov .spot-ring { fill: none; stroke: #f59e0b; stroke-width: 3.5; animation: spotring 1s ease-in-out infinite; }
 .spot-ov .spot-lab { font: 800 14px/1 system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: #b45309; stroke-width: 4px; stroke-linejoin: round; }
@@ -262,17 +260,12 @@ body.in-sim .view { max-width: 1760px; }
 @media (min-width: 600px) { .gstrip .gs-b { flex-direction: row; } .gstrip .gs-b .btn { min-height: 40px; } }
 .g-head .g-fold { margin-left: auto; min-height: 32px; padding: 0 10px; font-size: 13px; }
 /* 설명을 읽는 동안은 주문 단추를, 해 보는 동안은 지금 쓰지 않는 단추를 숨긴다 (아래 칸이 화면을 다 차지하지 않게) */
-.sim-acts.docked > :not(.dock):not(.calc-pop), .sim-acts.press > .acts-for, .sim-acts.press > .btn:not(.pk), .sim-acts.press:not(.sell) > .acts-click { display: none !important; }
-.sim-acts.press .ac-t, .sim-acts.press .cmode, .sim-acts.press .acts-click > :not(span) { display: none; }
-.sim-acts.press .acts-click { flex: none; margin: 0; } .sim-acts.press .sim-pos { display: none; }
-.sim-acts.press .cfrac .sb { min-height: 44px; min-width: 54px; }
+.sim-acts.docked > :not(.dock):not(.calc-pop), .sim-acts.press > .acts-for, .sim-acts.press > .btn:not(.pk) { display: none !important; }
+.sim-acts.press .sim-pos { display: none; }
 .sim-acts.press .btn.pk { min-height: 44px; }
 .sim-acts.press:not(:has(.pk)) { padding: 0; }
-.ac-s { display: none; } .sim-acts.press .ac-s { display: inline; font-weight: 700; }
 /* 휴대폰: 주문 칸을 얇게 (긴 설명은 ⓘ 안에 있음) */
 @container (max-width: 480px) {
-  .acts-click { flex-wrap: nowrap; } .acts-click > span { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .acts-click .ac-t { display: none; } .acts-click .ac-s { display: inline; } .acts-click .sb { padding: 0 6px; }
-  .amt-w { flex-wrap: nowrap; width: 100%; } .amt-w > span { display: none; } .amt { flex: 1 1 auto; } .amt .sb { flex: 1 1 auto; min-width: 0; padding: 0 3px; font-size: 12px; min-height: 36px; }
+  .amt-w { flex-wrap: nowrap; width: 100%; } .amt { flex: 1 1 auto; } .amt .sb { flex: 1 1 auto; min-width: 0; padding: 0 3px; font-size: 12px; min-height: 36px; }
   .sim-pos.in-acts .ps-time { display: none; }
 }

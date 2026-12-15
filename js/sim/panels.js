@@ -17,9 +17,12 @@
   }
 
   /* 호가창. opt.role: 머리 라벨, opt.trade: 주문 종목인지, opt.n: 호가 수 */
+  // opt.ob: 주문 호가창(order-book.js) — 양쪽 색칠된 끝 칸이 붙는다. 없으면 보기만 하는 호가창
   P.book = function (el, s, opt) {
-    const compact = el.clientWidth > 0 && el.clientWidth < 290;
-    const n = compact ? 5 : opt.n || 10;
+    const ob = opt.ob; if (ob && ob.busy()) return;
+    const compact = el.clientWidth > 0 && el.clientWidth < 290, narrow = compact || (ob && el.clientWidth > 0 && el.clientWidth < 400);
+    const mate = opt.mate && opt.mate.clientWidth > 0 && opt.mate.clientWidth < 290; // 옆의 보기 창이 간단형이면 줄 수를 맞춘다
+    const n = compact || mate ? 5 : opt.n || 10;
     const asks = s.book.asks.slice(0, n).reverse();
     const bids = s.book.bids.slice(0, n);
     const max = Math.max(1, ...asks.map((x) => x.qty), ...bids.map((x) => x.qty));
@@ -31,7 +34,9 @@
       const p = MT.pct(x.price, s.prev);
       const bar = h('i', { style: 'width:' + Math.round(x.qty / max * 100) + '%' });
       const cls = 'br ' + side + (x.price === s.price ? ' cur' : '') + (x.price === wallPx ? ' wall' : '') + (x.price === s.limit ? ' lim' : '');
-      const px = h('span', { class: 'px ' + (p >= 0 ? 'up' : 'dn') }, [MT.fmt(x.price), compact ? null : h('small', null, [MT.fmtPct(p, 1)])]);
+      const px = h('span', { class: 'px ' + (p >= 0 ? 'up' : 'dn') }, [MT.fmt(x.price), narrow ? null : h('small', null, [MT.fmtPct(p, 1)])]);
+      const bq = (on) => h('span', { class: 'q ' + (on === 'ask' ? 'a' : 'b') + (side === on ? '' : ' no') }, side === on ? [bar, compact ? MT.orderShort(x.qty) : MT.fmt(x.qty)] : ['']);
+      if (ob) return h('div', { class: cls, 'data-spot': sp, 'data-p': x.price }, [ob.edge('sell', x.price, narrow), bq('ask'), px, bq('bid'), ob.edge('buy', x.price, narrow)]);
       if (compact) return h('div', { class: cls, 'data-spot': sp, 'data-p': x.price }, [h('span', { class: 'q ' + (side === 'ask' ? 'a' : 'b') }, [bar, MT.fmt(x.qty)]), px]);
       return h('div', { class: cls, 'data-spot': sp, 'data-p': x.price }, [
         h('span', { class: 'q a' }, side === 'ask' ? [bar, MT.fmt(x.qty)] : ['']), px,
@@ -43,7 +48,7 @@
     bids.forEach((x, j) => rows.push(row('bid', x, j)));
     const pct = s.pctNow();
     const ratio = sums.bid ? sums.ask / sums.bid : 0;
-    el.className = 'panel p-book' + (compact ? ' compact' : '') + (opt.trade ? ' trade' : ' watch');
+    el.className = 'panel p-book' + (ob ? ' ob' + (compact ? ' four' : '') : '') + (compact ? ' compact' : '') + (opt.trade ? ' trade' : ' watch');
     el.innerHTML = '';
     MT.put(el, ...[
       h('div', { class: 'bk-top' }, [
@@ -53,9 +58,12 @@
         cb('pct', opt.key, '등락률'),
       ]),
       statusBand(s, opt.hints, opt.key),
-      compact ? h('div', { class: 'bk-head c' }, [h('span', null, ['잔량']), h('span', null, ['호가'])])
+      ob ? h('div', { class: 'bk-head' }, (compact ? ['매도', '호가', '잔량', '매수'] : ['매도', '매도잔량', '호가', '매수잔량', '매수']).map((x) => h('span', null, [x])))
+        : compact ? h('div', { class: 'bk-head c' }, [h('span', null, ['잔량']), h('span', null, ['호가'])])
         : h('div', { class: 'bk-head' }, [h('span', null, ['매도잔량']), h('span', null, ['호가 (등락)']), h('span', null, ['매수잔량'])]),
+      ob ? ob.head() : null,
       h('div', { class: 'bk' }, rows),
+      ob ? ob.foot() : null,
       h('div', { class: 'bk-foot' }, [
         h('span', { 'data-spot': 'sumask' }, ['총매도 ' + MT.fmt(sums.ask)]),
         h('span', { class: ratio >= 2 && ratio <= 3.2 ? 'good' : '', 'data-spot': 'ratio' }, ['비율 ' + (ratio ? ratio.toFixed(1) + ':1' : '-'), ' ', cb('ratio', opt.key, '비율')]),

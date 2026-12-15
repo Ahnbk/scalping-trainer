@@ -1,0 +1,47 @@
+/* 주문 호가창 (js/sim/order-book.js) — 색·칸 모양은 HTS 호가주문창(hts.css)과 같은 값 */
+.ob-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 8px; background: #eef1f5; border: 1px solid #b9c4d3; border-radius: 8px; font-size: 13px; }
+.ob-g { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ob-bar .sb { min-height: 36px; min-width: 44px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+.ob-bar .amt-w > span:first-child { white-space: nowrap; }
+.p-book.ob { user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.p-book.ob .br, .p-book.ob .bk-head { grid-template-columns: minmax(40px, .8fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(40px, .8fr); }
+.p-book.ob .br > * { min-width: 0; }
+.p-book.ob .br .z { align-self: stretch; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.p-book.ob .z { cursor: pointer; font-weight: 700; }
+.p-book.ob .z.sell, .ob-ca.sell { background: #cfe0f5; color: #173f8a; }
+.p-book.ob .z.buy, .ob-ca.buy { background: #f8d3d3; color: #8f1d1d; }
+.p-book.ob .z:hover { box-shadow: inset 0 0 0 2px #2f4d7d; }
+.p-book.ob .z.arm { background: #fde68a; box-shadow: inset 0 0 0 3px #d97706; }
+.p-book.ob .hx-o { --rh: 27px; }
+.ob-r { display: grid; grid-template-columns: minmax(40px, .8fr) minmax(0, 3.2fr) minmax(40px, .8fr); min-height: 30px; font-size: 13px; border-bottom: 1px solid #d5dce6; }
+.bk + .ob-r { border-top: 1px solid #d5dce6; }
+.ob-r > * { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; line-height: 1.15; }
+.ob-drop { background: #f3e6c8; font-weight: 700; color: #5c4300; }
+.p-book.dragging .ob-drop { box-shadow: inset 0 0 0 3px #b42318; color: #b42318; }
+.ob-ca { border: 0; font: inherit; font-size: 12px; font-weight: 700; padding: 0 2px; cursor: pointer; white-space: nowrap; }
+.sim-pos[hidden] { display: none; }
+.books.n2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); }
+.ob-ca:disabled { opacity: .55; cursor: default; }
+/* 좁은 창: 파랑 | 가격 | 잔량 | 분홍 (잔량은 매도·매수를 한 칸에) */
+.p-book.ob.four .br { grid-template-columns: minmax(38px, .85fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(38px, .85fr); }
+.p-book.ob.four .bk-head { grid-template-columns: minmax(38px, .85fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(38px, .85fr); }
+.p-book.ob.four .br .q.no { display: none; }
+.p-book.ob.four .br .z.sell { order: 1; } .p-book.ob.four .br .px { order: 2; } .p-book.ob.four .br .q { order: 3; justify-content: flex-start; } .p-book.ob.four .br .z.buy { order: 4; }
+.p-book.ob.four .br .q i { left: 0; right: auto; }
+.p-book.ob.four .ob-r { grid-template-columns: minmax(38px, .85fr) minmax(0, 2.15fr) minmax(38px, .85fr); }
+.p-book.ob.four .br .px, .p-book.ob.four .br .q { font-size: 13px; padding: 0 3px; }
+.p-book.ob.four .hx-o { padding: 0 1px; font-size: 11px; gap: 0; border-width: 1px; }
+.p-book.ob.four .ob-r { font-size: 12px; } .p-book.ob.four .ob-ca { font-size: 11px; flex-direction: column; gap: 0; }
+/* 손가락으로 누르는 화면: 줄을 높게 */
+@media (max-width: 899px) and (min-height: 501px) { .books .br { min-height: 30px; } }
+@container (max-width: 480px) {
+  .books.n2 { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); gap: 4px; }
+  .books.n2 .p-book { padding: 4px; }
+  .books .br { min-height: 34px; }
+  .books.n2 .p-book:not(.ob) .br, .books.n2 .p-book:not(.ob) .br .q { font-size: 12.5px; padding: 0 1px; }
+  .p-book.ob .hx-o { --rh: 34px; }
+  .ob-bar { padding: 4px 5px; gap: 4px 8px; } .ob-bar .amt .sb { min-width: 0; flex: 1 1 auto; padding: 0 2px; font-size: 12px; letter-spacing: -.02em; }
+  .ob-bar .amt-w > :not(.amt) { display: none; } /* 설명은 아래 줄 ⓘ에 함께 있음 */
+}
+/* 짝꿍 게임도 호가창 폭에 맞춰 같은 좁은 화면 규칙을 쓴다 */
+.pg-books-wrap { container-type: inline-size; }
