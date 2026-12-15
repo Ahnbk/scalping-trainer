@@ -68,7 +68,7 @@
     const st = PG.newDay(lv, daily);
     PG.last = st;
     const L = PG.LEVELS[lv - 1];
-    let raf = null, tmr = null, dead = false;
+    let raf = null, tmr = null, dead = false, offLive = null;
     const hud = h('div', { class: 'pg-hud', role: 'status' });
     const stage = h('div', { class: 'pg-stage' });
     MT.put(view, h('div', { class: 'pg' }, [hud, stage]));
@@ -138,16 +138,25 @@
       const bHint = st.hintsLeft ? btn('hint', '💡', 'ghost pg-sbtn', () => useHint()) : null;
       if (bHint) bHint.setAttribute('aria-label', '힌트 — 지금 볼 곳 (−10점)');
       const toast = h('div', { class: 'pg-toast', hidden: true, role: 'status' });
+      const acts = h('div', { class: 'sim-acts pg-acts' }, [bBuy, bHalf, bAll, bFF, bHint].filter(Boolean));
+      const left = h('div', { class: 'pg-left' }, [h('div', { class: 'pg-books-wrap' }, [h('div', { class: 'books n2' }, [bLead, bTgt]), burst])]);
+      // 넓은 화면: 주문 단추를 두 호가창 바로 아래로 (모의 훈련과 같은 자리) · 좁은·낮은 화면은 맨 아래 고정
+      const wideActs = () => window.innerWidth >= 800 && window.innerHeight > 520;
+      const placeActs = () => { const want = wideActs() ? left : stage; if (acts.parentNode !== want) want.append(acts); };
+      const spot = MT.spotlight ? MT.spotlight() : null; // 💡 힌트: 볼 곳 · 안내 · 주문 단추만 밝게 (튜토리얼 방식)
       stage.replaceChildren(
         h('div', { class: 'pg-live-top' }, [h('b', null, ['판 ' + (st.i + 1)]), ' 주문: ' + tgt.def.name + ' · ' + manS(bet) + '원', clk, ffBadge]),
         gauge,
         h('div', { class: 'pg-live-main' }, [
-          h('div', { class: 'pg-books-wrap' }, [h('div', { class: 'books n2' }, [bLead, bTgt]), burst]),
+          left,
           h('div', { class: 'pg-side' }, [pos, alerts, prog]), // 넓은 화면: 오른쪽 열 (손익이 늘 보이게) · 좁은 화면: 호가창 아래
         ]),
         toast,
-        h('div', { class: 'sim-acts pg-acts' }, [bBuy, bHalf, bAll, bFF, bHint].filter(Boolean)),
       );
+      placeActs();
+      if (offLive) offLive();
+      window.addEventListener('resize', placeActs);
+      offLive = () => { window.removeEventListener('resize', placeActs); if (spot) spot.off(); };
       function say(t, cls) { toast.textContent = t; toast.className = 'pg-toast ' + (cls || ''); toast.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { toast.hidden = true; }, 1600); }
       function pop(t, cls) { if (L.fx < 2) return; burst.textContent = t; burst.className = 'pg-burst ' + cls; burst.hidden = false; clearTimeout(pop.t); pop.t = setTimeout(() => { burst.hidden = true; }, 1300); }
       function doAct(k) {
@@ -170,7 +179,9 @@
           || round.built.guides[round.built.guides.length - 1];
         st.hintsLeft--; hints++; drawHud(); if (bHint && !st.hintsLeft) bHint.disabled = true;
         const el = { lead: bLead, book: bTgt, prog: prog, pos: pos, clock: clk }[g.target] || bLead;
-        el.classList.add('pg-hint'); setTimeout(() => el.classList.remove('pg-hint'), 3000);
+        el.classList.add('pg-hint');
+        if (spot) spot.on(() => [el, acts].concat(toast.hidden ? [] : [toast]).map((e) => e.getBoundingClientRect()));
+        setTimeout(() => { el.classList.remove('pg-hint'); if (spot) spot.off(); }, 3000);
         say('💡 ' + g.look + (g.act ? ' → ' + g.act : ''), 'hint');
       }
       function draw() {
@@ -230,6 +241,7 @@
     }
     function resultPhase(round, choice, sim, hints) {
       if (dead) return;
+      if (offLive) { offLive(); offLive = null; }
       const out = PG.applyRound(st, choice, sim, hints);
       drawHud();
       const K = PG.KINDS[round.kind];
@@ -250,7 +262,7 @@
       if (st.over) st.final = PG.finishDay(st);
     }
     cardPhase();
-    return () => { dead = true; cancelAnimationFrame(raf); clearInterval(tmr); };
+    return () => { dead = true; cancelAnimationFrame(raf); clearInterval(tmr); if (offLive) offLive(); };
   }
 
   // ---------- 하루 성적표 ----------

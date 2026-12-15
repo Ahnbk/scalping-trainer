@@ -114,3 +114,10 @@
   .pg-side { position: static; }
   .pg-burst { font-size: 20px; padding: 6px 14px; }
 }
+
+/* 넓은 화면: 주문 단추가 두 호가창 바로 아래 (pg-left) — 아래로 길게 깔리지 않게 */
+.pg-left { min-width: 0; }
+@media (min-width: 800px) and (min-height: 521px) {
+  .pg-left { display: flex; flex-direction: column; gap: 8px; }
+  .pg-left > .pg-acts { margin-top: 0; }
+}
