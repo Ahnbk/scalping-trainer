@@ -17,6 +17,7 @@ module.exports = function (MT, ok) {
   const scenTxt = ['js/sim/scenarios.js', 'js/sim/scen-vi.js', 'js/sim/scen-leader.js'].map(rd).join('');
   ok(!/버튼 위|에 손을 올|손가락을/.test(scenTxt), 'guide text points to book cells, not buttons');
   ok(/bc-flash/.test(bc) && /\.bc-flash/.test(css), 'book click shows order flash');
+  ok(/MT\.amountPicker\(/.test(view) && /sim\.buy\(o \? o\.won : buyWon \|\| null/.test(view), 'sim buys the preset amount');
   // 기본 속도: 처음엔 ×2, 시작 화면에서 고름
   const sp = rd('js/sim/speed.js');
   ok(/get\('simSpeed', 2\)/.test(sp) && /MT\.speedPicker\(speed/.test(view) && /MT\.simSpeed\(\)/.test(game), 'default speed x2 with picker (sim + game)');

@@ -20,7 +20,8 @@
       const rings = items.filter((x) => x.ring).map((x) => {
         const r = x.rect, above = r.top - PAD - 24 > 0; // 글은 위에 (아래는 가이드 창이 오는 일이 많음)
         const ty = above ? r.top - PAD - 8 : r.bottom + PAD + 18;
-        const tx = Math.min(W - 8, Math.max(8, r.left + r.width / 2));
+        const hw = (x.label || '').length * 7.5 + 6; // 글이 화면 옆으로 잘리지 않게
+        const tx = Math.min(W - hw, Math.max(hw, r.left + r.width / 2));
         return '<rect class="spot-ring" ' + box(x.rect, 2) + ' rx="6"/>' + (x.label ? '<text class="spot-lab" x="' + Math.round(tx) + '" y="' + Math.round(ty) + '" text-anchor="middle">' + esc(x.label) + '</text>' : '');
       }).join('');
       el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs><mask id="spot-mask"><rect width="' + W + '" height="' + H + '" fill="white"/>' + holes + '</mask></defs>'

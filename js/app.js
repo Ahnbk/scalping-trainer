@@ -103,6 +103,15 @@
         variantPicker(s, mine),
       ]));
     });
+    if (MT.hts && MT.hts.view) {
+      const hr = MT.store.get('hts', []), at = MT.store.get('htsTour', 0);
+      grid.prepend(h('div', { class: 'card' }, [
+        h('div', { class: 'c-top' }, [h('b', null, ['HTS 호가주문창 (차트 붙은 창)']), h('span', { class: 'tag' }, ['5장 보충'])]),
+        h('p', null, ['실제 창과 같은 배치에서 칸 하나씩 짚으며 배웁니다. 금액 먼저 정하기 · 정정·취소 · 다중호가 · 스탑주문 함정 · KRX/NXT · 화면 연계.']),
+        h('div', { class: 'c-meta' }, [hr.length ? '실전 과제 ' + hr.length + '회 · 최고 ' + Math.max(...hr.map((r) => r.score)) + '점' : at ? '둘러보기 ' + (at + 1) + '번째 걸음까지' : '아직 안 해 봤습니다']),
+        h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#train/hts' }, ['창 둘러보기']), h('a', { class: 'btn ghost', href: '#train/hts/practice' }, ['실전 과제']), h('a', { class: 'btn ghost', href: '#train/hts/link' }, ['화면 연계'])]),
+      ]));
+    }
     if (MT.padView) {
       const pr = MT.store.get('pad', []);
       const pb = pr.length ? Math.max(...pr.map((r) => r.score)) : null;
@@ -242,6 +251,7 @@
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
     else if (top === 'train' && parts[1] === 'game' && MT.pairGameView) cleanup = MT.pairGameView(view, parts.slice(3));
     else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide', +parts[3] || 0);
+    else if (top === 'train' && parts[1] === 'hts' && MT.hts && MT.hts.view) cleanup = MT.hts.view(view, parts.slice(2));
     else if (top === 'train') { if (parts[1] && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined); else trainList(); }
     else if (top === 'cases') {
       const c = parts[1] && MT.caseById(parts[1]);

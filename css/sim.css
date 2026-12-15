@@ -247,3 +247,6 @@ body.in-sim .view { max-width: 1760px; }
 .bc-flash.buy { background: #dc2626; } .bc-flash.sell { background: #2563eb; }
 @keyframes bcf { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%); } }
 @media (prefers-reduced-motion: reduce) { .bc-flash { animation: none; } }
+.acts-for { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.amt-w { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.amt .sb { min-height: 34px; min-width: 40px; padding: 0 7px; font-size: 13px; white-space: nowrap; }

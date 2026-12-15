@@ -93,7 +93,7 @@
       ghost: (p) => [{ do: 'tap', at: { btn: 'multi3' } }, { do: 'tap', at: { cell: 'buy', price: up(p.price, -1) } }],
       judge: (es) => {
         const m = last(es, 'multi');
-        if (m && m.n === 3) return { done: '클릭 한 번에 3칸으로 나눠 깔았습니다. 얇은 호가에서 한 칸에 몰지 않습니다.' };
+        if (m && m.n === 3) return { done: '클릭 한 번에 3칸으로 나눠 깔았습니다. 얇은 호가에서 한 칸에 몰지 않습니다. ⚠ 이 연습판은 수량을 나눠 깔지만, 실제 HTS의 다중호가매매는 <b>칸마다 입력한 수량 그대로</b> 나갑니다 (10주 × 3칸 = 30주). 실전에서는 수량을 먼저 1/3로 줄이십시오.' };
         const e = last(es, 'order'); if (!e || e.err || e.multi) return null;
         return { bad: '한 칸에 몰아넣었습니다. 먼저 <b>다중 3</b>.' };
       } },

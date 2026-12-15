@@ -85,13 +85,15 @@
     // 버튼
     function addBtn(key, label, cls, fn) { const b = h('button', { class: 'btn ' + cls, 'data-k': key, onclick: fn }, [label]); MT.put(acts, b); return b; }
     MT.put(acts, dock);
-    MT.put(acts, h('div', { class: 'acts-for' }, [scen.judge ? '판별 종목: ' : '주문 종목: ', h('b', null, [sim.target().def.name]), ' · 가상 계좌']));
+    const forRow = h('div', { class: 'acts-for' });
+    MT.put(acts, MT.put(forRow, h('span', null, [scen.judge ? '판별 종목: ' : '주문 종목: ', h('b', null, [sim.target().def.name]), ' · 가상 계좌'])));
+    let buyWon = 0; // 0 = 이 훈련의 기본 금액
     if (scen.judge) {
       addBtn('real', '진성 (진짜 매수세)', 'buy', () => act('real'));
       addBtn('fake', '허수 (가짜 받침)', 'sell', () => act('fake'));
     } else {
       if (scen.buyOptions) scen.buyOptions.forEach((o) => addBtn('buy:' + o.key, o.label, 'buy', () => act('buy', o)));
-      else addBtn('buy', '매수', 'buy', () => act('buy'));
+      else { addBtn('buy', '매수', 'buy', () => act('buy')); MT.put(forRow, MT.amountPicker(built.spec.betWon || 1e7, (v) => { buyWon = v; })); }
       addBtn('sellHalf', '절반 매도', 'half', () => act('sellHalf'));
       addBtn('sellAll', '전량 매도', 'sell', () => act('sellAll'));
       // 호가 칸 클릭 주문 (책 3.4): 매도 수량은 이 단추로
@@ -149,7 +151,7 @@
         acts.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         speed = Math.max(speed, 2);
       } else if (type === 'buy') {
-        const e = sim.buy(o ? o.won : null, o ? o.key : null);
+        const e = sim.buy(o ? o.won : buyWon || null, o ? o.key : null);
         if (!e) flash(sim.target().status === 'locked' ? '상한가 잠김 — 살 수 없습니다 (이미 늦음)' : '지금은 체결되지 않습니다 (VI 단일가)', 'warn');
         else { flash('매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price), 'buy'); note('info', '매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (o ? ' (' + o.label.replace('매수 ', '') + ')' : '')); }
       } else {
