@@ -87,12 +87,12 @@
       buyWon: won(buy), sellWon: won(sell), gap: sim.t - s.lastTradeT };
   };
   P.trades = function (el, sim, s) {
-    const list = s.trades.slice(-9).reverse();
+    const list = s.trades.slice(-30).reverse(); // 넓은 화면은 칸 높이만큼 더 보임 (좁은 화면은 9줄, CSS)
     const stop = s.status === 'auction' || s.status === 'vi';
     const tp = P.tape(sim, s, 5);
     const share = tp.buyWon + tp.sellWon ? tp.buyWon / (tp.buyWon + tp.sellWon) : 0.5;
     const speed = stop ? ['멈춤', 'mid'] : tp.gap > 2 ? ['끊김 ' + tp.gap.toFixed(0) + '초', 'dn'] : tp.buy >= 8 ? ['빠름', 'up'] : tp.buy >= 4 ? ['보통', 'mid'] : ['느림', 'dn'];
-    const big = Math.max(1, ...list.map((x) => x.qty)) * 0.7;
+    const big = Math.max(1, ...list.slice(0, 9).map((x) => x.qty)) * 0.7;
     el.innerHTML = '';
     MT.put(el,
       h('div', { class: 'p-h', 'data-spot': 'thead' }, ['체결 ', h('small', null, ['실제로 거래된 가격·수량']), cb('tape', '', '체결')]),

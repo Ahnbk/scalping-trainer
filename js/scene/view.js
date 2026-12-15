@@ -24,6 +24,7 @@
     const box = h('div', { class: 'sc-box' }, [top, sees, stage, qbox]);
     MT.put(view, box);
 
+    const spot = MT.spotlight ? MT.spotlight() : null; // 가이드: 문제 칸 · 번호 지점만 밝게 (튜토리얼 방식)
     function spotEl(name) { return stage.querySelector('[data-spot="' + CSS.escape(name) + '"]'); }
     function clearMarks() { stage.querySelectorAll('.sc-mk').forEach((x) => x.remove()); stage.querySelectorAll('.sc-hl').forEach((x) => x.classList.remove('sc-hl')); }
     function showMarks(q) {
@@ -55,6 +56,7 @@
         requestAnimationFrame(() => {
           if (ended || qs[i] !== q) return;
           showMarks(q);
+          if (spot) spot.on(() => [qbox].concat([...stage.querySelectorAll('.sc-hl')], [...stage.querySelectorAll('.sc-mk')]).map((e) => e.getBoundingClientRect()));
           if (!MT.ghostHand) return;
           if (!hand) hand = MT.ghostHand();
           const steps = q.look.map((lk) => ({ do: 'point', rect: () => { const e = spotEl(lk[0]); return e && e.getBoundingClientRect(); } }));
@@ -74,6 +76,7 @@
         firstTry = false; return;
       }
       opts.dataset.done = '1';
+      if (spot) spot.off();
       spent += Math.min(120, (Date.now() - t0) / 1000);
       if (okk && firstTry) right++;
       if (d.onAnswer) d.onAnswer(q, okk && firstTry); // 공통 과정: 틀린 규칙 모으기
@@ -102,6 +105,6 @@
     const onResize = () => { if (qs[i] && (mode === 'guide' || qbox.querySelector('.sc-opts[data-done]'))) showMarks(qs[i]); };
     window.addEventListener('resize', onResize);
     render();
-    return function cleanup() { ended = true; if (hand) hand.remove(); window.removeEventListener('resize', onResize); };
+    return function cleanup() { ended = true; if (spot) spot.off(); if (hand) hand.remove(); window.removeEventListener('resize', onResize); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

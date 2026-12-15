@@ -36,6 +36,15 @@
     MT.put(view, box);
 
     const won = (n) => MT.fmt(n) + '원';
+    const spot = MT.spotlight ? MT.spotlight() : null; // 가이드: 과제 칸 · 안내 글 · 손 동작 자리만 밝게 (튜토리얼 방식)
+    function spotOn() {
+      if (!spot || practice) return;
+      spot.on(() => {
+        const rs = [task.getBoundingClientRect(), msg.getBoundingClientRect()];
+        if (!solved) (ms.ghost(pad) || []).forEach((s) => { rs.push(locate(s.at || s.from)); if (s.to) rs.push(locate(s.to)); });
+        return rs;
+      });
+    }
     function say(html, tone) { msg.className = 'pad-msg ' + (tone || ''); msg.innerHTML = html; }
 
     function start(i) {
@@ -48,6 +57,7 @@
       n0 = pad.log.length;
       say(practice ? '시세가 움직입니다. 지시대로 빠르고 정확하게.' : '먼저 손 동작을 보고 따라 하세요.', 'info');
       renderAll();
+      spotOn();
       if (!practice) setTimeout(() => { if (!ended && ms === list[i]) playGhost(); }, 450);
     }
     function locate(a) {
@@ -69,7 +79,7 @@
       if (solved || !es.length) return;
       const r = ms.judge(es, pad, ui);
       if (r && r.done) {
-        solved = true; say('✓ ' + r.done, 'ok');
+        solved = true; say('✓ ' + r.done, 'ok'); if (spot) spot.off();
         if (practice) resetT = setTimeout(next, 1400);
       } else if (r && r.bad) {
         mistakes++; say('✗ ' + r.bad + (practice ? '' : ' — 처음부터 다시 해 봅니다.'), 'bad');
@@ -228,6 +238,7 @@
     }, 1300);
 
     function finish() {
+      if (spot) spot.off();
       ended = true; clearInterval(timer); ghost.stop();
       const sec = Math.round((Date.now() - t0) / 1000);
       box.innerHTML = '';
@@ -246,6 +257,6 @@
     const onWin = () => { if (!ended && pad && !drag) renderLadder(); };
     window.addEventListener('resize', onWin);
     start(startAt > 0 && startAt < list.length ? startAt : 0); // #train/pad/guide/3 = 4번째 동작부터
-    return function cleanup() { ended = true; clearInterval(timer); clearTimeout(resetT); ghost.remove(); window.removeEventListener('resize', onWin); document.querySelectorAll('.ochip.fly').forEach((x) => x.remove()); };
+    return function cleanup() { ended = true; if (spot) spot.off(); clearInterval(timer); clearTimeout(resetT); ghost.remove(); window.removeEventListener('resize', onWin); document.querySelectorAll('.ochip.fly').forEach((x) => x.remove()); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

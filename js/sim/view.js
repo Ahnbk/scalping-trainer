@@ -211,10 +211,17 @@
     function placeCard() { if (floatCard) toDock(floatCard); }
     let lastW = window.innerWidth;
     /* PC 넓은 화면: 시세 칸들을 화면 아래(주문 단추 위)까지 늘려 오른쪽 해설 칸이 괜히 스크롤되지 않게 (사용자 요청 2026-12-15) */
+    /* PC 넓은 화면: 보유 줄·주문 단추는 두 호가창 바로 아래 빈 곳으로 (사용자 요청 2026-12-15). 좁은 화면은 맨 아래 그대로 */
+    function placeActs() {
+      const gB = grid.querySelector('.g-books');
+      if (sideMode()) { if (acts.parentNode !== gB) gB.append(pos, acts); }
+      else if (acts.parentNode !== box) { grid.after(pos); pos.after(acts); }
+    }
     function fitFeed() {
+      placeActs();
       if (!sideMode()) { grid.style.removeProperty('--fill'); return; }
       const gt = grid.getBoundingClientRect().top + window.scrollY;
-      const f = Math.floor(window.innerHeight - gt - pos.offsetHeight - acts.offsetHeight - 28);
+      const f = Math.floor(window.innerHeight - gt - 20);
       const v = Math.max(0, f) + 'px';
       if (grid.style.getPropertyValue('--fill') !== v) grid.style.setProperty('--fill', v);
     }
