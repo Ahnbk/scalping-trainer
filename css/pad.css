@@ -53,7 +53,7 @@
 .pad-nav { display: flex; gap: 6px; justify-content: center; }
 .pad-nav:empty { display: none; }
 .pad-nav .sb { border: 1px solid var(--line); border-radius: 8px; }
-.pad-foot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
+.pad-foot { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
 .pad-foot .bad { color: #b42318; font-weight: 700; }
 .pad-msg { min-height: 40px; border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.5; background: #f6f7f9; }
 .pad-msg.ok { background: #ecfdf3; color: #05603a; }
@@ -76,10 +76,12 @@
   .pad-head, .pr { grid-template-columns: 1fr 6em 1fr; }
   .pc-l { display: none; }
   .sb { padding: 0 7px; min-width: 36px; }
+  .pad-top { flex-wrap: nowrap; gap: 6px; white-space: nowrap; } .pad-top b { font-size: 15px; } .pad-x span { display: none; } .pad-x { min-width: 40px; }
+  .pad-msg { min-height: 60px; } /* 안내가 한 줄 → 두 줄로 바뀌어도 호가창이 밀리지 않게 (두 번 누르는 사이 자리가 바뀌면 안 됨) */
 }
 @media (max-height: 500px), (min-width: 900px) and (max-height: 720px) {
   .pad { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; max-width: none; }
-  .pad-top, .pad-task, .pad-ctl, .pad-foot, .pad-msg, .pad-nav { grid-column: 1; }
+  .pad-top, .pad-task, .pad-ctl, .pad-msg, .pad-nav { grid-column: 1; }
   .pad-wrap { grid-column: 2; grid-row: 1 / span 7; }
 }
 /* 기존 훈련: 호가 칸 클릭 주문 */
@@ -88,3 +90,11 @@
 .acts-click { flex-basis: 100%; font-size: 13px; color: var(--ink2); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .acts-click .seg { vertical-align: middle; }
 .acts-click .sb { min-height: 32px; min-width: 44px; font-size: 13px; }
+@media (max-height: 500px) { /* 휴대폰 가로: 왼쪽 글·단추, 오른쪽 호가창이 스크롤 없이 */
+  .pad { gap: 5px; } .pad-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 4px 10px; }
+  .pt-say { grid-column: 1 / -1; grid-row: 2; margin: 2px 0; font-size: 14px; line-height: 1.45; } .pt-h small { display: none; }
+  .pad-msg { padding: 5px 10px; min-height: 32px; font-size: 13px; } .pad-ctl { gap: 4px 8px; } .pad-ctl .sb { min-height: 34px; }
+  .ochip { height: 24px; } .pad-foot { margin-top: 3px; flex-wrap: nowrap; white-space: nowrap; font-size: 13px; gap: 8px; } .pad-foot .btn { min-height: 32px; padding: 0 10px; }
+}
+.ochip { flex: none; } .ochip .cq, .pc .qn { white-space: nowrap; }
+@media (max-width: 480px) { .pc:has(.ochip) .qn { display: none; } .pc:has(.ochip) { padding: 0 3px; } } /* 좁은 칸에서는 내 주문 숫자가 먼저 (잔량은 막대로) */

@@ -25,14 +25,14 @@
     const ctl = h('div', { class: 'pad-ctl' });
     const lad = h('div', { class: 'pad-lad', role: 'grid', 'aria-label': '호가창 — 오른쪽 칸 누르면 매수, 왼쪽 칸 누르면 매도' });
     const nav = h('div', { class: 'pad-nav' });
+    const foot = h('div', { class: 'pad-foot' }); // 호가창 바로 아래 (휴대폰 가로에서도 함께 보이게)
     const wrap = h('div', { class: 'pad-wrap' }, [
       h('div', { class: 'pad-drop l', 'data-drop': '1' }, ['✕ 끌어 놓으면 취소']),
-      h('div', { class: 'pad-mid' }, [h('div', { class: 'pad-head' }, [h('span', null, ['매도']), h('span', null, ['호가']), h('span', null, ['매수'])]), lad]),
+      h('div', { class: 'pad-mid' }, [h('div', { class: 'pad-head' }, [h('span', null, ['매도']), h('span', null, ['호가']), h('span', null, ['매수'])]), lad, foot]),
       h('div', { class: 'pad-drop r', 'data-drop': '1' }, ['✕ 끌어 놓으면 취소']),
     ]);
-    const foot = h('div', { class: 'pad-foot' });
     const msg = h('div', { class: 'pad-msg', 'aria-live': 'polite' });
-    MT.put(box, top, task, ctl, wrap, nav, foot, msg);
+    MT.put(box, top, task, msg, ctl, wrap, nav); // 결과 안내(msg)는 과제 바로 아래: 맨 밑에 두면 휴대폰 메뉴 막대에 가린다
     MT.put(view, box);
 
     const won = (n) => MT.fmt(n) + '원';
@@ -105,7 +105,7 @@
       top.innerHTML = '';
       MT.put(top, h('b', null, ['호가창 클릭 주문 연습']), h('span', { class: 'mode-chip ' + (practice ? 'm-prac' : 'm-guide') }, [practice ? '실전 연습' : '가이드']),
         h('span', { class: 'pad-prog' }, ['과제 ' + (idx + 1) + '/' + list.length + (practice ? ' · 실수 ' + mistakes : '')]),
-        h('a', { class: 'btn small ghost pad-x', href: '#train' }, ['✕ 나가기']));
+        h('a', { class: 'btn small ghost pad-x', href: '#train', 'aria-label': '나가기' }, ['✕', h('span', null, [' 나가기'])]));
     }
     function renderTask() {
       task.innerHTML = '';
@@ -126,11 +126,12 @@
         h('button', { type: 'button', class: 'sb fix' + (ui.fixed ? ' on' : ''), 'data-b': 'fix', 'aria-pressed': ui.fixed ? 'true' : 'false', onclick: () => { ui.fixed = !ui.fixed; if (ui.fixed) ui.offset = 0; renderAll(); } }, [ui.fixed ? '🔒 호가 고정' : '🔓 고정 해제']));
     }
     function setClick(v) { ui.click = v; MT.store.set('padSet', { click: v }); renderCtl(); say(v === 'one' ? '원클릭: 한 번 누르면 바로 주문됩니다. 빠른 만큼 오클릭도 바로 나갑니다.' : '더블클릭: 같은 칸을 두 번 눌러야 주문됩니다 (책 권장 시작).', 'info'); }
-    function rowH() { return innerHeight < 500 ? 34 : 40; }
+    let rh = 40; // 줄 높이: 8줄이 메뉴 막대 위에 다 들어오게 28~40px (과제의 주문이 현재가 3호가 아래까지 있어 8줄은 늘 보여야 함)
+    function rowH() { return rh; }
     function rowCount() {
-      const rt = lad.getBoundingClientRect().top + (window.scrollY || 0) - (window.scrollY || 0);
-      const avail = innerHeight - Math.max(0, rt) - (innerHeight < 500 ? 70 : 120);
-      return Math.max(6, Math.min(14, Math.floor(avail / rowH())));
+      const low = innerHeight < 500, avail = innerHeight - (lad.getBoundingClientRect().top + window.scrollY) - (low ? 90 : 120);
+      rh = Math.max(28, Math.min(low ? 28 : 40, Math.floor(avail / 8)));
+      return Math.max(8, Math.min(14, Math.floor(avail / rh)));
     }
     function chip(o) {
       return h('span', { class: 'ochip', 'data-id': o.id }, [h('span', { class: 'cq' }, [MT.fmt(o.qty)]), h('button', { type: 'button', class: 'cx', 'data-x': o.id, 'aria-label': '이 주문 취소' }, ['✕'])]);

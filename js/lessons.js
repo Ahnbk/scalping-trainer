@@ -65,17 +65,23 @@
         MT.store.set(C.key + 'lessons', ls);
         MT.markStudy();
         const nxt = C.lessons[idx + 1];
+        const later = L.scene && C.lessons.slice(idx + 1, idx + 4).filter((l) => l.scene === L.scene).pop(); // 같은 실습을 쓰는 바로 뒤 레슨 (예: 시황 ①②③)
         const sc = L.scene && C.scenes.find((d) => d.id === L.scene);
         MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
+          // 공부 흐름이 먼저: 다음 레슨이 주 단추, 실습은 아래에 따로 (선택)
           h('div', { class: 'c-btns' }, [
-            L.train ? h('a', { class: 'btn', href: (C.simBase || '#') + 'train/' + L.train + '/guide' }, ['이 장 훈련하기 (가이드) →']) : null,
-            L.train2 ? h('a', { class: 'btn', href: (C.simBase || '#') + 'train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련 →']) : null,
-            sc ? h('a', { class: 'btn', href: C.base + 'train/scene/' + sc.id }, [sc.title + ' 훈련 (가이드) →']) : null,
-            L.drill ? h('a', { class: 'btn', href: C.base + 'quiz/drill/' + L.drill }, [C.drillNames[L.drill] + ' 계산 연습 →']) : null,
-            nxt ? h('a', { class: 'btn ghost', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title]) : h('a', { class: 'btn ghost', href: C.base + 'train' }, ['훈련 목록']),
+            nxt ? h('a', { class: 'btn', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title + ' →']) : h('a', { class: 'btn', href: C.base + 'learn' }, ['레슨 목록 →']),
             h('button', { class: 'btn ghost', onclick: () => { i = 0; show(); } }, ['처음부터 다시 읽기']),
-          ]));
+          ]),
+          L.train || L.train2 || sc || L.drill ? h('div', { class: 'l-prac' }, [h('b', null, ['배운 것 실습 (선택)']),
+            h('p', null, [later ? '이 실습은 뒤 레슨 "' + later.title + '" 내용까지 나옵니다. 거기까지 읽고 해도 됩니다.' : '설명을 보면서 따라 하는 방식으로 열립니다.']),
+            h('div', { class: 'c-btns' }, [
+            L.train ? h('a', { class: 'btn ghost', href: (C.simBase || '#') + 'train/' + L.train + '/guide' }, ['이 장 훈련 해 보기']) : null,
+            L.train2 ? h('a', { class: 'btn ghost', href: (C.simBase || '#') + 'train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련']) : null,
+            sc ? h('a', { class: 'btn ghost', href: C.base + 'train/scene/' + sc.id }, [sc.title.replace(/ \(.*\)$/, '') + ' 훈련']) : null,
+            L.drill ? h('a', { class: 'btn ghost', href: C.base + 'quiz/drill/' + L.drill }, [C.drillNames[L.drill] + ' 계산 연습']) : null,
+            ])]) : null);
       }
     }
     show();

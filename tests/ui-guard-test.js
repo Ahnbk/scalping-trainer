@@ -40,4 +40,10 @@ module.exports = function (MT, ok) {
   });
   ok(!hid && !off && !jump, 'guide strip never covers the target', hid + '/' + off + '/' + jump);
   ok(M.stripSide([{ top: 600, bottom: 628 }], { top: 36, bottom: 126 }, { top: 610, bottom: 700 }, null) === 'top', 'low target puts the strip on top');
+  // 호가창 클릭 연습: 결과 안내는 과제 바로 아래(메뉴 막대에 가리지 않게), 8줄은 늘 보이게
+  const pv = rd('js/pad/view.js');
+  ok(/MT\.put\(box, top, task, msg, ctl, wrap, nav\)/.test(pv) && /Math\.max\(8, Math\.min\(14/.test(pv), 'pad message under the task, 8 rows at least');
+  // 레슨 끝: 다음 레슨이 주 단추, 실습은 선택
+  const lv = rd('js/lessons.js');
+  ok(lv.indexOf("class: 'btn', href: C.base + 'learn/' + nxt.id") > 0 && lv.indexOf('배운 것 실습 (선택)') > lv.indexOf("'learn/' + nxt.id") && !/\(가이드\) →/.test(lv), 'lesson end: next lesson first, practice optional');
 };

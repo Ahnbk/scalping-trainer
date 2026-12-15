@@ -163,3 +163,8 @@ main { flex: 1; min-width: 0; }
 .verdict.v-no { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
 .verdict.v-do { background: #f0fdf4; border-color: #16a34a; color: #166534; }
 .verdict.v-cond { background: #fffbeb; border-color: #d97706; color: #92400e; }
+
+/* 레슨 끝: 실습은 다음 레슨 단추와 나눠서 */
+.l-prac { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.l-prac p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.l-prac .c-btns { margin-top: 8px; }
