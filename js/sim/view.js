@@ -219,15 +219,18 @@
       if (grid.style.getPropertyValue('--fill') !== v) grid.style.setProperty('--fill', v);
     }
     requestAnimationFrame(fitFeed);
-    /* 가이드가 떠 있는 동안: 볼 곳이 없는 칸은 살짝 어둡게 → 가이드 창과 번호 지점이 눈에 띄게 (사용자 요청 2026-12-15) */
+    /* 가이드가 떠 있는 동안: 튜토리얼처럼 화면 전체를 어둡게 하고 가이드 창 · 번호 지점 · 눌러야 할 단추만 밝게 (사용자 요청 2026-12-15) */
+    const spot = MT.spotlight ? MT.spotlight() : null;
     function dimOthers(marks) {
-      const panels = grid.querySelectorAll('.panel');
-      panels.forEach((p) => p.classList.remove('g-dim'));
       box.classList.toggle('guiding', !!marks);
-      if (!marks) return;
-      const keep = new Set();
-      marks.forEach((m) => findSpot(m[0]).forEach((e) => { const p = e.closest('.panel'); if (p) keep.add(p); }));
-      panels.forEach((p) => { if (!keep.has(p) && !p.contains(dock)) p.classList.add('g-dim'); });
+      if (!spot) return;
+      if (!marks) { spot.off(); return; }
+      spot.on(() => {
+        const card = [dock].concat([...box.querySelectorAll('.calc-pop')]).filter((c) => !c.hidden && c.isConnected);
+        const gw = guideOn >= 0 && built.guides[guideOn].wait;
+        const cell = gw && BTN[gw] && !scen.judge && MT.bookClickSpot ? MT.bookClickSpot(bookEls[tKey], gw === 'buy' ? 'buy' : 'sell') : null; // 손 모양이 가리키는 호가 칸
+        return card.concat([...layer.querySelectorAll('.mk')], [...box.querySelectorAll('.hl-btn')], cell ? [cell] : []).map((e) => e.getBoundingClientRect());
+      });
     }
     const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (marksNow) placeMarks(); } };
     window.addEventListener('resize', onWin);
@@ -508,6 +511,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; dimOthers(null); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

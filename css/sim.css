@@ -211,8 +211,9 @@ body.in-sim .view { max-width: 1760px; }
   .sim-grid:not(.two) { grid-template-columns: minmax(330px, 1.1fr) minmax(240px, 1fr) minmax(230px, 0.95fr); }
 }
 
-/* 가이드가 떠 있는 동안 볼 곳이 없는 칸은 살짝 어둡게 (가이드 창·번호 지점이 잘 보이게) */
-.panel { transition: filter .25s, opacity .25s; }
-.panel.g-dim { filter: brightness(.82) saturate(.6); opacity: .7; }
-.sim.guiding .dock.d-guide { box-shadow: 0 0 0 4px rgba(245,158,11,.25), 0 8px 24px rgba(0,0,0,.18); }
-@media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+/* 가이드 스포트라이트: 화면 전체를 어둡게, 가이드 창·번호 지점·단추만 구멍 (js/sim/spotlight.js) */
+.spot-ov { position: fixed; inset: 0; z-index: 45; pointer-events: none; animation: spotin .25s ease-out; }
+.spot-ov svg { display: block; }
+@keyframes spotin { from { opacity: 0; } to { opacity: 1; } }
+.sim.guiding .dock.d-guide { box-shadow: 0 0 0 3px #f59e0b, 0 10px 30px rgba(0,0,0,.25); }
+@media (prefers-reduced-motion: reduce) { .spot-ov { animation: none; } }
