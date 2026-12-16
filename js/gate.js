@@ -39,7 +39,7 @@
   root.classList.add('gate-on');
   const box = document.createElement('div');
   box.className = 'gate';
-  box.innerHTML = '<form class="card gate-card" novalidate><img src="icons/icon-192.png" alt="" width="56" height="56"><h1>스캘핑 매매 연습</h1>'
+  box.innerHTML = '<form class="card gate-card" novalidate><img src="icons/icon-192.png" alt="" width="56" height="56"><h1>주식 매매 학습</h1>'
     + '<label for="gate-in">입장 코드를 입력해 주십시오</label>'
     + '<input id="gate-in" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-describedby="gate-msg">'
     + '<p id="gate-msg" class="gate-msg" role="alert"></p><button class="btn big" type="submit">들어가기</button>'

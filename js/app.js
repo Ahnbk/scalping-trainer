@@ -54,7 +54,7 @@
         h('li', null, [h('b', null, ['책 사례 연구']), ' — 책에 나온 사례·함정 ' + MT.cases.length + '개를 단계별로 읽고, 같은 모양의 가상 시세로 직접 대응합니다. ', h('a', { href: '#cases' }, ['사례 보기 →'])]),
         h('li', null, [h('b', null, ['퀴즈']), ' — 숫자 기준과 판단을 매일 몇 문제씩. 틀린 것은 자주 다시 나옵니다.']),
       ]),
-      h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다. 개인 학습용 스캘핑 매매 연습 앱입니다.']),
+      h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다. 개인 학습용 주식 매매 학습 앱입니다.']),
     );
   }
   function kpi(label, val, tip) {
@@ -272,7 +272,7 @@
     document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
     const on = document.querySelector('.course-bar a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 좁은 화면: 고른 과정이 보이게
-    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : C.id === 'b' ? 'BK 매매 — 바닥권 재무·수급 스윙' : '스캘핑 매매 연습';
+    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : C.id === 'b' ? 'BK 매매 — 바닥권 재무·수급 스윙' : '주식 매매 학습';
   }
   MT.kpi = kpi;
   MT.routeAgain = function () { route(); };

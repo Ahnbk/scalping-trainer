@@ -30,6 +30,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (/\/manifest\.webmanifest$/.test(new URL(req.url).pathname)) { // 앱 이름·아이콘 정보는 늘 새로 (실패하면 캐시)
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(async (res) => { if (res.ok) (await caches.open(CACHE)).put(req, res.clone()); return res; }).catch(async () => (await (await caches.open(CACHE)).match(req)) || Response.error()));
+    return;
+  }
   const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
   if (isPage) {
     e.respondWith((async () => {
