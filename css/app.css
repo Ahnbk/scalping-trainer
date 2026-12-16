@@ -171,3 +171,13 @@ main { flex: 1; min-width: 0; }
 .l-prac { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
 .l-prac p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
 .l-prac .c-btns { margin-top: 8px; }
+
+/* 입장 코드 (js/gate.js): 새 기기에서 처음 한 번 */
+.gate-on .app, .gate-on #sheet { display: none; }
+.gate { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.gate-card { width: 100%; max-width: 360px; box-sizing: border-box; text-align: center; }
+.gate-card h1 { font-size: 20px; margin: 6px 0 12px; }
+.gate-card label { display: block; font-size: 16px; margin-bottom: 8px; }
+.gate-card input { width: 100%; box-sizing: border-box; height: 48px; font: inherit; font-size: 20px; text-align: center; border: 1px solid #8a94a3; border-radius: 8px; background: #fff; color: var(--ink); }
+.gate-card .gate-msg { min-height: 22px; margin: 6px 0 0; color: #b91c1c; font-size: 15px; }
+.gate-card .gate-note { font-size: 14px; margin: 4px 0 0; }
