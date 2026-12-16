@@ -69,7 +69,7 @@
       streak: '시장은 좋아 보여도 내 종배가 3번 연속 손절입니다. 2~3거래일 쉬고 복기합니다.' }[k];
     const at = { calm: 'idx', alert: 'idx', danger: 'fut', tonight: 'ev', streak: 'acc' }[k];
     const nm = { idx: '지수 위치', fut: '미국 선물', ev: '큰 일정', acc: '내 최근 결과' };
-    return { tag: '방어', q: '14:30, 신고가 종배 후보가 있습니다. 오늘 종배를 어떻게 합니까?', opts: O, a: a, noShuffle: true, why: why,
+    return { tag: '방어', q: '14:30, 52주 신고가 바로 아래에서 버티는 종배 후보가 있습니다. 오늘 종배를 어떻게 합니까?', opts: O, a: a, noShuffle: true, why: why,
       verdict: { 0: V('do', '🟢 공격 — 원칙 비중'), 1: V('cond', '🟡 경계 — 절반 이하'), 2: V('no', k === 'streak' ? '⛔ 3연속 손절 — 쉼' : '🔴 위험 — 0%') }[a],
       know: LESSON.cards[k === 'streak' ? 1 : 0],
       look: [[at, nm[at]]].concat(['idx', 'ev', 'acc'].filter((x) => x !== at).map((x) => [x, nm[x]])),

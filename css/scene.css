@@ -39,7 +39,7 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 .c-sees { font-size: 14px; color: var(--ink2); margin: 4px 0; }
 
 /* 일봉 */
-.dc-wrap { width: 100%; }
+.dc-wrap { width: 100%; container-type: inline-size; }
 .dchart { width: 100%; height: auto; display: block; }
 .dc-bg { fill: #fff; }
 .dc-grid { stroke: #e5e7eb; stroke-width: 1; }
@@ -52,6 +52,11 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 .dc-hline { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 6 4; }
 .dc-hline.warn { stroke: #b45309; }
 .dc-hl { font-size: 14px; font-weight: 700; fill: #111827; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.dc-hl.below { dominant-baseline: hanging; }
+/* 그림이 줄어들어도 글자는 화면에서 11px 이상 */
+@container (max-width: 560px) { .dc-hl { font-size: 20px; } .dc-ax { font-size: 18px; } }
+@container (max-width: 400px) { .dc-hl { font-size: 26px; } .dc-ax { font-size: 24px; } }
+@container (max-width: 290px) { .dc-hl { font-size: 36px; } .dc-ax { display: none; } }
 .dc-spot { fill: rgba(245, 158, 11, .08); stroke: rgba(245, 158, 11, .5); stroke-dasharray: 4 3; }
 .dc-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink2); margin-top: 2px; }
 .dc-leg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }

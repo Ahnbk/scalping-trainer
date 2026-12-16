@@ -102,7 +102,7 @@
     const b = bars[bars.length - 1];
     const val = r.int(600, 1500);
     fl[2] = kind === 'good' ? Math.round(val * r.range(0.11, 0.18)) : kind === 'wick' ? -Math.round(val * r.range(0.02, 0.06)) : Math.round(val * r.range(0.08, 0.14));
-    return { kind: kind, bars: bars, ph: ph, close: b.c, high: b.h, fromHigh: (b.c / ph - 1) * 100, frg: fl[0], inst: fl[1], prog: fl[2], val: val };
+    return { kind: kind, bars: bars, ph: ph, close: b.c, high: b.h, fromHigh: (b.c / ph - 1) * 100, fromTop: (b.c / b.h - 1) * 100, frg: fl[0], inst: fl[1], prog: fl[2], val: val };
   }
   function jbQ(r) {
     const macroBad = r() < 0.3;
@@ -114,20 +114,20 @@
     const opts = st.map((s) => s.name).concat(['오늘은 오버나잇 포기']);
     const gi = ks.indexOf('good');
     const a = macroBad ? 3 : gi;
-    const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'fromHigh', t: '신고가 대비', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'frg', t: '외국인', num: true, fmt: (v) => MT.sgn(v) + '억', cls: MT.upDn }, { k: 'inst', t: '기관', num: true, fmt: (v) => MT.sgn(v) + '억', cls: MT.upDn }, { k: 'prog', t: '프로그램', num: true, fmt: (v, x) => MT.sgn(v) + '억 (' + Math.round(v / x.val * 100) + '%)', cls: MT.upDn }];
+    const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'fromHigh', t: '52주 신고가 대비', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'fromTop', t: '오늘 고가 대비', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'frg', t: '외국인', num: true, fmt: (v) => MT.sgn(v) + '억', cls: MT.upDn }, { k: 'inst', t: '기관', num: true, fmt: (v) => MT.sgn(v) + '억', cls: MT.upDn }, { k: 'prog', t: '프로그램', num: true, fmt: (v, x) => MT.sgn(v) + '억 (' + Math.round(v / x.val * 100) + '%)', cls: MT.upDn }];
     const g = st[gi];
     const why = macroBad
       ? '나스닥 선물 ' + fut.toFixed(1) + '%' + (ev !== '큰 일정 없음' ? ' · ' + ev : '') + ' — 오버나잇을 포기하는 기준입니다(장 후반 미 선물 −1% 이상, 큰 이벤트 전날). 종목이 좋아도 밤사이 갭하락을 피할 길이 없습니다 (책 13장).'
-      : g.name + ': 신고가 바로 아래(' + g.fromHigh.toFixed(1) + '%)에서 고가로 마감하고 외국인·기관·프로그램이 모두 사고 있습니다(프로그램이 거래대금의 10% 이상). 나머지는 긴 윗꼬리 + 외국인 매도, 또는 신고가에서 멀리 떨어져 있습니다.';
-    const look = macroBad ? [['fut', '나스닥 선물 −1% 넘게 밀림'], ['ev', '오늘 밤 일정']] : [['c' + gi, '신고가 선 바로 아래 고가 마감'], [g._spot + ':prog', '프로그램이 거래대금의 10% 이상'], [g._spot + ':frg', '외국인·기관 동반 매수']];
+      : g.name + ': 52주 신고가 대비 ' + MT.sgn(g.fromHigh, 1) + '%, 오늘 고가 대비 ' + MT.sgn(g.fromTop, 1) + '%로 고가 마감하고 외국인·기관·프로그램이 모두 사고 있습니다(프로그램이 거래대금의 10% 이상). 나머지는 오늘 고가에서 −3% 넘게 밀린 긴 윗꼬리 + 외국인 매도, 또는 52주 신고가에서 멀리 떨어져 있습니다.';
+    const look = macroBad ? [['fut', '나스닥 선물 −1% 넘게 밀림'], ['ev', '오늘 밤 일정']] : [['c' + gi, '52주 신고가 선 바로 아래 고가 마감'], [g._spot + ':prog', '프로그램이 거래대금의 10% 이상'], [g._spot + ':frg', '외국인·기관 동반 매수']];
     return { tag: macroBad ? '포기' : '후보', q: '14:58입니다. 종가 베팅할 종목은?', opts: opts, a: a, why: why, look: look,
       screen: () => h('div', null, [
         h('div', { class: 'sc-chips' }, [h('span', { class: 'sc-chip ' + MT.upDn(fut), 'data-spot': 'fut' }, ['나스닥100 선물 ' + MT.sgn(fut, 1) + '%']), h('span', { class: 'sc-chip', 'data-spot': 'ev' }, [ev])]),
         MT.sceneTable(cols, st, { caption: '오늘 수급 (머리글을 누르면 정렬)' }),
-        h('div', { class: 'sc-grid3' }, st.map((s, i) => h('div', { class: 'sc-mini', 'data-spot': 'c' + i }, [h('b', null, [s.name]), MT.dailyChart(s.bars, { show: 40, mas: [5, 20], lines: [{ price: s.ph, label: '신고가', spot: 'hl' + i }] })]))),
+        h('div', { class: 'sc-grid3' }, st.map((s, i) => h('div', { class: 'sc-mini', 'data-spot': 'c' + i }, [h('b', null, [s.name]), MT.dailyChart(s.bars, { show: 40, mas: [5, 20], lines: [{ price: s.ph, label: '52주 신고가', spot: 'hl' + i }] })]))),
       ]) };
   }
-  D.push({ id: 'jongga', title: '종가 베팅 후보 고르기', ref: '13장', sees: '일봉 (고가 마감 · 신고가 거리) + 수급표 + 미국 선물',
+  D.push({ id: 'jongga', title: '종가 베팅 후보 고르기', ref: '13장', sees: '일봉 (52주 신고가 거리 · 오늘 고가 대비 마감) + 수급표 + 미국 선물',
     intro: '14:58, 후보 세 종목의 일봉과 수급표, 미국 선물을 보고 살 종목을 고르거나 오버나잇을 포기합니다.',
     set(r) { return [0, 1, 2, 3, 4].map(() => jbQ(r)); } });
 

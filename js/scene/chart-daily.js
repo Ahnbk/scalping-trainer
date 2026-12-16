@@ -11,7 +11,7 @@
     const end = o.upto != null ? o.upto : bars.length - 1;
     const show = Math.min(o.show || 50, end + 1);
     const from = end - show + 1;
-    const W = 640, PH = 240, VH = 56, PAD = 6, RIGHT = 58;
+    const W = 640, PH = 240, VH = 56, PAD = 6, RIGHT = 84;
     const vis = bars.slice(from, end + 1);
     const mas = o.mas || [5, 20, 60];
     let hi = Math.max(...vis.map((b) => b.h)), lo = Math.min(...vis.map((b) => b.l));
@@ -51,7 +51,8 @@
     // 가로선
     (o.lines || []).forEach((l) => {
       el('line', { x1: 0, x2: W - RIGHT, y1: Y(l.price), y2: Y(l.price), class: 'dc-hline' + (l.cls ? ' ' + l.cls : ''), 'data-spot': l.spot || '' }, svg);
-      const t = el('text', { x: 4, y: Y(l.price) - 4, class: 'dc-hl' }, svg); t.textContent = l.label + ' ' + MT.fmt(l.price);
+      const t = el('text', { x: 4, y: Y(l.price) < 34 ? Y(l.price) + 6 : Y(l.price) - 5, class: 'dc-hl' + (Y(l.price) < 34 ? ' below' : '') }, svg); // 맨 위 선은 글자를 아래에 (잘리지 않게)
+      t.textContent = l.label + ' ' + MT.fmt(l.price);
     });
     // 범례
     const leg = MT.h('div', { class: 'dc-leg' }, mas.map((n) => MT.h('span', null, [MT.h('i', { style: 'background:' + (MA_COLOR[n] || '#999') }), n + '일선'])).concat([MT.h('span', { class: 'muted' }, ['빨강 = 오른 날 · 파랑 = 내린 날 · 아래 = 거래량'])]));
