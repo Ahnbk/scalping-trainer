@@ -2,6 +2,16 @@
 (function (root) {
   const MT = root.MT;
   const GAP = [0, 1, 3, 7, 14, 30]; // 상자 번호 → 다음 복습까지 날
+  // 과정 문제 중 훈련과 겹치는 것을 뺀 목록 (지우지 않음: 레슨·로드맵·기록은 전체를 씀)
+  const tb = new WeakMap();
+  MT.trainBank = function (all, drop) {
+    const c = tb.get(all);
+    if (c && c.n === all.length) return c.list;
+    const list = all.filter((q) => !drop(q));
+    tb.set(all, { n: all.length, list: list });
+    return list;
+  };
+
   MT.srs = {
     GAP: GAP,
     today() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); },

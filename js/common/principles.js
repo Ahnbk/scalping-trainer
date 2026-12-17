@@ -152,12 +152,11 @@
     },
   };
   C.regimeQ = regimeQ; C.pickQ = pickQ; C.timeQ = timeQ; C.moneyQ = moneyQ; C.MONEY = MONEY; C.TIME_QS = TIME_QS;
-  if (MT.sceneDrills) MT.sceneDrills.unshift(C.drill);
-  if (MT.trend && MT.trend.scenes) MT.trend.scenes.push(C.drill);
+  // 공통 원칙 점검 훈련은 공통 과정에만 (course-c.js sceneList). 스캘핑·추세 훈련 목록에는 링크만
 
   // ---------- 레슨 (두 과정 모두) ----------
   const tRows = (L, i) => '<ul>' + L.map((x) => '<li><b>' + x[0] + '</b> — ' + x[i] + '</li>').join('') + '</ul>';
-  const lesson = (id, part, train) => ({ id: id, part: part, chapter: '세 자료 비교', title: '세 자료 공통 원칙 — 시황·시간·돈', scene: train ? undefined : 'x-common', train: train, cards: [
+  const lesson = (id, part, train) => ({ id: id, part: part, chapter: '세 자료 비교', title: '세 자료 공통 원칙 — 시황·시간·돈', train: train, guides: [['#c/train/scene/x-common/guide', '세 자료 공통 원칙 점검 훈련 (공통 과정)']], cards: [
     { t: '시황은 "돈이 어디로 흐르나"', b: '세 자료 모두 거창한 경제 예측이 아니라 매일 장 전·후에 <b>① 미 증시·선물 ② 외국인·기관이 사는 섹터 ③ 거래대금·등락률 상위</b>를 봅니다. 순위표 1~10위에 같은 섹터가 몰려 있으면 그날의 돈 길입니다.' },
     { t: '국면이 무기를 고른다', b: '<ul><li><b>테마 강세 (지수 바닥·횡보)</b> → 짝꿍·시세 초입 돌파</li><li><b>지수·대형주 주도</b> (핵심선 1주 이상 안착) → 짝꿍을 줄이고 대형주 추세·종가 베팅</li><li><b>급락·지정학 위기</b> → 헤지 테마만 한 방향, 아주 잘게</li><li><b>고갈</b> (대장주도 300억 미만) → 쉼</li></ul>모든 장에 통하는 기법은 없습니다. 같은 돌파도 하락장에선 윗꼬리 손절만 반복됩니다.' },
     { t: '하루 시간대 (공통)', b: tRows(C.TIMES, 4) },

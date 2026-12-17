@@ -8,7 +8,7 @@
   const B = '#c/';
   const sceneList = () => X.drills.concat(MT.common ? [MT.common.drill] : []);
   const C = MT.courses.c = { id: 'c', name: '공통 과정 (시황·금기)', short: '공통', brand: '공통 과정', base: B, key: 'c-', book: '통합본', mental: false, simBase: B,
-    get lessons() { return X.lessons; }, get bank() { return X.quizBank; }, get drills() { return X.calc; }, get drillNames() { return X.calcNames; }, get scenes() { return sceneList(); },
+    get lessons() { return X.lessons; }, get bank() { return MT.trainBank(X.quizBank, (q) => /^cr-/.test(q.id) || q.opts.join() === [X.KIND.do, X.KIND.no, X.KIND.cond].join()); }, get fullBank() { return X.quizBank; }, get drills() { return X.calc; }, get drillNames() { return X.calcNames; }, get scenes() { return sceneList(); },
     drillDesc: '규칙 종류(✅⛔⚠️), 조건 판정, 프로그램 비중, 손실 역산 비중, 출금 7:1:1. 매번 숫자가 바뀝니다.' };
 
   // 단계: [이름, 레슨 id들, 장면 훈련 id들, 실전 훈련 id들]
@@ -48,7 +48,7 @@
     for (const s of STAGES) {
       const st = stageState(s);
       if (st.done) continue;
-      if (!st.quiz) return [B + 'quiz/path', '문제로 배우기 — ' + s[0] + ' (10문제씩, 답 뒤에 해설·지식)'];
+      if (!st.quiz) return [B + 'quiz/path', '남은 문제 — ' + s[0] + ' (10문제씩, 답 뒤에 해설·지식)'];
       const sc = s[2].find((id) => (best(id) || 0) < 90); if (sc) return [B + 'train/scene/' + sc + (best(sc) == null ? '' : '/practice'), '판별 훈련: ' + title(sc) + (best(sc) == null ? ' (가이드)' : ' (실전 90점 목표)')];
       const sm = s[3].find((id) => (simBest(id) || 0) < 90); if (sm) return [B + 'train/' + sm + '/practice', '실전 훈련: ' + simTitle(sm) + ' (90점 목표)'];
     }
@@ -81,8 +81,8 @@
       MT.road ? h('a', { class: 'btn big', href: B + 'road' }, ['🧭 기본기 로드맵 — 시황부터 결정 순서대로 문제 풀기 →']) : null,
       h('a', { class: 'btn big ghost', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']), ((r) => (r && r.reading ? h('a', { class: 'btn big ghost', href: r.href }, [r.text]) : null))(MT.lessonResume(C)),
       h('div', { class: 'card cc-today' }, [h('b', null, ['오늘의 10분']), h('ol', null, [
-        h('li', null, [h('a', { href: B + 'quiz/path' }, ['문제로 배우기 10문제'])]),
-        h('li', null, [due ? h('a', { href: B + 'quiz/review' }, ['복습 퀴즈 ' + due + '개']) : '복습 퀴즈 — 오늘은 없음 ✓']),
+        h('li', null, [h('a', { href: B + 'quiz/path' }, ['남은 문제 10문제'])]),
+        h('li', null, [due ? h('a', { href: B + 'quiz/review' }, ['복습 ' + due + '개']) : '복습 — 오늘은 없음 ✓']),
         h('li', null, [h('a', { href: B + 'train/scene/c-sort/practice' }, ['하지 말 것 구분 1세트 (10장)'])]),
         h('li', null, [h('a', { href: B + 'train/scene/c-day/practice' }, ['오늘 시황 판정 1판'])]),
       ])]),
@@ -117,7 +117,7 @@
         ]));
       });
     });
-    MT.put(view, h('h1', null, ['훈련 — 공통 과정']), h('p', { class: 'muted' }, ['판별 훈련은 멈춘 화면 한 장마다 하나를 고릅니다. ▶ 실전 훈련은 화면이 움직이는 중에 판단합니다.']), g);
+    MT.put(view, h('h1', null, ['훈련 — 공통 과정']), MT.quizCard ? MT.quizCard(C) : null, h('p', { class: 'muted' }, ['판별 훈련은 멈춘 화면 한 장마다 하나를 고릅니다. ▶ 실전 훈련은 화면이 움직이는 중에 판단합니다.']), g);
   }
 
   function stats(view) {

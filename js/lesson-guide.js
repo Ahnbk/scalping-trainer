@@ -16,9 +16,10 @@
   const plans = new WeakMap();
   MT.lessonGuidePlan = function (L, C) {
     let p = plans.get(L);
-    if (p && p.bank === C.bank) return p.list;
+    const all = C.fullBank || C.bank || []; // 훈련에만 남긴 규칙 문제도 레슨 바로 확인에는 씀
+    if (p && p.bank === all) return p.list;
     const chk = L.check ? L.check.q : null;
-    const pool = (C.bank || []).filter((q) => q.tag === L.id && Array.isArray(q.opts) && q.a != null && q.q !== chk);
+    const pool = all.filter((q) => q.tag === L.id && Array.isArray(q.opts) && q.a != null && q.q !== chk);
     const pairs = [];
     pool.forEach((q) => {
       const text = q.q + ' ' + q.opts[q.a] + ' ' + (q.why || '');
@@ -27,7 +28,7 @@
     pairs.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
     const list = L.cards.map(() => null), used = new Set();
     pairs.forEach((x) => { if (!list[x[1]] && !used.has(x[2])) { list[x[1]] = x[2]; used.add(x[2]); } });
-    plans.set(L, { bank: C.bank, list: list });
+    plans.set(L, { bank: all, list: list });
     return list;
   };
 
@@ -52,7 +53,7 @@
   };
 
   // 가이드 카드 하나: box에 그리고, 카드 끝(문제까지)이면 onDone()
-  MT.lessonGuideCard = function (box, c, q, onDone) {
+  MT.lessonGuideCard = function (box, c, q, onDone, key) {
     const body = h('div', { class: 'lc-body lg-on', html: c.b });
     const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body]);
     MT.put(box, card);
@@ -91,8 +92,10 @@
       qbox.replaceChildren(h('b', { class: 'lg-ql' }, ['바로 확인']), h('p', { class: 'q-text' }, [q.q]), opts, fb);
       const shown = Date.now(); // [다음 줄]을 빠르게 두 번 눌러 보기가 잘못 눌리지 않게 잠깐 막음
       if (qbox.scrollIntoView) qbox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      let first = true; // 첫 고름만 복습 기록에 (퀴즈와 같은 규칙: 맞히면 한 칸 위, 틀리면 1칸)
       function answer(k) {
         if (Date.now() - shown < MT.LG_GUARD) return;
+        if (first && key != null && MT.srs) { first = false; const st = MT.srs.load(key); MT.srs.answer(st, q.id, k === q.a); MT.srs.save(st, key); }
         const b = opts.querySelector('[data-k="' + k + '"]');
         if (k !== q.a) { // 가이드: 답이 든 줄을 다시 밝히고 다시 고르게
           b.classList.add('wrong'); b.disabled = true;

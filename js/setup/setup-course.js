@@ -45,7 +45,7 @@
       h('a', { class: 'btn big ghost', href: B + 'pick' }, ['🧩 내 배치 고르기 — 4가지 유형 중 나에게 맞는 화면 →']),
       h('div', { class: 'card cc-today' }, [h('b', null, ['배우기 · 문제']), h('ol', null, [
         h('li', null, [h('a', { href: B + 'learn' }, ['레슨 8개 (1강~8강)'])]),
-        h('li', null, [h('a', { href: B + 'quiz/path' }, ['문제로 배우기 10문제'])]),
+        h('li', null, [h('a', { href: B + 'quiz/path' }, ['남은 문제 10문제'])]),
         h('li', null, [due ? h('a', { href: B + 'quiz/review' }, ['복습 ' + due + '개']) : '복습 — 오늘은 없음 ✓']),
         h('li', null, [h('a', { href: B + 'quiz/drill' }, ['계산: 하루 손실 한도 · 고정 금액 수량 · 본전 매도가'])]),
         h('li', null, [h('a', { href: '#train/hts' }, ['호가주문창 조작 연습 (스캘핑 과정)'])]),
@@ -75,7 +75,7 @@
     });
     MT.put(g, h('div', { class: 'card' }, [h('div', { class: 'c-top' }, [h('b', null, ['🧩 내 배치 고르기']), h('span', { class: 'tag' }, ['고르기'])]),
       h('p', null, ['매매 시간 · 모니터 수 · 습관을 고르면 4가지 유형 중 맞는 배치와 꼭 할 설정을 보여 줍니다.']), h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: B + 'pick' }, ['고르기'])])]));
-    MT.put(view, h('h1', null, ['훈련 — HTS 세팅']), h('p', { class: 'muted' }, ['가이드는 볼 곳을 짚어 주며 이유를 말합니다. 연습은 혼자 누르고 점수를 받습니다.']), g);
+    MT.put(view, h('h1', null, ['훈련 — HTS 세팅']), MT.quizCard ? MT.quizCard(C) : null, h('p', { class: 'muted' }, ['가이드는 볼 곳을 짚어 주며 이유를 말합니다. 연습은 혼자 누르고 점수를 받습니다.']), g);
   }
 
   // ---------- ④ 내 배치 고르기 ----------

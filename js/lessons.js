@@ -49,7 +49,7 @@
         // 건너뛰기는 위에 둔다: 아래에 두면 [다음 줄]을 빠르게 누를 때 단추가 손가락 밑으로 올라와 카드가 통째로 넘어감
         MT.put(box, h('div', { class: 'lg-top' }, [MT.lessonModeBar(show), h('button', { class: 'btn ghost small lg-skip', type: 'button', onclick: () => go(at + 1) }, [at === L.cards.length - 1 ? '확인 문제로 건너뛰기 ⤼' : '이 카드 건너뛰기 ⤼'])]));
         MT.put(box, h('p', { class: 'lg-cardno muted' }, ['카드 ' + (at + 1) + ' / ' + L.cards.length]));
-        MT.lessonGuideCard(box, c, q, () => go(at + 1));
+        MT.lessonGuideCard(box, c, q, () => go(at + 1), C.key);
         MT.put(box, h('div', { class: 'lnav lg-cardnav' }, [
           h('button', { class: 'btn ghost', disabled: at === 0, onclick: () => go(at - 1) }, ['← 이전 카드']),
         ]));
@@ -97,7 +97,7 @@
             L.train2 ? h('a', { class: 'btn ghost', href: (C.simBase || '#') + 'train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련']) : null,
             sc ? h('a', { class: 'btn ghost', href: C.base + 'train/scene/' + sc.id }, [sc.title.replace(/ \(.*\)$/, '') + ' 훈련']) : null,
             L.drill ? h('a', { class: 'btn ghost', href: C.base + 'quiz/drill/' + L.drill }, [C.drillNames[L.drill] + ' 계산 연습']) : null,
-            ].concat((L.guides || []).map((g) => h('a', { class: 'btn ghost', href: C.base + g[0] }, [g[1]]))))]) : null);
+            ].concat((L.guides || []).map((g) => h('a', { class: 'btn ghost', href: (g[0][0] === '#' ? '' : C.base) + g[0] }, [g[1]]))))]) : null);
       }
     }
     show();

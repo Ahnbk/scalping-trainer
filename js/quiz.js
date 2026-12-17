@@ -10,12 +10,27 @@
     return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) });
   }
 
+  // 훈련 탭 맨 위 카드: 복습 · 남은 문제 · 계산 (퀴즈 탭을 훈련으로 합침, docs/quiz_merge_plan.md)
+  MT.quizCard = function (C) {
+    const st = MT.srs.load(C.key), bank = C.bank, B = C.base;
+    const due = MT.srs.dueCount(st, bank), left = bank.filter((x) => !st[x.id] || st[x.id].box < 2).length;
+    return h('div', { class: 'card q-train' }, [
+      h('b', null, ['📝 문제 훈련', MT.tipBtn ? MT.tipBtn('레슨의 "바로 확인"에서 맞힌 문제는 다시 내지 않습니다. 맞힌 문제는 1·3·7·14·30일 뒤 복습으로, 틀린 문제는 바로 다음에 다시 나옵니다. 화면을 보고 고르는 판단 문제는 아래 훈련에 있습니다.') : null]),
+      h('p', null, ['복습 차례 ' + due + '개 · 아직 못 맞힌 문제 ' + left + '개']),
+      h('div', { class: 'c-btns' }, [
+        due ? h('a', { class: 'btn', href: B + 'quiz/review' }, ['복습 ' + due + '개 →']) : null,
+        left ? h('a', { class: due ? 'btn ghost' : 'btn', href: B + 'quiz/path' }, ['남은 문제 10개 →']) : null,
+        h('a', { class: 'btn ghost', href: B + 'quiz/drill' }, ['계산 문제 →']),
+        h('a', { class: 'btn ghost', href: B + 'quiz' }, ['틀린 문제 · 레슨별 →']),
+      ]),
+    ]);
+  };
   function menu(view, C) {
     const st = MT.srs.load(C.key);
     const due = MT.srs.dueCount(st, C.bank), fresh = MT.srs.newCount(st, C.bank);
-    MT.put(view, h('h1', null, ['퀴즈']), h('p', { class: 'muted' }, ['맞힌 문제는 1·3·7·14·30일 뒤에, 틀린 문제는 바로 다음에 다시 나옵니다. 하루 10문제씩이면 충분합니다.']));
+    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: C.base + 'train' }, ['← 훈련'])]), h('h1', null, ['📝 문제 훈련']), h('p', { class: 'muted' }, ['레슨 "바로 확인"에서 맞힌 문제는 여기서 다시 내지 않습니다. 맞힌 문제는 1·3·7·14·30일 뒤에, 틀린 문제는 바로 다음에 다시 나옵니다. 하루 10문제씩이면 충분합니다.']));
     const pathLeft = C.bank.filter((x) => !st[x.id] || st[x.id].box < 2).length;
-    MT.put(view, h('div', { class: 'card q-path' }, [h('b', null, ['📘 문제로 배우기 (추천)']),
+    MT.put(view, h('div', { class: 'card q-path' }, [h('b', null, ['📘 남은 문제 (추천)']),
       h('p', null, ['레슨을 먼저 읽지 않아도 됩니다. 레슨 순서대로 10문제씩 풀고, 답을 고르면 바로 정답·해설과 "알아야 할 지식" 카드가 펼쳐집니다. 남은 문제 ' + pathLeft + ' / ' + C.bank.length + '개 (한 번 맞히면 빠지고, 틀리면 다시 나옵니다).']),
       h('a', { class: 'btn big', href: C.base + 'quiz/path' }, [pathLeft ? '이어서 10문제 →' : '모두 맞혔습니다 — 복습하기 →'])]));
     MT.put(view, h('div', { class: 'cards' }, [
@@ -78,14 +93,14 @@
       for (let i = set.length; i < 6; i++) set.push(null);
     }
     if (!infinite && !set.length) {
-      MT.put(view, h('h1', null, ['퀴즈']), h('p', null, [kind === 'miss' ? '틀린 문제가 없습니다.' : '풀 문제가 없습니다.']), h('a', { class: 'btn', href: C.base + 'quiz' }, ['퀴즈 메뉴']));
+      MT.put(view, h('h1', null, ['📝 문제 훈련']), h('p', null, [kind === 'miss' ? '틀린 문제가 없습니다.' : '풀 문제가 없습니다.']), h('a', { class: 'btn', href: C.base + 'quiz' }, ['퀴즈 메뉴']));
       return;
     }
     let n = 0, right = 0;
     const box = h('div', { class: 'quiz' });
-    const title = infinite ? '계산·판단 문제' + (arg ? ' · ' + C.drillNames[arg] : '') : kind === 'road' ? '기본기 로드맵 · ' + MT.road.STEP_LABEL[arg] : kind === 'path' ? '문제로 배우기' : kind === 'review' ? '오늘 복습' : kind === 'miss' ? '틀린 문제' : '레슨별 문제';
+    const title = infinite ? '계산·판단 문제' + (arg ? ' · ' + C.drillNames[arg] : '') : kind === 'road' ? '기본기 로드맵 · ' + MT.road.STEP_LABEL[arg] : kind === 'path' ? '남은 문제' : kind === 'review' ? '오늘 복습' : kind === 'miss' ? '틀린 문제' : '레슨별 문제';
     const howBox = kind === 'road' ? MT.road.howBox(arg, true) : null;
-    MT.put(view, h('div', { class: 'crumb' }, [kind === 'road' ? h('a', { href: C.base + 'road' }, ['← 기본기 로드맵']) : h('a', { href: C.base + 'quiz' }, ['← 퀴즈 메뉴'])]), h('h1', null, [title]), howBox, box);
+    MT.put(view, h('div', { class: 'crumb' }, [kind === 'road' ? h('a', { href: C.base + 'road' }, ['← 기본기 로드맵']) : h('a', { href: C.base + 'quiz' }, ['← 문제 훈련'])]), h('h1', null, [title]), howBox, box);
 
     function nextQ() {
       if (!infinite && n >= set.length) return done();

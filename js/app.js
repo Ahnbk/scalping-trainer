@@ -30,14 +30,13 @@
     const recent = res.slice(-20);
     const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
     const next = MT.lessonResume(MT.courses.s);
-    const nextBtn = [h('a', { class: 'btn big', href: '#quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
-      next ? h('a', { class: 'btn big ghost', href: next.href }, [next.text])
-        : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
+    const nextBtn = [next ? h('a', { class: 'btn big', href: next.href }, [next.text])
+        : h('a', { class: 'btn big', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
       h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])];
     MT.put(view, 
       h('h1', null, ['오늘의 학습']),
       h('div', { class: 'kpis' }, [
-        kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련·퀴즈를 하면 1일로 셉니다.'),
+        kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련을 하면 1일로 셉니다.'),
         kpi('레슨 진도', done + ' / ' + MT.lessons.length, '레슨 끝의 확인 문제까지 풀면 완료로 표시됩니다.'),
         kpi('오늘 복습', due + '문제', '예전에 푼 문제 중 오늘 다시 볼 차례인 문제 수입니다. 틀린 문제는 다음 날, 맞힌 문제는 1·3·7·14·30일 뒤에 다시 나옵니다.'),
         kpi('훈련 평균', avg == null ? '—' : avg + '점', '최근 20번 훈련의 평균 점수입니다. 진입 40 + 탈출 40 + 원칙 20 = 100점.'),
@@ -52,7 +51,7 @@
         h('li', null, [h('b', null, ['훈련 · 가이드 모드']), ' — 가상 호가창에서 "어디를 보고 무엇을 누르는지" 멈춰 가며 따라 합니다.']),
         h('li', null, [h('b', null, ['훈련 · 실전 연습 모드']), ' — 멈추지 않습니다. 매번 성공·함정 상황이 바뀌니 80점 넘을 때까지 반복합니다.']),
         h('li', null, [h('b', null, ['책 사례 연구']), ' — 책에 나온 사례·함정 ' + MT.cases.length + '개를 단계별로 읽고, 같은 모양의 가상 시세로 직접 대응합니다. ', h('a', { href: '#cases' }, ['사례 보기 →'])]),
-        h('li', null, [h('b', null, ['퀴즈']), ' — 숫자 기준과 판단을 매일 몇 문제씩. 틀린 것은 자주 다시 나옵니다.']),
+        h('li', null, [h('b', null, ['문제 훈련']), ' (훈련 탭 맨 위) — 숫자 기준과 판단을 매일 몇 문제씩. 틀린 것은 자주 다시 나옵니다.']),
       ]),
       h('p', { class: 'muted' }, ['이 앱의 시세·종목·체결은 모두 학습용으로 만든 가상 자료입니다. 투자 권유가 아닙니다. 개인 학습용 주식 매매 학습 앱입니다.']),
     );
@@ -77,7 +76,8 @@
   };
   function trainList() {
     const res = MT.store.get('results', []);
-    MT.put(view, h('h1', null, ['훈련 (가상 HTS)']),
+    MT.put(view, h('h1', null, ['훈련 (가상 HTS)']), MT.quizCard ? MT.quizCard(MT.courses.s) : null,
+      h('p', { class: 'muted' }, [h('a', { href: '#c/train/scene/x-common/practice' }, ['세 자료 공통 원칙 점검은 🧭 공통 과정 훈련에 있습니다 →'])]),
       h('p', { class: 'muted' }, ['처음에는 가이드 모드로 한 번 따라 하고, 그다음 실전 연습 모드로 반복하십시오. 같은 훈련도 매번 가격·시점·결말이 바뀝니다.']),
       varyPicker(),
       MT.marketCard ? MT.marketCard(h, false) : null);
@@ -212,7 +212,7 @@
     const miss = {};
     MT.quizBank.forEach((q) => { const s = st[q.id]; if (s && s.miss) miss[q.tag] = (miss[q.tag] || 0) + s.miss; });
     const weak = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 3);
-    MT.put(view, h('h2', null, ['퀴즈']),
+    MT.put(view, h('h2', null, ['문제 훈련']),
       h('div', { class: 'kpis' }, [
         kpi('익힌 문제', MT.srs.mastered(st) + ' / ' + MT.quizBank.length, '4칸 이상 올라간 문제(여러 번 연속으로 맞힌 문제)입니다.'),
         kpi('안 푼 문제', MT.srs.newCount(st) + '개', '아직 한 번도 나오지 않은 고정 문제 수입니다.'),
@@ -237,7 +237,7 @@
     const parts = C.id !== 's' ? all.slice(1) : all;
     const top = parts[0] || 'home';
     courseUI(C);
-    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top));
+    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top || (top === 'quiz' && a.dataset.nav === 'train'))); // 문제 훈련(#quiz)은 훈련 탭 안
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (C.id === 't') { cleanup = (MT.trendRoute && MT.trendRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
     if (C.id === 'h') { cleanup = (MT.setupRoute && MT.setupRoute(view, parts)) || null; window.scrollTo(0, 0); return; }

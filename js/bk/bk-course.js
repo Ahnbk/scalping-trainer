@@ -5,19 +5,17 @@
   const h = (...a) => MT.h(...a);
   const BASE = '#b/';
   const C = MT.courses.b = { id: 'b', name: 'BK 매매', short: 'BK', brand: 'BK 매매', base: BASE, key: 'b-', book: 'BK 정리', mental: false, simBase: BASE,
-    get lessons() { return B.lessons; }, get bank() { return B.bank; }, get drills() { return B.calc; }, get drillNames() { return B.calcNames; }, get scenes() { return B.drills; }, get pathMix() { return B.pathMix; },
+    get lessons() { return B.lessons; }, get bank() { return MT.trainBank(B.bank, (q) => /^br-/.test(q.id)); }, get fullBank() { return B.bank; }, get drills() { return B.calc; }, get drillNames() { return B.calcNames; }, get scenes() { return B.drills; }, get pathMix() { return B.pathMix; },
     drillDesc: '고점 대비 하락률, 안전마진율, 익절 목표가, 손익비, 현금 여유, F-스코어 판정. 매번 숫자가 바뀝니다.' };
 
   const best = (id) => { const m = MT.store.get('b-scene', []).filter((x) => x.id === id); return m.length ? Math.max(...m.map((x) => x.score)) : null; };
   function quizPct() { const st = MT.srs.load(C.key); const got = C.bank.filter((q) => st[q.id] && st[q.id].box >= 2).length; return { got: got, n: C.bank.length }; }
 
   function home(view) {
-    const qp = quizPct();
     MT.put(view,
       h('h1', null, ['⚓ BK 매매']),
       h('p', { class: 'bk-def' }, [h('b', null, ['바닥권 재무 + 수급 전환 + 음봉 매수 + 짧은 익절 스윙']), MT.tipBtn ? MT.tipBtn('많이 빠졌지만 망하지 않을 회사(재무 6줄) 중에서, 기관·외국인이 사기 시작한 종목을, 수급이 살아 있는 날의 막판 음봉에 사서 +5~9%에 나눠 팝니다. 정해진 이름은 없고, 흔히 역발상 가치투자의 한 갈래인 "낙폭과대 가치주 스윙"에 수급 확인을 붙인 것으로 설명합니다. 뿌리: 역발상 바닥주 책의 재무 필터 + 스크리너 추린 목록의 수급·버팀 기준.') : null]),
-      h('a', { class: 'btn big', href: BASE + 'quiz/path' }, ['📘 문제로 배우기 — 10문제 (맞힘 ' + qp.got + ' / ' + qp.n + ') →']),
-      ((r) => h('a', { class: 'btn big ghost', href: r ? r.href : BASE + 'learn' }, [r ? r.text : '레슨 다시 보기 →']))(MT.lessonResume(C)),
+      ((r) => h('a', { class: 'btn big', href: r ? r.href : BASE + 'learn' }, [r ? r.text : '레슨 다시 보기 →']))(MT.lessonResume(C)),
       h('a', { class: 'btn big ghost', href: BASE + 'train/scene/b-regime/practice' }, ['🧭 오늘 장 · 업종 · 보유 점검 훈련 →']),
       h('a', { class: 'btn big ghost', href: BASE + 'train/scene/b-index/practice' }, ['🏛️ 지수 편입 수급 — 지금 몇 단계인가 →']),
       h('a', { class: 'btn big ghost', href: BASE + 'learn/B9' }, ['🔎 비슷한 매매법 · 연구 근거 (5부) →']),
@@ -30,7 +28,7 @@
       h('ul', { class: 'bk-fix' }, B.RULES.filter((x) => x.fix).map((x) => h('li', null, [B.say(x)]))));
   }
   function trainList(view) {
-    MT.put(view, h('h1', null, ['훈련 — BK 매매']), h('p', { class: 'muted' }, ['카드를 보고 고르면 바로 판정 · 해설 · 지식이 나옵니다. 실전 연습은 점수가 기록됩니다.']));
+    MT.put(view, h('h1', null, ['훈련 — BK 매매']), MT.quizCard ? MT.quizCard(C) : null, h('p', { class: 'muted' }, ['카드를 보고 고르면 바로 판정 · 해설 · 지식이 나옵니다. 실전 연습은 점수가 기록됩니다.']));
     MT.put(view, h('div', { class: 'cards' }, B.drills.map((d) => h('div', { class: 'card' }, [h('b', null, [d.title]), h('p', null, [d.intro]),
       h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: BASE + 'train/scene/' + d.id + '/practice' }, ['실전 연습 →']), h('a', { class: 'btn ghost', href: BASE + 'train/scene/' + d.id }, ['가이드'])])]))));
   }

@@ -198,6 +198,7 @@ require('./trend-test.js')(MT, ok);
 require('./game-test.js')(MT, ok);
 require('./common-test.js')(MT, ok);
 require('./common-test.js').stamps(ok);
+require('./quiz-merge-test.js')(MT, ok);
 require('./cc-test.js')(MT, ok, run);
 require('./road-test.js')(MT, ok);
 require('./bk-test.js')(MT, ok);

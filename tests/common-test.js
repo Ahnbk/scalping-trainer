@@ -11,7 +11,7 @@ module.exports = function (MT, ok) {
   let badStop = 0;
   for (let s = 1; s <= 200; s++) { const q = C.moneyQ(MT.rng(s), 0); const p = +/-(\d+\.\d)%/.exec(q.q)[1]; if ((p >= 2) !== (q.a === 1)) badStop++; }
   ok(badStop === 0, 'common daily-loss answer rule', badStop);
-  ok(MT.sceneDrills.some((x) => x.id === 'x-common') && MT.trend.scenes.some((x) => x.id === 'x-common'), 'common drill in both courses');
+  ok(!MT.sceneDrills.some((x) => x.id === 'x-common') && !MT.trend.scenes.some((x) => x.id === 'x-common') && MT.courses.c.scenes.some((x) => x.id === 'x-common'), 'common drill only in common course');
   ok(MT.lessons.some((L) => L.id === 'L17') && MT.trend.lessons.some((L) => L.id === 'T23'), 'common lesson in both courses');
   ok(MT.quizBank.filter((q) => q.tag === 'L17').length >= 5 && MT.trend.quizBank.filter((q) => q.tag === 'T23').length >= 5, 'common quiz in both courses');
   // 화면 글(문제·레슨·퀴즈·표·새 훈련)에 사람 이름 없음

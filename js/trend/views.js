@@ -47,17 +47,16 @@
     MT.put(view,
       h('h1', null, ['대형주 추세추종 — 오늘의 학습']),
       h('div', { class: 'kpis' }, [
-        MT.kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련·퀴즈를 하면 1일로 셉니다 (두 과정 합산).'),
+        MT.kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련를 하면 1일로 셉니다 (두 과정 합산).'),
         MT.kpi('레슨 진도', done + ' / ' + C.lessons.length, '레슨 끝의 확인 문제까지 풀면 완료로 표시됩니다.'),
         MT.kpi('오늘 복습', due + '문제', '예전에 푼 문제 중 오늘 다시 볼 차례인 문제 수입니다. 틀린 문제는 다음 날, 맞힌 문제는 1·3·7·14·30일 뒤에 다시 나옵니다.'),
         MT.kpi('장면 훈련 평균', sr.length ? avg(sr.map((x) => x.score)) + '점' : '—', '최근 20번 실전 연습의 평균입니다. 맞힌 비율에서 문제당 25초를 넘긴 만큼 뺍니다.'),
         MT.kpi('트레이더 뷰', todayView, '장 마감 후 15분, 내일 볼 종목과 시나리오를 적습니다 (책 2장 · 부록 A).'),
         MT.kpi('원칙 준수율', ox.pct == null ? '—' : ox.pct + '% (' + ox.n + '회)', '트레이더 뷰의 장 마감 O/X 칸으로 셉니다. 수익과 상관없이 원칙대로 했으면 O, 어겼으면 X. 100회 누적 95% 이상이 목표입니다 (부록 F.3).'),
       ]),
-      h('a', { class: 'btn big', href: B + 'quiz/path' }, ['📘 문제로 배우기 — 10문제 (답 뒤에 해설·지식) →']),
-      h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →']),
-      next ? h('a', { class: 'btn big ghost', href: next.href }, [next.text])
+      next ? h('a', { class: 'btn big', href: next.href }, [next.text])
         : h('a', { class: 'btn big', href: B + 'train' }, ['모든 레슨 완료! 장면 훈련 실전 연습 →']),
+      h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →']),
       due ? h('a', { class: 'btn big ghost', href: B + 'quiz/review' }, ['복습 문제 ' + due + '개 풀기 →']) : null,
       h('a', { class: 'btn big ghost', href: B + 'view' }, ['오늘 트레이더 뷰 쓰기 →']),
       stageCard(),
@@ -66,7 +65,7 @@
       h('ol', { class: 'steps' }, [
         h('li', null, [h('b', null, ['배우기']), ' — 마스터북 1~9장과 부록을 레슨 ' + C.lessons.length + '개로. 끝에 확인 문제 1개.']),
         h('li', null, [h('b', null, ['장면 훈련']), ' — 이 매매법이 실제로 보는 화면(코스피 일봉·순위표·15분봉·3분봉·계좌 곡선)으로 판단합니다. 호가창 순발력 훈련이 아닙니다.']),
-        h('li', null, [h('b', null, ['퀴즈']), ' — 숫자 기준(35위·100위·3조·-2%·15:10·30%·-10%)과 손실 역산 비중 계산을 매일 몇 문제씩.']),
+        h('li', null, [h('b', null, ['문제 훈련']), ' (훈련 탭 맨 위) — 숫자 기준(35위·100위·3조·-2%·15:10·30%·-10%)과 손실 역산 비중 계산을 매일 몇 문제씩.']),
         h('li', null, [h('b', null, ['트레이더 뷰']), ' — 매일 밤 15분. 책의 1~3개월 차 과제는 "같은 대장주를 뽑는 눈"입니다.']),
       ]),
       h('p', { class: 'muted' }, ['이 과정의 차트·종목·숫자는 학습용으로 만든 가상 자료입니다(레슨 속 사례는 책 내용). 투자 권유가 아닙니다. 책도 레버리지는 100회 이상 기록으로 손절 준수를 증명한 뒤, 시드 10%로만 연습하라고 합니다.']),
@@ -76,9 +75,10 @@
   // ---------- 훈련 목록 ----------
   function trainList(view) {
     const sr = sceneRes();
-    MT.put(view, h('h1', null, ['장면 판단 훈련 — 대형주 추세추종']),
+    MT.put(view, h('h1', null, ['장면 판단 훈련 — 대형주 추세추종']), MT.quizCard ? MT.quizCard(C) : null,
+      h('p', { class: 'muted' }, [h('a', { href: '#c/train/scene/x-common/practice' }, ['세 자료 공통 원칙 점검은 🧭 공통 과정 훈련에 있습니다 →'])]),
       h('p', { class: 'muted' }, ['이 매매법은 호가창보다 코스피 일봉·순위표·분봉·계좌 곡선을 보고 정합니다. 멈춘 화면 한 장마다 하나를 고릅니다. 처음엔 가이드(볼 곳에 번호와 손 모양), 다음엔 실전 연습(점수).']));
-    const order = ['t-day', 't-cases', 'x-common', 't-regime', 't-leader', 't-daily', 't-zone', 't-exit', 't-follow', 't-brake', 't-check'];
+    const order = ['t-day', 't-cases', 't-regime', 't-leader', 't-daily', 't-zone', 't-exit', 't-follow', 't-brake', 't-check'];
     const g = h('div', { class: 'cards' });
     order.map((id) => C.scenes.find((d) => d.id === id)).filter(Boolean).forEach((d, i) => {
       const mine = sr.filter((x) => x.id === d.id);

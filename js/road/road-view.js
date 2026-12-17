@@ -11,7 +11,7 @@
     const seen = new Set(), out = [];
     R.ORDER_QS.forEach((q) => out.push(Object.assign({}, q, { id: 'r:' + q.id, src: 'c', step: 0 })));
     R.EXTRA_QS.forEach((q) => { seen.add(q.q); out.push(Object.assign({}, q, { id: 'r:' + q.id, step: q.road, _i: -1 })); });
-    ['c', 's', 't'].forEach((k) => (MT.courses[k] ? MT.courses[k].bank : []).forEach((q, i) => {
+    ['c', 's', 't'].forEach((k) => (MT.courses[k] ? MT.courses[k].fullBank || MT.courses[k].bank : []).forEach((q, i) => {
       const step = R.stepOf(q);
       if (step < 0 || seen.has(q.q)) return;
       seen.add(q.q);
