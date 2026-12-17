@@ -25,6 +25,13 @@
     return bs >= 2 ? best : null;
   };
 
+  // 글 a의 낱말이 카드(또는 {t, b}) 낱말과 얼마나 겹치나 — 레슨 가이드의 문제 짝짓기·다시 볼 줄 찾기에 씀
+  MT.wordScore = function (a, card) {
+    const cw = cardWords(card);
+    let s = 0; words(a).forEach((w) => { if (cw.has(w)) s += w.length >= 3 || /\d/.test(w) ? 2 : 1; });
+    return s;
+  };
+
   // 화면 상자 (기본 펼침). C.base 로 레슨 링크.
   MT.knowBox = function (q, C, lessonHint) {
     const k = MT.knowFor(q, C, lessonHint);

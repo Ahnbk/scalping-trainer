@@ -42,7 +42,17 @@
       MT.lessonSave(C, L, i);
       MT.put(box, dots(), back ? h('p', { class: 'l-back', role: 'status' }, ['지난번에 보던 곳부터 이어집니다. ', h('button', { type: 'button', class: 'btn small ghost', onclick: () => { i = 0; show(); } }, ['처음부터 보기'])]) : null);
       back = false;
-      if (i < L.cards.length) {
+      if (i < L.cards.length && MT.lessonGuideCard && MT.lessonMode() === 'guide') { // 가이드: 한 줄씩 짚고 바로 확인 (js/lesson-guide.js)
+        const c = L.cards[i], q = MT.lessonGuidePlan(L, C)[i];
+        MT.put(box, MT.lessonModeBar(show));
+        MT.lessonGuideCard(box, c, q, () => { i++; show(); window.scrollTo(0, 0); });
+        MT.put(box, h('div', { class: 'lnav lg-cardnav' }, [
+          h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => { i--; show(); window.scrollTo(0, 0); } }, ['← 이전 카드']),
+          h('span', { class: 'muted' }, ['카드 ' + (i + 1) + ' / ' + L.cards.length]),
+          h('button', { class: 'btn ghost small', onclick: () => { i++; show(); window.scrollTo(0, 0); } }, [i === L.cards.length - 1 ? '확인 문제로 건너뛰기' : '이 카드 건너뛰기']),
+        ]));
+      } else if (i < L.cards.length) {
+        if (MT.lessonModeBar) MT.put(box, MT.lessonModeBar(show));
         const c = L.cards[i];
         const body = h('div', { class: 'lc-body', html: c.b });
         MT.put(box, h('section', { class: 'lcard' }, [

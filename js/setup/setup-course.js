@@ -99,7 +99,7 @@
       top ? h('section', { class: 'card hs-type' }, [
         h('h2', null, ['추천: ' + top.name]), h('p', null, [top.concept]), h('p', { class: 'muted small' }, ['이런 분: ' + top.fit]),
         S.monitor(one ? 'one' : top.layout, { hot: top.hot, compact: true }),
-        h('p', { class: 'muted small' }, ['밝은 테두리 = 이 유형이 가장 자주 보는 창. ' + (one && top.layout === 'two' ? '모니터 1대라 5창 배치로 줄였습니다 — 나머지는 단축키로 바꿔 봅니다.' : '')]),
+        h('p', { class: 'muted small' }, ['★ 표시 = 이 유형이 가장 자주 보는 창. ' + (one && top.layout === 'two' ? '모니터 1대라 5창 배치로 줄였습니다 — 나머지는 단축키로 바꿔 봅니다.' : '')]),
         h('div', { class: 'hs-cols' }, [
           h('div', null, [h('b', null, [one ? '정면 (주로 보는 창)' : '왼쪽 모니터 — 실행']), h('ul', null, top.main.map((x) => h('li', null, [x])))]),
           h('div', null, [h('b', null, [one ? '옆 · 단축키로' : '오른쪽 모니터 — 발굴·시황']), h('ul', null, top.sub.map((x) => h('li', null, [x])))]),

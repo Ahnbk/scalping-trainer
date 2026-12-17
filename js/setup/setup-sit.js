@@ -22,7 +22,7 @@
   }
   function Q(r, o) {
     const x = opts(r, o.right, o.wrongs);
-    return { tag: o.tag, q: o.q, opts: x.opts, a: x.a, noShuffle: true, why: o.why, verdict: o.verdict, look: o.look, guide: o.guide, screen: screen(o.lay || 'one', o.fill, o.zoom, o.look.map((l) => l[0].replace(/\d+$/, ''))) };
+    return { tag: o.tag, q: o.q, opts: x.opts, a: x.a, noShuffle: true, why: o.why, verdict: o.verdict, look: o.look, guide: o.guide, screen: screen(o.lay || 'one', o.fill, o.zoom) }; // 볼 창은 가이드의 ①② 번호로만 (연습에서 미리 밝히지 않음)
   }
 
   const GEN = {

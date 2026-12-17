@@ -24,7 +24,8 @@
     return h('div', { class: 'hs-mons' + (L.monitors.length > 1 ? ' two' : '') }, L.monitors.map((m, mi) => h('figure', { class: 'hs-mon' }, [
       h('div', { class: 'hs-scr' }, all.filter((w) => w.mon === mi).map((w) => {
         const s = S.screen(w.k), fill = o.fill && o.fill[w.spot];
-        const kids = [h('b', { class: 'hs-wn' }, [s.short]), o.compact ? null : h('small', { class: 'hs-num' }, [firstNum(s) || (s.ls ? 'LS' : '')]), fill == null ? null : h('span', { class: 'hs-fill' }, [fill])].filter(Boolean);
+        const isHot = o.hot && o.hot.includes(w.k);
+        const kids = [h('b', { class: 'hs-wn' }, [(isHot ? '★ ' : '') + s.short]), o.compact ? null : h('small', { class: 'hs-num' }, [firstNum(s) || (s.ls ? 'LS' : '')]), fill == null ? null : h('span', { class: 'hs-fill' }, [fill])].filter(Boolean);
         const attrs = { class: 'hs-win w-' + w.k + (o.hot && o.hot.includes(w.k) ? ' hot' : '') + (o.sel === w.spot ? ' sel' : '') + (fill != null ? ' filled' : ''),
           style: 'left:' + w.x + '%;top:' + w.y + '%;width:' + w.w + '%;height:' + w.h + '%', 'data-spot': w.spot, 'aria-label': s.name + (w.role ? ' — ' + w.role : '') };
         if (o.onPick) { attrs.type = 'button'; attrs.onclick = () => o.onPick(w); return h('button', attrs, kids); }
@@ -97,15 +98,17 @@
 
     // 연습
     const qs = makeQs(key, MT.rng(Math.floor(Math.random() * 1e9)));
-    let qi = 0, right = 0, first = true;
+    let qi = 0, right = 0, first = true, answered = false;
     function ask() {
-      first = true;
+      first = true; answered = false;
       const q = qs[qi];
       monBox.replaceChildren(S.monitor(key, { compact: true, onPick: (w) => pick(w, q) }));
       panel.replaceChildren(h('p', { class: 'sc-prog' }, ['문제 ' + (qi + 1) + '/' + qs.length + ' · 맞힘 ' + right]), h('p', { class: 'sc-qt' }, [q.q]));
     }
     function pick(w, q) {
+      if (answered) return; // 맞힌 뒤 다시 눌러도 점수·안내가 바뀌지 않게
       const good = w.k === q.k;
+      if (good) answered = true;
       if (good && first) right++;
       monBox.querySelectorAll('.hs-win').forEach((e) => { e.classList.toggle('sel', e.dataset.spot === w.spot); e.classList.toggle('good', good && e.dataset.spot === w.spot); e.classList.toggle('bad', !good && e.dataset.spot === w.spot); });
       if (!good) {
