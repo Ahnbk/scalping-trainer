@@ -32,6 +32,7 @@
     let speed = opt.speed || MT.simSpeed(), paused = false, guideOn = -1, timer = null, acc = 0, last = performance.now(), ended = false, lastDraw = 0, dirty = false;
     const guideTotal = built.guides.length;
     let guideCount = 0;
+    const gHist = []; // 지금까지 연 가이드 (◀ 앞 설명으로 돌아보기)
     const tKey = spec.trade || 'tgt';
     const watchKeys = Object.keys(sim.stocks).filter((k) => k !== tKey && sim.stocks[k].def.display === 'book');
 
@@ -306,9 +307,12 @@
       if (g.calc) { const c = MT.calc[g.calc](sim, g.calcKey); return (c.spots || []).map((sp) => [(g.calcPanel || 'book') + ':' + sp, '']); }
       return [[g.target, '']];
     }
-    function openGuide(i) {
-      guideOn = i; fired[i] = true; guideCount++;
-      const g = built.guides[i];
+    // view: 앞 설명 돌아보기/돌아오기 (번호를 늘리지 않음). 지난 설명은 이미 한 동작이므로 기다리지 않는다
+    function openGuide(i, view) {
+      guideOn = i; fired[i] = true;
+      if (!view) { guideCount++; if (gHist[gHist.length - 1] !== i) gHist.push(i); }
+      const pos = view ? gHist.lastIndexOf(i) : gHist.length - 1, past = pos < gHist.length - 1;
+      const g = past ? Object.assign({}, built.guides[i], { wait: null }) : built.guides[i];
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조
@@ -327,7 +331,8 @@
       const fold = !side && !!strip2;
       dock.className = 'dock d-guide' + (calc ? ' has-calc' : '') + (side ? ' in-side' : '');
       MT.put(dock, ...[
-        h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['가이드 ' + guideCount + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤']),
+        h('div', { class: 'g-head' }, [pos > 0 ? h('button', { type: 'button', class: 'btn small ghost g-back', onclick: () => openGuide(gHist[pos - 1], true) }, ['◀ 앞 설명']) : null,
+          h('span', { class: 'g-no' }, ['가이드 ' + (past ? (pos + 1) + ' (지난 설명)' : guideCount) + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤']),
           fold && !g.wait ? h('button', { type: 'button', class: 'btn small ghost g-fold', onclick: foldUp }, ['접기 ▼']) : null]),
         h('p', { class: 'g-sit' }, [g.sit]),
         (function () {
@@ -341,7 +346,8 @@
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
         h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), ob ? bookify(g.act) : g.act]),
-        fold && g.wait ? h('button', { class: 'btn small g-go', 'data-k': 'try', onclick: foldUp }, ['해 보기 ▶'])
+        past ? h('button', { class: 'btn small g-go', onclick: () => openGuide(gHist[pos + 1], true) }, [pos + 1 === gHist.length - 1 ? '지금 설명으로 ▶' : '다음 설명 ▶'])
+        : fold && g.wait ? h('button', { class: 'btn small g-go', 'data-k': 'try', onclick: foldUp }, ['해 보기 ▶'])
           : bookMode ? bookSteps(g.wait)
           : g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
             : h('button', { class: 'btn small g-go', onclick: closeGuide }, ['알겠습니다, 계속 ▶']),
@@ -374,7 +380,7 @@
     function offStrip() { if (strip2) strip2.hide(); acts.classList.remove('press'); acts.querySelectorAll('.pk').forEach((b) => b.classList.remove('pk')); }
     function unfold() { // 설명 다시 펼치기
       if (hand) hand.stop();
-      offStrip(); guideCount--; openGuide(guideOn);
+      offStrip(); openGuide(guideOn, true);
     }
     // 손 동작 보여 주기: (매도면 수량 고르기 →) 호가창 칸 누르기
     function demo(wait) {

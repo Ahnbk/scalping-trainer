@@ -7,7 +7,7 @@
   const h = (...a) => MT.h(...a);
 
   D.guide = function (box, steps, onEnd) {
-    let i = -1, marked = [], stopped = false;
+    let i = -1, marked = [], stopped = false, max = -1; // max = 가장 멀리 간 단계 (◀ 앞 설명으로 돌아봐도 기억)
     const spot = MT.spotlight ? MT.spotlight() : null; // 훈련 가이드와 같은 덮개 (볼 곳만 구멍 + 주황 테두리)
     const card = h('div', { class: 'dy-gd', role: 'status', 'aria-live': 'polite' });
     box.append(card);
@@ -16,7 +16,7 @@
       unmark();
       if (stopped) return;
       if (i >= steps.length) { card.remove(); if (onEnd) onEnd(); return; }
-      const s = steps[i];
+      const s = steps[i], passed = i < max;
       marked = (s.at ? s.at() : []).filter(Boolean);
       marked.forEach((e) => e.classList.add('dy-mk'));
       if (marked[0]) marked[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -27,10 +27,12 @@
         s.why ? h('p', { class: 'dy-gd-why' }, [h('span', { class: 'dy-gd-l' }, ['왜']), s.why]) : null,
         s.act ? h('p', { class: 'dy-gd-act' }, [h('span', { class: 'dy-gd-l' }, ['할 일']), s.act]) : null,
         h('p', { class: 'dy-gd-msg', hidden: true }),
-        s.wait ? null : h('button', { type: 'button', class: 'btn', onclick: () => g.next() }, ['알겠습니다, 계속 ▶'])].filter(Boolean));
+        h('div', { class: 'dy-gd-btns' }, [
+          i > 0 ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { i--; show(); } }, ['◀ 앞 설명']) : null,
+          s.wait && !passed ? null : h('button', { type: 'button', class: 'btn', onclick: () => g.next() }, [passed ? '다음 설명 ▶' : '알겠습니다, 계속 ▶'])].filter(Boolean))].filter(Boolean));
     }
     const g = {
-      next() { if (stopped) return; i++; show(); },
+      next() { if (stopped) return; i++; max = Math.max(max, i); show(); },
       wrong(t) { const m = card.querySelector('.dy-gd-msg'); if (m) { m.hidden = false; m.textContent = '✗ ' + t; } },
       stop() { stopped = true; unmark(); card.remove(); },
       get step() { return i; },

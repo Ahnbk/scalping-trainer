@@ -66,7 +66,9 @@
 .dy-gd-l { display: inline-block; font-size: 12px; font-weight: 800; color: #fff; background: #92400e; border-radius: 6px; padding: 0 6px; margin-right: 6px; }
 .dy-gd-act .dy-gd-l { background: #b91c1c; }
 .dy-gd-msg { color: #b91c1c; font-weight: 700; }
-.dy-gd .btn { min-height: 44px; width: 100%; }
+.dy-gd-btns { display: flex; gap: 8px; }
+.dy-gd .btn { min-height: 44px; flex: 1 1 auto; }
+.dy-gd .btn.ghost { flex: 0 0 auto; }
 /* 복기 */
 .dy-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 8px 0; }
 .dy-total > b { font-size: 40px; font-weight: 900; }
