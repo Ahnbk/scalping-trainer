@@ -197,15 +197,15 @@
       function draw() {
         clk.textContent = MT.simClock(spec, sim.t).str;
         const n = window.innerWidth < 700 || window.innerHeight < 760 ? 5 : 7; // 낮은 화면(태블릿 가로·휴대폰 가로)은 5호가
-        P().book(bLead, lead, { role: lead.def.role || '1등주 · 보기', n: n, hints: L.fx >= 1, key: 'lead' });
-        P().book(bTgt, tgt, { role: tgt.def.role || '2등주 · 주문', trade: true, ob: ob, mate: bLead, n: n, hints: L.fx >= 1, key: 'tgt' });
-        P().prog(prog, tgt);
+        P().book(bLead, lead, { role: lead.def.role || '1번 창 · 1등주 잠금', n: n, hints: L.fx >= 1, key: 'lead' });
+        P().book(bTgt, tgt, { role: tgt.def.role || '2번 창 · 2등주 주문', trade: true, ob: ob, mate: bLead, n: n, hints: L.fx >= 1, key: 'tgt' });
+        P().prog(prog, tgt, sim);
         // 게이지: 1등주 상한가까지
         const lp = lead.pctNow(), locked = lead.status === 'locked';
         if (L.fx >= 1) {
           const w = Math.max(0, Math.min(100, (lp - 20) / 10 * 100));
           gauge.className = 'pg-gauge' + (locked ? ' lock' : '');
-          gauge.replaceChildren(h('span', { class: 'pg-g-l' }, [locked ? '🔒 1등주 상한가 잠김' : '1등주 상한가까지']), h('span', { class: 'pg-g-bar' }, [h('i', { style: 'width:' + w + '%' })]), h('b', null, [MT.fmtPct(lp, 1) + ' / +30%']));
+          gauge.replaceChildren(h('span', { class: 'pg-g-l' }, [(locked ? '🔒 1등주 상한가 잠김' : '1등주 상한가까지') + ' (연습 도움)']), h('span', { class: 'pg-g-bar' }, [h('i', { style: 'width:' + w + '%' })]), h('b', null, [MT.fmtPct(lp, 1) + ' / +30%']));
         }
         // 경고 (1단계): 잔량 급감 · 2등주 프로그램 ▼ · 5분 막대 (1~2단계)
         const al = [];
@@ -217,7 +217,8 @@
           const sec = MT.simClock(spec, sim.t).sec - MT.simClock(spec, first.t).sec;
           al.push(h('span', { class: 'pg-al pg-5m' + (sec >= 240 ? ' bad' : '') }, ['⏱ 진입 뒤 ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' / 5:00 ', h('i', { style: 'width:' + Math.min(100, sec / 3) + '%' })]));
         }
-        alerts.replaceChildren(...al.filter(Boolean));
+        const aa = al.filter(Boolean); if (aa.length) aa.unshift(h('small', { class: 'pg-aid' }, ['연습 도움 · 실제 HTS엔 없음']));
+        alerts.replaceChildren(...aa);
         // 보유 줄
         const p = sim.pos, pl = sim.pnl();
         const wait = sim.resting(); if (wait.length && !p.cost) pos.replaceChildren(h('span', null, ['◆ 매수 ' + MT.fmt(sim.restQty('buy')) + '주를 ' + MT.fmt(wait[0].price) + '원에 걸어 두었습니다']));

@@ -14,7 +14,7 @@
     nearLimit: '1등주 등락률 +28~29% · 상한가 바로 아래 매도 잔량',
     locked: '1등주 호가창 맨 위 "상한가 잠김 · 매수잔량"',
     drop: '1등주 등락률이 꺾이고 2등주가 따라 밀림',
-    progTurn: '2등주 프로그램 순매수 "최근 5초"가 ▼로 바뀜',
+    progTurn: '2등주 프로그램 [0778] 맨 위 줄 "증감"이 −로 바뀜',
   };
   const VI_SCALE = 8; // VI 2분을 가상 14초로 줄여 보여 준다
   const Z1 = '1등주 2차 VI 구간', Z2 = '상한가 직전·잠김 구간';
@@ -34,12 +34,12 @@
       const [n1, n2] = MT.scenNames(r);
       const T1 = 18, R = 32, P = 42; // 2차 VI 발동 · 해제 · 상한가 잠김(직행)
       const slow = variant === '체결느림';
-      const lead = { name: n1, role: '1등주 · 보기', prev: r.int(100, 300) * 100, startPct: 15, liqEok: 4, valueStart: 1100, progStart: 45, display: 'book', segs: [
+      const lead = { name: n1, role: '1번 창 · 1등주 잠금', prev: r.int(100, 300) * 100, startPct: 15, liqEok: 4, valueStart: 1100, progStart: 45, display: 'book', segs: [
         slow ? { from: 0, to: T1, pct: 20.9, tempo: 3, buy: 0.6, size: 0.12, prog: 0.3, status: '느릿느릿 2차 VI 가격으로', why: '오르긴 하지만 체결이 띄엄띄엄이고 주문 크기도 작습니다. 돈이 몰리는 속도가 아닙니다.' }
           : { from: 0, to: T1, pct: 20.9, tempo: 14, buy: 0.88, size: 0.5, prog: 2.5, status: '2차 VI 가격으로 돌진', why: "매도 잔량을 '따다닥' 먹어 치우며 2차 VI 가격(+21% 근처)으로 갑니다." },
         { from: T1, to: R, vi: true },
       ] };
-      const tgt = { name: n2, role: '2등주 · 주문', prev: r.int(1300, 1700), startPct: 9.5, liqEok: 2.6, valueStart: 480, progStart: 10, progQty: 1200, segs: [
+      const tgt = { name: n2, role: '2번 창 · 2등주 주문', prev: r.int(1300, 1700), startPct: 9.5, liqEok: 2.6, valueStart: 480, progStart: 10, progQty: 1200, segs: [
         { from: 0, to: T1, pct: 10.8, tempo: 4, buy: 0.6, size: 0.03, prog: 0.3, askMul: 2.4 },
       ] };
       const guides = [

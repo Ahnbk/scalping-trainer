@@ -116,32 +116,48 @@
   };
 
   P.d5 = function (s) { const hs = s.hist; return s.progCum - (hs.length > 5 ? hs[hs.length - 6].prog : s.def.progStart || 0); };
-  // 프로그램 누적 흐름(최근 40초) 작은 선: 꺾이는 순간이 눈에 보이게
-  function spark(s) {
-    const hs = s.hist.slice(-40);
-    if (hs.length < 3) return h('div', { class: 'pg-spark empty', 'data-spot': 'pspark' }, ['흐름이 쌓이면 선이 그려집니다']);
-    const v = hs.map((x) => x.prog), lo = Math.min(...v), hi = Math.max(...v), rg = hi - lo || 1;
-    const pts = v.map((y, i) => (i / (v.length - 1) * 100).toFixed(1) + ',' + (28 - (y - lo) / rg * 24).toFixed(1)).join(' ');
-    const d = v[v.length - 1] - v[Math.max(0, v.length - 6)];
-    const svg = '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (d >= 0 ? '#e0262f' : '#1e5fd6') + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
-    return h('div', { class: 'pg-spark', 'data-spot': 'pspark', html: svg, title: '최근 40초 프로그램 누적 순매수 흐름' });
+  // [0778] 종목일별 프로그램매매추이 — 셋팅 탭대로 시간 · 현재가 · 순매수 · 증감 4열 + 아래 추이 차트([종가] 겹침).
+  // 맨 위 줄 = 지금, 증감 = 5초 전 줄 대비 (P.d5와 같은 값). 판정 글자 없음 (docs/hts_setting_match_plan.md)
+  const sg = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
+  const ud = (v) => v > 0.05 ? 'up' : v < -0.05 ? 'dn' : 'mid';
+  function trendChart(hs) {
+    if (hs.length < 3) return h('div', { class: 'pg-spark empty', 'data-spot': 'pspark' }, ['시간이 지나면 추이 차트가 그려집니다']);
+    const line = (v, y0, y1) => { const lo = Math.min(...v), rg = (Math.max(...v) - lo) || 1; return v.map((y, i) => (i / (v.length - 1) * 100).toFixed(1) + ',' + (y1 - (y - lo) / rg * (y1 - y0)).toFixed(1)).join(' '); };
+    const pg = hs.map((x) => x.prog), px = hs.map((x) => x.p);
+    const svg = '<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + line(px, 4, 36) + '" fill="none" stroke="#9aa3ae" stroke-width="1.5" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>' +
+      '<polyline points="' + line(pg, 4, 36) + '" fill="none" stroke="#c2410c" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>';
+    return h('div', { class: 'pg-chart', 'data-spot': 'pspark', title: '최근 1분 프로그램 순매수(주황 실선)와 가격(회색 점선)' }, [
+      h('div', { class: 'pg-plot', html: svg }), h('small', { class: 'pg-leg' }, ['━ 순매수 · ┅ 가격(종가)']),
+    ]);
   }
-  P.prog = function (el, s) {
-    const d5 = P.d5(s);
-    const val = s.value / 1e8;
+  P.prog = function (el, s, sim) {
+    const hs = s.hist, n = hs.length;
+    const clock = (t) => sim ? MT.simClock(sim.spec, t).str : t + '초';
+    const rows = [];
+    for (let k = 0; k < 6 && n - 1 - 5 * k >= 0; k++) {
+      const i = n - 1 - 5 * k, x = hs[i];
+      const before = i >= 5 ? hs[i - 5].prog : (s.def.progStart || 0);
+      const d = x.prog - before;
+      rows.push(h('tr', { class: k ? '' : 'now' }, [
+        h('td', null, [clock(x.t)]),
+        h('td', { class: x.p >= s.prev ? 'up' : 'dn' }, [MT.fmt(x.p)]),
+        h('td', k ? { class: ud(x.prog) } : { class: ud(x.prog), 'data-spot': 'cum' }, [sg(x.prog)]),
+        h('td', k ? { class: ud(d) } : { class: ud(d), 'data-spot': 'd5' }, [sg(d)]),
+      ]));
+    }
     el.innerHTML = '';
     MT.put(el,
-      h('div', { class: 'p-h' }, ['프로그램 순매수 ', h('small', null, ['외인·기관 알고리즘 [0778]']), cb('prog', '', '프로그램')]),
-      h('div', { class: 'pg-top' }, [
-        h('div', { 'data-spot': 'cum', class: 'pg-big ' + (s.progCum >= 0 ? 'up' : 'dn') }, [(s.progCum >= 0 ? '+' : '') + s.progCum.toFixed(1) + '억']),
-        spark(s),
-      ]),
-      h('div', { class: 'pg-row' }, [
-        h('span', { 'data-spot': 'd5', class: 'pg-d ' + (d5 > 0.05 ? 'up' : d5 < -0.05 ? 'dn' : 'mid') }, ['최근 5초 ' + (d5 >= 0 ? '+' : '') + d5.toFixed(1) + '억']),
-        h('span', { 'data-spot': 'pratio' }, ['거래대금 ' + MT.fmt(Math.round(val)) + '억']), // 비율(%)은 계산 보기에서 직접 나눠 봄
-      ]),
+      h('div', { class: 'p-h' }, ['프로그램 [0778] ', h('small', null, ['종목일별 프로그램매매추이']), cb('prog', '', '프로그램')]),
+      rows.length ? h('div', { class: 'pg-wrap' }, [h('table', { class: 'pg-tbl' }, [
+        h('thead', null, [h('tr', null, ['시간', '현재가', '순매수(억)', '증감(억)'].map((x) => h('th', { scope: 'col' }, [x])))]),
+        h('tbody', null, rows),
+      ])]) : h('div', { class: 'pg-spark empty', 'data-spot': 'cum' }, ['장이 열리면 줄이 쌓입니다']),
+      trendChart(hs.slice(-60)),
+      h('div', { class: 'pg-row' }, [h('span', { 'data-spot': 'pratio' }, ['거래대금 ' + MT.fmt(Math.round(s.value / 1e8)) + '억 ', h('small', null, ['(현재가 창)'])])]),
     );
   };
+
 
   P.chart = function (el, sim, s) {
     const cv = el.querySelector('canvas');
@@ -153,7 +169,7 @@
     if (hs.length < 2) { c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = '#9aa3ae'; c.font = '24px sans-serif'; c.textAlign = 'center'; c.fillText('시세가 쌓이면 여기에 그려집니다', cv.width / 2, cv.height / 2); c.textAlign = 'start'; return; }
     const lines = [];
     (s.def.lines || []).forEach((l) => lines.push([l.price, l.color, l.label]));
-    const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '벽']);
+    const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '기준선']); // 실제 차트에서도 벽 가격에 직접 긋는 수평선
     if (s.def.openPx || s.dayClose != null) lines.push([s.openPx, '#6b7280', '시가']);
     let lo = Math.min(...hs.map((x) => x.p)), hi = Math.max(...hs.map((x) => x.p));
     lines.forEach((l) => { lo = Math.min(lo, l[0]); hi = Math.max(hi, l[0]); });

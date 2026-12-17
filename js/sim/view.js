@@ -497,7 +497,7 @@
       const hints = mode === 'guide';
       watchKeys.forEach((k) => P.book(bookEls[k], sim.stocks[k], { role: sim.stocks[k].def.role || '보기', n: n, hints: hints, key: k }));
       P.book(bookEls[tKey], sim.target(), { role: sim.target().def.role || '주문', trade: true, ob: ob, mate: watchKeys.length ? bookEls[watchKeys[0]] : null, n: n, hints: hints, key: tKey });
-      renderStrip(); P.trades(trades, sim, sim.target()); P.prog(prog, sim.target()); P.chart(chart, sim, sim.target()); renderPos();
+      renderStrip(); P.trades(trades, sim, sim.target()); P.prog(prog, sim.target(), sim); P.chart(chart, sim, sim.target()); renderPos();
       if (marksNow) placeMarks(); // 다시 그려도 표시 유지
       if (!scen.judge) {
         const has = sim.pos.qty > 0;

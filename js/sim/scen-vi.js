@@ -33,11 +33,11 @@
       let spec;
       if (variant === '대장VI') {
         const T = 20, R = 34; // 1등주 VI 발동·해제
-        const lead = { name: n1, role: '1등주 · 보기', prev: r.int(100, 300) * 100, startPct: 14, liqEok: 4, valueStart: 800, progStart: 30, display: 'book', segs: [
+        const lead = { name: n1, role: '1번 창 · 1등주 잠금', prev: r.int(100, 300) * 100, startPct: 14, liqEok: 4, valueStart: 800, progStart: 30, display: 'book', segs: [
           { from: 0, to: T, pct: 19.9, tempo: 12, buy: 0.85, size: 0.4, prog: 2, status: 'VI 가격으로 돌진', why: '1등주가 매도벽을 붉은 체결로 먹으며 상승 VI 가격에 다가갑니다.' },
           { from: T, to: R, vi: true },
           { from: R, to: 200, pct: 15.5, tempo: 12, buy: 0.15, size: 0.5, prog: -4, status: 'VI 해제 뒤 갭하락', why: 'VI가 풀리자 차익 물량이 쏟아져 1등주가 밀립니다.' }] };
-        const tgt = { name: n2, role: '2등주 · 주문', prev: r.int(1300, 1700), startPct: 10.5, liqEok: 2.6, valueStart: 420, progStart: 10, progQty: 1200, segs: [
+        const tgt = { name: n2, role: '2번 창 · 2등주 주문', prev: r.int(1300, 1700), startPct: 10.5, liqEok: 2.6, valueStart: 420, progStart: 10, progQty: 1200, segs: [
           { from: 0, to: T, pct: 11, tempo: 4, buy: 0.6, size: 0.03, prog: 0.3, askMul: 2.4 },
           { from: T, to: R - 1, pct: 14.6, tempo: 12, buy: 0.88, size: 0.06, prog: 2.5, askMul: 1.6, status: '1등주 VI → 돈이 2등주로', why: '1등주가 2분간 멈추자 단타 돈이 2등주로 쏠립니다.' },
           { from: R - 1, to: R, pct: 14.4, tempo: 6, buy: 0.5, size: 0.05, prog: 0 },

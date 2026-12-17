@@ -20,5 +20,9 @@ module.exports.realLike = function (MT, ok) {
   // 실제 HTS에 없는 판정 글자·표시 (docs/real_like_plan.md)
   ['노란 "벽"', '매수 유지', '매도로 바뀜', "'속도 '", '거래대금 대비 ', "['비율 '", '안전 한도 \' + MT'].forEach((w) => ok(src.indexOf(w) < 0, 'sim panels: no practice-only label ' + w));
   const view = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/sim/view.js'), 'utf8');
+  // 프로그램 칸 = 셋팅 탭 [0778] 4열 (docs/hts_setting_match_plan.md)
+  const cfg = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/setup/setup-config.js'), 'utf8');
+  ok(/'시간', '현재가', '순매수\(억\)', '증감\(억\)'/.test(src) && /target: \[0, 1, 2, 3\]/.test(cfg), 'sim [0778] columns match setup tab 4 columns');
+  ok(/'data-spot': 'd5'/.test(src) && /'data-spot': 'cum'/.test(src) && /'data-spot': 'pspark'/.test(src) && /'data-spot': 'pratio'/.test(src), '[0778] keeps guide spots');
   ok(/sim-strip', hidden: true/.test(view) && /p-watch', hidden: mode !== 'guide'/.test(view), 'summary strip off, coaching panel guide-only');
 };

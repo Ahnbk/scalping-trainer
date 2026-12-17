@@ -66,7 +66,7 @@
           const d5 = s.progCum - hs[hs.length - 6].prog;
           const sign = d5 > 1 ? 1 : d5 < -1 ? -1 : 0;
           if (sign && sign !== m.sign) {
-            if (m.sign) say(sign > 0 ? 'good' : 'bad', '프로그램 ' + (sign > 0 ? '매도 → 매수' : '매수 → 매도') + ' 전환 (최근 5초 ' + (d5 > 0 ? '+' : '') + d5.toFixed(1) + '억)');
+            if (m.sign) say(sign > 0 ? 'good' : 'bad', '프로그램 ' + (sign > 0 ? '매도 → 매수' : '매수 → 매도') + ' 전환 ([0778] 증감 ' + (d5 > 0 ? '+' : '') + d5.toFixed(1) + '억)');
             m.sign = sign;
           }
         }

@@ -37,11 +37,11 @@
       const variant = pickVariant(r, this.variants, v);
       const [n1, n2] = names(r);
       const T = 26; // 1등주 상한가 안착
-      const lead = { name: n1, role: '1등주 · 보기', prev: r.int(80, 300) * 100, startPct: 25, liqEok: 4, valueStart: 900, progStart: 40, display: 'book', segs: [
+      const lead = { name: n1, role: '1번 창 · 1등주 잠금', prev: r.int(80, 300) * 100, startPct: 25, liqEok: 4, valueStart: 900, progStart: 40, display: 'book', segs: [
         { from: 0, to: 20, pct: 27.6, tempo: 6, buy: 0.7, size: 0.3, prog: 1 },
         { from: 20, to: T, pct: 29.9, tempo: 12, buy: 0.9, size: 0.5, prog: 2, capBelow: true, status: '매도벽 소화 중', why: '상한가 바로 아래 매도 물량을 빠르게 먹고 있습니다. 곧 잠길 수 있습니다.' },
       ] };
-      const tgt = { name: n2, role: '2등주 · 주문', prev: r.int(1300, 1700), startPct: 14, liqEok: 2.6, valueStart: 520, progStart: 12, progQty: 1200, segs: [
+      const tgt = { name: n2, role: '2번 창 · 2등주 주문', prev: r.int(1300, 1700), startPct: 14, liqEok: 2.6, valueStart: 520, progStart: 12, progQty: 1200, segs: [
         { from: 0, to: T, pct: 14.6, tempo: 4, buy: 0.6, size: 0.03, prog: 0.3, askMul: 2.6, bidMul: 1 },
       ] };
       const guides = [
@@ -62,7 +62,7 @@
         checks.exit = { at: 89, within: 5, early: true, label: '프로그램 매도 출회' };
         checks.partial = { gain: 1.5 };
         guides.push(halfGuide(1.5, ' 1등주 상한가 잔량도 계속 늘고 있습니다.'),
-          { t: 89, target: 'prog', wait: 'sellAll', sit: '2등주 가격은 아직 버티는데 프로그램 순매수가 꺾여 매도로 돌아섰습니다.', look: '프로그램 순매수 칸의 "최근 5초" 숫자가 ▼(파랑)으로 바뀜', why: '알고리즘(프로그램)은 사람보다 먼저 던집니다. 가격이 빠지는 것을 보고 팔면 이미 늦습니다.', act: '남은 물량을 [전량 매도]로 시장가 정리하십시오.' });
+          { t: 89, target: 'prog', wait: 'sellAll', sit: '2등주 가격은 아직 버티는데 프로그램 순매수가 꺾여 매도로 돌아섰습니다.', look: '프로그램 [0778] 맨 위 줄 "증감"이 −(파랑)으로 바뀜', why: '알고리즘(프로그램)은 사람보다 먼저 던집니다. 가격이 빠지는 것을 보고 팔면 이미 늦습니다.', act: '남은 물량을 [전량 매도]로 시장가 정리하십시오.' });
       } else if (variant === '상풀림') {
         lead.segs.push(
           { from: T, to: 36, locked: true, lockEok: 45, lockEokTo: 30, tempo: 1, prog: 0.5 },
@@ -152,7 +152,7 @@
         checks.exit = { at: 61, within: 5, early: true, label: '프로그램 매도 출회' };
         checks.partial = { gain: 1.5 };
         guides.push(halfGuide(1.5),
-          { t: 61, target: 'prog', wait: 'sellAll', sit: '오르던 종목에서 프로그램이 매도로 돌아섰습니다.', look: '프로그램 칸 "최근 5초"가 ▼로 바뀜', why: '돌파를 밀던 힘이 빠지고 있습니다. 가격이 꺾이기 전에 남은 물량을 정리합니다.', act: '[전량 매도]를 누르십시오.' });
+          { t: 61, target: 'prog', wait: 'sellAll', sit: '오르던 종목에서 프로그램이 매도로 돌아섰습니다.', look: '프로그램 [0778] 맨 위 줄 "증감"이 −로 바뀜', why: '돌파를 밀던 힘이 빠지고 있습니다. 가격이 꺾이기 전에 남은 물량을 정리합니다.', act: '[전량 매도]를 누르십시오.' });
       } else if (variant === '재이탈') {
         st.segs.push(
           { from: 18, to: 24, pct: wallPct + 0.6, tempo: 9, buy: 0.75, size: 0.07, prog: 1 },
@@ -167,7 +167,7 @@
           { from: 80, to: 200, pct: wallPct - 1.5, tempo: 5, buy: 0.25, size: 0.05, prog: -1 });
         checks.exit = { at: 77, within: 3, early: true, label: '1분 무반응' };
         guides.push(
-          { t: 45, target: 'trades', sit: '돌파는 했는데 슈팅이 나오지 않고 체결이 느려졌습니다.', look: '체결창의 체결 간격과 "최근 5초 매수체결 ○건"', why: '진짜 돌파라면 1분 안에 위로 튀어야 합니다. 반응이 없으면 돈이 들어오지 않는 것입니다.', act: '1분이 되면 정리할 준비를 하십시오.' },
+          { t: 45, target: 'trades', sit: '돌파는 했는데 슈팅이 나오지 않고 체결이 느려졌습니다.', look: '체결창의 체결 간격과 체결강도', why: '진짜 돌파라면 1분 안에 위로 튀어야 합니다. 반응이 없으면 돈이 들어오지 않는 것입니다.', act: '1분이 되면 정리할 준비를 하십시오.' },
           { t: 74, target: 'clock', wait: 'sellAll', sit: '매수 뒤 1분이 지났습니다. 여전히 제자리입니다.', look: '시계와 보유 줄 경과 시간', why: '1분 무반응 칼손절 규칙입니다. 작게 잃고 다음 기회를 기다립니다.', act: '[전량 매도]를 누르십시오.' });
       }
       return { variantName: variant, guides: guides.filter(Boolean), checks: checks,
@@ -201,7 +201,7 @@
         st.segs.push({ from: X, to: X + 4, pct: 9, tempo: 5, buy: 0.4, size: 0.05, prog: -4, status: '프로그램 매도 선출회', why: '가격은 아직 그대로인데 프로그램이 먼저 매도로 돌아섭니다.' },
           { from: X + 4, to: 200, pct: 3, tempo: 9, buy: 0.15, size: 0.08, prog: -5 });
         checks.exit = { at: X + 0.5, within: 3, label: '프로그램 매도 선출회' };
-        guides.push({ t: X + 1, target: 'prog', wait: 'sellAll', sit: '가격은 아직 그대로인데 프로그램 순매수가 꺾여 매도로 돌아섰습니다.', look: '프로그램 칸 "최근 5초"가 ▼(파랑)', why: '② 프로그램 매도 선출회. 알고리즘이 먼저 던지고 몇 초 뒤 가격이 무너집니다. "흐름이 위협받는 순간 그냥 던진다."', act: '[전량 매도]를 누르십시오.' });
+        guides.push({ t: X + 1, target: 'prog', wait: 'sellAll', sit: '가격은 아직 그대로인데 프로그램 순매수가 꺾여 매도로 돌아섰습니다.', look: '프로그램 [0778] 맨 위 줄 "증감" −(파랑)', why: '② 프로그램 매도 선출회. 알고리즘이 먼저 던지고 몇 초 뒤 가격이 무너집니다. "흐름이 위협받는 순간 그냥 던진다."', act: '[전량 매도]를 누르십시오.' });
       } else if (variant === '템포사망') {
         st.segs.push({ from: X, to: X + 3, pct: 9, tempo: 0.3, buy: 0.2, size: 0.02, prog: 0, status: '체결 끊김', why: '붉은 체결이 갑자기 멈췄습니다. 받쳐 주던 매수세가 사라지는 중입니다.' },
           { from: X + 3, to: 200, pct: 3.5, tempo: 8, buy: 0.12, size: 0.08, prog: -2, bidMul: 0.4 });
@@ -274,7 +274,7 @@
           guides.push(
             { t: 45.5, target: 'chart', sit: '다음 날 09:00. 밤사이 악재로 -5% 갭하락 출발입니다.', look: '차트의 "다음 날" 구분선 뒤 가격', why: '상따가 늘 갭상승으로 끝나지는 않습니다. 갭하락이면 첫 반등에서 줄이고, 반등이 꺾이면 나머지도 정리합니다. 시작하자마자 겁먹고 바닥에 던지지는 않습니다.', act: '첫 반등을 기다립니다.' },
             { t: 51, target: 'prog', wait: 'sellHalf', sit: '프로그램 매수가 들어오며 -2%대까지 반등했습니다.', look: '프로그램 칸 ▲ · 체결창 붉은 체결 · 시가선 위', why: '갭하락 날의 첫 반등은 줄일 기회입니다. 손실을 절반으로 줄여 둡니다.', act: '[절반 매도]를 누르십시오.' },
-            { t: 55, target: 'prog', wait: 'sellAll', sit: '반등을 밀던 프로그램이 매도로 돌아섰습니다.', look: '프로그램 칸 "최근 5초"가 ▼(파랑)', why: '반등의 이유가 사라졌습니다. 상따 실패 종목을 장기투자로 바꾸지 않습니다.', act: '[전량 매도]를 누르십시오.' });
+            { t: 55, target: 'prog', wait: 'sellAll', sit: '반등을 밀던 프로그램이 매도로 돌아섰습니다.', look: '프로그램 [0778] 맨 위 줄 "증감" −(파랑)', why: '반등의 이유가 사라졌습니다. 상따 실패 종목을 장기투자로 바꾸지 않습니다.', act: '[전량 매도]를 누르십시오.' });
         }
       } else if (variant === '10초실패') {
         st.segs.push({ from: 25, to: 38, pct: 28.3, tempo: 8, buy: 0.35, size: 0.25, prog: -1, capBelow: true, status: '상한가 문턱에서 주춤', why: '상한가에 붙지 못하고 파란 매도가 나옵니다. 위에서 던지는 물량이 더 큽니다.' },
