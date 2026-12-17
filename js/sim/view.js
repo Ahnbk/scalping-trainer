@@ -38,9 +38,10 @@
     // ---------- 뼈대 ----------
     box.innerHTML = '';
     const top = h('div', { class: 'sim-top' }, [
-      h('div', { class: 'sim-title' }, [h('b', null, [scen.title]), h('span', { class: 'badge ' + (mode === 'guide' ? 'b-guide' : 'b-practice') }, [mode === 'guide' ? '가이드 모드' : '실전 연습 모드'])]),
+      h('div', { class: 'sim-title' }, [h('b', null, [opt.title || scen.title]), h('span', { class: 'badge ' + (mode === 'guide' ? 'b-guide' : 'b-practice') }, [mode === 'guide' ? '가이드 모드' : mode === 'hint' ? '힌트 모드' : '실전 연습 모드'])]),
       h('div', { class: 'sim-clock', 'data-panel': 'clock' }, ['--:--:--']),
       h('div', { class: 'sim-ctrl' }, [
+        mode === 'hint' ? h('button', { class: 'btn small ghost sim-hint', 'data-act': 'hint', disabled: true, 'aria-label': '힌트 보기' }, ['💡 힌트']) : null,
         h('button', { class: 'btn small', 'data-act': 'pause', 'aria-label': '일시정지' }, ['⏸ 멈춤']),
         h('select', { class: 'speed', 'aria-label': '속도' }, MT.SIM_SPEEDS.map((x) => h('option', { value: x, selected: x === speed }, ['×' + x]))),
         h('button', { class: 'btn small ghost', 'data-act': 'quit' }, ['그만']),
@@ -48,7 +49,7 @@
     ]);
     const dock = h('div', { class: 'dock', hidden: true, role: 'status', 'aria-live': 'polite' });
     const layer = h('div', { class: 'marks', 'aria-hidden': 'true' });
-    let marksNow = null, calcOn = null, pausedBefore = false;
+    let marksNow = null, calcOn = null, pausedBefore = false, hintGi = -1, hintsUsed = 0; // 힌트 모드: 지금 볼 가이드 번호 · 쓴 횟수
     const cards = h('div', { class: 'sim-cards', 'data-panel': 'cards' });
     const strip = h('div', { class: 'sim-strip', hidden: true }); // 요약 줄은 실제 HTS에 없어 그리지 않음
     const books = h('div', { class: 'books n' + (watchKeys.length + 1) });
@@ -109,6 +110,7 @@
         onFill: restFill, onFrac: () => { if (folded()) { strip2.fit(); if (guideOn >= 0) demo(gWait()); } } });
       books.prepend(ob.bar);
     }
+    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => { if (hintGi < 0 || guideOn >= 0 || ended) return; hintsUsed++; const i = hintGi; hintGi = -1; e.currentTarget.disabled = true; e.currentTarget.classList.remove('on'); render(); openGuide(i); };
     top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); MT.simSpeed(speed); };
     top.querySelector('[data-act=quit]').onclick = () => finish(true);
@@ -516,6 +518,7 @@
           acc -= MT.Sim.DT; sim.step(); sim.checkRest().forEach(restFill); stepped = true;
           const ev = comment(); if (ev.length) { feedLog.push(...ev); addFeed(ev); }
           if (mode === 'guide') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { render(); openGuide(gi); stepped = false; break; } }
+          else if (mode === 'hint') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { fired[gi] = true; hintGi = gi; const hb = top.querySelector('[data-act=hint]'); if (hb) { hb.disabled = false; hb.classList.add('on'); } } }
           if (scen.judge && built.checks.judgeBy && sim.t >= built.checks.judgeBy + 8 && sim.log.some((e) => e.type === 'judge')) { sim.done = true; }
         }
         if (stepped) dirty = true;
@@ -539,6 +542,8 @@
       document.removeEventListener('keydown', onKey); if (ob) ob.stop();
       const left = sim.resting().length;
       const res = MT.scoreRun(sim, built.checks, { startPosition: spec.startPosition });
+      // 하루 실전 등 다른 과정이 결과를 받아 자기 화면을 그린다 (기록도 그쪽에서)
+      if (opt.onFinish) { opt.onFinish({ res: res, pnl: sim.pnl(), bought: sim.log.some((e) => e.type === 'buy'), quit: quit, built: built, seed: seed, hints: hintsUsed, feed: feedLog.slice(), log: sim.log.slice() }); return; }
       if (!quit) {
         MT.addResult({ id: scen.id, v: built.variantName, mode: mode, score: res.score, react: res.react, pnl: +sim.pnl().pct.toFixed(2), at: Date.now() });
         MT.markStudy();

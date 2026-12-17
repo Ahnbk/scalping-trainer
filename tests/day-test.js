@@ -1,0 +1,89 @@
+// 하루 실전 (게임 모드): DB 기준 · 서열 · 하루 계획 · 채점 · 저장 · 가이드 글
+const fs = require('fs');
+const path = require('path');
+module.exports = function (MT, ok) {
+  const D = MT.day;
+  ok(D && MT.dayView, 'day mode loaded');
+  // DB 기준: +15% 이고 500억 이상 둘 다
+  ok(D.passes({ pct: 15, val: 500 }) && !D.passes({ pct: 14.9, val: 900 }) && !D.passes({ pct: 29, val: 499 }), 'db pass criteria');
+  // 서열: 상한가 시각 → 등락률 → 거래대금
+  const rk = [{ name: 'a', lim: '10:20', pct: 30, val: 300 }, { name: 'b', lim: '09:40', pct: 30, val: 200 }, { name: 'c', lim: null, pct: 25, val: 900 }, { name: 'd', lim: null, pct: 27, val: 600 }].sort(D.rankCmp).map((x) => x.name).join('');
+  ok(rk === 'badc', 'rank order limit time > pct > val', rk);
+  // 하루 계획: 같은 seed 같은 하루 · 판 시간순 · 판 수 · 전날 장세
+  let bad = 0, regimes = new Set();
+  D.LEVELS.forEach((L) => {
+    for (let s = 1; s <= 60; s++) {
+      const d = D.plan(s * 13 + L.n, L.n, []);
+      regimes.add(d.ri);
+      const t = d.rounds.map((r) => r.at || '');
+      const sorted = t.every((x, i) => i === 0 || t[i - 1] <= x);
+      const okBi = d.bi === D.baseOf(d.ri) && d.bi !== 3 && d.bi !== 4;
+      const okBoard = d.closeBoard.length === 6 && d.board.length >= 6;
+      const okDb = d.db.length >= 6 && d.truth.every((g) => g.list.every((x) => D.passes(x)));
+      if (!sorted || !okBi || !okBoard || !okDb || d.rounds.length < L.rounds || !d.close) bad++;
+      if (s === 5) { const a = JSON.stringify(D.plan(77, L.n, []).rounds), b = JSON.stringify(D.plan(77, L.n, []).rounds); if (a !== b) bad += 100; }
+    }
+  });
+  ok(bad === 0, 'day plan shape and determinism', bad);
+  ok(regimes.size === 6, 'all 6 regimes appear', [...regimes].join());
+  // 판마다: 만들어지고, 이름이 바뀌고, 카드 글이 있고, 기법 이름을 말하지 않는다
+  let badR = 0, leak = 0;
+  for (let s = 1; s <= 40; s++) {
+    const d = D.plan(s * 31, 2, []);
+    d.rounds.concat([d.close]).forEach((r) => {
+      const b = D.buildRound(d, r);
+      if (!b.built || !b.built.spec || !b.names.tgt) badR++;
+      const c = D.CARD[r.id] ? D.CARD[r.id](b.names, b.built.variantName) : '';
+      if (D.CARD[r.id] && /짝꿍|돌파매매|상따|낙주|종가 베팅|시가 베팅/.test(c)) leak++;
+      if (/\u0001/.test(JSON.stringify(b.built.guides))) badR++;
+    });
+  }
+  ok(badR === 0, 'rounds build with renamed stocks', badR);
+  ok(leak === 0, 'signal cards never name the technique', leak);
+  // 채점
+  const rows = D.makeDB(MT.rng(5), 0).rows, truth = D.truthGroups(rows);
+  const pass = rows.filter(D.passes).map((x) => x.name), order = {};
+  truth.forEach((g) => { order[g.theme] = g.list.map((x) => x.name); });
+  ok(D.scoreDB(rows, pass, order).total === 20, 'db perfect = 20', D.scoreDB(rows, pass, order).total);
+  ok(D.scoreDB(rows, [], {}).total < 10, 'db empty low');
+  ok(D.scoreClose(2, 2) === 8 && D.scoreClose(2, 0) === 0, 'close regime score');
+  const m = D.scoreMarket(4, { regime: 4, size: 4, ban: 4 });
+  ok(m.total === 12 && D.scoreMarket(4, { regime: 1, size: 4, ban: 0 }).total === 3, 'market score');
+  ok(D.sizeOk(4, 'none').includes('zero') && D.sizeOk(0, 'pair').length > 0, 'size ok by regime');
+  // 하루 점수 합 100
+  const st = D.newState(D.plan(3, 1, []));
+  st.closeMk = { total: 8 }; st.db = { total: 20 }; st.market = { total: 12 };
+  st.close = { score: { total: 100 } };
+  const p = D.total(st);
+  ok(p.sum === 100 - 40 + p.trade && p.rule === 10, 'total parts', JSON.stringify(p));
+  // 저장: 30일만
+  const mem = {};
+  const oldGet = MT.store.get, oldSet = MT.store.set;
+  MT.store.get = (k, d) => (k in mem ? JSON.parse(mem[k]) : d); MT.store.set = (k, v) => { mem[k] = JSON.stringify(v); };
+  for (let i = 0; i < 35; i++) D.record(st);
+  const g = D.load();
+  ok(g.days.length === 30, 'record keeps 30 days', g.days.length);
+  MT.store.get = oldGet; MT.store.set = oldSet;
+  // 가이드 글: 장세마다 읽는 법 · 기법마다 단서
+  ok([0, 1, 2, 5].every((i) => D.READ.close[i] && D.READ.close[i].length >= 3), 'close-board reading for base regimes');
+  ok([0, 1, 2, 3, 4, 5].every((i) => D.READ.morning[i] && D.READ.morning[i].length >= 2), 'morning reading for all regimes');
+  ok(D.TECH.every((t) => D.CLUE[t[0]]), 'clue for every technique');
+  ok(['close', 'db', 'morning', 'round'].every((k) => D.HOW[k] && D.HOW[k][1].length >= 4), 'how-to boxes');
+  // 가이드가 짚는 시황판 줄이 판에 있다
+  let miss = 0;
+  for (let s = 1; s <= 40; s++) {
+    const d = D.plan(s * 17, 1, []);
+    const cs = d.closeBoard.map((r) => r[3]), ms = d.board.map((r) => r[3]);
+    (D.READ.close[d.bi] || []).forEach((x) => { if (!cs.includes(x[0])) miss++; });
+    (D.READ.morning[d.ri] || []).forEach((x) => { if (!ms.includes(x[0])) miss++; });
+  }
+  ok(miss === 0, 'guide spots exist on boards', miss);
+  // 훈련 화면의 힌트 모드 · onFinish 고리
+  const view = fs.readFileSync(path.join(__dirname, '..', 'js/sim/view.js'), 'utf8');
+  ok(/mode === 'hint'/.test(view) && /opt\.onFinish/.test(view), 'sim view has hint mode and onFinish hook');
+  // 파일 크기
+  fs.readdirSync(path.join(__dirname, '..', 'js/day')).forEach((f) => {
+    const n = fs.readFileSync(path.join(__dirname, '..', 'js/day', f), 'utf8').split('\n').length;
+    ok(n <= 700, 'day file under 700 lines ' + f, n);
+  });
+};
