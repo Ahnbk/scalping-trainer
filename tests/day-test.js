@@ -81,6 +81,10 @@ module.exports = function (MT, ok) {
   // 훈련 화면의 힌트 모드 · onFinish 고리
   const view = fs.readFileSync(path.join(__dirname, '..', 'js/sim/view.js'), 'utf8');
   ok(/mode === 'hint'/.test(view) && /opt\.onFinish/.test(view), 'sim view has hint mode and onFinish hook');
+  // 매매 판은 훈련 화면과 같은 배치 틀(.sim: 넓으면 옆으로 나란히) 안에서, 표시 상자는 그 틀 기준
+  const dv = fs.readFileSync(path.join(__dirname, '..', 'js/day/day-view.js'), 'utf8');
+  ok(!/class: 'dy-live' \}/.test(dv) && (dv.match(/dy-live sim/g) || []).length >= 3, 'day live box uses sim layout');
+  ok(/position === 'static'/.test(view), 'sim marks measured against positioned box');
   // 파일 크기
   fs.readdirSync(path.join(__dirname, '..', 'js/day')).forEach((f) => {
     const n = fs.readFileSync(path.join(__dirname, '..', 'js/day', f), 'utf8').split('\n').length;

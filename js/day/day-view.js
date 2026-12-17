@@ -115,13 +115,14 @@
           drawQ(qTech, 'tech', D.TECH, '무엇을 할까?', (v) => v === tech); drawQ(qSize, 'size', D.SIZES, '얼마나?', (v) => D.sizeOk(day.ri, tech).includes(v)); ready();
           if (gd) gd.next();
         } }, [x[1]])));
-      MT.put(body, L.n < 3 ? D.howBox('round', L) : null, card);
+      const colL = h('div', { class: 'dy-col' }, [L.n < 3 ? D.howBox('round', L) : null, card]), colR = h('div', { class: 'dy-col' });
+      MT.put(body, h('div', { class: 'dy-split' }, [colL, colR]));
       if (!hold) {
         drawQ(qTech, 'tech', D.TECH, '무엇을 할까?', (v) => v === tech);
         drawQ(qSize, 'size', D.SIZES, '얼마나?', (v) => D.sizeOk(day.ri, tech).includes(v));
-        MT.put(body, qTech, qSize);
-      } else MT.put(body, h('p', { class: 'dy-why' }, ['들고 있는 종목은 미리 정한 탈출 신호(3-Strike: 시가 이탈 · 프로그램 매도 · 체결 끊김)가 나올 때 팝니다. 신호가 없으면 들고 갑니다.']));
-      MT.put(body, h('div', { class: 'dy-row' }, [start]));
+        MT.put(colR, qTech, qSize);
+      } else MT.put(colR, h('p', { class: 'dy-why' }, ['들고 있는 종목은 미리 정한 탈출 신호(3-Strike: 시가 이탈 · 프로그램 매도 · 체결 끊김)가 나올 때 팝니다. 신호가 없으면 들고 갑니다.']));
+      MT.put(colR, h('div', { class: 'dy-row' }, [start]));
       if (L.cardSec && !hold) { // 3단계: 20초 안에 결정, 넘기면 관망
         let left = L.cardSec;
         const tm = h('div', { class: 'dy-timer' }, [h('i', { style: 'width:100%' })]);
@@ -147,7 +148,7 @@
       function live() {
         clearInterval(timer); if (gd) gd.stop(); gd = null;
         body.replaceChildren();
-        const box = h('div', { class: 'dy-live' });
+        const box = h('div', { class: 'dy-live sim' });
         MT.put(body, h('p', { class: 'dy-lead small' }, [(round.at || '').slice(0, 5) + ' · ' + (hold ? '보유 종목 관리' : '내 결정: ' + techName(pick.tech) + ' · ' + sizeName(pick.size))]), box);
         sub = MT.trainView(box, round.id, { mode: L.sim, built: b.built, seed: round.seed, showIntro: false, title: n.tgt + (n.theme ? ' · ' + n.theme : ''),
           onExit: () => {}, onAgain: () => {}, onFinish: (r) => done(r) });
@@ -209,7 +210,7 @@
       MT.put(body, card, h('div', { class: 'dy-row' }, [start]));
       function run() {
         body.replaceChildren();
-        const box = h('div', { class: 'dy-live' });
+        const box = h('div', { class: 'dy-live sim' });
         MT.put(body, box);
         sub = MT.trainView(box, c.id, { mode: L.sim, built: built, seed: c.seed, showIntro: false, title: names.tgt + ' · 종가 베팅', onExit: () => {}, onAgain: () => {},
           onFinish: (r) => {
@@ -256,7 +257,7 @@
     }
     function replay(round, names) {
       clean(); body.replaceChildren(); window.scrollTo(0, 0);
-      const box = h('div', { class: 'dy-live' });
+      const box = h('div', { class: 'dy-live sim' });
       MT.put(body, h('div', { class: 'dy-row' }, [h('button', { class: 'btn ghost', onclick: () => { clean(); review(); } }, ['← 복기로'])]), box);
       if (round) { const b = D.buildRound(day, round); sub = MT.trainView(box, round.id, { mode: 'guide', built: b.built, seed: round.seed, showIntro: false, title: names.tgt + ' · 해설', onExit: () => {}, onAgain: () => {}, onFinish: () => { clean(); review(); } }); }
       else { const c = day.close, built = D.buildRound(day, c).built; sub = MT.trainView(box, c.id, { mode: 'guide', built: built, seed: c.seed, showIntro: false, title: '종가 베팅 · 해설', onExit: () => {}, onAgain: () => {}, onFinish: () => { clean(); review(); } }); }

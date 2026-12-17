@@ -8,9 +8,10 @@
 
   D.guide = function (box, steps, onEnd) {
     let i = -1, marked = [], stopped = false;
+    const spot = MT.spotlight ? MT.spotlight() : null; // 훈련 가이드와 같은 덮개 (볼 곳만 구멍 + 주황 테두리)
     const card = h('div', { class: 'dy-gd', role: 'status', 'aria-live': 'polite' });
     box.append(card);
-    const unmark = () => { marked.forEach((e) => e.classList.remove('dy-mk')); marked = []; };
+    const unmark = () => { marked.forEach((e) => e.classList.remove('dy-mk')); marked = []; if (spot) spot.off(); };
     function show() {
       unmark();
       if (stopped) return;
@@ -19,6 +20,7 @@
       marked = (s.at ? s.at() : []).filter(Boolean);
       marked.forEach((e) => e.classList.add('dy-mk'));
       if (marked[0]) marked[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (spot) spot.on(() => [card.getBoundingClientRect()].concat(marked.filter((e) => e.isConnected).map((e) => ({ rect: e.getBoundingClientRect(), ring: true, label: s.wait ? '여기를 누르기' : '' }))));
       card.replaceChildren(...[
         h('div', { class: 'dy-gd-n' }, ['가이드 ' + (i + 1) + ' / ' + steps.length]),
         s.sit ? h('p', { class: 'dy-gd-sit' }, [s.sit]) : null,

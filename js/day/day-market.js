@@ -41,8 +41,10 @@
     const btn = h('button', { class: 'btn big', disabled: true, onclick: finish }, ['장세 결정 → 종목 선정']);
     const q = { k: 'regime', q: '오늘은 어떤 장이었나?', opt: (i) => M[i][0], sub: L.n === 1 ? (i) => M[i][1] : null };
     const order = shuffled(st.day.seed + 3, M.length);
-    MT.put(box, head, howBox('close', L), h('p', { class: 'dy-lead' }, ['장세가 정해져야 어떤 종목을 고를지 정해집니다. 마감 시황판부터 봅니다.']), board,
-      question(st, q, order, bi, ans, () => { btn.disabled = ans.regime == null; }, () => gd), h('div', { class: 'dy-row' }, [btn]));
+    // 훈련 화면처럼 넓은 화면은 판(왼쪽) · 질문(오른쪽) 나란히
+    MT.put(box, head, h('div', { class: 'dy-split' }, [
+      h('div', { class: 'dy-col' }, [howBox('close', L), h('p', { class: 'dy-lead' }, ['장세가 정해져야 어떤 종목을 고를지 정해집니다. 마감 시황판부터 봅니다.']), board]),
+      h('div', { class: 'dy-col' }, [question(st, q, order, bi, ans, () => { btn.disabled = ans.regime == null; }, () => gd), h('div', { class: 'dy-row' }, [btn])])]));
     if (L.n === 1) {
       const steps = [{ at: () => [board], sit: '장이 끝났습니다. 내일 볼 종목을 고르기 전에, 먼저 오늘이 어떤 장이었는지 정합니다.', why: '같은 +20% 종목이라도 테마 확산장이면 짝꿍 후보, 대형주 쏠림장이면 버릴 종목입니다.' }]
         .concat((D.READ.close[bi] || []).map((x) => ({ at: rowAt(box, x[0]), sit: x[1], why: x[2] })))
@@ -75,9 +77,10 @@
       L.n === 2 && MT.openMarketGuide ? h('button', { class: 'btn small ghost', onclick: () => { st.hints++; MT.openMarketGuide(); } }, ['💡 장세표 보기 (힌트)']) : null]);
     const board = MT.sceneBoard(st.day.board, '08:30 시황판');
     const btn = h('button', { class: 'btn big', disabled: true, onclick: finish }, ['결정 → 09:00 장 시작']);
-    MT.put(box, head, howBox('morning', L), h('p', { class: 'dy-lead' }, ['어제 장세: ' + M[st.day.bi][0] + '. 밤사이 무엇이 바뀌었는지 봅니다.']), board);
-    Q.forEach((q, n) => MT.put(box, question(st, q, shuffled(st.day.seed + 7 + n, M.length), ri, ans, () => { btn.disabled = Q.some((x) => ans[x.k] == null); }, () => gd)));
-    MT.put(box, h('div', { class: 'dy-row' }, [btn]));
+    const right = h('div', { class: 'dy-col' });
+    MT.put(box, head, h('div', { class: 'dy-split' }, [h('div', { class: 'dy-col' }, [howBox('morning', L), h('p', { class: 'dy-lead' }, ['어제 장세: ' + M[st.day.bi][0] + '. 밤사이 무엇이 바뀌었는지 봅니다.']), board]), right]));
+    Q.forEach((q, n) => MT.put(right, question(st, q, shuffled(st.day.seed + 7 + n, M.length), ri, ans, () => { btn.disabled = Q.some((x) => ans[x.k] == null); }, () => gd)));
+    MT.put(right, h('div', { class: 'dy-row' }, [btn]));
     if (L.n === 1) {
       const changed = ri !== st.day.bi;
       const steps = [{ at: () => [board], sit: '다음 날 아침입니다. 어제 정한 장세(' + M[st.day.bi][0] + ')가 오늘도 이어지는지 밤사이 자료로 확인합니다.', why: '밤사이 미국·환율·뉴스가 크게 바뀌면 어제 만든 계획을 버려야 합니다.' }]

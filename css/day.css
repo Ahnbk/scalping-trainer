@@ -51,8 +51,15 @@
 .dy-timer i { display: block; height: 100%; background: #7c3aed; transition: width .25s linear; }
 .dy-live { margin-top: 4px; }
 /* 가이드 (1단계) */
-.dy-mk { outline: 4px solid #f59e0b !important; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(245, 158, 11, .22) !important; border-radius: 6px; }
-.dy-gd { position: sticky; bottom: calc(var(--nav-h, 56px) + 8px); z-index: 30; margin: 12px 0; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .15); max-height: 46vh; overflow-y: auto; }
+.dy-mk { outline: 3px solid #f59e0b !important; outline-offset: 2px; border-radius: 6px; }
+/* 넓은 화면: 훈련 화면처럼 판(왼쪽) · 질문(오른쪽) 나란히 → 아래로 길어지지 않게 */
+.dy-split { display: grid; gap: 4px 20px; grid-template-columns: minmax(0, 1fr); }
+.dy-col { min-width: 0; }
+@media (min-width: 1000px) {
+  .dy-split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .dy-split .dy-q { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 4px; }
+}
+.dy-gd { position: sticky; z-index: 46; bottom: calc(var(--nav-h, 56px) + 8px); margin: 12px 0; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .15); max-height: 46vh; overflow-y: auto; }
 .dy-gd-n { font-size: 12px; font-weight: 800; color: #92400e; }
 .dy-gd p { margin: 6px 0; font-size: 15px; }
 .dy-gd-sit { font-weight: 700; }

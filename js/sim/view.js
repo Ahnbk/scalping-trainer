@@ -81,6 +81,8 @@
       h('div', { class: 'g-feed' }, [coachSlot, feed, watch]),
     ]);
     MT.put(box, top, cards, strip, grid, pos, acts, layer);
+    // 표시 상자는 box 기준으로 재서 그린다 → box가 기준 틀이어야 어긋나지 않는다 (하루 실전처럼 다른 화면 안에 넣을 때)
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     if (box.clientWidth >= 720) watch.open = true;
 
     // 버튼
