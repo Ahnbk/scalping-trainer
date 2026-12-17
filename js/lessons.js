@@ -78,14 +78,14 @@
             nxt ? h('a', { class: 'btn', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title + ' →']) : h('a', { class: 'btn', href: C.base + 'learn' }, ['레슨 목록 →']),
             h('button', { class: 'btn ghost', onclick: () => { i = 0; show(); } }, ['처음부터 다시 읽기']),
           ]),
-          L.train || L.train2 || sc || L.drill ? h('div', { class: 'l-prac' }, [h('b', null, ['배운 것 실습 (선택)']),
+          L.train || L.train2 || sc || L.drill || L.guides ? h('div', { class: 'l-prac' }, [h('b', null, ['배운 것 실습 (선택)']),
             h('p', null, [later ? '이 실습은 뒤 레슨 "' + later.title + '" 내용까지 나옵니다. 거기까지 읽고 해도 됩니다.' : '설명을 보면서 따라 하는 방식으로 열립니다.']),
             h('div', { class: 'c-btns' }, [
             L.train ? h('a', { class: 'btn ghost', href: (C.simBase || '#') + 'train/' + L.train + '/guide' }, ['이 장 훈련 해 보기']) : null,
             L.train2 ? h('a', { class: 'btn ghost', href: (C.simBase || '#') + 'train/' + L.train2 + '/guide' }, [MT.scenarioById(L.train2).title + ' 훈련']) : null,
             sc ? h('a', { class: 'btn ghost', href: C.base + 'train/scene/' + sc.id }, [sc.title.replace(/ \(.*\)$/, '') + ' 훈련']) : null,
             L.drill ? h('a', { class: 'btn ghost', href: C.base + 'quiz/drill/' + L.drill }, [C.drillNames[L.drill] + ' 계산 연습']) : null,
-            ])]) : null);
+            ].concat((L.guides || []).map((g) => h('a', { class: 'btn ghost', href: C.base + g[0] }, [g[1]]))))]) : null);
       }
     }
     show();
