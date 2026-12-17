@@ -92,7 +92,6 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .tl { font-size: 14px; font-variant-numeric: tabular-nums; }
 .tr { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid #f0f2f5; padding: 1px 0; }
 .tr span:last-child { text-align: right; }
-.tr.pg span:last-child::after { content: ' 프'; font-size: 11px; color: var(--muted); }
 .p-h small.b { font-weight: 700; }
 
 /* 실시간 해설 */

@@ -112,10 +112,10 @@
         ]),
     );
     const ul = h('div', { class: 'tl', 'data-spot': 'tlist' });
-    list.forEach((x) => MT.put(ul, h('div', { class: 'tr ' + (x.buy ? 'up' : 'dn') + (x.prog ? ' pg' : '') + (x.qty >= big ? ' big' : ''),
+    list.forEach((x) => MT.put(ul, h('div', { class: 'tr ' + (x.buy ? 'up' : 'dn') + (x.qty >= big ? ' big' : ''), // 실제 체결창처럼 프로그램 표시 없음 (가이드는 data-spot으로만 짚음)
       'data-spot': 'tr' + (x.prog ? ' progtr' : '') + (x.buy ? ' buytr' : ' selltr') + (x.qty >= big ? ' bigtr' : '') }, [
       h('span', null, [MT.simClock(sim.spec, x.t).str.slice(3)]), h('span', null, [MT.fmt(x.price)]),
-      h('span', null, [(x.buy ? '▲ ' : '▼ ') + MT.fmt(x.qty), x.prog ? h('i', { class: 'pg-tag' }, ['프로그램']) : null]),
+      h('span', null, [(x.buy ? '▲ ' : '▼ ') + MT.fmt(x.qty)]),
     ])));
     if (!list.length) MT.put(ul, h('div', { class: 'tr' }, ['체결 없음']));
     MT.put(el, ul);

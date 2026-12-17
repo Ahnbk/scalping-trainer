@@ -13,3 +13,8 @@ module.exports = function (MT, ok, files) {
   const q81 = MT.quizBank.find((q) => q.id === 'q81');
   ok(q81 && /10원 그대로/.test(q81.opts[q81.a]), 'q81 answer matches tick table');
 };
+/* 훈련 화면은 실제 HTS와 같게: 체결창에 '프로그램' 꼬리표를 그리지 않는다 (실제 체결창엔 없음) */
+module.exports.realLike = function (MT, ok) {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/sim/panels.js'), 'utf8');
+  ok(!/pg-tag|\['프로그램'\]/.test(src), 'trade list has no program badge (real HTS has none)');
+};
