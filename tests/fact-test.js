@@ -1,0 +1,15 @@
+/* 사실 점검: 화면 문구 속 호가 단위 설명이 MT.tickSize(2023년 단위표)와 맞는지 */
+module.exports = function (MT, ok, files) {
+  const fs = require('fs'), path = require('path');
+  ok(MT.tickSize(9990) === MT.tickSize(10010), '10,000 boundary keeps tick (10 won both sides)');
+  ok(MT.tickSize(4990) * 2 === MT.tickSize(5010), '5,000 boundary doubles tick');
+  // "10,000원(만 원)을 넘으면 호가 단위가 커진다" 같은 잘못된 설명이 다시 들어오지 않게
+  const bad = [];
+  files.forEach((f) => {
+    const s = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    s.split(/['"`]/).forEach((t) => { if (/(10,000|1만|만 원)[^.]{0,40}(넘으면|넘어)[^.]{0,30}호가 단위가[^.]{0,10}(커|10원으로)/.test(t)) bad.push(f + ': ' + t.slice(0, 60)); });
+  });
+  ok(!bad.length, 'no claim that tick grows at 10,000 won ' + bad.join(' | '));
+  const q81 = MT.quizBank.find((q) => q.id === 'q81');
+  ok(q81 && /10원 그대로/.test(q81.opts[q81.a]), 'q81 answer matches tick table');
+};

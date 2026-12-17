@@ -200,6 +200,7 @@ require('./common-test.js')(MT, ok);
 require('./common-test.js').stamps(ok);
 require('./quiz-merge-test.js')(MT, ok);
 require('./quiz-merge-test.js').scene(MT, ok);
+require('./fact-test.js')(MT, ok, FILES);
 require('./cc-test.js')(MT, ok, run);
 require('./road-test.js')(MT, ok);
 require('./bk-test.js')(MT, ok);
