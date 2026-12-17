@@ -207,6 +207,8 @@
       h('tbody', null, rows)])]));
     MT.put(view, h('p', { class: 'muted' }, ['반응 시간: 신호가 나온 뒤 버튼을 누르기까지 걸린 가상 초. 목표는 진입 2초, 탈출 1~3초 안쪽입니다.']));
 
+    if (MT.day && MT.day.statsBox) MT.put(view, h('h2', null, ['📅 하루 실전']), MT.day.statsBox());
+
     const miss = {};
     MT.quizBank.forEach((q) => { const s = st[q.id]; if (s && s.miss) miss[q.tag] = (miss[q.tag] || 0) + s.miss; });
     const weak = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 3);
@@ -220,7 +222,7 @@
       h('button', { class: 'btn ghost small', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
-        ['results', 'srs', 'lessons', 'lessonAt', 'days'].forEach((k) => MT.store.remove(k)); route();
+        ['results', 'srs', 'lessons', 'lessonAt', 'days', 'day-run'].forEach((k) => MT.store.remove(k)); route();
       } }, ['기록 모두 지우기']));
   }
 

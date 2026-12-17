@@ -85,6 +85,26 @@ module.exports = function (MT, ok) {
   const dv = fs.readFileSync(path.join(__dirname, '..', 'js/day/day-view.js'), 'utf8');
   ok(!/class: 'dy-live' \}/.test(dv) && (dv.match(/dy-live sim/g) || []).length >= 3, 'day live box uses sim layout');
   ok(/position === 'static'/.test(view), 'sim marks measured against positioned box');
+  // 안 본 상황 먼저: 본 것을 모두 seen에 넣으면 다른 상황이 나온다
+  const d0 = D.plan(901, 2, []), seen = {};
+  d0.rounds.forEach((x) => { seen[x.id + ':' + x.variant] = 1; });
+  let fresh = 0, tot = 0;
+  for (let s = 1; s <= 30; s++) { const d = D.plan(s * 19, 2, [], { seen: seen }); d.rounds.forEach((x) => { tot++; if (!seen[x.id + ':' + x.variant]) fresh++; }); }
+  ok(fresh / tot > 0.6, 'plan prefers unseen situations', fresh + '/' + tot);
+  // 집중 연습: 기법마다 5판, 모두 그 기법(관망은 유혹 판), 시간 있음
+  let badD = 0;
+  D.TECH.forEach((t) => { for (let s = 1; s <= 10; s++) { const d = D.drillPlan(s * 7, 3, t[0], {}); if (d.rounds.length !== D.DRILL_N || d.drill !== t[0] || d.rounds.some((x) => (t[0] === 'none' ? x.id !== 'tempt' : D.techOf(x.id) !== t[0]) || !x.at)) badD++; d.rounds.forEach((x) => { if (!D.buildRound(d, x).built) badD++; }); } });
+  ok(badD === 0, 'drill plans one technique', badD);
+  ok(D.TECH.some((t) => t[0] === D.weakTech({ tech: {} })), 'weak tech default');
+  ok(D.weakTech({ tech: { pair: { n: 5, ok: 1 }, breakout: { n: 5, ok: 5 } } }) === 'pair', 'weak tech lowest rate');
+  // 집중 연습 기록은 하루 목록에 안 들어가고 기법 기록만
+  MT.store.get = (k, d) => (k in mem ? JSON.parse(mem[k]) : d); MT.store.set = (k, v) => { mem[k] = JSON.stringify(v); };
+  const before = D.load().days.length;
+  const sd = D.newState(D.drillPlan(5, 2, 'pair', {}));
+  sd.results.push({ id: 'pair', variant: '성공', tech: 'pair', pick: { tech: 'pair', size: 'std' }, score: { total: 90 } });
+  const gd = D.recordDrill(sd);
+  ok(gd.days.length === before && gd.tech.pair.n >= 1 && gd.drills.length === 1, 'drill record keeps day list');
+  MT.store.get = oldGet; MT.store.set = oldSet;
   // 파일 크기
   fs.readdirSync(path.join(__dirname, '..', 'js/day')).forEach((f) => {
     const n = fs.readFileSync(path.join(__dirname, '..', 'js/day', f), 'utf8').split('\n').length;

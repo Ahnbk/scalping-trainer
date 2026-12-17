@@ -47,13 +47,17 @@
 
   // 하루 판 짜기 (같은 씨앗 = 같은 하루)
   // focus: 약한 기법 id 목록 → 그 기법이 나오는 장세를 더 자주 고른다 (반복 연습)
-  D.plan = function (seed, lv, focus) {
-    const r = MT.rng(seed), L = D.LEVELS[lv - 1];
+  // o.seen: 이미 본 상황('id:상황') → 안 본 상황을 먼저 (도감 채우기). o.ri: 장세 고정 (집중 연습)
+  D.plan = function (seed, lv, focus, o) {
+    o = o || {};
+    const r = MT.rng(seed), L = D.LEVELS[lv - 1], seen = o.seen || {};
     let ri = r.int(0, 5);
     if (focus && focus.length && r() < 0.6) {
       const fit = D.POOL.map((P, i) => i).filter((i) => D.POOL[i].main.some((p) => focus.includes(D.techOf(p[0]) || p[0])));
       if (fit.length) ri = r.pick(fit);
     }
+    if (o.ri != null) ri = o.ri;
+    const fresh = (id, list) => { const nv = list.filter((v) => !seen[id + ':' + v]); return nv.length ? r.pick(nv) : r.pick(list); };
     const db = D.makeDB(r, ri);
     const truth = D.truthGroups(db.rows);
     const P = D.POOL[ri];
@@ -66,21 +70,44 @@
       const left = (sc.variants || []).filter((v) => !usedV.includes(v));
       picks.push([p[0], left.length ? r.pick(left) : null]);
     }
-    picks.push(['tempt', r.pick(P.trap)]);
+    picks.forEach((p) => { if (!p[1] && o.seen) p[1] = fresh(p[0], MT.scenarioById(p[0]).variants || []); });
+    picks.push(['tempt', o.seen ? fresh('tempt', P.trap) : r.pick(P.trap)]);
     const rounds = picks.map((p, i) => ({ id: p[0], variant: p[1] || null, seed: seed * 7 + i * 101 + 3 }));
     if (lv >= 2) rounds.push({ id: 'tempt', variant: '점심휩쏘', seed: seed * 7 + 977, lunch: true });
     // 화면 시계 순서대로 (09:00 시가 → … → 12:10 점심)
     const at = (x) => { const b = MT.scenarioById(x.id).build(x.seed, x.variant || undefined); x.variant = b.variantName; const c = b.spec.clockStart || (b.spec.clock && b.spec.clock[0].at) || '09:30:00'; return c; };
     rounds.forEach((x) => { x.at = at(x); });
     rounds.sort((a, b) => a.at.localeCompare(b.at)).forEach((x, i) => { x.i = i; });
-    const close = { id: 'jongga', variant: P.close || r.pick(['갭상승', '동시호가폭탄', '미선물급락', '시간외급등']), seed: seed * 7 + 1999 };
+    const close = { id: 'jongga', variant: P.close || (o.seen ? fresh('jongga', ['갭상승', '동시호가폭탄', '미선물급락', '시간외급등']) : r.pick(['갭상승', '동시호가폭탄', '미선물급락', '시간외급등'])), seed: seed * 7 + 1999 };
     const bi = D.baseOf(ri);
     return { seed: seed, lv: lv, ri: ri, bi: bi, db: db.rows, truth: truth, closeBoard: D.makeCloseBoard(r, bi, truth), board: D.makeBoard(r, ri, truth), rounds: rounds, close: close };
+  };
+
+  // 집중 연습: 한 기법만 5판 (그 기법이 나오는 장세에서, 상황을 바꿔 가며). 시황·DB 단계는 건너뛴다
+  D.DRILL_N = 5;
+  D.drillPlan = function (seed, lv, tech, seen) {
+    const r = MT.rng(seed + 5);
+    const ofTech = (p) => (tech === 'none' ? p[0] === 'tempt' : D.techOf(p[0]) === tech);
+    const fit = D.POOL.map((P, i) => i).filter((i) => tech === 'none' || D.POOL[i].main.some(ofTech));
+    const ri = r.pick(fit.length ? fit : [0]);
+    const day = D.plan(seed, lv, [], { ri: ri, seen: seen });
+    let cand = [];
+    D.POOL.forEach((P) => P.main.filter(ofTech).forEach((p) => { (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants).forEach((v) => cand.push([p[0], v])); }));
+    if (tech === 'none') ['속보추격', '잡주VI', '복수재진입', '점심휩쏘'].forEach((v) => cand.push(['tempt', v]));
+    cand = [...new Map(cand.map((c) => [c.join(':'), c])).values()];
+    const un = cand.filter((c) => !(seen || {})[c.join(':')]), rest = cand.filter((c) => (seen || {})[c.join(':')]);
+    const order = shuf(r, un).concat(shuf(r, rest));
+    const picks = []; for (let k = 0; k < D.DRILL_N; k++) picks.push(order[k % order.length]);
+    day.rounds = picks.map((p, i) => { const x = { id: p[0], variant: p[1], seed: seed * 11 + i * 131 + 7, lunch: p[1] === '점심휩쏘' }; const b = MT.scenarioById(x.id).build(x.seed, x.variant); x.at = b.spec.clockStart || (b.spec.clock && b.spec.clock[0].at) || '09:30:00'; return x; });
+    day.rounds.sort((a, b) => a.at.localeCompare(b.at)).forEach((x, i) => { x.i = i; });
+    day.drill = tech;
+    return day;
   };
 
   // 판에 들어갈 종목 이름 (정답 관심종목에서). 대본 속 이름을 이 이름으로 바꾼다
   D.namesFor = function (day, round) {
     const r = MT.rng(round.seed + 11);
+    if (day.drill && round.id !== 'tempt') { const nm = MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']; return { lead: nm[0], tgt: nm[1], theme: '', inDb: false, fresh: true }; } // 집중 연습은 판마다 다른 종목
     const pairs = day.truth.filter((t) => t.list.length >= 2), any = day.truth.length ? day.truth : null;
     const spare = (MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']);
     const g = (round.id === 'pair' || round.id === 'pair-vi' || round.id === 'leader') ? (pairs.length ? r.pick(pairs) : null) : any ? r.pick(any) : null;
@@ -180,17 +207,34 @@
     const g = D.load(), p = D.total(st);
     g.days.push({ at: Date.now(), seed: st.day.seed, lv: st.day.lv, ri: st.day.ri, parts: p, won: st.won, stopped: !!st.stopped, weak: D.weakest(st).key });
     if (g.days.length > 30) g.days = g.days.slice(-30);
-    // 기법 알아보기 · 상황 도감
-    st.results.filter((x) => !x.skipped).forEach((x) => {
-      if (x.tech && x.pick) { const t = g.tech[x.tech] = g.tech[x.tech] || { n: 0, ok: 0, n3: 0, ok3: 0 }; const ok = x.pick.tech === x.tech ? 1 : 0; t.n++; t.ok += ok; if (st.day.lv === 3) { t.n3++; t.ok3 += ok; } }
-      const k = x.id + ':' + x.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, x.score.total);
-    });
-    if (st.close && !st.close.skipped) { const k = 'jongga:' + st.close.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, st.close.score.total); }
+    learn(g, st);
     // 단계는 늘 아무거나 고를 수 있다. 80점을 넘기면 다음 단계를 추천
     let up = false;
     if (p.sum >= 80 && st.day.lv >= (g.rec || 1) && st.day.lv < 3) { g.rec = st.day.lv + 1; g.level = g.rec; up = true; }
     D.save(g);
     return { g: g, up: up };
+  };
+  // 기법 알아보기 · 상황 도감 (하루와 집중 연습 모두)
+  function learn(g, st) {
+    g.tech = g.tech || {}; g.codex = g.codex || {};
+    st.results.filter((x) => !x.skipped).forEach((x) => {
+      if (x.tech && x.pick) { const t = g.tech[x.tech] = g.tech[x.tech] || { n: 0, ok: 0, n3: 0, ok3: 0 }; const ok = x.pick.tech === x.tech ? 1 : 0; t.n++; t.ok += ok; if (st.day.lv === 3) { t.n3++; t.ok3 += ok; } }
+      const k = x.id + ':' + x.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, x.score.total);
+    });
+    if (st.close && !st.close.skipped && st.close.score) { const k = 'jongga:' + st.close.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, st.close.score.total); }
+  }
+  // 집중 연습 기록: 하루 점수(30일 목록)에는 넣지 않고 기법·도감만
+  D.recordDrill = function (st) {
+    const g = D.load(); learn(g, st);
+    g.drills = (g.drills || []).concat([{ at: Date.now(), tech: st.day.drill, lv: st.day.lv, ok: st.results.filter((x) => x.pick && x.pick.tech === x.tech).length, n: st.results.filter((x) => x.pick).length }]).slice(-30);
+    D.save(g); return g;
+  };
+  // 가장 약한 기법 (시도 2번 넘은 것 중 정답률이 가장 낮은 것, 없으면 가장 덜 해 본 것)
+  D.weakTech = function (g) {
+    const T = g.tech || {}, list = D.TECH.map((t) => t[0]);
+    const tried = list.filter((k) => T[k] && T[k].n >= 2).sort((a, b) => T[a].ok / T[a].n - T[b].ok / T[b].n);
+    if (tried.length && T[tried[0]].ok / T[tried[0]].n < 0.9) return tried[0];
+    return list.slice().sort((a, b) => ((T[a] || {}).n || 0) - ((T[b] || {}).n || 0))[0];
   };
   D.newState = (day) => ({ day: day, closeMk: null, db: null, mine: null, market: null, results: [], close: null, violations: [], losses: 0, stopped: false, won: 0, hints: 0 });
 })(typeof window !== 'undefined' ? window : globalThis);

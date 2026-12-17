@@ -31,6 +31,7 @@
         h('button', { class: 'btn big', onclick: () => play(view, lv, D.daySeed(null, lv)) }, ['▶ 오늘의 하루']),
         h('button', { class: 'btn', onclick: () => play(view, lv, (Date.now() % 1e9) + lv) }, ['새 하루 (무작위)']),
       ]),
+      drillBox(view, g, () => lv),
       h('p', { class: 'muted small' }, ['"오늘의 하루"는 날짜마다 같은 판입니다. 반복 연습은 "새 하루"로 — 장세 6가지 × 상황 조합이 매번 바뀌고, 약했던 기법이 더 자주 나옵니다. 단계는 언제든 고를 수 있습니다. 가이드 없이 실전처럼 하려면 3단계. 80점을 넘기면 다음 단계를 추천합니다.']),
       stats(g, avg, days),
       codex(g),
@@ -41,6 +42,21 @@
       MT.pairGameView ? h('p', { class: 'muted small' }, [h('a', { href: '#train/game/pair' }, ['예전 짝꿍 골든타임 챌린지 →'])]) : null);
     return null;
   }
+  // 집중 연습: 한 기법만 5판 (시황·DB 건너뜀). 약한 기법을 '추천'으로
+  function drillBox(view, g, lvNow) {
+    const wk = D.weakTech(g), T = g.tech || {};
+    return h('section', { class: 'dy-drill' }, [
+      h('h3', null, ['🎯 집중 연습 (한 기법만 ' + D.DRILL_N + '판)']),
+      h('p', { class: 'muted small' }, ['하루 전체가 길게 느껴지거나 약한 기법만 다듬고 싶을 때. 시황·종목 선정 없이 신호 카드부터 바로 시작하고, 안 본 상황이 먼저 나옵니다.']),
+      h('div', { class: 'dy-chips' }, D.TECH.map((t) => { const x = T[t[0]]; return h('button', { type: 'button', class: 'btn dy-chip' + (t[0] === wk ? ' rec' : ''), onclick: () => play(view, lvNow(), (Date.now() % 1e9) + 3, { drill: t[0] }) },
+        [techName(t[0]) + (t[0] === wk ? ' · 추천' : ''), h('small', null, [x && x.n ? ' ' + Math.round(x.ok / x.n * 100) + '% (' + x.n + '번)' : ' 아직 없음'])]); })),
+    ]);
+  }
+  D.statsBox = function () { // 기록 탭에서 쓰는 요약
+    const g = D.load(), days = g.days.slice(-10);
+    const avg = (k, mx) => days.length ? Math.round(days.reduce((a, d) => a + d.parts[k], 0) / days.length / mx * 100) : null;
+    return h('div', null, [stats(g, avg, days), codex(g), h('p', null, [h('a', { class: 'btn', href: '#train/day' }, ['📅 하루 실전으로 →'])])]);
+  };
   function stats(g, avg, days) {
     if (!days.length) return h('p', { class: 'muted' }, ['아직 기록이 없습니다. 1단계 가이드로 하루를 끝까지 따라 해 보십시오.']);
     const bar = (name, v) => h('div', { class: 'dy-bar' }, [h('span', null, [name]), h('i', null, [h('b', { style: 'width:' + (v || 0) + '%' })]), h('em', null, [v == null ? '–' : v + '%'])]);
@@ -68,11 +84,13 @@
   }
 
   // ---------- 하루 한 판 ----------
-  function play(view, lv, seed) {
+  function play(view, lv, seed, o) {
+    o = o || {};
     const L = D.LEVELS[lv - 1], g0 = D.load();
     const T = g0.tech || {};
     const focus = Object.keys(T).filter((k) => T[k].n >= 2 && T[k].ok / T[k].n < 0.7);
-    const day = D.plan(seed, lv, focus);
+    const seen = g0.codex || {};
+    const day = o.drill ? D.drillPlan(seed, lv, o.drill, seen) : D.plan(seed, lv, focus, { seen: seen });
     const st = D.newState(day);
     let sub = null, timer = null, stage = 0;
     const clean = () => { if (sub) { try { sub(); } catch (e) { /* 이미 정리됨 */ } } sub = null; clearInterval(timer); };
@@ -81,22 +99,23 @@
     const body = h('div', { class: 'dy-body' });
     MT.put(view, bar, body);
     const drawBar = () => D.fill(bar, 
-      h('div', { class: 'dy-steps' }, STG.map((s, i) => h('span', { class: i === stage ? 'now' : i < stage ? 'done' : '' }, [(i < stage ? '✓ ' : (i + 1) + ' ') + s]))),
+      day.drill ? h('div', { class: 'dy-steps' }, [h('span', { class: 'now' }, ['🎯 집중 연습 · ' + techName(day.drill) + ' · 장세 ' + MT.marketGuide[day.ri][0]])]) : h('div', { class: 'dy-steps' }, STG.map((s, i) => h('span', { class: i === stage ? 'now' : i < stage ? 'done' : '' }, [(i < stage ? '✓ ' : (i + 1) + ' ') + s]))),
       h('div', { class: 'dy-acct' }, [h('span', { class: 'badge b-guide' }, [lv + '단계 · ' + L.name]), ' 가상 손익 ', h('b', { class: MT.upDn(st.won) }, [won(st.won)]), ' · 연속 손절 ' + st.losses + '/' + L.maxStops,
-        h('button', { class: 'btn small ghost', onclick: () => { if (stage >= 5 || confirm('하루를 그만둘까요? 기록은 남지 않습니다.')) { clean(); menu(view); } } }, ['그만'])]));
+        h('button', { class: 'btn small ghost', onclick: () => { if (stage >= 5 || confirm((day.drill ? '집중 연습' : '하루') + '를 그만둘까요? 기록은 남지 않습니다.')) { clean(); menu(view); } } }, ['그만'])]));
     const go = (k, fn) => { clean(); stage = k; drawBar(); body.replaceChildren(); window.scrollTo(0, 0); fn(); };
 
-    go(0, () => { sub = D.closeView(body, st, L, () => go(1, () => { D.dbView(body, st, L, () => go(2, () => { sub = D.marketView(body, st, L, () => go(3, () => roundAt(0))); })); })); });
+    if (day.drill) go(3, () => roundAt(0));
+    else go(0, () => { sub = D.closeView(body, st, L, () => go(1, () => { D.dbView(body, st, L, () => go(2, () => { sub = D.marketView(body, st, L, () => go(3, () => roundAt(0))); })); })); });
 
     // ---------- ④ 골든타임 ----------
     function roundAt(i) {
-      if (st.stopped || i >= day.rounds.length) { day.rounds.slice(i).forEach((r) => st.results.push({ i: r.i, id: r.id, variant: r.variant, at: r.at, skipped: true })); return go(4, closeStage); }
+      if (st.stopped || i >= day.rounds.length) { day.rounds.slice(i).forEach((r) => st.results.push({ i: r.i, id: r.id, variant: r.variant, at: r.at, skipped: true })); return day.drill ? go(5, drillReview) : go(4, closeStage); }
       const round = day.rounds[i], b = D.buildRound(day, round), n = b.names, tech = D.techOf(round.id), hold = D.HOLD[round.id];
       clean(); drawBar(); body.replaceChildren(); window.scrollTo(0, 0);
       const pick = {};
       const myRank = (() => { if (!n.inDb || !st.mine) return null; const o = st.mine.order[n.theme] || []; return o.indexOf(n.tgt) + 1; })();
       const inMine = st.mine && st.mine.picked.includes(n.tgt);
-      const chain = round.id === 'nakju' || round.id === 'tempt' ? null : n.fresh ? '오늘 새로 뜬 테마 — 어제 DB에는 없었습니다.'
+      const chain = day.drill || round.id === 'nakju' || round.id === 'tempt' ? null : n.fresh ? '오늘 새로 뜬 테마 — 어제 DB에는 없었습니다.'
         : inMine ? '✓ 내 관심종목 (' + n.theme + (myRank ? ' · 내가 정한 ' + myRank + '등' : '') + ')' + (myRank && n.rank && myRank !== n.rank ? ' ✗ 실제 서열은 ' + n.rank + '등 — 어제 서열이 틀렸습니다' : '')
           : '✗ 내 DB에 없던 종목 — 실전이라면 이 신호를 놓쳤을 수 있습니다';
       const card = h('div', { class: 'dy-card' }, [
@@ -246,21 +265,53 @@
         ], rs.map((x) => ({ at: x.at, name: x.names.tgt, what: titleOf(x.id) + ' · ' + x.variant + (x.tech ? ' (' + techName(x.tech) + ')' : ''),
           mine: x.pick ? (x.pick.tech === x.tech ? '✓ ' : '✗ ') + techName(x.pick.tech) + ' · ' + sizeName(x.pick.size) : '보유 관리', sc: x.score.total, pnl: x.bought ? x.pnl : null })), { caption: '장중 판 (머리글을 누르면 정렬)' }),
         st.close && !st.close.skipped ? h('p', null, ['종가 베팅: ' + st.close.variant + ' · ' + st.close.score.total + '점' + (st.close.bought ? ' · ' + MT.fmtPct(st.close.pnl) : ' · 매수 안 함')]) : null,
-        h('h3', null, ['판마다 해설 다시 보기 (가이드)']),
-        h('div', { class: 'dy-replays' }, rs.map((x) => h('button', { class: 'btn ghost', onclick: () => replay(x.round, x.names) }, [(x.at || '').slice(0, 5) + ' ' + x.names.tgt]))
-          .concat(st.close && st.close.built ? [h('button', { class: 'btn ghost', onclick: () => replay(null) }, ['14:56 종가 베팅'])] : [])),
+        replayList(rs, true),
         h('div', { class: 'dy-row' }, [
           h('button', { class: 'btn big', onclick: () => { clean(); play(view, D.load().level || lv, (Date.now() % 1e9) + lv); } }, ['새 하루 ▶']),
           h('button', { class: 'btn ghost', onclick: () => { clean(); play(view, lv, day.seed); } }, ['같은 하루 다시']),
           h('button', { class: 'btn ghost', onclick: () => { clean(); menu(view); } }, ['메뉴']),
         ]));
     }
-    function replay(round, names) {
+    // 판마다: 해설(가이드로 다시 보기) · 다시 풀기(같은 판을 도움 없이). 점수가 낮은 판을 앞에
+    function replayList(rs, withClose) {
+      const list = rs.slice().sort((a, b) => a.score.total - b.score.total);
+      const items = list.map((x) => h('div', { class: 'dy-rp' }, [h('span', null, [(x.score.total < 80 ? '✗ ' : '✓ ') + (x.at || '').slice(0, 5) + ' ' + x.names.tgt + ' · ' + x.score.total + '점']),
+        h('button', { class: 'btn small ghost', onclick: () => replay(x.round, x.names, 'guide') }, ['해설']),
+        h('button', { class: 'btn small', onclick: () => replay(x.round, x.names, 'practice') }, ['다시 풀기'])]));
+      if (withClose && st.close && st.close.built) items.push(h('div', { class: 'dy-rp' }, [h('span', null, ['14:56 종가 베팅 · ' + st.close.score.total + '점']), h('button', { class: 'btn small ghost', onclick: () => replay(null, null, 'guide') }, ['해설']), h('button', { class: 'btn small', onclick: () => replay(null, null, 'practice') }, ['다시 풀기'])]));
+      return h('section', null, [h('h3', null, ['판마다 다시 보기']), h('p', { class: 'muted small' }, ['해설 = 가이드로 멈춰 가며 다시 보기 · 다시 풀기 = 같은 판을 도움 없이. 낮은 점수부터.']), h('div', { class: 'dy-replays' }, items)]);
+    }
+    const back = () => { clean(); if (day.drill) drillReview(); else review(); };
+    function replay(round, names, mode) {
       clean(); body.replaceChildren(); window.scrollTo(0, 0);
       const box = h('div', { class: 'dy-live sim' });
-      MT.put(body, h('div', { class: 'dy-row' }, [h('button', { class: 'btn ghost', onclick: () => { clean(); review(); } }, ['← 복기로'])]), box);
-      if (round) { const b = D.buildRound(day, round); sub = MT.trainView(box, round.id, { mode: 'guide', built: b.built, seed: round.seed, showIntro: false, title: names.tgt + ' · 해설', onExit: () => {}, onAgain: () => {}, onFinish: () => { clean(); review(); } }); }
-      else { const c = day.close, built = D.buildRound(day, c).built; sub = MT.trainView(box, c.id, { mode: 'guide', built: built, seed: c.seed, showIntro: false, title: '종가 베팅 · 해설', onExit: () => {}, onAgain: () => {}, onFinish: () => { clean(); review(); } }); }
+      MT.put(body, h('div', { class: 'dy-row' }, [h('button', { class: 'btn ghost', onclick: back }, ['← 복기로'])]), box);
+      const guide = mode === 'guide';
+      const fin = guide ? back : (r) => { // 다시 풀기 결과
+        clean(); body.replaceChildren(); window.scrollTo(0, 0);
+        MT.put(body, h('div', { class: 'dy-card' }, [h('b', null, ['다시 풀기 ' + r.res.score + '점']), h('ul', { class: 'r-items' }, r.res.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text])))]),
+          h('div', { class: 'dy-row' }, [h('button', { class: 'btn', onclick: () => replay(round, names, 'practice') }, ['한 번 더']), h('button', { class: 'btn ghost', onclick: back }, ['← 복기로'])]));
+      };
+      const o2 = { mode: guide ? 'guide' : 'practice', showIntro: false, onExit: () => {}, onAgain: () => {}, onFinish: fin };
+      if (round) { const b = D.buildRound(day, round); sub = MT.trainView(box, round.id, Object.assign(o2, { built: b.built, seed: round.seed, title: names.tgt + (guide ? ' · 해설' : ' · 다시 풀기') })); }
+      else { const c = day.close, built = D.buildRound(day, c).built; sub = MT.trainView(box, c.id, Object.assign(o2, { built: built, seed: c.seed, title: '종가 베팅' + (guide ? ' · 해설' : ' · 다시 풀기') })); }
+    }
+    // 집중 연습 결과
+    let drilled = false;
+    function drillReview() {
+      if (!drilled) { D.recordDrill(st); drilled = true; }
+      const rs = st.results.filter((x) => !x.skipped), asked = rs.filter((x) => x.pick);
+      const ok = asked.filter((x) => x.pick.tech === x.tech).length, avg = rs.length ? Math.round(rs.reduce((a, x) => a + x.score.total, 0) / rs.length) : 0;
+      D.fill(body,
+        h('div', { class: 'dy-total' }, [h('b', null, [avg + '점']), h('span', null, ['알아보기 ' + ok + ' / ' + asked.length]), h('span', { class: MT.upDn(st.won) }, ['가상 손익 ' + won(st.won)])]),
+        st.violations.length ? h('ul', { class: 'dy-viol' }, st.violations.map((v) => h('li', null, ['✗ 규칙: ' + v]))) : null,
+        MT.sceneTable([{ k: 'name', t: '종목' }, { k: 'what', t: '실제 자리' }, { k: 'mine', t: '내 판단' }, { k: 'sc', t: '점수', num: true }, { k: 'pnl', t: '손익', num: true, fmt: (v) => MT.fmtPct(v), cls: MT.upDn }],
+          rs.map((x) => ({ name: x.names.tgt, what: titleOf(x.id) + ' · ' + x.variant, mine: x.pick ? (x.pick.tech === x.tech ? '✓ ' : '✗ ') + techName(x.pick.tech) + ' · ' + sizeName(x.pick.size) : '보유 관리', sc: x.score.total, pnl: x.bought ? x.pnl : null })), { caption: '집중 연습 판' }),
+        replayList(rs, false),
+        h('div', { class: 'dy-row' }, [
+          h('button', { class: 'btn big', onclick: () => { clean(); play(view, lv, (Date.now() % 1e9) + 3, { drill: day.drill }); } }, ['같은 기법 ' + D.DRILL_N + '판 더 ▶']),
+          h('button', { class: 'btn ghost', onclick: () => { clean(); menu(view); } }, ['메뉴']),
+        ]));
     }
     cur = clean;
     return clean;

@@ -79,6 +79,13 @@
 .dy-weak { font-size: 15px; }
 .dy-viol { color: #b91c1c; font-size: 14px; padding-left: 18px; }
 .dy-replays { display: flex; flex-wrap: wrap; gap: 6px; } .dy-replays .btn { min-height: 40px; }
+/* 집중 연습 · 다시 보기 */
+.dy-drill { margin: 14px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.dy-drill h3 { margin: 0 0 4px; }
+.dy-chip.rec { border-color: #7c3aed; box-shadow: inset 0 0 0 1px #7c3aed; }
+.dy-rp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); width: 100%; }
+.dy-rp > span { flex: 1 1 180px; font-size: 14px; }
+.dy-rp .btn { min-height: 40px; }
 /* 실력표 · 도감 */
 .dy-stats { margin: 14px 0; }
 .dy-bar { display: grid; grid-template-columns: 90px minmax(0, 1fr) 48px; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0; }
