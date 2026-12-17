@@ -44,12 +44,14 @@
       back = false;
       if (i < L.cards.length && MT.lessonGuideCard && MT.lessonMode() === 'guide') { // 가이드: 한 줄씩 짚고 바로 확인 (js/lesson-guide.js)
         const c = L.cards[i], q = MT.lessonGuidePlan(L, C)[i];
-        MT.put(box, MT.lessonModeBar(show));
-        MT.lessonGuideCard(box, c, q, () => { i++; show(); window.scrollTo(0, 0); });
+        const at = i; // 이 카드 번호 (넘어갈 때 두 번 넘어가지 않게)
+        const go = (n) => { if (i !== at) return; i = n; show(); window.scrollTo(0, 0); };
+        // 건너뛰기는 위에 둔다: 아래에 두면 [다음 줄]을 빠르게 누를 때 단추가 손가락 밑으로 올라와 카드가 통째로 넘어감
+        MT.put(box, h('div', { class: 'lg-top' }, [MT.lessonModeBar(show), h('button', { class: 'btn ghost small lg-skip', type: 'button', onclick: () => go(at + 1) }, [at === L.cards.length - 1 ? '확인 문제로 건너뛰기 ⤼' : '이 카드 건너뛰기 ⤼'])]));
+        MT.put(box, h('p', { class: 'lg-cardno muted' }, ['카드 ' + (at + 1) + ' / ' + L.cards.length]));
+        MT.lessonGuideCard(box, c, q, () => go(at + 1));
         MT.put(box, h('div', { class: 'lnav lg-cardnav' }, [
-          h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => { i--; show(); window.scrollTo(0, 0); } }, ['← 이전 카드']),
-          h('span', { class: 'muted' }, ['카드 ' + (i + 1) + ' / ' + L.cards.length]),
-          h('button', { class: 'btn ghost small', onclick: () => { i++; show(); window.scrollTo(0, 0); } }, [i === L.cards.length - 1 ? '확인 문제로 건너뛰기' : '이 카드 건너뛰기']),
+          h('button', { class: 'btn ghost', disabled: at === 0, onclick: () => go(at - 1) }, ['← 이전 카드']),
         ]));
       } else if (i < L.cards.length) {
         if (MT.lessonModeBar) MT.put(box, MT.lessonModeBar(show));

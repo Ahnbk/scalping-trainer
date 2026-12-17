@@ -6,6 +6,8 @@
   const h = (...a) => MT.h(...a);
   const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
   const num = (i) => NUM[i] || '(' + (i + 1) + ')';
+  const later = (f) => setTimeout(f, 0);
+  MT.LG_GUARD = 400; // ms: 화면이 바뀐 직후 잘못 눌림을 막는 시간
   const MIN = 4; // 문제-카드 짝으로 인정하는 최소 겹침 점수
 
   MT.lessonMode = () => (MT.store.get('lessonMode', 'guide') === 'all' ? 'all' : 'guide');
@@ -62,7 +64,7 @@
     const bar = h('div', { class: 'lg-bar' }, [prev, lab, next]);
     const qbox = h('div', { class: 'lg-q' });
     MT.put(box, bar, qbox);
-    steps.forEach((e, i) => e.addEventListener('click', (ev) => { if (ev.target.closest('a,button')) return; if (i > cur) go(i); }));
+    steps.forEach((e, i) => e.addEventListener('click', (ev) => { if (ev.target.closest('a,button')) return; if (i > cur) go(cur + 1); })); // 흐린 줄을 눌러도 한 줄씩만 (건너뛰지 않게)
 
     function paint(scroll) {
       steps.forEach((e, i) => { e.classList.toggle('past', i < cur); e.classList.toggle('cur', i === cur); e.classList.toggle('todo', i > cur); e.classList.remove('again'); });
@@ -79,7 +81,7 @@
     function finish() {
       steps.forEach((e) => { e.classList.remove('todo', 'cur'); e.classList.add('past'); });
       bar.remove();
-      if (!q) return onDone();
+      if (!q) return later(onDone); // 카드 그리기가 끝난 뒤 넘어가게 (번호 어긋남 방지)
       ask();
     }
     function ask() {
@@ -87,8 +89,10 @@
       const fb = h('div', { 'aria-live': 'polite' });
       q.opts.forEach((o, k) => MT.put(opts, h('button', { class: 'opt', type: 'button', 'data-k': k, onclick: () => answer(k) }, [o])));
       qbox.replaceChildren(h('b', { class: 'lg-ql' }, ['바로 확인']), h('p', { class: 'q-text' }, [q.q]), opts, fb);
+      const shown = Date.now(); // [다음 줄]을 빠르게 두 번 눌러 보기가 잘못 눌리지 않게 잠깐 막음
       if (qbox.scrollIntoView) qbox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       function answer(k) {
+        if (Date.now() - shown < MT.LG_GUARD) return;
         const b = opts.querySelector('[data-k="' + k + '"]');
         if (k !== q.a) { // 가이드: 답이 든 줄을 다시 밝히고 다시 고르게
           b.classList.add('wrong'); b.disabled = true;
@@ -110,6 +114,8 @@
     }
     paint(false);
     if (!steps.length) finish();
+    const t0 = Date.now(); // 새 카드가 뜬 직후의 누름은 앞 카드에서 이어진 두 번 누름일 수 있음
+    next.onclick = () => { if (Date.now() - t0 >= MT.LG_GUARD) go(cur + 1); };
   };
 
   // 레슨 위 고르기: 가이드로 읽기 | 한 번에 읽기

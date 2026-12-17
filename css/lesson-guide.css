@@ -1,5 +1,8 @@
 /* 레슨 가이드 방식 (js/lesson-guide.js): 줄마다 ①② 번호, 지금 줄만 밝게, 아직 안 본 줄은 흐리게 */
-.lg-mode { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.lg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0 6px; }
+.lg-mode { display: flex; flex-wrap: wrap; gap: 6px; }
+.lg-skip { min-height: 40px; }
+.lg-cardno { margin: 0 0 6px; font-size: 14px; }
 .lg-mode button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .lg-mode button.on { background: #dbeafe; border-color: #2563eb; font-weight: 700; }
 
