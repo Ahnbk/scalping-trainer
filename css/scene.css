@@ -67,6 +67,7 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 .st caption { text-align: left; font-size: 13px; color: var(--ink2); padding: 2px 0 4px; }
 .st th, .st td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
 .st td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.st thead th.n { text-align: right; } /* 숫자 칸은 머리글도 오른쪽 — 값과 줄 맞춤 */
 .st td.up { color: var(--up); } .st td.dn { color: var(--dn); }
 .st thead th { background: #f8fafc; }
 .st-sort { border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; min-height: 32px; padding: 0; }

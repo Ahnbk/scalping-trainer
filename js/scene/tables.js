@@ -22,8 +22,8 @@
       }
       const head = h('tr', null, cols.map((c) => {
         const on = sortK === c.k && dir;
-        if (c.nosort) return h('th', { scope: 'col' }, [c.t]);
-        return h('th', { scope: 'col', 'aria-sort': on ? (dir > 0 ? 'descending' : 'ascending') : 'none' }, [
+        if (c.nosort) return h('th', { scope: 'col', class: c.num ? 'n' : null }, [c.t]);
+        return h('th', { scope: 'col', class: c.num ? 'n' : null, 'aria-sort': on ? (dir > 0 ? 'descending' : 'ascending') : 'none' }, [
           h('button', { type: 'button', class: 'st-sort', onclick: () => { if (sortK !== c.k) { sortK = c.k; dir = 1; } else if (dir === 1) dir = -1; else { sortK = null; dir = 0; } draw(); } }, [c.t, on ? (dir > 0 ? ' ▼' : ' ▲') : '']),
           on ? h('button', { type: 'button', class: 'st-x', 'aria-label': '정렬 빼기', onclick: () => { sortK = null; dir = 0; draw(); } }, ['✕']) : null,
         ]);
