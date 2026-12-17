@@ -211,7 +211,7 @@
        자리가 없거나 좁은 화면(휴대폰)은 아래 주문 단추 위 안내 칸으로. */
     /* 자리는 말풍선을 열 때(또는 창 크기가 바뀔 때) 한 번만 정한다 → 'float'(지점 옆) 또는 'dock'(아래 칸).
        다시 그릴 때는 정한 자리 안에서 위치만 맞춘다 (옆 ↔ 아래를 오가면 깜빡이고 단추가 안 눌리므로). */
-    let floatCard = null, cardMode = null, cardSide = null;
+    let floatCard = null;
     function toDock(card) {
       const hd = holder();
       if (card.parentNode !== hd) { hd.prepend(card); if (hd === coachSlot) coachSlot.parentNode.scrollTop = 0; }
@@ -267,11 +267,11 @@
         return rs;
       });
     }
-    const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; cardMode = null; cardSide = null; if (folded()) unfold(); if (marksNow) placeMarks(); } };
+    const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (folded()) unfold(); if (marksNow) placeMarks(); } };
     window.addEventListener('resize', onWin);
     function showCard(card) {
       if (floatCard && floatCard !== card && floatCard !== dock) floatCard.remove();
-      floatCard = card; cardMode = null; cardSide = null;
+      floatCard = card;
     }
     function hideCard(card) {
       card.remove(); if (floatCard === card) floatCard = null;
@@ -408,7 +408,7 @@
     function closeGuide() {
       offStrip();
       if (hand) hand.stop();
-      guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; cardMode = null; } holder().prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
+      guideOn = -1; dock.hidden = true; if (floatCard === dock) { floatCard = null; } holder().prepend(dock); dock.removeAttribute('style'); dock.classList.remove('floating'); acts.classList.remove('docked');
       box.querySelectorAll('.hl-btn').forEach((x) => x.classList.remove('hl-btn'));
       showMarks(null);
       dimOthers(null);

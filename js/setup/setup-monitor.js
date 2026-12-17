@@ -123,7 +123,7 @@
     }
     function end() {
       const score = Math.round(right / qs.length * 100);
-      const all = MT.store.get(C.key + 'scene', []); all.push({ id: 'h-tour-' + key, score: score, right: right, n: qs.length, t: Date.now() }); MT.store.set(C.key + 'scene', all.slice(-30));
+      MT.addScene(C.key, { id: 'h-tour-' + key, score: score, right: right, n: qs.length });
       if (MT.markStudy) MT.markStudy();
       monBox.replaceChildren();
       panel.replaceChildren(h('div', { class: 'card' }, [h('b', null, ['결과: ' + score + '점']), h('p', null, ['처음 고른 창이 맞은 문제 ' + right + ' / ' + qs.length + '.']),

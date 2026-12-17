@@ -95,6 +95,20 @@
     return list;
   };
 
+  // 장면 훈련 기록: 훈련(id)마다 최근 MAX_SCENE건 (과정 전체 30건이면 자주 하는 훈련이 다른 훈련의 최고 점수를 밀어냄)
+  MT.MAX_SCENE = 30;
+  MT.addScene = function (key, rec) {
+    const all = MT.store.get(key + 'scene', []);
+    rec.t = rec.t || Date.now();
+    all.push(rec);
+    let extra = all.filter((x) => x.id === rec.id).length - MT.MAX_SCENE;
+    const out = extra > 0 ? all.filter((x) => !(x.id === rec.id && extra-- > 0)) : all;
+    MT.store.set(key + 'scene', out);
+    return out;
+  };
+  // 글 목록 HTML (레슨 카드용)
+  MT.ulHtml = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+
   // 오늘 날짜 키 (연속 학습일 계산용)
   MT.dayKey = function (d) {
     const x = d || new Date();

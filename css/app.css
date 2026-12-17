@@ -45,7 +45,7 @@ main { flex: 1; min-width: 0; }
 .btn.sell { background: var(--dn); border-color: var(--dn); }
 .btn.half { background: #fff; color: var(--dn); border-color: var(--dn); }
 .c-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.tag { font-size: 12px; background: #e8eef7; color: var(--accent); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.tag { font-size: 13px; background: #e8eef7; color: var(--accent); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .chip { display: inline-block; margin: 4px 6px 4px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 20px; background: #fff; text-decoration: none; color: var(--ink); font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; }
 .crumb { font-size: 14px; color: var(--muted); margin-bottom: 2px; }

@@ -158,13 +158,11 @@
   // 상황 고르기: 무작위(추천) 또는 특정 상황. 고른 상황은 가이드·실전 단추 주소에 붙는다.
   function variantPicker(s, mine) {
     const info = (MT.variantInfo || {})[s.id] || {};
-    let pick = '';
     const desc = h('p', { class: 'vp-desc' });
     const g = h('a', { class: 'btn' }, ['가이드 모드']);
     const p = h('a', { class: 'btn ghost' }, ['실전 연습']);
     const chips = h('div', { class: 'vp-chips', role: 'radiogroup', 'aria-label': s.title + ' 상황 고르기' });
     const set = (v) => {
-      pick = v;
       const tail = v ? '/' + encodeURIComponent(v) : '';
       g.href = '#train/' + s.id + '/guide' + tail; p.href = '#train/' + s.id + '/practice' + tail;
       chips.querySelectorAll('.chip').forEach((c) => { const on = c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });

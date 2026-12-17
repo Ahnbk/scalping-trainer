@@ -4,7 +4,7 @@
 (function (root) {
   const MT = root.MT, G = MT.sceneGen;
   const h = (...a) => MT.h(...a);
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const ol = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 
   const LESSON = { id: 'L11e', part: '3부 올라운드', chapter: '13장 보강', title: '종배 정석 ⑤ 신고가 — 어떤 신고가에, 얼마나 가까이', cards: [

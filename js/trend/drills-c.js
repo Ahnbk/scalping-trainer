@@ -7,7 +7,6 @@
   const h = (...a) => MT.h(...a);
   const T = MT.trend;
   const S = T.scenes;
-  const won = (x) => MT.wonText(x);
   const board = MT.sceneBoard;
   // 다섯 시간대 막대 (지금 단계에 ▶, 지난 단계에 ✓ — 색만으로 구분하지 않음)
   const timeline = (k) => h('ol', { class: 't-tl', 'aria-label': '하루 판단 시간대' }, T.STAGES.map((s, i) => h('li', { class: i === k ? 'on' : i < k ? 'done' : '', 'data-spot': i === k ? 'stage' : null },

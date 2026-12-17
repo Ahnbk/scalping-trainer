@@ -3,7 +3,7 @@
    jongga-std.js 뒤에 읽혀 L11c 다음에 끼우고, 판정 훈련(jongga-std)에 문제 한 종류를 더한다. */
 (function (root) {
   const MT = root.MT;
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
 
   const LESSON = { id: 'L11d', part: '3부 올라운드', chapter: '13장 보강', title: '종배 정석 ④ 방어 — 하락장 · 변동성장', cards: [
     { t: '종배 신호등 — 오늘 밤 해도 되나', b: ul([

@@ -3,7 +3,7 @@
 (function (root) {
   const MT = root.MT;
   const B = MT.bk;
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const SEC = {
     fin: { n: '금융 (은행·증권·보험)', key: 'PBR과 ROE의 관계', rep: '부채비율·영업현금흐름·순현금 대신 ROE 5% 이상', why: '예금·보험계약부채가 영업의 원재료라 부채비율을 그대로 쓰면 안 됩니다.' },
     hold: { n: '지주회사', key: 'NAV 할인율', rep: '연결이 아니라 지주사 자체(별도) 재무로 부채비율·순현금·현금흐름', why: '자회사 빚까지 합친 연결 숫자는 지주사 자체의 건전성과 다릅니다. 가치는 자회사 지분가치(NAV) 대비 할인으로 봅니다.' },

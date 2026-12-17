@@ -3,7 +3,7 @@
 (function (root) {
   const MT = root.MT;
   const B = MT.bk;
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const ol = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
 
   const L = { id: 'B2c', part: '1부 BK란', chapter: 'BK 2-3', title: '지수 편입 수급 지도 — 실적에서 패시브까지', scene: 'b-index', cards: [

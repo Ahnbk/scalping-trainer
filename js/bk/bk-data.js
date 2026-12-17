@@ -4,7 +4,7 @@
 (function (root) {
   const MT = root.MT;
   const B = MT.bk = MT.bk || {};
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const R = (id, kind, step, rule, acts, why, fix) => ({ id: id, kind: kind, step: step, rule: rule, acts: acts, why: why, fix: !!fix });
   B.STEP = ['① 시황', '② 재무', '③ 낙폭', '④ 수급', '⑤ 매수', '⑥ 매도·손절'];
 

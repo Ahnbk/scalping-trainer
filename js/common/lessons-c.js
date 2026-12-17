@@ -3,7 +3,7 @@
 (function (root) {
   const MT = root.MT;
   const X = MT.cc = MT.cc || {};
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const rulesOf = (kind, fam) => X.RULES.filter((r) => r.kind === kind && (!fam || r.fam === fam)).map((r) => r.rule);
   const L = (id, part, chapter, title, cards, check, link) => Object.assign({ id: id, part: part, chapter: chapter, title: title, cards: cards, check: check }, link);
   const P1 = '1단계 하지 말 것', P2 = '2단계 시황 3단계', P3 = '3단계 종목 자격', P4 = '4단계 돈·멘탈·복기', P5 = '5단계 사례·한계', P6 = '6단계 무기 더하기';

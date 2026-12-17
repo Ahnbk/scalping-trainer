@@ -3,10 +3,10 @@
 (function (root) {
   const MT = root.MT;
   const S = MT.setup;
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const ol = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
   const src = (t) => '<small class="hs-src">' + t + '</small>';
-  const P1 = '1부 공통', P2 = '2부 유형별', P3 = '3부 통합';
+  const P1 = '1부 공통', P2 = '2부 유형별';
 
   S.LESSONS = [
     { id: 'H1', part: P1, chapter: '1강', title: '왜 HTS를 쓰나 · 계좌 나누기 · 설정 백업', guides: [['train/tour/one', '🖥 모니터 둘러보기 (가이드)']], cards: [

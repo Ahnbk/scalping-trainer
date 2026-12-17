@@ -10,3 +10,14 @@ module.exports = function (MT, ok) {
   ok(T23 && !T23.scene && T23.guides[0][0] === '#c/train/scene/x-common/guide', 'trend lesson links to common drill');
   const st = {}; MT.srs.answer(st, 'x', true, 100); ok(st.x.box === 2, 'lesson first-right moves box up');
 };
+/* 장면 기록: 훈련마다 30건 (docs/cleanup_plan.md) */
+module.exports.scene = function (MT, ok) {
+  const mem = {}; const keep = MT.store; MT.store = { get: (k, d) => (k in mem ? JSON.parse(mem[k]) : d), set: (k, v) => { mem[k] = JSON.stringify(v); } };
+  MT.addScene('z-', { id: 'rare', score: 90 });
+  for (let i = 0; i < 50; i++) MT.addScene('z-', { id: 'often', score: i });
+  const all = MT.store.get('z-scene', []);
+  ok(all.filter((x) => x.id === 'often').length === 30 && all.some((x) => x.id === 'rare' && x.score === 90), 'scene records kept per drill (rare drill best survives)');
+  ok(all.filter((x) => x.id === 'often')[0].score === 20, 'oldest of the busy drill dropped first');
+  MT.store = keep;
+  ok(MT.ulHtml(['a', 'b']) === '<ul><li>a</li><li>b</li></ul>', 'shared list helper');
+};

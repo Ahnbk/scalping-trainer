@@ -106,7 +106,7 @@
       const all = S.PANELS.flatMap((p, pi) => p.ctl.map((c) => S.ctlOk(c, states[pi][c.k])));
       const right = all.filter(Boolean).length, score = Math.round(right / all.length * 100);
       draw();
-      const rec = MT.store.get(C.key + 'scene', []); rec.push({ id: 'h-config', score: score, right: right, n: all.length, t: Date.now() }); MT.store.set(C.key + 'scene', rec.slice(-30));
+      MT.addScene(C.key, { id: 'h-config', score: score, right: right, n: all.length });
       if (MT.markStudy) MT.markStudy();
       stage.prepend(h('div', { class: 'card', 'aria-live': 'polite' }, [h('b', null, ['결과: ' + score + '점 (' + right + ' / ' + all.length + ')']), h('p', { class: 'small' }, [score === 100 ? '모두 맞습니다. 내 HTS에서도 같은 순서로 바꾸고, 마지막에 서버 저장!' : '✗ 표시된 곳의 까닭을 읽고 고친 뒤 다시 [채점]을 누르세요.'])]));
       window.scrollTo(0, 0);

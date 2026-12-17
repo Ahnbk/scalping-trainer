@@ -3,7 +3,7 @@
 (function (root) {
   const MT = root.MT;
   const B = MT.bk;
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const P1 = '1부 BK란';
   const CYC = ['화학·철강 (소재)', '자동차·부품', '백화점·의류·여행 (경기소비재)', '건설·기계', '해운·항공'];
   const DEF = ['음식료·생활용품 (필수소비재)', '통신', '전기·가스 (유틸리티)', '제약·의료기기'];

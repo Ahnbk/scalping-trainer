@@ -93,7 +93,7 @@
       const pct = Math.round(right / qs.length * 100);
       const slow = Math.max(0, Math.round(spent / qs.length - 25));
       const score = mode === 'practice' ? Math.max(0, pct - slow) : null;
-      if (mode === 'practice') { const all = MT.store.get(C.key + 'scene', []); all.push({ id: id, score: score, right: right, n: qs.length, t: Date.now() }); MT.store.set(C.key + 'scene', all.slice(-30)); }
+      if (mode === 'practice') MT.addScene(C.key, { id: id, score: score, right: right, n: qs.length });
       MT.markStudy();
       stage.replaceChildren();
       qbox.replaceChildren(h('div', { class: 'card sc-end' }, [

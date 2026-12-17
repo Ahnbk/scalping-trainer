@@ -3,7 +3,6 @@
    스캘핑 과정(MT.lessons · MT.quizBank · MT.sceneDrills)의 L11 뒤에 끼운다. */
 (function (root) {
   const MT = root.MT;
-  const h = (...a) => MT.h(...a);
 
   const L = [
     { id: 'L11a', part: '3부 올라운드', chapter: '13장 보강', title: '종배 정석 ① 시황 · 고르기 · 시각', cards: [

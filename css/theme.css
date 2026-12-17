@@ -2,7 +2,7 @@
    원칙: 상승=빨강·하락=파랑(국내 HTS 관례) · 가이드/지점=호박색 하나로 통일 · 주문 종목=남색 테두리
    글자 단계 12·13·14·15·16·18·22·28 / 모서리 8·12·16 / 그림자 3단계 */
 :root {
-  --ink: #111827; --ink2: #374151; --muted: #6b7280; --line: #e5e7eb; --line2: #eef0f3;
+  --ink: #111827; --ink2: #374151; --muted: #5b6573; --line: #e5e7eb; --line2: #eef0f3;
   --bg: #f3f5f9; --card: #fff;
   --accent: #14294d; --accent2: #2457c5; --accent-soft: #eaf0fc;
   --up: #e0262f; --up-soft: #fff1f1; --dn: #1e5fd6; --dn-soft: #eef4ff;
@@ -63,12 +63,12 @@ a.card:hover, .case-card:hover { box-shadow: var(--sh-2); transform: translateY(
 /* 상황 고르기 (훈련 목록) */
 .vp { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .vp-h { font-size: 14px; font-weight: 800; color: var(--ink2); margin-bottom: 6px; }
-.vp-h small { font-weight: 600; color: var(--muted); }
+.vp-h small { font-size: 13px; font-weight: 600; color: var(--muted); }
 .vp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .vp .chip { margin: 0; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink2); transition: all .15s; }
 .vp .chip:hover { border-color: #b9c8e8; }
 .vp .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: var(--sh-2); }
-.chip-k { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #f1f3f6; color: var(--ink2); }
+.chip-k { font-size: 12px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #f1f3f6; color: var(--ink2); }
 .k-수익 .chip-k { background: var(--up-soft); color: #b4121b; } .k-손절 .chip-k { background: var(--dn-soft); color: #1749a8; }
 .k-관망 .chip-k { background: #f1f3f6; color: #4b5563; } .k-보유 .chip-k { background: var(--good-soft); color: var(--good); } .k-판별 .chip-k { background: var(--coach-soft); color: var(--coach-ink); }
 .chip.on .chip-k { background: rgba(255,255,255,.2); color: #fff; }

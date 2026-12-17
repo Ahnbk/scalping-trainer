@@ -2,7 +2,7 @@
 (function (root) {
   const MT = root.MT;
   const B = MT.bk;
-  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  const ul = MT.ulHtml;
   const a = (href, t) => '<a href="' + href + '" target="_blank" rel="noopener">' + t + '</a>';
   const P5 = '5부 비슷한 매매법·근거';
   const L = (id, chapter, title, cards, check) => ({ id: id, part: P5, chapter: chapter, title: title, cards: cards, check: check, scene: 'b-world' });

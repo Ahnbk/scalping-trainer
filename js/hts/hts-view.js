@@ -18,7 +18,7 @@
     box.style.setProperty('--ht-nav', (nr && nr.top > innerHeight / 2 ? Math.round(innerHeight - nr.top) : 0) + 'px');
     const spot = MT.spotlight(), ghost = MT.ghostHand();
     const list = guide ? H.TOUR : H.TASKS.slice().sort((a, b) => MT.rng(seed + H.TASKS.indexOf(a) * 7)() - MT.rng(seed + H.TASKS.indexOf(b) * 7)()).slice(0, 6);
-    let idx = 0, step = null, memo = {}, solved = false, ended = false, miss = 0, fails = 0, lock = false, timers = [], t0 = Date.now();
+    let idx = 0, step = null, memo = {}, solved = false, ended = false, miss = 0, lock = false, timers = [], t0 = Date.now();
     const ctl = { drift: 0 };
     const later = (fn, ms) => { timers.push(setTimeout(() => { if (!ended) fn(); }, ms)); };
     // 휴대폰: 설명(카드)을 읽고 [해 보기]를 누르면 접힌 '할 일' 줄만 남는다 (js/sim/guide-strip.js)
@@ -79,7 +79,7 @@
         if (folded()) strip.show({ tone: 'ok', text: '✓ ' + r.done, btns: [[idx + 1 < list.length ? '다음 ▶' : '끝내기 ▶', next, true]] });
         if (!guide) later(next, 1100); else { const b = card.querySelector('.ht-next'); if (b && getComputedStyle(card).position !== 'fixed') b.focus({ preventScroll: true }); }
       } else if (r.bad) {
-        miss++; fails++; lock = true; note('bad', r.bad + (guide ? ' 다시 해 봅니다.' : '')); if (folded()) strip.show({ tone: 'bad', text: '✗ ' + r.bad + ' 다시 해 봅니다.' }); const again = folded(); later(() => { start(idx); if (again) foldUp(); }, guide ? 2200 : 1700);
+        miss++; lock = true; note('bad', r.bad + (guide ? ' 다시 해 봅니다.' : '')); if (folded()) strip.show({ tone: 'bad', text: '✗ ' + r.bad + ' 다시 해 봅니다.' }); const again = folded(); later(() => { start(idx); if (again) foldUp(); }, guide ? 2200 : 1700);
       }
     }
     function note(tone, text) { const n = card.querySelector('.ht-note'); n.className = 'ht-note ' + tone; n.innerHTML = (tone === 'bad' ? '✗ ' : '') + text; }
