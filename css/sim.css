@@ -69,8 +69,6 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .br .px { text-align: center; font-weight: 700; white-space: nowrap; }
 .br .px small { font-weight: 400; font-size: 12px; margin-left: 3px; }
 .br.cur .px { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 3px; }
-.br.wall { box-shadow: inset 4px 0 0 #c77d00; }
-.br.wall .q.a::after { content: ' 벽'; color: #c77d00; font-weight: 700; font-size: 12px; }
 .br.lim .px::after { content: ' 상한'; font-size: 11px; color: var(--up); }
 .br.note { display: block; text-align: center; color: var(--muted); font-size: 13px; padding: 4px; }
 /* 간단형(좁은 칸): 잔량 | 호가 2칸 */

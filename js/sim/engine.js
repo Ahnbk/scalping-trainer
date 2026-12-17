@@ -21,6 +21,7 @@
     this.lower = Math.ceil(def.prev * 0.7 / MT.tickSize(def.prev * 0.7)) * MT.tickSize(def.prev * 0.7);
     this.price = MT.roundTick(def.prev * (1 + (def.startPct || 0) / 100));
     this.trades = [];
+    this.buyVol = 0; this.sellVol = 0; // 체결강도(매수 체결량 ÷ 매도 체결량)용 누적 — 보여 주기 전용
     this.hist = [];
     this.progCum = def.progStart || 0; // 억
     this.value = (def.valueStart || 0) * 1e8; // 누적 거래대금(원)
@@ -85,6 +86,7 @@
         const qty = Math.max(1, Math.round(sizeEok * 1e8 / this.price / 10) * 10);
         const px = s.locked ? this.limit : isBuy ? MT.upTicks(this.price, 1) : this.price;
         this.trades.push({ t: t, price: Math.min(px, this.limit), qty: qty, buy: isBuy });
+        if (isBuy) this.buyVol += qty; else this.sellVol += qty;
         this.value += qty * px;
         this.lastTradeT = t;
       }
@@ -92,10 +94,12 @@
       if ((s.prog || 0) > 0.5 && Math.abs((t / 2) % 3) < DT / 2) {
         const q = this.def.progQty || 500;
         this.trades.push({ t: t, price: Math.min(MT.upTicks(this.price, 1), this.limit), qty: q, buy: true, prog: true });
+        this.buyVol += q;
       }
       if ((s.prog || 0) < -0.5 && Math.abs((t / 2) % 2) < DT / 2) {
         const q = this.def.progQty || 500;
         this.trades.push({ t: t, price: this.price, qty: q * 2, buy: false, prog: true });
+        this.sellVol += q * 2;
       }
       while (this.trades.length > 60) this.trades.shift();
     }

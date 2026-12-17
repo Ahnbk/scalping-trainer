@@ -99,7 +99,6 @@ a.card:hover, .case-card:hover { box-shadow: var(--sh-2); transform: translateY(
 .br .px { font-weight: 800; }
 .br.cur { background: #fffbe8; }
 .br.cur .px { outline: 2px solid var(--ink); }
-.br.wall { box-shadow: inset 4px 0 0 #d97706; background: #fff8eb; }
 .bk-foot { font-weight: 600; color: var(--ink2); padding-top: 4px; border-top: 1px solid var(--line2); }
 .bk-foot2 { font-size: 13px; color: var(--ink2); background: #f7f8fa; border-radius: 6px; padding: 3px 6px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 

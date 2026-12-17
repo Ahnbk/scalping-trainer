@@ -17,4 +17,8 @@ module.exports = function (MT, ok, files) {
 module.exports.realLike = function (MT, ok) {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/sim/panels.js'), 'utf8');
   ok(!/pg-tag|\['프로그램'\]/.test(src), 'trade list has no program badge (real HTS has none)');
+  // 실제 HTS에 없는 판정 글자·표시 (docs/real_like_plan.md)
+  ['노란 "벽"', '매수 유지', '매도로 바뀜', "'속도 '", '거래대금 대비 ', "['비율 '", '안전 한도 \' + MT'].forEach((w) => ok(src.indexOf(w) < 0, 'sim panels: no practice-only label ' + w));
+  const view = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/sim/view.js'), 'utf8');
+  ok(/sim-strip', hidden: true/.test(view) && /p-watch', hidden: mode !== 'guide'/.test(view), 'summary strip off, coaching panel guide-only');
 };

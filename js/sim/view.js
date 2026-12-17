@@ -50,12 +50,12 @@
     const layer = h('div', { class: 'marks', 'aria-hidden': 'true' });
     let marksNow = null, calcOn = null, pausedBefore = false;
     const cards = h('div', { class: 'sim-cards', 'data-panel': 'cards' });
-    const strip = h('div', { class: 'sim-strip' });
+    const strip = h('div', { class: 'sim-strip', hidden: true }); // 요약 줄은 실제 HTS에 없어 그리지 않음
     const books = h('div', { class: 'books n' + (watchKeys.length + 1) });
     const bookEls = {};
     watchKeys.forEach((k) => { bookEls[k] = h('section', { class: 'panel p-book', 'data-panel': 'lead' }); MT.put(books, bookEls[k]); });
     bookEls[tKey] = h('section', { class: 'panel p-book', 'data-panel': 'book' }); MT.put(books, bookEls[tKey]);
-    const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [h('div', { class: 'p-h' }, ['가격 흐름 ', h('small', null, ['점선 = 기준선 · 점 = 내 매수/매도'])]), h('canvas', { height: 120 })]);
+    const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [h('div', { class: 'p-h' }, ['가격 흐름 ', h('small', null, ['점선 = 내가 그어 둔 기준선(실제 차트에서도 직접 긋습니다) · 점 = 내 매수/매도'])]), h('canvas', { height: 120 })]);
     const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' });
     const trades = h('section', { class: 'panel p-trades', 'data-panel': 'trades' });
     const feed = h('section', { class: 'panel p-feed', 'data-panel': 'feed', hidden: mode !== 'guide' }, [h('div', { class: 'p-h' }, ['실시간 해설 ', h('small', null, ['화면에서 바뀐 것과 그 뜻'])]), h('ol', { class: 'feed' }, [h('li', { class: 'f-empty' }, ['아직 변화가 없습니다. 잠김·프로그램 방향·체결 끊김 같은 변화가 생기면 여기에 뜹니다.'])])]);
@@ -63,7 +63,7 @@
       return h('ol', { class: 'think-flow' }, MT.thinkFlow[id].map((q) => h('li', null, [h('b', null, [q[0]]),
         h('div', { class: 'tf-yn' }, [h('span', { class: 'tf-y' }, ['예 → ' + q[1]]), q[2] && q[2] !== '—' ? h('span', { class: 'tf-n' }, ['아니오 → ' + q[2]]) : null])])));
     }
-    const watch = h('details', { class: 'panel p-watch' }, [
+    const watch = h('details', { class: 'panel p-watch', hidden: mode !== 'guide' }, [ // 코칭 칸: 가이드에서만
       h('summary', null, ['이 훈련에서 볼 것 (' + scen.watch.length + ')']),
       h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]]))),
       (MT.thinkFlow || {})[scen.id] ? h('div', { class: 'w-think' }, [h('b', null, ['생각 순서']), thinkList(scen.id)]) : null,
@@ -476,17 +476,8 @@
         el ? tile('진입 뒤', [el.replace('진입 뒤 ', '')], 'ps-time', 'elapsed') : null,
       ].filter(Boolean));
     }
-    function renderStrip() {
-      const s = sim.target();
-      const d5 = P.d5(s);
-      const gap = sim.t - s.lastTradeT;
-      const stop = s.status === 'auction' || s.status === 'vi';
-      strip.innerHTML = '';
-      MT.put(strip, 
-        h('span', { class: d5 >= 0 ? 'up' : 'dn' }, ['프로그램 ' + MT.arrow(d5) + ' ' + (d5 >= 0 ? '+' : '') + d5.toFixed(1) + '억/5초']),
-        h('span', { class: stop ? '' : gap > 2 ? 'dn' : 'up' }, [stop ? '체결 멈춤 (' + (s.status === 'vi' ? 'VI' : '동시호가') + ')' : gap > 2 ? '체결 ' + gap.toFixed(0) + '초째 끊김' : '매수체결 ' + s.recentBuys(sim.t, 5) + '건/5초']),
-      );
-    }
+    function renderStrip() {} // 요약 줄 없음 (실제 HTS에 없는 표시)
+
     // 호가 줄 수: PC 3칸 배치에서는 화면 높이에 맞춰 줄인다(한 화면에 들어오게). 단 매도벽 줄은 늘 보이게.
     const wallPx = (sim.target().def.segs || []).map((g) => g.wall && (g.wall.price || null)).find(Boolean);
     function bookRows() {
