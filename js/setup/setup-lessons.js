@@ -4,7 +4,7 @@
   const MT = root.MT;
   const S = MT.setup;
   const ul = MT.ulHtml;
-  const ol = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
+  const ol = MT.olHtml;
   const src = (t) => '<small class="hs-src">' + t + '</small>';
   const P1 = '1부 공통', P2 = '2부 유형별';
 
@@ -175,12 +175,7 @@
   ];
 
   // ---- 계산 문제 (무한) ----
-  function shuffle(r, correct, wrongs) {
-    const all = [correct];
-    wrongs.forEach((w) => { if (all.length < 4 && all.indexOf(w) < 0) all.push(w); });
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-    return { opts: all, a: all.indexOf(correct) };
-  }
+  const shuffle = MT.mixOpts;
   const man = (x) => MT.fmt(x) + '만 원';
   S.DRILLS = {
     loss(r) { // 하루 손실 한도

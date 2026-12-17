@@ -4,7 +4,7 @@
   const MT = root.MT;
   const B = MT.bk;
   const ul = MT.ulHtml;
-  const ol = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
+  const ol = MT.olHtml;
 
   const L = { id: 'B2c', part: '1부 BK란', chapter: 'BK 2-3', title: '지수 편입 수급 지도 — 실적에서 패시브까지', scene: 'b-index', cards: [
     { t: '6단계 지도', b: ol(['업종의 <b>실적 개선</b>이 시작됨', '그 기업들의 <b>시가총액</b>이 커짐', '<b>외국인·액티브 기관</b>이 먼저 삼 (선취매)', '<b>지수 편입 기대</b>가 생김', '<b>발표 → 실제 편입</b>·비중 조정', '<b>패시브 자금</b>의 기계적 매수']) + '기업이 좋아지는 것이 지수 수급으로 이어지는 길입니다. 리밸런싱 수급이 어디서 오는지 보여 주는 지도입니다.' },

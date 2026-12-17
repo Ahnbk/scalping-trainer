@@ -61,7 +61,7 @@
     let cur = 0;
     const lab = h('span', { class: 'lg-cnt', 'aria-live': 'polite' });
     const prev = h('button', { type: 'button', class: 'btn ghost', onclick: () => go(cur - 1) }, ['← 앞 줄']);
-    const next = h('button', { type: 'button', class: 'btn lg-next', onclick: () => go(cur + 1) });
+    const next = h('button', { type: 'button', class: 'btn lg-next' }); // 누름 처리는 아래 next.onclick 하나만 (둘이면 한 번에 두 줄씩 넘어감)
     const bar = h('div', { class: 'lg-bar' }, [prev, lab, next]);
     const qbox = h('div', { class: 'lg-q' });
     MT.put(box, bar, qbox);

@@ -8,12 +8,7 @@
     if (e) return e + '억 원';
     return MT.fmt(m) + '만 원';
   }
-  function shuffleWith(r, correct, wrongs) {
-    const all = [correct];
-    wrongs.forEach((w) => { if (all.length < 4 && all.indexOf(w) < 0) all.push(w); });
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-    return { opts: all, a: all.indexOf(correct) };
-  }
+  const shuffleWith = MT.mixOpts;
 
   const TIMELINE = [
     [8 * 60, 8 * 60 + 40, '미국 증시·뉴스 확인, 전날 DB 복습, NXT 프리마켓 확인'],

@@ -34,7 +34,7 @@
     const fut = reg === '공격' ? r.int(3, 14) * 1000 : reg === '경계' ? r.int(-4, 4) * 1000 || 1000 : -r.int(3, 12) * 1000;
     return { reg: reg, fut: fut, ind: fut > 0 ? '개인 순매도' : '개인 순매수', biz: r.pick(['AI 데이터센터 전력', '조선 수주', 'HBM 반도체', '원전 수출', '방산 수출']), tp: '목표가 연속 상향' };
   };
-  const chip = (text, spot, cls) => h('span', { class: 'sc-chip' + (cls ? ' ' + cls : ''), 'data-spot': spot }, [text]);
+  const chip = MT.scChip;
   T.chip = chip;
   T.ctxChips = (c, extra) => h('div', { class: 'sc-chips' }, [
     chip('장세: ' + T.REG_TEXT[c.reg], 'cx-reg', c.reg === '공격' ? 'up' : c.reg === '경계' ? '' : 'dn'),

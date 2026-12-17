@@ -5,7 +5,7 @@
   const MT = root.MT, G = MT.sceneGen;
   const h = (...a) => MT.h(...a);
   const ul = MT.ulHtml;
-  const ol = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
+  const ol = MT.olHtml;
 
   const LESSON = { id: 'L11e', part: '3부 올라운드', chapter: '13장 보강', title: '종배 정석 ⑤ 신고가 — 어떤 신고가에, 얼마나 가까이', cards: [
     { t: '"신고가"는 하나가 아니다', b: ul([

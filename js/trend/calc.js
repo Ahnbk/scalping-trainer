@@ -4,12 +4,7 @@
   const MT = root.MT;
   MT.trend = MT.trend || {};
   const won = (x) => MT.wonText(x);
-  function mix(r, correct, wrongs) { // 정답 + 겹치지 않는 오답 3개, 섞기
-    const all = [correct];
-    wrongs.forEach((w) => { if (all.length < 4 && all.indexOf(w) < 0) all.push(w); });
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-    return { opts: all, a: all.indexOf(correct) };
-  }
+  const mix = MT.mixOpts;
   const pct1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 
   const REGIMES = [

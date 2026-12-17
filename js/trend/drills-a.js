@@ -8,7 +8,7 @@
   const T = MT.trend = MT.trend || {};
   const S = T.scenes = T.scenes || [];
   const NAMES = T.names = ['한빛중공업', '대한전력', '미래반도체', '동해조선', '태성에어로', '누리바이오', '세진원자력', '한결케이블', '우진증권', '대성케미칼', '가람로보틱스', '새봄엔터', '금강건설', '청운자동차', '서해해운', '백두전자', '푸른제약', '온누리통신'];
-  const chip = (text, spot, cls) => h('span', { class: 'sc-chip' + (cls ? ' ' + cls : ''), 'data-spot': spot }, [text]);
+  const chip = MT.scChip;
   const retry = (r, make, ok) => { let x; for (let k = 0; k < 40; k++) { x = make(); if (ok(x)) return x; } return x; };
   const ma = G.ma;
 

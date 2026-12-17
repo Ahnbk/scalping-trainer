@@ -108,6 +108,18 @@
   };
   // 글 목록 HTML (레슨 카드용)
   MT.ulHtml = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  MT.olHtml = (a) => '<ol>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
+  // 고정 문제 한 개 (문제 은행용)
+  MT.qOf = (id, tag, q, opts, a, why) => ({ id: id, tag: tag, q: q, opts: opts, a: a, why: why });
+  // 보기 만들기: 정답 + 겹치지 않는 오답 최대 3개를 섞음 (계산 문제 공통)
+  MT.mixOpts = function (r, correct, wrongs) {
+    const all = [correct];
+    wrongs.forEach((w) => { if (all.length < 4 && all.indexOf(w) < 0) all.push(w); });
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return { opts: all, a: all.indexOf(correct) };
+  }
+  // 장면 화면의 칩 (훈련 화면에서 '여기를 보라'로 짚는 자리)
+  MT.scChip = (text, spot, cls) => MT.h('span', { class: 'sc-chip' + (cls ? ' ' + cls : ''), 'data-spot': spot }, [text]);
 
   // 오늘 날짜 키 (연속 학습일 계산용)
   MT.dayKey = function (d) {

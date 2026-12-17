@@ -7,7 +7,7 @@
   const T = MT.trend;
   const S = T.scenes;
   const won = (x) => MT.wonText(x);
-  const chip = (text, spot, cls) => h('span', { class: 'sc-chip' + (cls ? ' ' + cls : ''), 'data-spot': spot }, [text]);
+  const chip = MT.scChip;
   const factTable = (rows, caption) => MT.sceneTable([{ k: 'k', t: '항목', nosort: true }, { k: 'v', t: '내용', nosort: true, cls: (v, x) => x.c || '' }], rows, { caption: caption, cls: 'board' });
   // 고른 보기 + 나머지에서 3개 (보기는 4개, 정답 포함)
   function pick4(r, pool, ans) { return G.shuffle(r, [ans].concat(G.shuffle(r, pool.filter((x) => x !== ans)).slice(0, 3))); }
