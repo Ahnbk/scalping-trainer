@@ -7,6 +7,7 @@
   const tipT = '기준(레슨 L5): 오늘 +15% 이상 그리고 거래대금 500억 원 이상. 서열은 상한가 도달 시각이 빠른 순 → 등락률 → 거래대금 순서로 정합니다. 거래대금이 크다고 1등주가 아닙니다.';
 
   D.dbView = function (box, st, L, done) {
+    let gd2 = null; // 서열 가이드 (rankStep 안에서 씀, 정리 때 같이 끈다)
     const rows = st.day.db, picked = new Set();
     let gd = null;
     const passN = rows.filter(D.passes).map((x) => x.name), truth = D.truthGroups(rows);
@@ -62,7 +63,7 @@
       mine.forEach((x) => { (groups[x.theme] = groups[x.theme] || []).push(x); });
       D.fill(box, head, h('p', { class: 'dy-lead' }, [L.criteria ? '테마마다 1등주부터 차례로 누르십시오. 상한가에 먼저 간 종목이 1등주, 그다음 등락률, 그다음 거래대금.' : '테마마다 1등주부터 차례로 누르십시오.']));
       const keys = Object.keys(groups);
-      let gd2 = null;
+      gd2 = null;
       if (!keys.length) MT.put(box, h('p', { class: 'muted' }, ['고른 종목이 없습니다. 오늘은 관심종목 없이 장을 맞습니다.']));
       keys.forEach((th) => {
         const list = groups[th];
@@ -122,5 +123,6 @@
           (order[t.theme] || []).join() === t.list.map((x) => x.name).join() ? ' ✓' : (t.list.length > 1 ? ' ✗ 내 순서: ' + ((order[t.theme] || []).join(' → ') || '안 정함') : '')]))) : null,
         h('div', { class: 'dy-row' }, [h('button', { class: 'btn big', onclick: done }, ['장 전 시황으로 →'])]));
     }
+    return () => { if (gd) gd.stop(); if (gd2) gd2.stop(); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

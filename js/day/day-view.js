@@ -105,7 +105,7 @@
     const go = (k, fn) => { clean(); stage = k; drawBar(); body.replaceChildren(); window.scrollTo(0, 0); fn(); };
 
     if (day.drill) go(3, () => roundAt(0));
-    else go(0, () => { sub = D.closeView(body, st, L, () => go(1, () => { D.dbView(body, st, L, () => go(2, () => { sub = D.marketView(body, st, L, () => go(3, () => roundAt(0))); })); })); });
+    else go(0, () => { sub = D.closeView(body, st, L, () => go(1, () => { sub = D.dbView(body, st, L, () => go(2, () => { sub = D.marketView(body, st, L, () => go(3, () => roundAt(0))); })); })); });
 
     // ---------- ④ 골든타임 ----------
     function roundAt(i) {
@@ -173,6 +173,7 @@
           onExit: () => {}, onAgain: () => {}, onFinish: (r) => done(r) });
       }
       function done(r) {
+        if (r.quit) r = Object.assign({}, r, { res: { score: 0, items: [{ mark: '✗', text: '판을 중간에 그만둠 — 0점' }] }, bought: false, pnl: { pct: 0 } }); // 중간 그만둠은 0점 (유혹 판 100점 꼼수 차단)
         const sc = D.scoreRound(day, round, hold ? null : pick, r.res);
         const w = D.roundWon(r.pnl.pct, hold ? { size: 'std' } : pick, r.bought);
         st.won += w; st.hints += r.hints || 0;

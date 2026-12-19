@@ -105,6 +105,14 @@ module.exports = function (MT, ok) {
   const gd = D.recordDrill(sd);
   ok(gd.days.length === before && gd.tech.pair.n >= 1 && gd.drills.length === 1, 'drill record keeps day list');
   MT.store.get = oldGet; MT.store.set = oldSet;
+  // 검수 보강 (교차 검증): 장세마다 후보 5개 이상 · 보유 판은 보유 상황만 · 낙주 종목명 통일 · 힌트 읽기 전용 · DB 정리 함수
+  ok(D.POOL.every((P) => P.main.length >= 5), 'every regime has 5+ main situations', D.POOL.map((P) => P.main.length).join());
+  ok(D.POOL.every((P) => P.main.filter((p) => p[0] === 'vi').every((p) => ['해제상승', '해제투매'].includes(p[1]))), 'vi in pool only as hold variants');
+  ok(D.namesFor({ truth: [], db: [] }, { id: 'nakju', seed: 9 }).tgt === 'LG전자', 'nakju name matches scenario');
+  const dbSrc = fs.readFileSync(path.join(__dirname, '..', 'js/day/day-db.js'), 'utf8');
+  ok(/return \(\) => \{ if \(gd\) gd\.stop\(\); if \(gd2\) gd2\.stop\(\); \};/.test(dbSrc), 'dbView returns cleanup (spotlight not left behind)');
+  ok(/sub = D\.dbView\(/.test(fs.readFileSync(path.join(__dirname, '..', 'js/day/day-view.js'), 'utf8')), 'day view keeps dbView cleanup');
+  ok(/openGuide\(i, false, true\)/.test(view), 'hint opens guide read-only');
   // 파일 크기
   fs.readdirSync(path.join(__dirname, '..', 'js/day')).forEach((f) => {
     const n = fs.readFileSync(path.join(__dirname, '..', 'js/day', f), 'utf8').split('\n').length;

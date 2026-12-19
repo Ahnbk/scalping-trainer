@@ -23,10 +23,10 @@
   D.POOL = [
     { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['rebreak'], ['leader']], trap: ['속보추격', '잡주VI'], close: null },
     { main: [['breakout'], ['rebreak'], ['pair', '횡보'], ['pair', '디커플링'], ['strike']], trap: ['속보추격', '잡주VI'], close: null },
-    { main: [['pair'], ['breakout'], ['pair-vi'], ['strike']], trap: ['잡주VI', '속보추격'], close: null },
-    { main: [['openbet'], ['vi'], ['breakout'], ['strike', '시가이탈']], trap: ['속보추격'], close: '미선물급락' },
-    { main: [['nakju'], ['strike', '프로그램매도'], ['pair', '상풀림']], trap: ['잡주VI', '속보추격'], close: '동시호가폭탄' },
-    { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속']], trap: ['잡주VI', '속보추격'], close: '미선물급락' },
+    { main: [['pair'], ['breakout'], ['pair-vi'], ['strike'], ['pair', '횡보']], trap: ['잡주VI', '속보추격'], close: null },
+    { main: [['openbet'], ['vi', '해제상승'], ['vi', '해제투매'], ['breakout'], ['strike', '시가이탈']], trap: ['속보추격'], close: '미선물급락' },
+    { main: [['nakju'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['strike', '프로그램매도'], ['pair', '상풀림']], trap: ['잡주VI', '속보추격'], close: '동시호가폭탄' },
+    { main: [['breakout', '무반응'], ['breakout', '허수벽'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['pair', '횡보']], trap: ['잡주VI', '속보추격'], close: '미선물급락' },
   ];
   // 장세마다 맞는 비중 (장세별 7대 매매법 비중 칸)
   D.sizeOk = function (ri, tech) {
@@ -107,6 +107,7 @@
   // 판에 들어갈 종목 이름 (정답 관심종목에서). 대본 속 이름을 이 이름으로 바꾼다
   D.namesFor = function (day, round) {
     const r = MT.rng(round.seed + 11);
+    if (round.id === 'nakju') return { lead: '삼성전자', tgt: 'LG전자', theme: '', inDb: false, fresh: true }; // 대본의 실제 종목 (DB 이름과 섞지 않음)
     if (day.drill && round.id !== 'tempt') { const nm = MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']; return { lead: nm[0], tgt: nm[1], theme: '', inDb: false, fresh: true }; } // 집중 연습은 판마다 다른 종목
     const pairs = day.truth.filter((t) => t.list.length >= 2), any = day.truth.length ? day.truth : null;
     const spare = (MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']);

@@ -113,7 +113,7 @@
         onFill: restFill, onFrac: () => { if (folded()) { strip2.fit(); if (guideOn >= 0) demo(gWait()); } } });
       books.prepend(ob.bar);
     }
-    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => { if (hintGi < 0 || guideOn >= 0 || ended) return; hintsUsed++; const i = hintGi; hintGi = -1; e.currentTarget.disabled = true; e.currentTarget.classList.remove('on'); render(); openGuide(i); };
+    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => { if (hintGi < 0 || guideOn >= 0 || ended) return; hintsUsed++; const i = hintGi; hintGi = -1; e.currentTarget.disabled = true; e.currentTarget.classList.remove('on'); render(); openGuide(i, false, true); };
     top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); MT.simSpeed(speed); };
     top.querySelector('[data-act=quit]').onclick = () => finish(true);
@@ -308,11 +308,11 @@
       return [[g.target, '']];
     }
     // view: 앞 설명 돌아보기/돌아오기 (번호를 늘리지 않음). 지난 설명은 이미 한 동작이므로 기다리지 않는다
-    function openGuide(i, view) {
+    function openGuide(i, view, hint) {
       guideOn = i; fired[i] = true;
       if (!view) { guideCount++; if (gHist[gHist.length - 1] !== i) gHist.push(i); }
       const pos = view ? gHist.lastIndexOf(i) : gHist.length - 1, past = pos < gHist.length - 1;
-      const g = past ? Object.assign({}, built.guides[i], { wait: null }) : built.guides[i];
+      const g = past || hint ? Object.assign({}, built.guides[i], { wait: null }) : built.guides[i]; // 힌트·지난 설명은 읽기 전용 (기다리는 동작 없음)
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조
