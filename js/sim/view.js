@@ -142,7 +142,7 @@
     function act(type, o) {
       if (ended) return;
       if (guideOn >= 0) {
-        const want = built.guides[guideOn].wait;
+        const want = gWait();
         if (!want) return;
         const ok = type === want && (type !== 'buy' || !scen.buyOptions || (o && o.key === 'small'));
         if (!ok) { flash(want === 'sellHalf' && type === 'sellAll' ? '이번은 절반 매도입니다 — 수량 50%를 고른 뒤 매도 칸을 누르십시오' : want === 'sellAll' && type === 'sellHalf' ? '이번은 전량 매도입니다 — 수량 100%를 고른 뒤 매도 칸을 누르십시오' : '가이드 칸의 "호가창으로 주문" 순서대로, 주황 테두리 자리를 눌러 보십시오', 'warn'); return; }
@@ -247,7 +247,8 @@
     /* 가이드가 떠 있는 동안: 튜토리얼처럼 화면 전체를 어둡게 하고 가이드 창 · 번호 지점 · 눌러야 할 단추만 밝게 (사용자 요청 2026-12-15) */
     const spot = MT.spotlight ? MT.spotlight() : null;
     // 휴대폰: 설명을 읽은 뒤에는 접힌 '할 일' 줄만 (js/sim/guide-strip.js)
-    const gWait = () => (guideOn >= 0 && built.guides[guideOn].wait) || null;
+    let curG = null; // 지금 열린 가이드 (힌트·지난 설명·할 수 없는 동작이면 wait를 비운 사본)
+    const gWait = () => (guideOn >= 0 && curG && curG.wait) || null;
     const wantFrac = () => (gWait() === 'sellAll' ? 1 : 0.5);
     const byBook = () => !!(gWait() && BTN[gWait()] && ob);
     const bookCell = () => (byBook() ? MT.bookClickSpot(bookEls[tKey], gWait() === 'buy' ? 'buy' : 'sell') : null); // 손 모양이 가리키는 호가 칸
@@ -322,6 +323,7 @@
         (rawG.wait === 'buy' && (sim.target().status === 'locked' || sim.target().status === 'vi'))
       );
       const g = (past || isHint || cantWait) ? Object.assign({}, rawG, { wait: null }) : rawG;
+      curG = g;
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조
@@ -369,7 +371,7 @@
     }
     /* 휴대폰 [해 보기]·[접기]: 설명창을 접고 할 일 한두 줄만. 주문 칸에는 지금 쓸 단추만 남긴다 */
     function foldUp() {
-      const i = guideOn, g = built.guides[i]; if (!g || !strip2) return;
+      const i = guideOn, g = curG || built.guides[i]; if (!g || !strip2) return;
       if (hand) hand.stop();
       dock.hidden = true; floatCard = null; acts.classList.remove('docked'); acts.classList.add('press');
       if (g.wait) {
@@ -547,7 +549,7 @@
     function onKey(e) {
       if (ended || e.target.tagName === 'SELECT') return;
       const k = e.key.toLowerCase();
-      if (k === ' ') { e.preventDefault(); if (guideOn < 0) setPause(!paused); else if (!built.guides[guideOn].wait) closeGuide(); }
+      if (k === ' ') { e.preventDefault(); if (guideOn < 0) setPause(!paused); else if (!gWait()) closeGuide(); }
       else if (k === 'b') act('buy', scen.buyOptions ? scen.buyOptions[scen.buyOptions.length - 1] : null); // 마지막 = 작은 비중 (단추가 하나면 그것)
       else if (k === 'h') act('sellHalf');
       else if (k === 's') act('sellAll');

@@ -105,6 +105,13 @@
     { why: '어제 DB에 올린 수주 재료 · 외국인·기관 양매수', stock: '시총 4,200억 · 거래대금 1,100억 · 호가 두꺼움', time: '14:58 — 종가 베팅 정규장 분할 구간' },
     { why: '2-2-2 법칙으로 압축한 주도 섹터 대장주 · 전일 강세 연속 확인', stock: '시총 3조+ 대형 주도주 · 60/120 정배열', time: '17:10 — 초반 NXT 흔들림 뒤 정규장 종가 돌파' },
   ];
+  // 같은 종류에서 두 문제: 한 세트 안에 똑같은 문제가 두 번 나오지 않게 (후보가 적은 종류는 겹치기 쉬움)
+  function two(r, fn) {
+    const a = fn(r), key = (q) => JSON.stringify(q);
+    let b = fn(r);
+    for (let k = 0; k < 12 && key(b) === key(a); k++) b = fn(r);
+    return [a, b];
+  }
   function spotQ(r) {
     const fams = MT.sceneGen.shuffle(r, Object.keys(PLAN)).slice(0, 4);
     const clean = r() < 0.15;
@@ -217,7 +224,7 @@
   X.drills = [
     { id: 'c-sort', title: '실전 판단 혼합 (지뢰 · 결단 · 복기 · 계좌 솔루션)', ref: '1장 · 부록 B · 2026 증보 · 솔루션', sees: '매수 계획서 · 장중 상황판 · 복기 카드 · 계좌 진단표 · 조건표', onAnswer: onAnswer,
       intro: '단순 분류 암기가 아니라 실전 눈높이 5가지 형식(매수 직전 지뢰 찾기 · 4지선다 결단 · 진짜 매매 복기 · 계좌 솔루션 진단 · 조건 확인)을 섞어 풉니다.',
-      set(r) { const qs = [spotQ(r), spotQ(r), actionQ(r), actionQ(r), reviewQ(r), reviewQ(r), solutionQ(r), solutionQ(r), condQ(r), condQ(r)]; return MT.sceneGen.shuffle(r, qs); } },
+      set(r) { const qs = [].concat(two(r, spotQ), two(r, actionQ), two(r, reviewQ), two(r, solutionQ), two(r, condQ)); return MT.sceneGen.shuffle(r, qs); } },
     { id: 'c-spot', title: '틀린 곳 찾기 (매수 직전 10초 지뢰 찾기)', ref: '부록 B 10초 체크 · 2026 증보', sees: '매수 직전 계획서 (근거 · 종목 · 시간 · 주문 · 내 상태)', onAnswer: onAnswer,
       intro: '계획서 네 칸 중 원칙에 어긋난 칸을 찾습니다. 위반이 없는 판도 섞여 있습니다. 하나라도 걸리면 사지 않습니다.',
       set(r) { const qs = []; for (let i = 0; i < 8; i++) qs.push(spotQ(r)); return qs; } },

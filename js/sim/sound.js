@@ -49,13 +49,13 @@
     });
   }
   function decodeSlot(k, arrBuf) {
-    const c = ctx(); if (!c) return;
-    c.decodeAudioData(arrBuf.slice(0), (b) => { buffers[k] = b; }, () => {});
+    const c = ctx(); if (!c) return Promise.resolve();
+    return new Promise((ok) => c.decodeAudioData(arrBuf.slice(0), (b) => { buffers[k] = b; ok(); }, () => ok())); // 다 풀린 뒤에 재생해야 새 파일 소리가 남
   }
   async function setCustomFile(k, file) {
     const buf = await file.arrayBuffer();
     customNames[k] = file.name;
-    decodeSlot(k, buf);
+    await decodeSlot(k, buf);
     const db = await openDB(); if (!db) return;
     const tx = db.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).put({ name: file.name, buf: buf }, k);
@@ -95,9 +95,9 @@
 
   MT.sound = {
     unlock() { ctx(); },
-    play(key) {
+    play(key, force) { // force: 설정 창의 [테스트]는 꺼져 있어도 들려줌
       const c = cfg();
-      if (!c.on) return;
+      if (!c.on && !force) return;
       if (buffers[key] && playBuffer(buffers[key], c.vol)) return;
       if (key === 'buy') { beep(880, 0.08, 'triangle', c.vol); setTimeout(() => beep(1174, 0.1, 'triangle', c.vol), 70); if (c.voice) speak('매수 주문이 체결되었습니다', c.vol); }
       else if (key === 'sell') { beep(784, 0.08, 'triangle', c.vol); setTimeout(() => beep(587, 0.11, 'triangle', c.vol), 70); if (c.voice) speak('매도 주문이 체결되었습니다', c.vol); }
@@ -122,12 +122,12 @@
             h('label', { class: 'dy-pick' }, [h('input', { type: 'checkbox', checked: cur.voice, onchange: (e) => { cur.voice = e.target.checked; saveCfg(cur); draw(); } }), ' 기본 체결 음성(TTS)']),
           ]),
           h('div', null, SLOTS.map(([k, label]) => {
-            const inp = h('input', { type: 'file', accept: 'audio/*,.wav,.mp3', hidden: true, onchange: async (e) => { if (e.target.files[0]) { await setCustomFile(k, e.target.files[0]); draw(); MT.sound.play(k); } } });
+            const inp = h('input', { type: 'file', accept: 'audio/*,.wav,.mp3', hidden: true, onchange: async (e) => { if (e.target.files[0]) { await setCustomFile(k, e.target.files[0]); draw(); MT.sound.play(k, true); } } });
             return h('div', { class: 'dy-snd-row' }, [
               h('div', null, [h('b', null, [label]), h('div', { class: 'muted small' }, [customNames[k] ? '연결됨: ' + customNames[k] : '기본 사운드 사용 중'])]),
               h('div', { class: 'dy-chips' }, [
                 inp,
-                h('button', { type: 'button', class: 'btn small ghost', onclick: () => MT.sound.play(k) }, ['▶ 테스트']),
+                h('button', { type: 'button', class: 'btn small ghost', onclick: () => MT.sound.play(k, true) }, ['▶ 테스트']),
                 h('button', { type: 'button', class: 'btn small', onclick: () => inp.click() }, ['파일 연결']),
                 customNames[k] ? h('button', { type: 'button', class: 'btn small ghost', onclick: async () => { await clearCustom(k); draw(); } }, ['해제']) : null,
               ].filter(Boolean)),

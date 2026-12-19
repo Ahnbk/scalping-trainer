@@ -28,9 +28,9 @@
 
   // 장세(MT.marketGuide 순서)마다 장중 판 후보(모두 5개 이상) · 함정 · 종가 베팅 상황
   D.POOL = [
-    { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['leader'], ['leader', '2등주역전상한가']], trap: ['속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배'] },
+    { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['leader'], ['leader', '2등주역전상한가']], trap: ['FOMO급등추격', '속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배'] },
     { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['pair', '횡보'], ['pair', '디커플링'], ['strike', '프로그램매도'], ['strike', '시가이탈'], ['sangtta', '오전10시이후늦은상따']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹'], close: ['갭상승', '독자수급소액종베', '동시호가폭탄', '17시NXT돌파종배'] },
-    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak', '거래량급감방어벽눌림'], ['rebreak', '물타기자폭함정'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산'] },
+    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak', '거래량급감방어벽눌림'], ['rebreak', '물타기자폭함정'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정']], trap: ['FOMO급등추격', '잡주VI', '속보추격', '갈것같은선취매유혹'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산'] },
     { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '프리마켓허수갭함정'], ['openbet', '신규주스팩시가베팅'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈'], ['strike', '지수윗꼬리선제익절']], trap: ['속보추격', '잡주VI'], close: ['미선물급락', '고가대비윗꼬리탈락'] },
     { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['pair', '상풀림']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹'], close: ['동시호가폭탄', '미선물급락', '밤사이거시반전08시청산'] },
     { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['openbet', '프리마켓허수갭함정'], ['tempt', '윗꼬리돌파유혹'], ['pair', '횡보']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베'] },
@@ -109,7 +109,7 @@
     const day = D.plan(seed, lv, [], { ri: ri, seen: seen });
     let cand = [];
     D.POOL.forEach((P) => P.main.filter(ofTech).forEach((p) => { (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants.filter((v) => D.techOf(p[0], v) === tech)).forEach((v) => cand.push([p[0], v])); }));
-    if (tech === 'none') ['속보추격', '잡주VI', '복수재진입', '점심휩쏘', '윗꼬리돌파유혹', '수익뒤뇌동', 'FOMO급등추격', '방향성혼합보험유혹'].forEach((v) => cand.push(['tempt', v]));
+    if (tech === 'none') MT.scenarioById('tempt').variants.forEach((v) => cand.push(['tempt', v])); // 유혹 상황은 대본 목록 그대로 (빠짐 방지)
     cand = [...new Map(cand.map((c) => [c.join(':'), c])).values()];
     const un = cand.filter((c) => !(seen || {})[c.join(':')]), rest = cand.filter((c) => (seen || {})[c.join(':')]);
     const order = shuf(r, un).concat(shuf(r, rest));
@@ -233,7 +233,8 @@
   D.loadDraft = () => MT.store.get(DRAFT, null);
   D.saveDraft = (d) => MT.store.set(DRAFT, d);
   D.clearDraft = () => MT.store.set(DRAFT, null);
-  D.saveReflect = function (tag) { const g = D.load(); g.reflect = g.reflect || {}; g.reflect[tag] = (g.reflect[tag] || 0) + 1; D.save(g); return g; };
+  // 회고 태그: 하루에 하나. prev(그 하루에 먼저 고른 태그)는 1 빼고 새 태그를 1 더한다 (바꿔도 중복 집계 없음)
+  D.saveReflect = function (tag, prev) { const g = D.load(); g.reflect = g.reflect || {}; if (prev === tag) return g; if (prev && g.reflect[prev]) g.reflect[prev] = Math.max(0, g.reflect[prev] - 1); g.reflect[tag] = (g.reflect[tag] || 0) + 1; D.save(g); return g; };
   D.record = function (st) {
     const g = D.load(), p = D.total(st);
     g.days.push({ at: Date.now(), seed: st.day.seed, lv: st.day.lv, ri: st.day.ri, parts: p, won: st.won, stopped: !!st.stopped, weak: D.weakest(st).key });
