@@ -241,7 +241,7 @@
     const parts = C.id !== 's' ? all.slice(1) : all;
     const top = parts[0] || 'home';
     courseUI(C);
-    if (MT.curriculum && MT.curriculum.renderRibbon) MT.curriculum.renderRibbon(); // 과정별 분기(t·h·b)보다 앞: 어느 과정 화면에서도 리본 갱신
+    if (MT.curriculum && MT.curriculum.renderRibbon) MT.curriculum.renderRibbon(); // 과정별 분기(t·h)보다 앞: 어느 과정 화면에서도 리본 갱신
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === top || (top === 'quiz' && a.dataset.nav === 'train'))); // 문제 훈련(#quiz)은 훈련 탭 안
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (C.id === 't') { cleanup = (MT.trendRoute && MT.trendRoute(view, parts)) || null; window.scrollTo(0, 0); return; }

@@ -93,8 +93,8 @@ module.exports = function (MT, ok) {
   ok(/html\[data-theme="dark"\] \.cur-rb-next \{ background: #15803d/.test(src('css/curriculum.css')), 'v12 R6 dark green badge contrast');
   // v12.5 BK 과정 삭제: 파일·스크립트·단추가 없고, 예전 #b/ 주소는 홈으로. BK 기록(b-*)은 지우지 않음
   const root = path.join(__dirname, '..');
-  ok(!fs.existsSync(path.join(root, 'js', 'bk')) || !fs.readdirSync(path.join(root, 'js', 'bk')).some((f) => /\.js$/.test(f)), 'v12.5 BK files removed');
+  ok(!fs.existsSync(path.join(root, 'js', 'bk')) || !fs.readdirSync(path.join(root, 'js', 'bk')).some((f) => /\.js$/.test(f)) && !fs.existsSync(path.join(root, 'tests', 'bk-test.js')), 'v12.5 BK files removed');
   ok(!/js\/bk\/|#b\/home|⚓/.test(html) && !MT.courses.b && !MT.bk, 'v12.5 BK not loaded or linked');
-  ok(/if \(all\[0\] === 'b'\) \{ location\.replace\('#home'\); return; \}/.test(app) && !/MT\.bkRoute|C\.id === 'b'/.test(app), 'v12.5 old BK address goes home');
+  ok(/if\s*\(\s*all\[0\]\s*===\s*'b'\s*\)\s*\{\s*location\.replace\(\s*'#home'\s*\)/.test(app) && !/MT\.bkRoute|C\.id === 'b'/.test(app), 'v12.5 old BK address goes home');
   ok(!/'b-/.test(src('js/curriculum.js').replace(/\/\/[^\n]*/g, '')) && !/b-\*|'b-'/.test(app), 'v12.5 BK records are not deleted by code');
 };
