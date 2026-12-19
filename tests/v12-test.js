@@ -29,4 +29,58 @@ module.exports = function (MT, ok) {
   ok(/@media \(min-width: 768px\)[\s\S]*repeat\(2, minmax\(0, 1fr\)\)/.test(sc) && /@media \(min-width: 1280px\)/.test(sc), 'v12 scene 3 size steps, 2 columns from 768px');
   ok(/html\[data-theme="dark"\] \.sc-opt\.right/.test(sc) && sc.lastIndexOf('.sc-opt.right') > sc.lastIndexOf('html[data-theme="dark"] .sc-opt {'), 'v12 scene dark keeps right/wrong colors');
   ok(sc.split('\n').filter((l) => /\.sc-(opt|top)/.test(l)).every((l) => { const m = l.match(/min-height:\s*(\d+)px/); return !m || +m[1] >= 40; }), 'v12 scene buttons >= 40px');
+  // 3단계: 마스터 커리큘럼 — 미션 id가 본 앱에 모두 있고, 진도 계산이 본 앱 저장 모양과 맞고, BK 기록은 지우지 않음
+  const CU = MT.curriculum;
+  const sum0 = CU.summary();
+  ok(CU.STAGES.length === 9 && sum0.total === 36, 'v12 curriculum 9 stages 36 missions', CU.STAGES.length + '/' + sum0.total);
+  const lessonIds = MT.courses.s.lessons.map((l) => l.id);
+  const missing = [];
+  for (const st of CU.STAGES) for (const it of st.items) {
+    if (it.type === 'lesson' && lessonIds.indexOf(it.id) < 0) missing.push(it.k);
+    if (it.type === 'lessonMulti') it.ids.forEach((x) => { if (lessonIds.indexOf(x) < 0) missing.push(it.k + ':' + x); });
+    if (it.type === 'sim' && !MT.scenarioById(it.id)) missing.push(it.k);
+    // HTS 과정(course h)은 시험 환경에 setup-course.js가 없어 장면 정의(MT.setup.sitDrill)로 본다
+    const scenes = MT.courses[it.course] ? MT.courses[it.course].scenes : it.course === 'h' && MT.setup ? [MT.setup.sitDrill] : [];
+    if (it.type === 'scene' && !scenes.some((d) => d && d.id === it.id)) missing.push(it.k);
+  }
+  ok(!missing.length, 'v12 curriculum mission ids exist in app', missing.join(','));
+  const keep = {};
+  ['lessons', 'results', 'hts', 'htsTour', 'htsTourDone', 'pad', 'c-scene', 'day-run', 'b-lessons', 'b-scene', 'curActive', 'curLastKey'].forEach((k) => { keep[k] = MT.store.get(k, null); });
+  CU.reset();
+  ok(CU.summary().done === 0, 'v12 curriculum starts at 0 after reset');
+  MT.store.set('htsTour', 0); MT.store.set('htsTourDone', true); // 둘러보기를 끝낸 뒤 실제 저장 모양
+  ok(CU.evalItem(CU.STAGES[0].items[0]).done, 'v12 curriculum hts tour finished counts');
+  MT.store.set('lessons', { L0: { correct: true, at: 1 } });
+  ok(!CU.evalItem(CU.STAGES[0].items[3]).done, 'v12 curriculum lessonMulti needs all lessons');
+  MT.store.set('lessons', { L0: { correct: true, at: 1 }, L5: { correct: false, at: 2 } });
+  ok(CU.evalItem(CU.STAGES[0].items[3]).done, 'v12 curriculum lessonMulti done');
+  MT.addScene('h-', { id: 'h-sit', score: 85, right: 5, n: 6 });
+  ok(CU.evalItem(CU.STAGES[0].items[2]).done, 'v12 curriculum scene score from addScene');
+  MT.addResult({ id: 'judge', score: 79, at: 1 });
+  const judge = CU.STAGES[3].items.find((x) => x.k === 'sim:judge');
+  ok(!CU.evalItem(judge).done, 'v12 curriculum sim needs 80');
+  MT.addResult({ id: 'judge', score: 80, at: 2 });
+  ok(CU.evalItem(judge).done, 'v12 curriculum sim 80 passes');
+  const d1 = CU.STAGES[8].items.find((x) => x.k === 'day:1');
+  MT.store.set('day-run', { days: [{ lv: 1, stopped: true, parts: { sum: 50 } }] });
+  ok(!CU.evalItem(d1).done, 'v12 curriculum stopped day is not a finish');
+  MT.store.set('day-run', { days: [{ lv: 1, stopped: false, parts: { sum: 50 } }] });
+  ok(CU.evalItem(d1).done, 'v12 curriculum finished day 1');
+  MT.store.set('b-lessons', { B1: { correct: true } }); MT.store.set('b-scene', [{ id: 'b-buy', score: 90 }]);
+  CU.start('sim:judge');
+  ok(CU.isActive() && CU.nextCard === CU.nextCard, 'v12 curriculum start');
+  CU.reset();
+  ok(!!MT.store.get('b-lessons', {}).B1 && MT.store.get('b-scene', []).length === 1 && !CU.isActive() && !MT.store.get('htsTourDone', false), 'v12 curriculum reset keeps BK, clears own keys');
+  Object.keys(keep).forEach((k) => { if (keep[k] == null) MT.store.remove(k); else MT.store.set(k, keep[k]); });
+  // 연결: 완료 화면마다 다음 미션 카드, 주소·리본은 BK·대형주·HTS 분기보다 앞
+  ['js/hts/hts-view.js', 'js/pad/view.js', 'js/lessons.js', 'js/sim/view.js', 'js/scene/view.js'].forEach((f) => ok(/MT\.curriculum && MT\.curriculum\.nextCard \? MT\.curriculum\.nextCard\(\) : null/.test(src(f)), 'v12 next mission card in ' + f));
+  const app = src('js/app.js');
+  ok(app.indexOf('MT.curriculum.renderRibbon()') > 0 && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 't')") && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 'b')"), 'v12 ribbon before course branches');
+  ok(/a\.dataset\.nav === 'curriculum' \? '#curriculum'/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
+  const html = src('index.html');
+  ok(/data-nav="curriculum"/.test(html) && /js\/curriculum\.js\?v=/.test(html) && html.indexOf('js/curriculum.js') < html.indexOf('js/app.js') && /data-course="b"/.test(html) && !/jsdelivr|pretendard/i.test(html), 'v12 index curriculum wired, BK kept, no web font');
+  ok((html.match(/data-nav="/g) || []).length <= 5, 'v12 main menu 5 or fewer');
+  const cc = src('css/curriculum.css');
+  const small = cc.split('\n').filter((l) => { const m = l.match(/min-height:\s*(\d+)px/); return m && +m[1] < 40; });
+  ok(!small.length && /\.cur-rb-x \{ width: 40px; height: 40px;/.test(cc), 'v12 curriculum buttons >= 40px', small.join(' | '));
 };

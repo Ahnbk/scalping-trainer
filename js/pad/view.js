@@ -259,9 +259,11 @@
         const best = Math.max(...res.map((r) => r.score));
         MT.put(box, h('div', { class: 'card pad-end' }, [h('h2', null, ['실전 연습 ' + score + '점']), h('p', null, ['과제 ' + list.length + '개 · 실수 ' + mistakes + '번 · ' + sec + '초 (최고 ' + best + '점)']),
           h('p', { class: 'muted small' }, ['점수 = 100 − 실수 × 12 − (40초를 넘긴 초)']),
+          MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
           h('div', { class: 'c-btns' }, [h('a', { class: 'btn big', href: '#train/pad/practice', onclick: (ev) => { ev.preventDefault(); MT.padView(view.parentNode ? (view.innerHTML = '', view) : view, 'practice'); } }, ['▶ 다시 연습']), h('a', { class: 'btn ghost', href: '#train/pad' }, ['가이드 모드']), h('a', { class: 'btn ghost', href: '#train' }, ['훈련 목록'])])]));
       } else {
         MT.put(box, h('div', { class: 'card pad-end' }, [h('h2', null, ['9개 손 동작을 모두 따라 했습니다']), h('p', null, ['실수 ' + mistakes + '번. 이제 시세가 움직이는 실전 연습으로 손에 익히세요.']),
+          MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
           h('div', { class: 'c-btns' }, [h('a', { class: 'btn big', href: '#train/pad/practice' }, ['▶ 실전 연습']), h('a', { class: 'btn ghost', href: '#train' }, ['훈련 목록'])])]));
       }
     }

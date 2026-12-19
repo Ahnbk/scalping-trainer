@@ -112,11 +112,14 @@
       const res = h('div', { class: 'card ht-end' });
       if (guide) {
         MT.store.set('htsTour', 0); MT.store.set('htsTourDone', true);
-        MT.put(res, h('h2', null, ['창 둘러보기를 마쳤습니다']), h('p', null, ['이제 시세가 움직이는 실전 과제로 손에 익히십시오.']), h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#train/hts/practice' }, ['▶ 실전 과제']), h('a', { class: 'btn ghost', href: '#train/hts/link' }, ['화면 연계 연습']), h('a', { class: 'btn ghost', href: '#learn/L5b' }, ['레슨 보기'])]));
+        MT.put(res, h('h2', null, ['창 둘러보기를 마쳤습니다']), h('p', null, ['이제 시세가 움직이는 실전 과제로 손에 익히십시오.']),
+          MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
+          h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#train/hts/practice' }, ['▶ 실전 과제']), h('a', { class: 'btn ghost', href: '#train/hts/link' }, ['화면 연계 연습']), h('a', { class: 'btn ghost', href: '#learn/L5b' }, ['레슨 보기'])]));
       } else {
         const sec = Math.round((Date.now() - t0) / 1000), sc = H.score(miss, sec), all = MT.store.get('hts', []);
         all.push({ at: Date.now(), score: sc, miss: miss, sec: sec }); MT.store.set('hts', all.slice(-20));
         MT.put(res, h('h2', null, ['실전 과제 ' + sc + '점']), h('p', null, ['실수 ' + miss + '번 · ' + sec + '초 · 최고 ' + Math.max(...all.map((x) => x.score)) + '점']), h('p', { class: 'muted small' }, ['점수 = 100 − 실수 × 12 − (90초를 넘긴 시간 ÷ 2)']),
+          MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
           h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => { view.innerHTML = ''; again = H.view(view, ['practice']); } }, ['▶ 다시']), h('a', { class: 'btn ghost', href: '#train/hts' }, ['둘러보기']), h('a', { class: 'btn ghost', href: '#train' }, ['훈련 목록'])]));
       }
       MT.put(box, res);

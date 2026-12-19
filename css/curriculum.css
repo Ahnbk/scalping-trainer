@@ -1,0 +1,106 @@
+/* 마스터 커리큘럼 진행 모드 (#curriculum) — Pretendard 화이트 카드 & 다크 모드 완전 대응 */
+.cur-hero { background: var(--card, #fff); border: 1px solid #dce3ee; border-top: 4px solid var(--accent2, #2457c5); border-radius: 18px; padding: 22px 24px; box-shadow: 0 6px 20px rgba(15,23,42,.06); margin-bottom: 20px; }
+.cur-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.cur-hero h1 { margin: 6px 0 4px; font-size: 26px; }
+.cur-rank { display: inline-block; font-size: 13px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft, #eaf0fc); color: var(--accent2, #2457c5); }
+.cur-pct-box { text-align: right; min-width: 110px; }
+.cur-pct { display: block; font-size: 36px; font-weight: 900; line-height: 1.05; color: var(--accent2, #2457c5); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.cur-pct-box small { font-size: 13px; color: var(--muted, #5b6573); font-weight: 600; }
+.cur-bar { height: 12px; border-radius: 999px; background: #e8edf5; overflow: hidden; margin: 16px 0 18px; }
+.cur-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2457c5, #3b82f6); border-radius: 999px; transition: width .35s ease; }
+
+.cur-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px; background: #f4f8ff; border: 1.5px solid #bfd3f6; }
+.cur-next.done { background: var(--good-soft, #e8f6ee); border-color: var(--good, #11803f); }
+.cur-next-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.cur-next-l { font-size: 13px; font-weight: 800; color: var(--accent2, #2457c5); }
+.cur-next.done .cur-next-l { color: var(--good, #11803f); }
+.cur-next-info b { font-size: 18px; color: var(--ink, #111827); }
+.cur-next .btn.big { min-height: 48px; padding: 0 22px; font-size: 16px; white-space: nowrap; }
+.cur-next-acts { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.cur-reset { min-height: 40px; font-size: 13px; }
+
+.cur-stages { display: grid; gap: 12px; }
+.cur-stage { background: var(--card, #fff); border: 1.5px solid #dce3ee; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+.cur-stage.now { border-color: var(--accent2, #2457c5); box-shadow: 0 6px 20px rgba(36,87,197,.1); }
+.cur-stage.complete { border-color: #b7e4c7; }
+.cur-st-h { list-style: none; cursor: pointer; display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; }
+.cur-st-h::-webkit-details-marker { display: none; }
+.cur-st-no { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #eef2f7; color: var(--ink2, #374151); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+.cur-stage.now .cur-st-no { background: var(--accent2, #2457c5); color: #fff; }
+.cur-stage.complete .cur-st-no { background: var(--good, #11803f); color: #fff; }
+.cur-st-t { flex: 1; min-width: 0; }
+.cur-st-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cur-st-row b { font-size: 17px; color: var(--ink, #111827); }
+.cur-st-tag { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; color: var(--muted, #5b6573); }
+.cur-st-prog { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--accent2, #2457c5); font-variant-numeric: tabular-nums; }
+.cur-stage.complete .cur-st-prog { color: var(--good, #11803f); }
+.cur-st-why { margin: 5px 0 0; font-size: 14px; color: var(--muted, #5b6573); line-height: 1.5; }
+
+.cur-items { list-style: none; margin: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
+.cur-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #e6ecf4; background: #fafcff; flex-wrap: wrap; }
+.cur-item.target { border: 1.5px solid var(--accent2, #2457c5); background: #f4f8ff; }
+.cur-item.done { background: #f7fcf9; border-color: #d1fae5; }
+.cur-ck { flex: none; width: 24px; text-align: center; font-weight: 900; font-size: 16px; color: var(--muted, #94a3b8); }
+.cur-item.target .cur-ck { color: var(--accent2, #2457c5); }
+.cur-item.done .cur-ck { color: var(--good, #11803f); }
+.cur-it-b { flex: 1 1 220px; min-width: 0; }
+.cur-it-b b { display: block; font-size: 15px; color: var(--ink, #111827); }
+.cur-it-m { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 3px; font-size: 13px; color: var(--muted, #5b6573); }
+.cur-stat { font-weight: 700; color: var(--ink2, #374151); }
+.cur-stat.ok { color: var(--good, #11803f); }
+.cur-it-acts { display: flex; gap: 6px; margin-left: auto; }
+.cur-it-acts .btn.small { min-height: 40px; padding: 0 12px; font-size: 13px; }
+.cur-it-acts .btn.alt { background: var(--accent, #14294d); border-color: var(--accent, #14294d); }
+
+@media (max-width: 600px) {
+  .cur-hero { padding: 16px; }
+  .cur-pct { font-size: 28px; }
+  .cur-next .btn.big { width: 100%; white-space: normal; }
+  .cur-st-h { padding: 14px; }
+  .cur-items { padding: 0 12px 14px; }
+  .cur-it-acts { width: 100%; justify-content: flex-end; }
+}
+
+/* HTS 다크 모드 대응 */
+html[data-theme="dark"] .cur-hero, html[data-theme="dark"] .cur-stage { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .cur-stage.now { border-color: var(--accent2); }
+html[data-theme="dark"] .cur-bar { background: #1f2937; }
+html[data-theme="dark"] .cur-next { background: #172336; border-color: #2b4266; }
+html[data-theme="dark"] .cur-next.done { background: #133126; border-color: var(--good); }
+html[data-theme="dark"] .cur-st-no, html[data-theme="dark"] .cur-st-tag { background: #1f2937; color: var(--ink2); }
+html[data-theme="dark"] .cur-item { background: #141c28; border-color: var(--line); }
+html[data-theme="dark"] .cur-item.target { background: #172336; border-color: var(--accent2); }
+html[data-theme="dark"] .cur-item.done { background: #122921; border-color: #1f513f; }
+
+/* 상단 커리큘럼 진행 리본 (커리큘럼 모드 진행 중 다른 탭/레슨/훈련으로 이동해도 상시 표시) */
+.cur-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; padding: 8px 16px; background: linear-gradient(90deg, #eff5ff, #f7faff); border-bottom: 1.5px solid #c7daf8; font-size: 14px; }
+.cur-ribbon.done { background: linear-gradient(90deg, #e8f8ef, #f3fcf7); border-bottom-color: #86efac; }
+.cur-rb-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 220px; }
+.cur-rb-badge { flex: none; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--accent2, #2457c5); color: #fff; white-space: nowrap; }
+.cur-rb-now { font-size: 14px; font-weight: 800; color: var(--ink, #111827); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cur-rb-ok { flex: none; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--good, #11803f); color: #fff; }
+.cur-rb-m { display: flex; align-items: center; gap: 8px; flex: 0 1 200px; min-width: 140px; }
+.cur-rb-bar { flex: 1; height: 8px; border-radius: 999px; background: #dbe6f8; overflow: hidden; }
+.cur-rb-bar i { display: block; height: 100%; background: var(--accent2, #2457c5); border-radius: 999px; transition: width .3s ease; }
+.cur-ribbon.done .cur-rb-bar i { background: var(--good, #11803f); }
+.cur-rb-pct { font-size: 13px; font-weight: 800; color: var(--accent2, #2457c5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cur-rb-r { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.cur-rb-r .btn.small { min-height: 40px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.cur-rb-next { background: var(--good, #11803f); border-color: var(--good, #11803f); }
+.cur-rb-x { width: 40px; height: 40px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--muted, #5b6573); font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.cur-rb-x:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+@media (max-width: 600px) { .cur-ribbon { padding: 8px 12px; } .cur-rb-m { flex: 1 1 100%; } .cur-rb-r { width: 100%; justify-content: flex-end; } }
+
+html[data-theme="dark"] .cur-ribbon { background: #142238; border-bottom-color: #2b4266; }
+html[data-theme="dark"] .cur-ribbon.done { background: #122921; border-bottom-color: #1f513f; }
+html[data-theme="dark"] .cur-rb-bar { background: #1f2937; }
+html[data-theme="dark"] .cur-rb-x { background: #1f2937; border-color: #334155; color: var(--ink2); }
+
+/* 각 레슨·훈련 완료 화면에 자동 표시되는 커리큘럼 다음 단계 유도 카드 */
+.cur-end-card { margin: 14px 0; padding: 16px 18px; border-radius: 14px; background: #f4f8ff; border: 2px solid var(--accent2, #2457c5); box-shadow: 0 4px 14px rgba(36,87,197,.1); text-align: left; }
+.cur-end-card.done { background: #ecf9f1; border-color: var(--good, #11803f); box-shadow: 0 4px 14px rgba(17,128,63,.12); }
+.cur-end-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.cur-end-t b { font-size: 16px; color: var(--ink, #111827); }
+.cur-end-card .c-btns { margin-top: 10px; }
+html[data-theme="dark"] .cur-end-card { background: #142238; border-color: var(--accent2); }
+html[data-theme="dark"] .cur-end-card.done { background: #122921; border-color: var(--good); }

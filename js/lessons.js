@@ -85,6 +85,7 @@
         const sc = L.scene && C.scenes.find((d) => d.id === L.scene);
         MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
+          MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
           // 공부 흐름이 먼저: 다음 레슨이 주 단추, 실습은 아래에 따로 (선택)
           h('div', { class: 'c-btns' }, [
             nxt ? h('a', { class: 'btn', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title + ' →']) : h('a', { class: 'btn', href: C.base + 'learn' }, ['레슨 목록 →']),
