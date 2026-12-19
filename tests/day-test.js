@@ -133,6 +133,23 @@ module.exports = function (MT, ok) {
   let idxBad = 0;
   [0, 1, 2, 5].forEach((bi) => { for (let s = 1; s <= 20; s++) { const row = D.makeCloseBoard(MT.rng(s), bi, []).find((x) => x[3] === 'idx'); row[1].split(' · ').forEach((v) => { if (Math.abs(parseFloat(v)) > 4) idxBad++; }); } });
   ok(idxBad === 0, 'close board index row shows % change, not volume', idxBad);
+  // 코스피·코스닥 거래대금 분리 표기 & 장세별 논리 일치 + L12·장세표 연결 (포크 시험 이식)
+  let badVol = 0;
+  for (let ri = 0; ri < 6; ri++) {
+    const d = D.plan(100 + ri * 13, 1, [], { ri: ri });
+    const row = d.board.find((r) => r[3] === 'vol');
+    const m = row && String(row[1]).match(/(\d+)조 원 \(코스피 (\d+)조 · 코스닥 (\d+)조\)/);
+    if (!m || Number(m[1]) !== Number(m[2]) + Number(m[3])) { badVol++; continue; }
+    const kp = Number(m[2]), kq = Number(m[3]);
+    if (ri === 0 && kq < 11) badVol++;
+    if (ri === 1 && (kp < 17 || kq > 7)) badVol++;
+    if (ri === 5 && kq > 5) badVol++;
+  }
+  ok(badVol === 0, 'kospi/kosdaq split volume matches regime rules', badVol);
+  ok(Array.isArray(MT.marketVolSplit) && MT.marketVolSplit.length === 3, 'market guide has kospi/kosdaq split table');
+  const l12 = (MT.lessons || []).find((x) => x.id === 'L12');
+  ok(l12 && l12.cards.some((c) => /코스피 · 코스닥 거래대금/.test(c.t)), 'L12 lesson includes kospi/kosdaq split card');
+  ok(/#learn\/L12/.test(fs.readFileSync(path.join(__dirname, '..', 'js/day/day-market.js'), 'utf8')), 'day market review links to L12 lesson');
   // 파일 크기
   fs.readdirSync(path.join(__dirname, '..', 'js/day')).forEach((f) => {
     const n = fs.readFileSync(path.join(__dirname, '..', 'js/day', f), 'utf8').split('\n').length;
