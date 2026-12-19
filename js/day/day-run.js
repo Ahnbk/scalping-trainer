@@ -16,7 +16,7 @@
   D.SIZES = [['full', '적극 — 정한 금액 전부'], ['std', '표준 — 절반~2/3'], ['small', '소액 — 1/5 이하'], ['zero', '안 함']];
   D.W = { full: 1, std: 0.6, small: 0.2, zero: 0 };
   const TECH_OF = { pair: 'pair', 'pair-vi': 'pair', breakout: 'breakout', rebreak: 'breakout', sangtta: 'sangtta', nakju: 'nakju', openbet: 'openbet', tempt: 'none' };
-  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1 };
+  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1, 'sangtta:거래대금부족_상따함정': 1, 'pair:이미튄_2등주추격함정': 1 };
   const VI_HOLD = { 해제상승: 1, 해제투매: 1, 개장직후동적VI: 1 };
   D.HOLD = { strike: 1, leader: 1 }; // 들고 있는 종목 관리 판 (기법 고르기 없음)
   D.isHold = (r) => !!(D.HOLD[r.id] || (r.id === 'vi' && (!r.variant || VI_HOLD[r.variant])));
