@@ -172,6 +172,9 @@
     const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '기준선']); // 실제 차트에서도 벽 가격에 직접 긋는 수평선
     if (s.def.openPx || s.dayClose != null) lines.push([s.openPx, '#6b7280', '시가']);
     let lo = Math.min(...hs.map((x) => x.p)), hi = Math.max(...hs.map((x) => x.p));
+    // 키움 종합차트 '기준선 → 전일가격'과 같은 선. 다른 선이 없고 화면 범위 근처일 때만 (멀면 차트가 납작해짐)
+    const near = Math.max(hi - lo, MT.tickSize(s.prev) * 4) / 2;
+    if (!lines.length && s.prev >= lo - near && s.prev <= hi + near) lines.push([s.prev, '#94a3b8', '전일가격']);
     lines.forEach((l) => { lo = Math.min(lo, l[0]); hi = Math.max(hi, l[0]); });
     if (hi === lo) { hi += MT.tickSize(hi); lo -= MT.tickSize(lo); }
     const H = cv.height, W = cv.width;
