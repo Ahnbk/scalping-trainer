@@ -6,6 +6,7 @@
 - 분업 (2026-12-20 사용자 확정): **코드는 Claude가 짜고, 계획·검수·코드 리뷰는 안티그래비티(Neon)가 합니다.**
   - 계획: Neon이 `docs/plans/`에 계획서·코드 제안서를 씁니다 (요청서 `docs/review/work/plan-request.md`, 실행 `tools/plan.cmd`).
   - 검수·코드 리뷰: Neon이 `docs/review/inbox/`에 보고서 한 개를 씁니다 (양식 `docs/review/README.md`, 실행 `tools/review.cmd`·`tools/code-review.cmd`).
+  - 리뷰 시점 (2026-12-20 사용자): 단계마다 하지 않고 **모든 단계를 완성한 뒤 한 번** 합니다 (검수와 코드 리뷰를 한 보고서로).
 - Neon은 기존 파일을 고치지 않습니다. 맡은 일에서 지정된 새 파일만 만듭니다.
 - 실제로 코드를 짜고 고치고 반영하는 일은 Claude가 합니다.
 
