@@ -70,12 +70,12 @@ module.exports = function (MT, ok) {
   ok(CU.evalItem(d1).done, 'v12 curriculum finished day 1');
   MT.store.set('b-lessons', { B1: { correct: true } }); MT.store.set('b-scene', [{ id: 'b-buy', score: 90 }]);
   CU.start('sim:judge');
-  ok(CU.isActive() && CU.nextCard === CU.nextCard, 'v12 curriculum start');
+  ok(CU.isActive() && typeof CU.nextCard === 'function' && MT.store.get('curLastKey', '') === 'sim:judge', 'v12 curriculum start');
   CU.reset();
   ok(!!MT.store.get('b-lessons', {}).B1 && MT.store.get('b-scene', []).length === 1 && !CU.isActive() && !MT.store.get('htsTourDone', false), 'v12 curriculum reset keeps BK, clears own keys');
   Object.keys(keep).forEach((k) => { if (keep[k] == null) MT.store.remove(k); else MT.store.set(k, keep[k]); });
   // 연결: 완료 화면마다 다음 미션 카드, 리본은 대형주·HTS 분기보다 앞
-  ['js/hts/hts-view.js', 'js/pad/view.js', 'js/lessons.js', 'js/sim/view.js', 'js/scene/view.js'].forEach((f) => ok(/MT\.curriculum && MT\.curriculum\.nextCard \? MT\.curriculum\.nextCard\(\) : null/.test(src(f)), 'v12 next mission card in ' + f));
+  ['js/hts/hts-view.js', 'js/pad/view.js', 'js/lessons.js', 'js/sim/view.js', 'js/scene/view.js', 'js/day/day-view.js'].forEach((f) => ok(/MT\.curriculum && MT\.curriculum\.nextCard \? MT\.curriculum\.nextCard\(\) : null/.test(src(f)), 'v12 next mission card in ' + f));
   const app = src('js/app.js');
   ok(app.indexOf('MT.curriculum.renderRibbon()') > 0 && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 't')"), 'v12 ribbon before course branches');
   ok(/a\.dataset\.nav === 'curriculum' \? '#curriculum'/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
@@ -89,7 +89,7 @@ module.exports = function (MT, ok) {
   ok(!/mode === 'practice' \? lookList\(q\) : null/.test(sv) && /guideBox\(q\)/.test(src('js/scene/view.js')), 'v12 R3 look list after every answer');
   const labs2 = chartLabels(base(10000, [10000, 10050, 10100]));
   ok(labs2.indexOf('전일가격') >= 0 && /c\.fillText\(lab, W - tw - 4/.test(src('js/sim/panels.js')), 'v12 R4 line label placed by its width');
-  ok(/item\.ids\.map\(\(id\) => h\('a'/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
+  ok(/item\.ids\.map\(\(id\) => /.test(src('js/curriculum.js')) && /href: '#learn\/' \+ id/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
   ok(/html\[data-theme="dark"\] \.cur-rb-next \{ background: #15803d/.test(src('css/curriculum.css')), 'v12 R6 dark green badge contrast');
   // v12.5 BK 과정 삭제: 파일·스크립트·단추가 없고, 예전 #b/ 주소는 홈으로. BK 기록(b-*)은 지우지 않음
   const root = path.join(__dirname, '..');
@@ -97,4 +97,23 @@ module.exports = function (MT, ok) {
   ok(!/js\/bk\/|#b\/home|⚓/.test(html) && !MT.courses.b && !MT.bk, 'v12.5 BK not loaded or linked');
   ok(/if\s*\(\s*all\[0\]\s*===\s*'b'\s*\)\s*\{\s*location\.replace\(\s*'#home'\s*\)/.test(app) && !/MT\.bkRoute|C\.id === 'b'/.test(app), 'v12.5 old BK address goes home');
   ok(!/'b-/.test(src('js/curriculum.js').replace(/\/\/[^\n]*/g, '')) && !/b-\*|'b-'/.test(app), 'v12.5 BK records are not deleted by code');
+  // 코드 리뷰 R1~R8
+  const cuSrc = src('js/curriculum.js');
+  ok(/rootEl\.replaceChildren\(\);[^\n]*\n\s*MT\.put\(rootEl, hero, list\);/.test(cuSrc), 'v12 CR1 curriculum home redraw does not duplicate');
+  const d2 = CU.STAGES[8].items.find((x) => x.k === 'day:2'), d3 = CU.STAGES[8].items.find((x) => x.k === 'day:3');
+  const dayKeep = MT.store.get('day-run', null);
+  MT.store.set('day-run', { days: [{ lv: 2, parts: { sum: 69 } }, { lv: 3, parts: { sum: 74 } }] });
+  ok(!CU.evalItem(d2).done && !CU.evalItem(d3).done, 'v12 CR8 day 2/3 below line fail');
+  MT.store.set('day-run', { days: [{ lv: 2, parts: { sum: 70 } }, { lv: 3, parts: { sum: 75 } }] });
+  ok(CU.evalItem(d2).done && CU.evalItem(d3).done, 'v12 CR8 day 2/3 on line pass');
+  if (dayKeep == null) MT.store.remove('day-run'); else MT.store.set('day-run', dayKeep);
+  const scen = CU.STAGES[1].items.find((x) => x.k === 'sc:c-sort'), lm = CU.STAGES[1].items[0], sim = CU.STAGES[3].items.find((x) => x.k === 'sim:judge');
+  ok(CU.onMissionScreen(sim, '#train/judge/practice') && CU.onMissionScreen(sim, '#train/judge/guide') && CU.onMissionScreen(scen, '#c/train/scene/c-sort/practice') && CU.onMissionScreen(lm, '#learn/L14'), 'v12 CR3 card on mission screens');
+  ok(!CU.onMissionScreen(sim, '#train/strike/practice') && !CU.onMissionScreen(lm, '#learn/L3') && !CU.onMissionScreen(lm, '#c/learn/L1') && !CU.onMissionScreen(CU.STAGES[0].items[1], '#train/pad2'), 'v12 CR3 no card on other screens');
+  const scCss = src('css/scene.css');
+  ok(scCss.indexOf('.sc-gd { margin: 8px 0;') < scCss.indexOf('@media (min-width: 768px)'), 'v12 CR4 guide box base before media queries');
+  ok(CU.RESET_KEYS.indexOf('day-draft') >= 0 && /'day-run', 'day-draft', 'curLastKey'/.test(app), 'v12 CR5 day draft cleared too');
+  ok(/html\[data-theme="dark"\] \.cur-stage\.now \.cur-st-no, html\[data-theme="dark"\] \.cur-rb-badge/.test(src('css/curriculum.css')), 'v12 CR6 dark blue badge contrast');
+  ok(/\(fin \? '✓ ' : ''\) \+ id/.test(cuSrc), 'v12 CR7 finished lesson marked with check, not color only');
 };
+

@@ -393,6 +393,7 @@
         st.stopped ? h('p', { class: 'dy-chain' }, [st.earlyQuit ? '✓ 오전 10시 조기 퇴근으로 오늘 수익을 완벽히 지켰습니다.' : '✓ 브레이크 규칙에 따라 HTS를 껐습니다. 남은 판과 종가 베팅은 건너뛰었습니다.']) : null,
         st.violations.length ? h('ul', { class: 'dy-viol' }, st.violations.map((v) => h('li', null, ['✗ 규칙: ' + v]))) : h('p', { class: 'muted' }, ['✓ 하루 규칙 위반 없음']),
         st.hints ? h('p', { class: 'muted small' }, ['힌트 ' + st.hints + '번 사용']) : null,
+        MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null, // 커리큘럼 9단계: 통과·다음 미션 카드
         (function () {
           const ox = rs.map((x) => x.score.total >= 70);
           const rate = ox.length ? Math.round(ox.filter(Boolean).length / ox.length * 100) : 100;

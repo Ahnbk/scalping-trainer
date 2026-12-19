@@ -84,6 +84,12 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 .st.board tbody tr:last-child td { border-bottom: 0; }
 
 /* 태블릿 구간 (768px ~ 1279px): 배우기·훈련 텍스트 크기 통일 */
+/* 대응 가이드 상자 기본값 (아래 태블릿·PC 크기가 덮어쓰도록 미디어 쿼리보다 앞) */
+.sc-gd { margin: 8px 0; padding: 10px 12px; border: 1px solid #bfd3f6; border-left: 4px solid var(--accent2, #2457c5); border-radius: 8px; background: #f5f8ff; }
+.sc-gd-t { display: block; margin-bottom: 4px; }
+.sc-gd dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+.sc-gd dt { font-weight: 700; color: var(--ink2, #374151); font-size: 14px; }
+.sc-gd dd { margin: 0; font-size: 15px; }
 @media (min-width: 768px) {
   .sc-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sc-opt { width: 100%; min-height: 54px; padding: 13px 18px; font-size: 16px; }
@@ -132,11 +138,6 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 }
 .sc-grid2 .dchart, .sc-grid3 .dchart { max-height: 200px; }
 @media (max-height: 700px) and (min-width: 700px) { .sc-stage > .dc-wrap .dchart { max-height: 300px; } }
-.sc-gd { margin: 8px 0; padding: 10px 12px; border: 1px solid #bfd3f6; border-left: 4px solid var(--accent2, #2457c5); border-radius: 8px; background: #f5f8ff; }
-.sc-gd-t { display: block; margin-bottom: 4px; }
-.sc-gd dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; }
-.sc-gd dt { font-weight: 700; color: var(--ink2, #374151); font-size: 14px; }
-.sc-gd dd { margin: 0; font-size: 15px; }
 @media (max-width: 480px) { .sc-gd dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .sc-gd dd { margin-bottom: 6px; } }
 /* 세 자료 시간표 (장세 안내 창 · js/common/principles.js): 긴 글은 줄바꿈, 칸마다 최소 너비 */
 .st.cm-t th, .st.cm-t td { white-space: normal; vertical-align: top; min-width: 150px; font-size: 14px; line-height: 1.45; }

@@ -225,7 +225,7 @@
       h('button', { class: 'btn ghost small', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
-        ['results', 'srs', 'lessons', 'lessonAt', 'days', 'day-run', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k)); route();
+        ['results', 'srs', 'lessons', 'lessonAt', 'days', 'day-run', 'day-draft', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k)); route();
       } }, ['기록 모두 지우기']));
   }
 

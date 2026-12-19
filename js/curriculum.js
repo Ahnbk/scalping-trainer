@@ -176,7 +176,7 @@
     if (old) old.remove();
   }
   // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
-  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'curLastKey', 'curActive'];
+  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'curLastKey', 'curActive'];
   function reset() {
     RESET_KEYS.forEach((k) => MT.store.remove(k));
     const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
@@ -238,12 +238,23 @@
     return false;
   }
 
+  // 지금 주소가 그 미션의 화면인지 (가이드·실전·변형 꼬리는 떼고 비교). 주소를 모르면(시험) 맞는 것으로 본다
+  const baseOf = (u) => String(u || '').replace(/^#/, '').replace(/\/(guide|practice)(\/.*)?$/, '');
+  function onMissionScreen(it, hash) {
+    if (hash == null) return true;
+    const cur = baseOf(hash);
+    const cands = [it.href, it.altHref].concat(it.ids ? it.ids.map((id) => '#learn/' + id) : []).filter(Boolean).map(baseOf);
+    return cands.some((c) => cur === c || cur.indexOf(c + '/') === 0);
+  }
+
   // 레슨·훈련·실전 완료 화면에 자동 삽입되는 커리큘럼 연속 진행 카드
   function nextCard() {
     if (!isActive()) return null;
     const sum = summary();
     const lastKey = MT.store.get('curLastKey', '');
     const curRef = findItem(lastKey);
+    // 커리큘럼을 켠 채 메뉴에서 다른 레슨·훈련을 끝낸 경우: 엉뚱한 미션 카드를 띄우지 않음 (리본은 그대로 보임)
+    if (curRef && !onMissionScreen(curRef.item, typeof location !== 'undefined' ? location.hash : null)) return null;
     const curEv = curRef ? evalItem(curRef.item) : null;
     const curDone = !!(curEv && curEv.done);
 
@@ -361,7 +372,7 @@
               ]),
             ]),
             h('div', { class: 'cur-it-acts' }, [
-              ...(item.type === 'lessonMulti' ? item.ids.map((id) => h('a', { class: 'btn small' + (ev.done || (MT.store.get('lessons', {})[id]) ? ' ghost' : ''), href: '#learn/' + id, onclick: () => start(item.k) }, [id])) : [
+              ...(item.type === 'lessonMulti' ? item.ids.map((id) => (() => { const fin = !!MT.store.get('lessons', {})[id]; return h('a', { class: 'btn small' + (ev.done || fin ? ' ghost' : ''), href: '#learn/' + id, onclick: () => start(item.k), 'aria-label': id + (fin ? ' 완료' : ' 미완료') }, [(fin ? '✓ ' : '') + id]); })()) : [
               h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href, onclick: () => start(item.k) }, [item.altHref ? '가이드' : (ev.done ? '복습' : '시작')])]),
               item.altHref && item.type !== 'lessonMulti' ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref, onclick: () => start(item.k) }, [item.altText || '실전']) : null,
             ].filter(Boolean)),
@@ -371,8 +382,9 @@
       return det;
     }));
 
+    rootEl.replaceChildren(); // 처음부터 다시 뒤 다시 그릴 때 겹치지 않게
     MT.put(rootEl, hero, list);
   }
 
-  MT.curriculum = { STAGES: STAGES, RESET_KEYS: RESET_KEYS, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, reset: reset, renderRibbon: renderRibbon, nextCard: nextCard, view: view };
+  MT.curriculum = { STAGES: STAGES, RESET_KEYS: RESET_KEYS, onMissionScreen: onMissionScreen, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, reset: reset, renderRibbon: renderRibbon, nextCard: nextCard, view: view };
 })(typeof window !== 'undefined' ? window : globalThis);
