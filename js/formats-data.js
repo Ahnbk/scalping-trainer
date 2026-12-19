@@ -1,4 +1,4 @@
-/* 새 문제 형식 자료 — 공통(c) · 스캘핑(s) · 추세(t). 틀은 js/formats.js, BK는 js/bk/bk-formats.js.
+/* 새 문제 형식 자료 — 공통(c) · 스캘핑(s) · 추세(t). 틀은 js/formats.js.
    기준은 각 과정 레슨(스캘핑 L2·L6·L14·L16, 추세 T4·T10·T14·T17, 공통 C2·C9)에 이미 있는 숫자만 쓴다. 숫자는 가상. */
 (function (root) {
   const MT = root.MT;

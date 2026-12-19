@@ -74,13 +74,13 @@ module.exports = function (MT, ok) {
   CU.reset();
   ok(!!MT.store.get('b-lessons', {}).B1 && MT.store.get('b-scene', []).length === 1 && !CU.isActive() && !MT.store.get('htsTourDone', false), 'v12 curriculum reset keeps BK, clears own keys');
   Object.keys(keep).forEach((k) => { if (keep[k] == null) MT.store.remove(k); else MT.store.set(k, keep[k]); });
-  // 연결: 완료 화면마다 다음 미션 카드, 주소·리본은 BK·대형주·HTS 분기보다 앞
+  // 연결: 완료 화면마다 다음 미션 카드, 리본은 대형주·HTS 분기보다 앞
   ['js/hts/hts-view.js', 'js/pad/view.js', 'js/lessons.js', 'js/sim/view.js', 'js/scene/view.js'].forEach((f) => ok(/MT\.curriculum && MT\.curriculum\.nextCard \? MT\.curriculum\.nextCard\(\) : null/.test(src(f)), 'v12 next mission card in ' + f));
   const app = src('js/app.js');
-  ok(app.indexOf('MT.curriculum.renderRibbon()') > 0 && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 't')") && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 'b')"), 'v12 ribbon before course branches');
+  ok(app.indexOf('MT.curriculum.renderRibbon()') > 0 && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 't')"), 'v12 ribbon before course branches');
   ok(/a\.dataset\.nav === 'curriculum' \? '#curriculum'/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
   const html = src('index.html');
-  ok(/data-nav="curriculum"/.test(html) && /js\/curriculum\.js\?v=/.test(html) && html.indexOf('js/curriculum.js') < html.indexOf('js/app.js') && /data-course="b"/.test(html) && !/jsdelivr|pretendard/i.test(html), 'v12 index curriculum wired, BK kept, no web font');
+  ok(/data-nav="curriculum"/.test(html) && /js\/curriculum\.js\?v=/.test(html) && html.indexOf('js/curriculum.js') < html.indexOf('js/app.js') && !/data-course="b"/.test(html) && !/jsdelivr|pretendard/i.test(html), 'v12 index curriculum wired, no BK, no web font');
   ok((html.match(/data-nav="/g) || []).length <= 5, 'v12 main menu 5 or fewer');
   const cc = src('css/curriculum.css');
   const small = cc.split('\n').filter((l) => { const m = l.match(/min-height:\s*(\d+)px/); return m && +m[1] < 40; });
@@ -91,4 +91,10 @@ module.exports = function (MT, ok) {
   ok(labs2.indexOf('전일가격') >= 0 && /c\.fillText\(lab, W - tw - 4/.test(src('js/sim/panels.js')), 'v12 R4 line label placed by its width');
   ok(/item\.ids\.map\(\(id\) => h\('a'/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
   ok(/html\[data-theme="dark"\] \.cur-rb-next \{ background: #15803d/.test(src('css/curriculum.css')), 'v12 R6 dark green badge contrast');
+  // v12.5 BK 과정 삭제: 파일·스크립트·단추가 없고, 예전 #b/ 주소는 홈으로. BK 기록(b-*)은 지우지 않음
+  const root = path.join(__dirname, '..');
+  ok(!fs.existsSync(path.join(root, 'js', 'bk')) || !fs.readdirSync(path.join(root, 'js', 'bk')).some((f) => /\.js$/.test(f)), 'v12.5 BK files removed');
+  ok(!/js\/bk\/|#b\/home|⚓/.test(html) && !MT.courses.b && !MT.bk, 'v12.5 BK not loaded or linked');
+  ok(/if \(all\[0\] === 'b'\) \{ location\.replace\('#home'\); return; \}/.test(app) && !/MT\.bkRoute|C\.id === 'b'/.test(app), 'v12.5 old BK address goes home');
+  ok(!/'b-/.test(src('js/curriculum.js').replace(/\/\/[^\n]*/g, '')) && !/b-\*|'b-'/.test(app), 'v12.5 BK records are not deleted by code');
 };

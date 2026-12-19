@@ -175,7 +175,7 @@
     const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
     if (old) old.remove();
   }
-  // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. BK 과정(b-*)과 과정별 복습(srs) 기록은 대상이 아니라 남긴다.
+  // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
   const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'curLastKey', 'curActive'];
   function reset() {
     RESET_KEYS.forEach((k) => MT.store.remove(k));
@@ -294,7 +294,7 @@
         h('div', null, [
           h('span', { class: 'cur-rank' }, [sum.rank]),
           h('h1', null, ['마스터 커리큘럼']),
-          h('p', { class: 'muted' }, ['🖥 HTS 세팅 · 🧭 공통 · ⚡ 스캘핑 · 📈 대형주 추세 4개 과정을 과정 구분 없이 학습 순서대로 한 번에 익힙니다. (⚓ BK 과정은 위 과정 막대에서 따로 학습)']),
+          h('p', { class: 'muted' }, ['🖥 HTS 세팅 · 🧭 공통 · ⚡ 스캘핑 · 📈 대형주 추세 4개 과정을 과정 구분 없이 학습 순서대로 한 번에 익힙니다.']),
         ]),
         h('div', { class: 'cur-pct-box' }, [
           h('b', { class: 'cur-pct' }, [sum.pct + '%']),
@@ -314,7 +314,7 @@
           h('a', { class: 'btn big', href: sum.nextItem.ev.nextHref, onclick: () => start(sum.nextItem.item.k) }, [sum.done > 0 ? '▶ 멈춘 지점부터 이어하기' : '▶ 1단계부터 시작하기']),
           sum.done > 0 ? h('button', { type: 'button', class: 'btn small ghost cur-reset', onclick: (e) => {
             const b = e.currentTarget;
-            if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 레슨·훈련·하루 실전 기록을 지우고 0%로 (BK 제외, 되돌릴 수 없음)'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
+            if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 레슨·훈련·하루 실전 기록을 지우고 0%로 (되돌릴 수 없음)'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
             reset(); view(rootEl);
           } }, ['↺ 처음부터 다시']) : null,
         ].filter(Boolean)),
@@ -327,7 +327,7 @@
           h('a', { class: 'btn big', href: '#train/day', onclick: () => start('day:3') }, ['▶ 하루 실전 3단계']),
           h('button', { type: 'button', class: 'btn small ghost cur-reset', onclick: (e) => {
             const b = e.currentTarget;
-            if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 레슨·훈련·하루 실전 기록을 지우고 0%로 (BK 제외, 되돌릴 수 없음)'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
+            if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 레슨·훈련·하루 실전 기록을 지우고 0%로 (되돌릴 수 없음)'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
             reset(); view(rootEl);
           } }, ['↺ 처음부터 다시']),
         ]),

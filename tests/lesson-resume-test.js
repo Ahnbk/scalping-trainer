@@ -1,6 +1,6 @@
 // 배우기: 어디까지 배웠는지 기억 (js/course.js lessonSave · lessonResume)
 module.exports = function (MT, ok) {
-  ['s', 't', 'c', 'b'].forEach((k) => {
+  ['s', 't', 'c'].forEach((k) => {
     const C = MT.courses[k], A = C.lessons, key = C.key + 'lessons', clear = () => { MT.store.remove(key); MT.store.remove(C.key + 'lessonAt'); };
     const old = [MT.store.get(key, {}), MT.store.get(C.key + 'lessonAt', {})], R = () => MT.lessonResume(C);
     clear();

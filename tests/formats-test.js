@@ -1,7 +1,7 @@
 /* 새 문제 형식(두 개 비교 · 매매일지) — 공통·스캘핑·추세 과정 */
 module.exports = function (MT, ok) {
   const good = (q) => q && q.opts.length >= 4 && new Set(q.opts).size === q.opts.length && q.a >= 0 && q.a < q.opts.length && q.q && q.why && q.verdict && typeof q.screen === 'function';
-  ['c', 's', 't', 'b'].forEach((k) => {
+  ['c', 's', 't'].forEach((k) => {
     const C = MT.courses[k]; ok(typeof C.pathMix === 'function', 'formats: ' + k + ' has pathMix');
     let bad = 0; const ans = new Set(), kinds = new Set();
     for (let s = 1; s <= 300; s++) { const r = MT.rng(s * 7919 + k.charCodeAt(0)); C.pathMix(r).forEach((q) => { if (!good(q) || !C.lessons.some((L) => L.id === q.tag) || !q.know) bad++; ans.add(q.kind + q.a); kinds.add(q.kind); }); }
