@@ -19,4 +19,14 @@ module.exports = function (MT, ok) {
   ok(chartLabels(withLine).indexOf('전일가격') < 0, 'v12 chart prev-close line only when no other line');
   const ps = src('js/sim/panels.js');
   ok(!/내 평단/.test(ps) && !/'기준가'/.test(ps), 'v12 chart no unverified avg/first-tick lines');
+  // 2단계: 장면 훈련 — 가이드는 먼저 스스로 고르고, 틀렸을 때만 ①② 번호·볼 곳. 손가락 애니메이션 없음
+  const sv = src('js/scene/view.js');
+  ok(sv.indexOf('ghostHand') < 0 && !/\bended\b/.test(sv), 'v12 scene no ghost hand, no unused flag');
+  ok(/if \(!okk && mode === 'guide'\) \{\s*guidedNow = true;\s*showMarks\(q\);/.test(sv), 'v12 scene marks only after wrong pick');
+  ok(/qbox\.replaceChildren\(h\('p', \{ class: 'sc-qt' \}, \[q\.q\]\), opts, fb\);/.test(sv), 'v12 scene no look list before picking');
+  ok(/MT\.curriculum && MT\.curriculum\.nextCard/.test(sv), 'v12 scene end shows next mission card');
+  const sc = src('css/scene.css');
+  ok(/@media \(min-width: 768px\)[\s\S]*repeat\(2, minmax\(0, 1fr\)\)/.test(sc) && /@media \(min-width: 1280px\)/.test(sc), 'v12 scene 3 size steps, 2 columns from 768px');
+  ok(/html\[data-theme="dark"\] \.sc-opt\.right/.test(sc) && sc.lastIndexOf('.sc-opt.right') > sc.lastIndexOf('html[data-theme="dark"] .sc-opt {'), 'v12 scene dark keeps right/wrong colors');
+  ok(sc.split('\n').filter((l) => /\.sc-(opt|top)/.test(l)).every((l) => { const m = l.match(/min-height:\s*(\d+)px/); return !m || +m[1] >= 40; }), 'v12 scene buttons >= 40px');
 };
