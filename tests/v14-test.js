@@ -48,4 +48,28 @@ module.exports = function (MT, ok) {
   // 새 상황 채점: 정답 흐름대로 하면 높은 점수 (관망 판은 안 사면 100)
   ['거래대금부족_상따함정', '이미튄_2등주추격함정'].forEach((v) => { const id = v[0] === '이' ? 'pair' : 'sangtta'; const b = MT.scenarioById(id).build(2, v); const sim = new MT.Sim(b.spec, 2); sim.runTo(b.spec.duration); ok(MT.scoreRun(sim, b.checks).score === 100, 'v14 wait-only ' + v + ' scores 100 when not bought'); });
   ok(lines('js/sim/scen-day-extra2.js') <= 700 && lines('js/day/day-data.js') <= 700 && lines('js/day/day-run.js') <= 700, 'v14 new/changed files <= 700 lines');
+  // 3단계: 집중 연습 추이 — 점수 저장 · 기법당 20회 · 예전 기록 호환 · 추이 계산 · 화면 연결
+  {
+    const store = {}, oldLoad = D.load, oldSave = D.save;
+    D.load = () => JSON.parse(JSON.stringify(store.g || { days: [], drills: [] })); D.save = (g) => { store.g = g; };
+    try {
+      store.g = { days: [], drills: [{ at: 1, tech: 'nakju', lv: 2, ok: 3, n: 4 }] }; // 예전 기록 (avg 없음)
+      const res = (sc) => ({ score: { total: sc }, tech: 'pair', pick: { tech: 'pair' }, id: 'pair', variant: '성공' });
+      for (let i = 0; i < 23; i++) D.recordDrill({ day: { drill: 'pair', lv: 2 }, results: [res(60 + i), res(70 + i), { skipped: true, score: { total: 0 } }] });
+      const g = store.g, pairs = g.drills.filter((x) => x.tech === 'pair');
+      ok(pairs.length === 20 && g.drills.some((x) => x.tech === 'nakju'), 'v14 drills keep 20 per technique, others untouched', pairs.length + '');
+      ok(pairs[pairs.length - 1].avg === Math.round((82 + 92) / 2) && pairs[0].avg === Math.round((63 + 73) / 2), 'v14 drill avg saved (skipped rounds excluded, oldest dropped first)');
+      ok(D.drillScore(g.drills.find((x) => x.tech === 'nakju')) === 75 && D.drillScore(null) === 0, 'v14 old drill record falls back to accuracy');
+      const ts = D.trendSeries(g, 'pair', 10);
+      ok(ts.scores.length === 10 && ts.delta === 1 && ts.arrow === '▲' && ts.avg5 === Math.round((83 + 84 + 85 + 86 + 87) / 5), 'v14 trendSeries last 10, delta, arrow, 5-avg');
+      const one = D.trendSeries({ drills: [{ tech: 'openbet', avg: 40 }] }, 'openbet');
+      ok(one.delta === null && one.arrow === '–' && D.trendSeries({}, 'pair').last === null, 'v14 trendSeries first record / empty');
+      const svg = D.trendSvg(ts.scores);
+      ok(/<polyline/.test(svg) && (svg.match(/<circle/g) || []).length === 10 && /aria-label="최근 10회 점수/.test(svg) && !/<polyline/.test(D.trendSvg([50])), 'v14 trend svg points + label');
+    } finally { D.load = oldLoad; D.save = oldSave; }
+  }
+  const dv = src('js/day/day-view.js'), tr = src('js/day/day-trend.js');
+  ok((dv.match(/D\.trendBox \? D\.trendBox\(g\) : null/g) || []).length === 2, 'v14 trend box on day menu and stats tab');
+  ok(/MT\.sceneTable\(/.test(tr) && /MT\.tipBtn\(tip\)/.test(tr) && /'▲ \+' : v < 0 \? '▼ −'/.test(tr) && /★/.test(tr), 'v14 trend uses sortable table, tip, arrows, symbols');
+  ok(/html\[data-theme="dark"\] \.dy-trend/.test(src('css/day.css')) && lines('js/day/day-trend.js') <= 700, 'v14 trend dark style, file size');
 };

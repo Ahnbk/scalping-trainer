@@ -256,9 +256,17 @@
     if (st.close && !st.close.skipped && st.close.score) { const k = 'jongga:' + st.close.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, st.close.score.total); }
   }
   // 집중 연습 기록: 하루 점수(30일 목록)에는 넣지 않고 기법·도감만
+  // 기법마다 최근 20회 보관 (6기법 × 20 = 최대 120건, 한 건 약 80바이트). avg = 5판 평균 점수 → 추이 그래프(day-trend.js)
+  D.MAX_DRILL_PER_TECH = 20;
+  D.drillScore = (x) => (!x ? 0 : typeof x.avg === 'number' ? x.avg : x.n ? Math.round(x.ok / x.n * 100) : 0); // 예전 기록은 알아보기 정답률
   D.recordDrill = function (st) {
     const g = D.load(); learn(g, st);
-    g.drills = (g.drills || []).concat([{ at: Date.now(), tech: st.day.drill, lv: st.day.lv, ok: st.results.filter((x) => x.pick && x.pick.tech === x.tech).length, n: st.results.filter((x) => x.pick).length }]).slice(-30);
+    const rs = st.results.filter((x) => !x.skipped), tech = st.day.drill;
+    const rec = { at: Date.now(), tech: tech, lv: st.day.lv, ok: st.results.filter((x) => x.pick && x.pick.tech === x.tech).length, n: st.results.filter((x) => x.pick).length,
+      avg: rs.length ? Math.round(rs.reduce((a, x) => a + x.score.total, 0) / rs.length) : 0 };
+    const all = (g.drills || []).concat([rec]);
+    let extra = all.filter((x) => x.tech === tech).length - D.MAX_DRILL_PER_TECH;
+    g.drills = all.filter((x) => !(x.tech === tech && extra-- > 0)); // 이 기법의 가장 오래된 것부터 뺌, 다른 기법은 그대로
     D.save(g); return g;
   };
   // 가장 약한 기법 (시도 2번 넘은 것 중 정답률이 가장 낮은 것, 없으면 가장 덜 해 본 것)

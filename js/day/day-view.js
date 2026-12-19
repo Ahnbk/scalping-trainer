@@ -42,6 +42,7 @@
       drillBox(view, g, () => lv),
       h('p', { class: 'muted small' }, ['"오늘의 하루"는 날짜마다 같은 판입니다. 반복 연습은 "새 하루"로 — 장세 6가지 × 상황 조합이 매번 바뀌고, 약했던 기법이 더 자주 나옵니다. 단계는 언제든 고를 수 있습니다. 가이드 없이 실전처럼 하려면 3단계. 80점을 넘기면 다음 단계를 추천합니다.']),
       stats(g, avg, days),
+      D.trendBox ? D.trendBox(g) : null,
       codex(g),
       g.days.length ? h('details', { class: 'dy-hist' }, [h('summary', null, ['지난 하루 (' + g.days.length + '일)']),
         MT.sceneTable([{ k: 'at', t: '날짜', num: true, fmt: (v) => new Date(v).toLocaleDateString('ko-KR') }, { k: 'lv', t: '단계', num: true }, { k: 'ri', t: '장세', fmt: (v) => MT.marketGuide[v][0] },
@@ -63,7 +64,7 @@
   D.statsBox = function () { // 기록 탭에서 쓰는 요약
     const g = D.load(), days = g.days.slice(-10);
     const avg = (k, mx) => days.length ? Math.round(days.reduce((a, d) => a + d.parts[k], 0) / days.length / mx * 100) : null;
-    return h('div', null, [stats(g, avg, days), codex(g), h('p', null, [h('a', { class: 'btn', href: '#train/day' }, ['📅 하루 실전으로 →'])])]);
+    return h('div', null, [stats(g, avg, days), D.trendBox ? D.trendBox(g) : null, codex(g), h('p', null, [h('a', { class: 'btn', href: '#train/day' }, ['📅 하루 실전으로 →'])])]);
   };
   function stats(g, avg, days) {
     if (!days.length) return h('p', { class: 'muted' }, ['아직 기록이 없습니다. 1단계 가이드로 하루를 끝까지 따라 해 보십시오.']);
