@@ -10,7 +10,7 @@ module.exports = function (MT, ok) {
   let bad = [];
   MT.scenarios.forEach((sc) => (sc.variants || [null]).forEach((v) => {
     const b = sc.build(3, v);
-    (b.guides || []).forEach((g) => { if (g && (ACT.test(MT.hintPrompt(sc, g)) || ACT.test(g.sit || '') || ACT.test(g.look || ''))) bad.push(sc.id + ':' + v); });
+    (b.guides || []).forEach((g) => { if (g && (MT.HINT_ACT.test(MT.hintPrompt(sc, g)) || MT.HINT_ACT.test(MT.hintSit(g.sit)) || ACT.test(g.sit || '') || ACT.test(g.look || ''))) bad.push(sc.id + ':' + v); });
   }));
   ok(!bad.length && !ACT.test(MT.hintPrompt(null, null)), 'v14 hint never tells the answer', bad.slice(0, 5).join(','));
   const view = src('js/sim/view.js');
@@ -29,6 +29,8 @@ module.exports = function (MT, ok) {
   const sims = ['scenarios', 'marks-map', 'think-map', 'scen-day-extra'].map((f) => src('js/sim/' + f + '.js')).join('\n');
   ok(!/"벽" 줄|노란 점선\(벽\)|초째 체결 없음|체결 속도 "느림"|"끊김 ○초"|거래대금\(8억\)|거래대금\(135억\)/.test(sims), 'v14 H9/H10 look names match real screen');
   ok(!/'벽 잔량 급감 \+ 붉은 체결'/.test(sims) && /\['lead:px', '치솟는 2등주'\], \['lead:asks'/.test(sims), 'v14 H3/H12 marks point at the right panel');
+  ok(MT.hintSit('조건 완벽. 1차 분할 매수 시간입니다.') === '조건 완벽.'.replace('조건 완벽.', '') && MT.hintSit('15:10. 여전히 고가권을 지킵니다. 2차 분할 매수 시간입니다.') === '15:10. 여전히 고가권을 지킵니다.' && MT.hintSit('저점이 멈췄습니다!') === '저점이 멈췄습니다!', 'v14 R2 hint drops conclusion sentences only');
+  ok(/isHint \? \(MT\.hintSit\(g\.sit\)/.test(view) && /!calcOn && dock\.hidden\) setPause/.test(view), 'v14 R2/R6 hint sit filtered, pause blocked while card open');
   ok(lines('js/sim/scen-day-extra.js') <= 700, 'v14 scen-day-extra.js <= 700 lines', String(lines('js/sim/scen-day-extra.js')));
   // 2단계: 새 상황 8종 — 등록 · 관망 2종 · 출제 목록 · 신호 카드 · 도감 수
   const D = MT.day;
@@ -48,6 +50,11 @@ module.exports = function (MT, ok) {
   // 새 상황 채점: 정답 흐름대로 하면 높은 점수 (관망 판은 안 사면 100)
   ['거래대금부족_상따함정', '이미튄_2등주추격함정'].forEach((v) => { const id = v[0] === '이' ? 'pair' : 'sangtta'; const b = MT.scenarioById(id).build(2, v); const sim = new MT.Sim(b.spec, 2); sim.runTo(b.spec.duration); ok(MT.scoreRun(sim, b.checks).score === 100, 'v14 wait-only ' + v + ' scores 100 when not bought'); });
   ok(lines('js/sim/scen-day-extra2.js') <= 700 && lines('js/day/day-data.js') <= 700 && lines('js/day/day-run.js') <= 700, 'v14 new/changed files <= 700 lines');
+  // 검수 R1·R3: 새 상황 문구 시각에 화면 숫자가 실제로 그 상태
+  ok(at('sangtta', '거래대금부족_상따함정', 26, 'tgt').pct < 22.5 && at('sangtta', '거래대금부족_상따함정', 3, 'tgt').pct >= 29, 'v14 review R1 thin limit-up numbers match text');
+  ok(at('pair', '이미튄_2등주추격함정', 30, 'tgt').pct < 20 && at('tempt', '오후장_손실만회유혹', 26, 'tgt').pct < 2 && at('tempt', '오후장_손실만회유혹', 3, 'tgt').pct >= 6, 'v14 review R1/R3 pair/tempt numbers match text');
+  { const b = MT.scenarioById('jongga').build(1, '15시25분_예상가허수취소'); const sim = new MT.Sim(b.spec, 1); sim.runTo(39.9); const hi = sim.stocks.tgt.price; sim.runTo(41); ok((sim.stocks.tgt.price / hi - 1) * 100 <= -3, 'v14 review R3 15:25 auction price already -3% when said'); }
+  ok(/'cards:card-fut', '선물 급락'\], \['cards:card-sam'/.test(src('js/sim/scen-day-extra2.js')) && !/거래대금 (180|210)억'/.test(src('js/sim/scen-day-extra2.js')), 'v14 review R4/R5 marks: both index cards, no fixed money');
   // 3단계: 집중 연습 추이 — 점수 저장 · 기법당 20회 · 예전 기록 호환 · 추이 계산 · 화면 연결
   {
     const store = {}, oldLoad = D.load, oldSave = D.save;

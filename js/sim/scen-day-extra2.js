@@ -28,14 +28,16 @@
     const [n1] = MT.scenNames(r);
     if (v === '거래대금부족_상따함정') {
       const st = { name: n1, role: '주문 종목', prev: r.int(30, 80) * 100, startPct: 27, liqEok: 0.45, valueStart: 180, progStart: 3, segs: [
-        { from: 0, to: 12, pct: 29.8, tempo: 7, buy: 0.8, size: 0.04, prog: 0.3, capBelow: true, status: '얇은 상한가 접근' },
+        { from: 0, to: 2.5, pct: 29.1, tempo: 7, buy: 0.8, size: 0.04, prog: 0.3, status: '얇은 상한가 접근' }, // 문구 시각(3초)에 화면도 +29%
+        { from: 2.5, to: 12, pct: 29.8, tempo: 6, buy: 0.75, size: 0.04, prog: 0.3, capBelow: true },
         { from: 12, to: 18, locked: true, lockEok: 12, lockEokTo: 3, tempo: 3, prog: -0.5 },
-        { from: 18, to: 200, pct: 22, tempo: 9, buy: 0.15, size: 0.06, prog: -1.5, bidMul: 0.4, status: '상풀림 급락', why: '받쳐 줄 거래대금이 없어 상한가 잔량이 금세 먹히고 풀렸습니다.' },
+        { from: 18, to: 24, pct: 22, tempo: 9, buy: 0.15, size: 0.06, prog: -1.5, bidMul: 0.4, status: '상풀림 급락', why: '받쳐 줄 거래대금이 없어 상한가 잔량이 금세 먹히고 풀렸습니다.' },
+        { from: 24, to: 200, pct: 21.5, tempo: 6, buy: 0.25, size: 0.05, prog: -1, bidMul: 0.5 },
       ] };
       return {
         variantName: v,
         guides: [
-          { t: 3, target: 'book', sit: '09:50. 테마주가 +29%까지 올라 상한가를 두드립니다. 그런데 오늘 거래대금이 180억 원뿐입니다.', look: '호가창 거래대금과 얇은 매수 1~5호가', hint: '상따 기준표의 거래대금 줄과 지금 화면의 거래대금을 견줘 보십시오.', why: '상따는 돈이 몰린 종목에서만 합니다(보통 거래대금 500억 원 이상을 원칙 기준으로 봅니다). 얇은 종목은 상한가에 닿아도 다음 날 팔 사람이 없고, 풀리면 빠져나올 매수 호가도 없습니다.', act: NO_BUY },
+          { t: 3, target: 'book', sit: '09:50. 테마주가 +29%까지 올라 상한가를 두드립니다. 그런데 오늘 거래대금이 180억 원뿐입니다.', look: '프로그램 칸 거래대금과 얇은 매수 1~5호가', hint: '상따 기준표의 거래대금 줄과 지금 화면의 거래대금을 견줘 보십시오.', why: '상따는 돈이 몰린 종목에서만 합니다(보통 거래대금 500억 원 이상을 원칙 기준으로 봅니다). 얇은 종목은 상한가에 닿아도 다음 날 팔 사람이 없고, 풀리면 빠져나올 매수 호가도 없습니다.', act: NO_BUY },
           { t: 14, target: 'book', sit: '잠깐 잠겼지만 매수 잔량이 12억에서 빠르게 줄어듭니다.', look: '호가창 맨 위 "상한가 잠김 · 잔량 ○○억" 급감', hint: '잠긴 잔량의 크기와 줄어드는 속도를 보십시오.', why: '잔량 10억대 상한가는 큰 매도 한 번에 풀립니다. 상한가 잔량은 흔히 50억~100억 이상이 쌓여야 안착으로 봅니다.', act: NO_BUY },
           { t: 26, target: 'book', sit: '상풀림. +22%까지 미끄러졌습니다.', look: '얇은 상한가의 상풀림 등락률', why: '거래대금이 기준에 못 미친 상따 자리를 거른 것이 정답입니다.', act: NO_BUY },
         ],
@@ -46,16 +48,19 @@
     const st = { name: n1, role: '주문 종목', prev: r.int(50, 150) * 100, startPct: 26.5, liqEok: 5, valueStart: 1500, progStart: 60, segs: [
       { from: 0, to: 8, pct: 29.8, tempo: 12, buy: 0.88, size: 0.35, prog: 2, capBelow: true, status: '첫 상한가 직행' },
       { from: 8, to: 14, locked: true, lockEok: 45, lockEokTo: 8, tempo: 3, prog: -1 },
-      { from: 14, to: 21, pct: 27.8, tempo: 10, buy: 0.35, size: 0.3, prog: -1.5, status: '일시 상풀림', why: '첫 상한가 잔량이 먹히며 잠깐 풀렸습니다. 아직 방향을 알 수 없습니다.' },
-      { from: 21, to: 26, pct: 29.8, tempo: 15, buy: 0.92, size: 0.42, prog: 4, capBelow: true, status: '붉은 체결 재돌진', why: '굵은 붉은 체결과 프로그램 매수가 다시 상한가로 밀어 올립니다.' },
-      { from: 26, to: 200, locked: true, lockEok: 65, lockEokTo: 150, tempo: 1, prog: 1 },
+      { from: 14, to: 15.5, pct: 27.8, tempo: 10, buy: 0.35, size: 0.3, prog: -1.5, status: '일시 상풀림', why: '첫 상한가 잔량이 먹히며 잠깐 풀렸습니다. 아직 방향을 알 수 없습니다.' },
+      { from: 15.5, to: 21, pct: 28, tempo: 6, buy: 0.45, size: 0.2, prog: -0.5 },
+      { from: 21, to: 22.5, pct: 29.3, tempo: 15, buy: 0.92, size: 0.42, prog: 4, status: '붉은 체결 재돌진', why: '굵은 붉은 체결과 프로그램 매수가 다시 상한가로 밀어 올립니다.' },
+      { from: 22.5, to: 26, pct: 29.8, tempo: 15, buy: 0.92, size: 0.42, prog: 4, capBelow: true },
+      { from: 26, to: 42, locked: true, lockEok: 65, lockEokTo: 120, tempo: 1, prog: 1 }, // 문구 시각(45초)에 잔량 100억+
+      { from: 42, to: 200, locked: true, lockEok: 120, lockEokTo: 150, tempo: 1, prog: 1 },
     ] };
     return {
       variantName: v,
       guides: [
         { t: 3, target: 'book', sit: '09:35. 테마 1등주가 오늘 첫 상한가로 직행합니다.', look: '호가창 등락률과 굵은 붉은 체결', hint: '오전 10시 전 · 첫 상한가 · 직행인지 세 가지를 확인해 보십시오.', why: '직행 순간을 놓쳤다면 추격하지 않습니다. 잠긴 뒤의 잔량을 봅니다.', act: WATCH },
         { t: 16, target: 'book', sit: '상한가가 잠깐 풀렸습니다. 매수 잔량이 바닥났습니다.', look: '상풀림 뒤 호가창 등락률과 프로그램', hint: '풀린 뒤 매도가 이어지는지, 다시 붉은 체결이 붙는지 보십시오.', why: '일시 상풀림 구간에서는 사지 않습니다. 다시 상한가로 붙는 힘(붉은 체결 + 프로그램 매수)이 확인될 때만 들어갑니다.', act: '사지 않고 지켜봅니다.' },
-        { t: 21.25, target: 'book', wait: 'buy', sit: '굵은 붉은 체결과 프로그램 매수가 터지며 다시 상한가로 치고 올라갑니다!', look: '재돌진 붉은 체결 + 프로그램 ▲', hint: '체결창의 굵은 붉은 체결과 프로그램 증감이 함께 살아났는지 확인해 보십시오.', why: '한 번 풀렸다 다시 붙는 상한가는 위 매물을 소화한 뒤라 재안착 확률이 높아집니다. 손절선은 재돌진 직전 저점입니다.', act: '[매수]를 누르십시오.' },
+        { t: 22.5, target: 'book', wait: 'buy', sit: '굵은 붉은 체결과 프로그램 매수가 터지며 다시 상한가로 치고 올라갑니다!', look: '재돌진 붉은 체결 + 프로그램 ▲', hint: '체결창의 굵은 붉은 체결과 프로그램 증감이 함께 살아났는지 확인해 보십시오.', why: '한 번 풀렸다 다시 붙는 상한가는 위 매물을 소화한 뒤라 재안착 확률이 높아집니다. 손절선은 재돌진 직전 저점입니다.', act: '[매수]를 누르십시오.' },
         { t: 45, target: 'book', sit: '다시 잠겼고 상한가 잔량이 100억 원을 넘어 쌓입니다.', look: '재안착 상한가 잔량', why: '재안착 성공입니다. 상따 수익은 내일 아침 갭에서 나옵니다. 오늘은 팔지 않습니다.', act: '팔지 않고 들고 마감합니다.' },
       ],
       checks: { entry: { from: 21, to: 26.5, lateTo: 29, earlyText: '상한가가 풀린 구간에서 미리 샀습니다. 다시 붙는 힘을 확인한 뒤에 들어갑니다.' }, hold: true },
@@ -91,7 +96,7 @@
     return {
       variantName: v,
       guides: [
-        { t: 3, target: 'chart', sit: '10:15 장중 거시 속보가 뜨자 주도주가 수직으로 밀리기 시작합니다.', look: '속보 뒤 수직 투매 차트', hint: '지금 떨어지는 것이 이 종목만의 악재인지, 시장 전체인지부터 확인해 보십시오.', why: '떨어지는 칼날은 잡지 않습니다. 바닥 신호(형님주 멈춤 + 프로그램 매수)를 기다립니다.', act: WATCH },
+        { t: 7, target: 'chart', sit: '10:15 장중 거시 속보가 뜨자 주도주가 수직으로 밀리기 시작합니다.', look: '속보 뒤 수직 투매 차트', hint: '지금 떨어지는 것이 이 종목만의 악재인지, 시장 전체인지부터 확인해 보십시오.', why: '떨어지는 칼날은 잡지 않습니다. 바닥 신호(형님주 멈춤 + 프로그램 매수)를 기다립니다.', act: WATCH },
         { t: 20, target: 'lead', sit: '코스피200 선물과 삼성전자도 함께 급락합니다.', look: '형님주 카드 "속보 · 선물 급락"', hint: '위쪽 형님주 카드 두 개의 방향을 보십시오.', why: '지수 발작형 투매입니다. 형님주가 멈출 때 가장 억울하게 밀린 주도주가 먼저 반등합니다.', act: WATCH },
         { t: 34.5, target: 'book', sit: '하락 VI가 걸렸습니다. 2분 동안 단일가로 체결이 멈춥니다.', look: '호가창 하락 VI 띠', hint: 'VI 중에는 무엇을 확인하며 기다려야 할까요?', why: 'VI 중에는 방향을 모릅니다. 풀린 뒤 붉은 체결과 형님주 바닥을 함께 확인합니다.', act: WATCH },
         { t: 46.5, target: 'lead', wait: 'buy', sit: '선물·삼성전자가 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. 내 종목도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 바닥 + 프로그램 매수 + 붉은 체결', hint: '형님주 카드, 프로그램 칸, 체결창 세 곳이 같은 방향인지 확인해 보십시오.', why: '낙주 진입 조건이 모두 맞았습니다. 급락장 미끄러짐을 생각해 비중은 평소의 15~20%만 씁니다.', act: '[매수 (비중 20%)]를 누르십시오.' },
@@ -143,7 +148,8 @@
     const tgt = { name: n2, role: '2번 창 · 2등주 주문', prev: r.int(1300, 1700), startPct: 24.2, liqEok: 2.6, valueStart: 760, progStart: 12, progQty: 1200, segs: [
       { from: 0, to: T, pct: 24.8, tempo: 8, buy: 0.6, size: 0.04, prog: 0.5, askMul: 3 },
       { from: T, to: T + 4, pct: 25.2, tempo: 11, buy: 0.72, size: 0.05, prog: 0.5, askMul: 3, status: '추격 매수 몰림 · 매도 잔량에 막힘' },
-      { from: T + 4, to: 200, pct: 19.5, tempo: 9, buy: 0.18, size: 0.07, prog: -3, bidMul: 0.5, status: '2등주 밀림', why: '이미 오른 2등주는 1등주 상한가에도 위 매도 잔량을 못 이기고 밀립니다.' },
+      { from: T + 4, to: 27, pct: 19.5, tempo: 9, buy: 0.18, size: 0.07, prog: -3, bidMul: 0.5, status: '2등주 밀림', why: '이미 오른 2등주는 1등주 상한가에도 위 매도 잔량을 못 이기고 밀립니다.' }, // 문구 시각(30초)에 화면도 +19%대
+      { from: 27, to: 200, pct: 19.2, tempo: 6, buy: 0.3, size: 0.05, prog: -1.5, bidMul: 0.6 },
     ] };
     return {
       variantName: v,
@@ -193,9 +199,9 @@
   }, (seed, v, r) => {
     const [, n2] = MT.scenNames(r);
     const st = { name: n2, role: '지켜보는 종목', prev: r.int(40, 90) * 100, startPct: 3, liqEok: 0.55, valueStart: 210, progStart: 2, segs: [
-      { from: 0, to: 10, pct: 6.8, tempo: 11, buy: 0.85, size: 0.06, prog: 0.5, status: '오후 반짝 슈팅' },
+      { from: 0, to: 2.5, pct: 6.2, tempo: 11, buy: 0.85, size: 0.06, prog: 0.5, status: '오후 반짝 슈팅' }, { from: 2.5, to: 10, pct: 6.8, tempo: 9, buy: 0.8, size: 0.05, prog: 0.4 },
       { from: 10, to: 18, pct: 6.4, tempo: 2, buy: 0.4, size: 0.04, prog: -1, status: '체결 끊김' },
-      { from: 18, to: 200, pct: 1.5, tempo: 8, buy: 0.16, size: 0.06, prog: -3, bidMul: 0.45, status: '급락 · 윗꼬리', why: '따라 산 물량 위로 매도가 쏟아집니다.' },
+      { from: 18, to: 24, pct: 1.5, tempo: 8, buy: 0.16, size: 0.06, prog: -3, bidMul: 0.45, status: '급락 · 윗꼬리', why: '따라 산 물량 위로 매도가 쏟아집니다.' }, { from: 24, to: 200, pct: 1.2, tempo: 5, buy: 0.3, size: 0.05, prog: -1 },
     ] };
     return {
       variantName: v,
@@ -224,8 +230,8 @@
         { from: 0, to: 14, pct: 6.6, tempo: 5, buy: 0.62, size: 0.05, prog: 1.2, status: '52주 신고가 아래 고가권' },
         { from: 14, to: 30, pct: 7.0, tempo: 4, buy: 0.6, size: 0.05, prog: 1 },
         { from: 30, to: 40, auction: true, pct: 7.6, prog: 0.8, status: '동시호가', why: aw },
-        { from: 40, to: 44, auction: true, pct: 3.8, prog: -6, status: '15:25 예상가 급락', why: '예상체결가를 받치던 큰 매수 주문이 마감 5분 전에 취소되며 예상가가 무너집니다.' },
-        { from: 44, to: 50, auction: true, pct: 3.5, prog: -2 },
+        { from: 40, to: 40.8, auction: true, pct: 3.8, prog: -6, status: '15:25 예상가 급락', why: '예상체결가를 받치던 큰 매수 주문이 마감 5분 전에 취소되며 예상가가 무너집니다.' },
+        { from: 40.8, to: 50, auction: true, pct: 3.5, prog: -2 },
         { from: 50, to: 51, newDay: true, jump: true, pct: -4.2, auction: true, noise: 0, status: '다음 날 시초가' },
         { from: 51, to: 200, pct: -5, tempo: 6, buy: 0.3, size: 0.05, prog: -2, noise: 0, status: '갭하락' },
       ] };
@@ -240,13 +246,13 @@
         { t: 50.5, target: 'chart', ifFlat: true, sit: '다음 날 09:00. 갭하락으로 시작했습니다.', look: '다음 날 갭하락 시초가', why: '어제 15:25에 정리한 판단이 맞았습니다.', act: '확인하고 넘어갑니다.' },
         { t: 50.5, target: 'chart', wait: 'sellAll', sit: '다음 날 09:00. 갭하락으로 시작했습니다.', look: '다음 날 갭하락 · 보유 손익', why: '들고 있다면 더 버티지 말고 정리합니다. 억지 장기투자 전환은 금지입니다.', act: '[전량 매도]를 누르십시오.' },
       ],
-      checks: { entry: { from: 5, to: 30, lateTo: 35 }, split: { by: 30 }, exit: { at: 40.5, within: 6, label: '15:25 예상가 -3% 훼손' } },
+      checks: { entry: { from: 5, to: 30, lateTo: 35 }, split: { by: 30 }, exit: { at: 41, within: 6, label: '15:25 예상가 -3% 훼손' } },
       spec: { duration: 72, trade: 'tgt', betWon: 1.5e7, clock: [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 30 }, { from: 50, at: '09:00:00', scale: 30, day: 1 }], clockStart: '14:56:00', stocks: { nas: nas, tgt: st } },
     };
   });
 
   const EXTRA2_MARKS = {
-    '호가창 거래대금과 얇은 매수 1~5호가': [[['prog:pratio', '거래대금 180억'], ['book:bid1', '얇은 매수 1호가'], ['book:bid2', '얇은 매수 2호가']], 'safe'],
+    '프로그램 칸 거래대금과 얇은 매수 1~5호가': [[['prog:pratio', '거래대금 — 기준(500억)에 크게 못 미침'], ['book:bid1', '얇은 매수 1호가'], ['book:bid2', '얇은 매수 2호가']], 'safe'],
     '호가창 맨 위 "상한가 잠김 · 잔량 ○○억" 급감': [[['book:band', '상한가 잔량 급감']], 'lock'],
     '얇은 상한가의 상풀림 등락률': [[['book:px', '상풀림 등락률']]],
     '호가창 등락률과 굵은 붉은 체결': [[['book:px', '상한가 직행 등락률'], ['trades:bigtr', '굵은 붉은 체결']]],
@@ -254,9 +260,9 @@
     '재돌진 붉은 체결 + 프로그램 ▲': [[['trades:bigtr', '굵은 붉은 체결'], ['prog:d5', '프로그램 ▲']]],
     '재안착 상한가 잔량': [[['book:band', '상한가 잔량 100억+']], 'lock'],
     '속보 뒤 수직 투매 차트': [[['chart', '속보 뒤 수직 투매'], ['book:bid1', '비어 가는 매수 호가']]],
-    '형님주 카드 "속보 · 선물 급락"': [[['lead', '선물·삼성전자 동반 급락']]],
+    '형님주 카드 "속보 · 선물 급락"': [[['cards:card-fut', '선물 급락'], ['cards:card-sam', '삼성전자 동반 급락']]],
     '호가창 하락 VI 띠': [[['book:band', '하락 VI 발동 띠'], ['clock', '현재 시각 (VI 2분)']]],
-    '형님주 바닥 + 프로그램 매수 + 붉은 체결': [[['lead', '형님주 투매 멈춤'], ['prog:d5', '프로그램 매수'], ['trades:bigtr', '대량 붉은 체결']], 'prog'],
+    '형님주 바닥 + 프로그램 매수 + 붉은 체결': [[['cards:card-sam', '삼성전자 투매 멈춤'], ['cards:card-fut', '선물 하락 멈춤'], ['prog:d5', '프로그램 매수'], ['trades:bigtr', '대량 붉은 체결']], 'prog'],
     '갭하락 시가 점선 아래 투매': [[['chart', '시가 점선 아래 투매']]],
     '저점 유지와 매도 체결 둔화': [[['chart', '저점 유지'], ['trades:tempo', '체결강도 회복']]],
     '갭하락 종목 시가 점선 돌파 + 프로그램 ▲': [[['chart', '당일 시가 돌파'], ['prog:d5', '프로그램 ▲']]],
@@ -268,7 +274,7 @@
     '10,000원 잔량 급감 + 굵은 붉은 체결': [[['book:wall', '10,000원 잔량 급감'], ['trades:bigtr', '굵은 붉은 체결']], 'wall'],
     '호가창 정적 VI 띠와 시각': [[['book:band', '정적 VI 발동 띠'], ['clock', '현재 시각 (VI 2분)']]],
     'VI 해제 뒤 프로그램 증감 −': [[['prog:d5', '프로그램 증감 −']], 'prog'],
-    '오후장 얇은 거래대금과 급등 호가': [[['prog:pratio', '거래대금 210억'], ['book:px', '반짝 급등'], ['clock', '14:10 오후장']]],
+    '오후장 얇은 거래대금과 급등 호가': [[['prog:pratio', '거래대금 — 기준(500억)에 크게 못 미침'], ['book:px', '반짝 급등'], ['clock', '14:10 오후장']]],
     '체결창 체결 시각 간격': [[['trades:tlist', '체결 시각 — 몇 초째 새 줄이 없음']]],
     '52주 신고가 점선과 현재가 거리': [[['chart', '52주 신고가 점선'], ['book:px', '현재가']], 'pct'],
     '종가 1차 분할 매수 호가': [[['book:bid1', '매수 1호가'], ['book:bids', '매수 1~5호가 합계']], 'safe'],
@@ -279,7 +285,7 @@
     '다음 날 갭하락 · 보유 손익': [[['chart', '다음 날 갭하락'], ['pos:pl', '보유 손익']], 'pnl'],
   };
   const EXTRA2_THINK = {
-    '호가창 거래대금과 얇은 매수 1~5호가': '상한가에 닿아도 돈이 없다 → 내일 팔 사람도, 풀릴 때 받아 줄 매수도 없다 → 거른다.',
+    '프로그램 칸 거래대금과 얇은 매수 1~5호가': '상한가에 닿아도 돈이 없다 → 내일 팔 사람도, 풀릴 때 받아 줄 매수도 없다 → 거른다.',
     '호가창 맨 위 "상한가 잠김 · 잔량 ○○억" 급감': '잔량 10억대가 빠르게 준다 → 큰 매도 한 번이면 풀린다 → 안착이 아니다.',
     '재돌진 붉은 체결 + 프로그램 ▲': '풀렸던 상한가에 다시 굵은 붉은 체결과 프로그램이 붙었다 → 위 매물을 소화했다 → 지금 들어간다.',
     '상풀림 뒤 호가창 등락률과 프로그램': '잠깐 풀렸다 → 다시 붙을지 모른다 → 확인 전에는 사지 않는다.',

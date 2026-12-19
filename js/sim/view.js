@@ -123,7 +123,7 @@
       if (!hintSeen[i]) { hintSeen[i] = true; hintsUsed++; }
       openGuide(i);
     };
-    top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
+    top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn && dock.hidden) setPause(!paused); }; // 힌트·가이드 칸이 열려 있으면 멈춤 유지
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); MT.simSpeed(speed); };
     const qBtn = top.querySelector('[data-act=quit]');
     if (qBtn) qBtn.onclick = () => finish(true);
@@ -354,7 +354,7 @@
         h('div', { class: 'g-head' }, [pos > 0 && !isHint ? h('button', { type: 'button', class: 'btn small ghost g-back', onclick: () => openGuide(gHist[pos - 1], true) }, ['◀ 앞 설명']) : null,
           h('span', { class: 'g-no' }, [isHint ? '💡 힌트' : '가이드 ' + (past ? (pos + 1) + ' (지난 설명)' : guideCount) + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤']),
           fold && !g.wait ? h('button', { type: 'button', class: 'btn small ghost g-fold', onclick: foldUp }, ['접기 ▼']) : null]),
-        h('p', { class: 'g-sit' }, [g.sit]),
+        isHint ? (MT.hintSit(g.sit) ? h('p', { class: 'g-sit' }, [MT.hintSit(g.sit)]) : null) : h('p', { class: 'g-sit' }, [g.sit]),
         (function () {
           const list = looks.length ? h('ol', { class: 'g-marks' + (looks.length > 3 ? ' inline' : '') }, looks.map((m) => h('li', null, [h('span', { class: 'mk-n s' }, [NUM[marks.indexOf(m)]]), m[1]])))
             : h('span', null, [h('span', { class: 'mk-n s' }, ['①']), ' ' + g.look]);
