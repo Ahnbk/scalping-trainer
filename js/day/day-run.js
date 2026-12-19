@@ -127,7 +127,8 @@
     if (day.drill && round.id !== 'tempt') { const nm = MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']; return { lead: nm[0], tgt: nm[1], theme: '', inDb: false, fresh: true }; } // 집중 연습은 판마다 다른 종목
     const pairs = day.truth.filter((t) => t.list.length >= 2), any = day.truth.length ? day.truth : null;
     const spare = (MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']);
-    const g = (round.id === 'pair' || round.id === 'pair-vi' || round.id === 'leader') ? (pairs.length ? r.pick(pairs) : null) : any ? r.pick(any) : null;
+    const two = round.id === 'pair' || round.id === 'pair-vi' || (round.id === 'vi' && round.variant === '대장VI'); // 1·2등주 두 종목 판
+    const g = (two || round.id === 'leader') ? (pairs.length ? r.pick(pairs) : null) : any ? r.pick(any) : null;
     if (round.id === 'tempt') { // 함정: 기준 밖 종목 (손절 재진입은 그 종목)
       const out = day.db.filter((x) => !MT.day.passes(x) && x.theme !== '개별' && !/대형주/.test(x.theme));
       const x = round.forName ? { name: round.forName, theme: round.forTheme || '' } : out.length ? r.pick(out) : { name: spare[1], theme: '' };
@@ -136,7 +137,8 @@
     if (!g) return { lead: spare[0], tgt: spare[1], theme: '오늘 새 테마', inDb: false, fresh: true };
     const lead = g.list[0], second = g.list[1] || g.list[0];
     if (round.id === 'pair' && round.variant === '동시상한가_3등주유혹') { const third = g.list[2] ? g.list[2].name : (spare[1] !== second.name ? spare[1] : spare[0]); return { lead: second.name, tgt: third, theme: g.theme, inDb: false, rank: 3 }; }
-    if (round.id === 'pair' || round.id === 'pair-vi') return { lead: lead.name, tgt: second.name, theme: g.theme, inDb: true, rank: 2 };
+    if (two && lead.name === second.name) return { lead: spare[0], tgt: spare[1], theme: g.theme, inDb: false, fresh: true }; // 한 종목 테마면 두 이름을 새로
+    if (two) return { lead: lead.name, tgt: second.name, theme: g.theme, inDb: true, rank: 2 };
     if (round.id === 'leader') return { lead: second.name, tgt: lead.name, theme: g.theme, inDb: true, rank: 1 };
     if (round.id === 'sangtta' || round.id === 'openbet') return { lead: lead.name, tgt: lead.name, theme: g.theme, inDb: true, rank: 1 };
     const x = r.pick(g.list);

@@ -140,3 +140,5 @@ html[data-theme="dark"] .dy-tr-d.up { color: #f87171; } html[data-theme="dark"] 
 html[data-theme="dark"] .dy-tr-svg .tr-l { stroke: #93c5fd; }
 html[data-theme="dark"] .dy-tr-svg .tr-y, html[data-theme="dark"] .dy-tr-svg .tr-x { fill: #cbd5e1; }
 html[data-theme="dark"] .dy-tr-svg .tr-d.ok { fill: #4ade80; } html[data-theme="dark"] .dy-tr-svg .tr-d.mid { fill: #fbbf24; } html[data-theme="dark"] .dy-tr-svg .tr-d.bad { fill: #f87171; }
+.dy-stage-h .btn.small, .btn.small.sim-hint { min-height: 40px; } /* 2단계 힌트 단추 누르는 칸 40px+ */
+.dy-trend .dy-chip.on, html[data-theme="dark"] .dy-trend .dy-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); } /* 고른 기법 = 채움, 나머지 = 테두리 */

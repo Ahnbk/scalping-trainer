@@ -58,7 +58,7 @@
         h('div', { class: 'dy-tr-plot', html: D.trendSvg(ts.scores) }),
         h('p', { class: 'muted small' }, ['점선 80점·50점 · ★ 80점 이상 · ● 50~79점 · ○ 50점 미만 · 아래 숫자 = 회차(오른쪽이 최근)']));
     };
-    D.TECH.forEach((t) => chips.append(h('button', { type: 'button', role: 'tab', class: 'btn dy-chip', 'data-t': t[0], onclick: () => { cur = t[0]; draw(); } }, [techName(t[0])])));
+    D.TECH.forEach((t) => chips.append(h('button', { type: 'button', role: 'tab', class: 'btn ghost dy-chip', 'data-t': t[0], onclick: () => { cur = t[0]; draw(); } }, [techName(t[0])])));
     const rows = D.TECH.map((t) => {
       const ts = D.trendSeries(g, t[0], 10);
       return { name: techName(t[0]), n: drills.filter((x) => x.tech === t[0]).length || null, last: ts.last, delta: ts.delta, avg5: ts.avg5, spark: ts.scores.length ? ts.scores.map(symOf).join('') : null };

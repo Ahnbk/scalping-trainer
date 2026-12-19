@@ -79,4 +79,15 @@ module.exports = function (MT, ok) {
   ok((dv.match(/D\.trendBox \? D\.trendBox\(g\) : null/g) || []).length === 2, 'v14 trend box on day menu and stats tab');
   ok(/MT\.sceneTable\(/.test(tr) && /MT\.tipBtn\(tip\)/.test(tr) && /'▲ \+' : v < 0 \? '▼ −'/.test(tr) && /★/.test(tr), 'v14 trend uses sortable table, tip, arrows, symbols');
   ok(/html\[data-theme="dark"\] \.dy-trend/.test(src('css/day.css')) && lines('js/day/day-trend.js') <= 700, 'v14 trend dark style, file size');
+  // 코드 리뷰 R1~R7
+  ok(/dock\.hidden = false; showCard\(dock\); placeCard\(\);/.test(view) && /if \(guideOn < 0\) \{ if \(!calcOn && dock\.hidden\) setPause\(!paused\); \}/.test(view), 'v14 CR1 base hint placed like guides, space key keeps pause');
+  { const one = D.namesFor({ truth: [{ theme: '한종목', list: [{ name: '가가' }] }], db: [] }, { id: 'vi', variant: '대장VI', seed: 5 });
+    const two = D.namesFor({ truth: [{ theme: '두종목', list: [{ name: '가가' }, { name: '나나' }] }], db: [] }, { id: 'vi', variant: '대장VI', seed: 5 });
+    ok(one.lead !== one.tgt && two.lead === '가가' && two.tgt === '나나', 'v14 CR2 leader-VI round always has two different names'); }
+  { const b = MT.scenarioById('jongga').build(1, '15시25분_예상가허수취소'); const sim = new MT.Sim(b.spec, 1);
+    sim.runTo(9); sim.buy(); sim.runTo(21); sim.buy(); sim.runTo(40.5); sim.sell(1, 'sellAll'); sim.runTo(b.spec.duration);
+    const res = MT.scoreRun(sim, b.checks); ok(res.items.some((x) => x.mark === '✓' && /15:25 예상가/.test(x.text)), 'v14 CR3 selling right after the 15:25 drop gets full exit credit', res.items.map((x) => x.mark + x.text).join(' | ')); }
+  ok(/html\[data-theme="dark"\] \.g-think \{ background: #2a2540/.test(src('css/theme.css')), 'v14 CR4 dark hint question readable');
+  ok(/class: 'btn ghost dy-chip'/.test(tr) && /\.dy-trend \.dy-chip\.on, html\[data-theme="dark"\] \.dy-trend \.dy-chip\.on/.test(src('css/day.css')), 'v14 CR5 trend tabs: outline vs filled');
+  ok(/\.dy-stage-h \.btn\.small, \.btn\.small\.sim-hint \{ min-height: 40px; \}/.test(src('css/day.css')), 'v14 CR6 hint buttons 40px');
 };

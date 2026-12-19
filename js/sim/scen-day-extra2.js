@@ -246,7 +246,7 @@
         { t: 50.5, target: 'chart', ifFlat: true, sit: '다음 날 09:00. 갭하락으로 시작했습니다.', look: '다음 날 갭하락 시초가', why: '어제 15:25에 정리한 판단이 맞았습니다.', act: '확인하고 넘어갑니다.' },
         { t: 50.5, target: 'chart', wait: 'sellAll', sit: '다음 날 09:00. 갭하락으로 시작했습니다.', look: '다음 날 갭하락 · 보유 손익', why: '들고 있다면 더 버티지 말고 정리합니다. 억지 장기투자 전환은 금지입니다.', act: '[전량 매도]를 누르십시오.' },
       ],
-      checks: { entry: { from: 5, to: 30, lateTo: 35 }, split: { by: 30 }, exit: { at: 41, within: 6, label: '15:25 예상가 -3% 훼손' } },
+      checks: { entry: { from: 5, to: 30, lateTo: 35 }, split: { by: 30 }, exit: { at: 40.2, within: 6, label: '15:25 예상가 -3% 훼손' } },
       spec: { duration: 72, trade: 'tgt', betWon: 1.5e7, clock: [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 30 }, { from: 50, at: '09:00:00', scale: 30, day: 1 }], clockStart: '14:56:00', stocks: { nas: nas, tgt: st } },
     };
   });

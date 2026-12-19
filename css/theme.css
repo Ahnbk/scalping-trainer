@@ -521,6 +521,7 @@ html[data-theme="dark"] .br { border-bottom-color: #222c3c; }
 html[data-theme="dark"] .bk-foot2, html[data-theme="dark"] .ps, html[data-theme="dark"] .dy-why,
 html[data-theme="dark"] .pg-tbl tr.now td, html[data-theme="dark"] .pg-chart, html[data-theme="dark"] .tp-row { background: #1f2937; color: var(--ink2); }
 html[data-theme="dark"] .sim-acts { background: rgba(15, 20, 28, .94); border-color: var(--line); }
+html[data-theme="dark"] .g-think { background: #2a2540; border-left-color: #a78bfa; color: var(--ink); }
 html[data-theme="dark"] .btn.ghost { background: #1f2937; color: var(--accent2); border-color: #334155; }
 html[data-theme="dark"] .dy-gd, html[data-theme="dark"] .dock { background: #241e12; color: var(--ink); border-color: var(--coach); }
 html[data-theme="dark"] .dy-how { background: #172336; border-color: #2b4266; }

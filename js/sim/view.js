@@ -388,7 +388,7 @@
         h('p', { class: 'g-sit' }, [MT.hintPrompt(scen, null)]),
         h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]]))),
         h('button', { class: 'btn small g-go', onclick: () => { closeGuide(); if (!was) setPause(false); } }, ['닫고 계속 ▶']));
-      dock.hidden = false; showCard(dock);
+      dock.hidden = false; showCard(dock); placeCard(); // 다른 안내와 같은 자리(아래 칸·PC 해설 칸)에, 주문 단추 접기
     }
     /* 휴대폰 [해 보기]·[접기]: 설명창을 접고 할 일 한두 줄만. 주문 칸에는 지금 쓸 단추만 남긴다 */
     function foldUp() {
@@ -570,7 +570,7 @@
     function onKey(e) {
       if (ended || e.target.tagName === 'SELECT') return;
       const k = e.key.toLowerCase();
-      if (k === ' ') { e.preventDefault(); if (guideOn < 0) setPause(!paused); else if (!gWait()) closeGuide(); }
+      if (k === ' ') { e.preventDefault(); if (guideOn < 0) { if (!calcOn && dock.hidden) setPause(!paused); } else if (!gWait()) closeGuide(); } // 힌트 칸이 열려 있으면 그대로 멈춤
       else if (k === 'b') act('buy', scen.buyOptions ? scen.buyOptions[scen.buyOptions.length - 1] : null); // 마지막 = 작은 비중 (단추가 하나면 그것)
       else if (k === 'h') act('sellHalf');
       else if (k === 's') act('sellAll');
