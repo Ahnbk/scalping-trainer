@@ -93,7 +93,7 @@ module.exports = function (MT, ok) {
   ok(fresh / tot > 0.6, 'plan prefers unseen situations', fresh + '/' + tot);
   // 집중 연습: 기법마다 5판, 모두 그 기법(관망은 유혹 판), 시간 있음
   let badD = 0;
-  D.TECH.forEach((t) => { for (let s = 1; s <= 10; s++) { const d = D.drillPlan(s * 7, 3, t[0], {}); if (d.rounds.length !== D.DRILL_N || d.drill !== t[0] || d.rounds.some((x) => (t[0] === 'none' ? x.id !== 'tempt' : D.techOf(x.id) !== t[0]) || !x.at)) badD++; d.rounds.forEach((x) => { if (!D.buildRound(d, x).built) badD++; }); } });
+  D.TECH.forEach((t) => { for (let s = 1; s <= 10; s++) { const d = D.drillPlan(s * 7, 3, t[0], {}); if (d.rounds.length !== D.DRILL_N || d.drill !== t[0] || d.rounds.some((x) => (t[0] === 'none' ? x.id !== 'tempt' : D.techOf(x.id, x.variant) !== t[0]) || !x.at)) badD++; d.rounds.forEach((x) => { if (!D.buildRound(d, x).built) badD++; }); } });
   ok(badD === 0, 'drill plans one technique', badD);
   ok(D.TECH.some((t) => t[0] === D.weakTech({ tech: {} })), 'weak tech default');
   ok(D.weakTech({ tech: { pair: { n: 5, ok: 1 }, breakout: { n: 5, ok: 5 } } }) === 'pair', 'weak tech lowest rate');

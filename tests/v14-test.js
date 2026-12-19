@@ -30,4 +30,22 @@ module.exports = function (MT, ok) {
   ok(!/"벽" 줄|노란 점선\(벽\)|초째 체결 없음|체결 속도 "느림"|"끊김 ○초"|거래대금\(8억\)|거래대금\(135억\)/.test(sims), 'v14 H9/H10 look names match real screen');
   ok(!/'벽 잔량 급감 \+ 붉은 체결'/.test(sims) && /\['lead:px', '치솟는 2등주'\], \['lead:asks'/.test(sims), 'v14 H3/H12 marks point at the right panel');
   ok(lines('js/sim/scen-day-extra.js') <= 700, 'v14 scen-day-extra.js <= 700 lines', String(lines('js/sim/scen-day-extra.js')));
+  // 2단계: 새 상황 8종 — 등록 · 관망 2종 · 출제 목록 · 신호 카드 · 도감 수
+  const D = MT.day;
+  const NEW = [['sangtta', '상풀림후_재안착', 'sangtta'], ['sangtta', '거래대금부족_상따함정', 'none'], ['nakju', '장중속보급락_선물동반반등', 'nakju'], ['openbet', '갭하락_시가돌파반등', 'openbet'],
+    ['pair', '이미튄_2등주추격함정', 'none'], ['breakout', '정적VI직전_매물소화돌파', 'breakout'], ['tempt', '오후장_손실만회유혹', 'none'], ['jongga', '15시25분_예상가허수취소', null]];
+  ok(NEW.every(([id, v]) => MT.scenarioById(id).variants.includes(v) && MT.variantInfo[id][v]), 'v14 8 new situations registered');
+  ok(NEW.filter((x) => x[0] !== 'jongga' && x[0] !== 'tempt').every(([id, v, t]) => D.techOf(id, v) === t), 'v14 techOf incl. 2 wait-only situations');
+  const inPool = (id, v) => D.POOL.some((P) => (id === 'tempt' ? P.trap.includes(v) : id === 'jongga' ? P.close.includes(v) : P.main.some((p) => p[0] === id && p[1] === v)));
+  ok(NEW.every(([id, v]) => inPool(id, v)) && [['vi', '대장VI'], ['vi', '돌파실패'], ['strike', '정상']].every(([id, v]) => inPool(id, v)), 'v14 new + vi/strike situations reachable in day pool');
+  const nm = { theme: '테마', lead: '가나', tgt: '다라' };
+  ok(NEW.every(([id, v]) => { const c = D.CARD[id](nm, v); return c && c !== D.CARD[id](nm, '__none__'); }), 'v14 every new situation has its own signal card');
+  ok(NEW.every(([id, v]) => !/상따|짝꿍|낙주|돌파매매|시가 베팅|관망/.test(D.CARD[id](nm, v))), 'v14 cards do not name the technique');
+  const all = [];
+  D.POOL.forEach((P) => P.main.forEach((p) => (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants).forEach((v) => all.push(p[0] + ':' + v))));
+  MT.scenarioById('tempt').variants.forEach((x) => all.push('tempt:' + x)); MT.scenarioById('jongga').variants.forEach((x) => all.push('jongga:' + x));
+  ok(new Set(all).size === 79, 'v14 codex grows to 79 situations', String(new Set(all).size));
+  // 새 상황 채점: 정답 흐름대로 하면 높은 점수 (관망 판은 안 사면 100)
+  ['거래대금부족_상따함정', '이미튄_2등주추격함정'].forEach((v) => { const id = v[0] === '이' ? 'pair' : 'sangtta'; const b = MT.scenarioById(id).build(2, v); const sim = new MT.Sim(b.spec, 2); sim.runTo(b.spec.duration); ok(MT.scoreRun(sim, b.checks).score === 100, 'v14 wait-only ' + v + ' scores 100 when not bought'); });
+  ok(lines('js/sim/scen-day-extra2.js') <= 700 && lines('js/day/day-data.js') <= 700 && lines('js/day/day-run.js') <= 700, 'v14 new/changed files <= 700 lines');
 };
