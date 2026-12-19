@@ -81,6 +81,9 @@
     },
     set(key, val) {
       try { ls.setItem(PFX + key, JSON.stringify(val)); } catch (e) { /* 용량 초과 시 무시 */ }
+      if (key !== 'curActive' && key !== 'curLastKey' && MT.curriculum && MT.curriculum.renderRibbon) {
+        try { MT.curriculum.renderRibbon(); } catch (e) { /* ignore */ }
+      }
     },
     remove(key) { ls.removeItem(PFX + key); },
   };

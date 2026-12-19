@@ -30,15 +30,15 @@
 .p-book.ob.four .br .q i { left: 0; right: auto; }
 .p-book.ob.four .ob-r { grid-template-columns: minmax(38px, .85fr) minmax(0, 2.15fr) minmax(38px, .85fr); }
 .p-book.ob.four .br .px, .p-book.ob.four .br .q { font-size: 13px; padding: 0 3px; }
-.p-book.ob.four .hx-o { padding: 0 1px; font-size: 11px; gap: 0; border-width: 1px; }
-.p-book.ob.four .ob-r { font-size: 12px; } .p-book.ob.four .ob-ca { font-size: 11px; flex-direction: column; gap: 0; }
+.p-book.ob.four .hx-o { padding: 0 2px; font-size: 12.5px; gap: 0; border-width: 1px; }
+.p-book.ob.four .ob-r { font-size: 12.5px; } .p-book.ob.four .ob-ca { font-size: 12px; flex-direction: column; gap: 0; }
 /* 손가락으로 누르는 화면: 줄을 높게 */
 @media (max-width: 899px) and (min-height: 501px) { .books .br { min-height: 30px; } }
 @container (max-width: 480px) {
   .books.n2 { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); gap: 4px; }
   .books.n2 .p-book { padding: 4px; }
   .books .br { min-height: 34px; }
-  .books.n2 .p-book:not(.ob) .br, .books.n2 .p-book:not(.ob) .br .q { font-size: 12.5px; padding: 0 1px; }
+  .books.n2 .p-book:not(.ob) .br, .books.n2 .p-book:not(.ob) .br .q { font-size: 13.5px; padding: 0 2px; }
   .p-book.ob .hx-o { --rh: 34px; }
   .ob-bar { padding: 4px 5px; gap: 4px 8px; } .ob-bar .amt .sb { min-width: 0; flex: 1 1 auto; padding: 0 2px; font-size: 12px; letter-spacing: -.02em; }
   .ob-bar .amt-w > :not(.amt) { display: none; } /* 설명은 아래 줄 ⓘ에 함께 있음 */

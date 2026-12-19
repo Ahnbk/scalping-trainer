@@ -19,6 +19,7 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 
 /* 형님주·선물 요약 카드 */
 .sim-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
+@media (min-width: 720px) { .sim-cards { grid-template-columns: repeat(auto-fit, minmax(190px, 280px)); gap: 10px; } }
 .scard { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; position: relative; }
 .scard.broken { border-color: #b9cdf3; background: #f3f7ff; }
 .scard.okc { border-color: #f1c0c0; background: #fff7f7; }
@@ -69,7 +70,7 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .br .px { text-align: center; font-weight: 700; white-space: nowrap; }
 .br .px small { font-weight: 400; font-size: 12px; margin-left: 3px; }
 .br.cur .px { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 3px; }
-.br.lim .px::after { content: ' 상한'; font-size: 11px; color: var(--up); }
+.br.lim .px::after { content: ' 상한'; font-size: 12px; font-weight: 800; color: var(--up); background: var(--up-soft); padding: 0 4px; border-radius: 4px; margin-left: 3px; }
 .br.note { display: block; text-align: center; color: var(--muted); font-size: 13px; padding: 4px; }
 /* 간단형(좁은 칸): 잔량 | 호가 2칸 */
 .p-book.compact .bk-head, .p-book.compact .br { grid-template-columns: 1fr 1fr; }
@@ -148,7 +149,6 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
   .d-guide.has-calc > * { grid-column: 1; }
   .d-guide.has-calc > .g-head { grid-column: 1 / -1; }
   .d-guide.has-calc > .g-calc { grid-column: 2; grid-row: 2 / span 6; margin: 0; }
-}
 }
 /* 계산 보기 */
 .cb { font: inherit; font-size: 12px; font-weight: 700; color: var(--accent2); background: #eef4fd; border: 1px solid #c9d9f2; border-radius: 6px; padding: 0 6px; min-height: 26px; min-width: 40px; cursor: pointer; vertical-align: 1px; }

@@ -1,0 +1,5 @@
+
+# local HTS sound files (Kiwoom copyright) - never commit
+*.wav
+*.mp3
+audio/local/
