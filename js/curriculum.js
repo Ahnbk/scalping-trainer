@@ -130,14 +130,16 @@
       return { done: ok, status: best != null ? '최고 ' + best + '점' : '미완료', nextHref: best == null ? it.href : it.altHref };
     }
     if (it.type === 'sim') {
-      const res = (MT.store.get('results', []) || []).filter((x) => x.id === it.id);
+      // 통과 기준은 '실전' 점수: 안내대로 따라 하는 가이드 점수는 세지 않음 (mode 없는 예전 기록은 실전으로)
+      const all = (MT.store.get('results', []) || []).filter((x) => x.id === it.id);
+      const res = all.filter((x) => x.mode !== 'guide');
       const best = res.length ? Math.max(...res.map((x) => x.score)) : null;
       const ok = best != null && best >= it.min;
-      return { done: ok, status: best != null ? '최고 ' + best + '점 (' + res.length + '회)' : '미완료', nextHref: best == null ? it.href : it.altHref };
+      return { done: ok, status: best != null ? '실전 최고 ' + best + '점 (' + res.length + '회)' : all.length ? '가이드만 함 — 실전 미완료' : '미완료', nextHref: all.length ? it.altHref : it.href };
     }
     if (it.type === 'day') {
       const dg = MT.day && MT.day.load ? MT.day.load() : MT.store.get('day-run', { days: [] });
-      const runs = (dg.days || []).filter((d) => d.lv === it.lv && !d.stopped); // 중간에 그만둔 날은 완주가 아님
+      const runs = (dg.days || []).filter((d) => d.lv === it.lv); // 기록은 복기까지 마친 날만 남는다 (10시 조기 퇴근·HTS 끄기도 원칙대로 끝낸 완주, 도중 중단은 기록 안 됨)
       const best = runs.length ? Math.max(...runs.map((d) => (d.parts && d.parts.sum) || 0)) : null;
       const ok = best != null && best >= it.min;
       return { done: ok, status: best != null ? '최고 ' + best + '점 (' + runs.length + '회)' : '미완료', nextHref: it.href };
@@ -359,8 +361,9 @@
               ]),
             ]),
             h('div', { class: 'cur-it-acts' }, [
-              h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href, onclick: () => start(item.k) }, [item.altHref ? (item.type === 'lessonMulti' ? item.ids[0] : '가이드') : (ev.done ? '복습' : '시작')]),
-              item.altHref ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref, onclick: () => start(item.k) }, [item.altText || '실전']) : null,
+              ...(item.type === 'lessonMulti' ? item.ids.map((id) => h('a', { class: 'btn small' + (ev.done || (MT.store.get('lessons', {})[id]) ? ' ghost' : ''), href: '#learn/' + id, onclick: () => start(item.k) }, [id])) : [
+              h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href, onclick: () => start(item.k) }, [item.altHref ? '가이드' : (ev.done ? '복습' : '시작')])]),
+              item.altHref && item.type !== 'lessonMulti' ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref, onclick: () => start(item.k) }, [item.altText || '실전']) : null,
             ].filter(Boolean)),
           ]);
         })),

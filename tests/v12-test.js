@@ -7,7 +7,7 @@ module.exports = function (MT, ok) {
   // 1단계: 차트 기준선(전일가격) — 실제 키움 종합차트 '기준선 → 전일가격'과 같은 선만. '내 평단'·첫 틱 '기준가' 같은 가짜 선은 없음
   const chartLabels = (s) => {
     const labs = [];
-    const c2d = { clearRect() {}, fillText(t) { labs.push(t); }, setLineDash() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {} };
+    const c2d = { clearRect() {}, fillText(t) { labs.push(t); }, measureText: (t) => ({ width: String(t).length * 22 }), setLineDash() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {} };
     const cv = { width: 0, height: 0, style: {}, getContext: () => c2d };
     MT.simPanels.chart({ clientWidth: 500, querySelector: () => cv }, { spec: {}, log: [], pos: { qty: 10, avg: 10100 } }, s);
     return labs;
@@ -54,16 +54,18 @@ module.exports = function (MT, ok) {
   ok(!CU.evalItem(CU.STAGES[0].items[3]).done, 'v12 curriculum lessonMulti needs all lessons');
   MT.store.set('lessons', { L0: { correct: true, at: 1 }, L5: { correct: false, at: 2 } });
   ok(CU.evalItem(CU.STAGES[0].items[3]).done, 'v12 curriculum lessonMulti done');
+  const judge = CU.STAGES[3].items.find((x) => x.k === 'sim:judge');
   MT.addScene('h-', { id: 'h-sit', score: 85, right: 5, n: 6 });
   ok(CU.evalItem(CU.STAGES[0].items[2]).done, 'v12 curriculum scene score from addScene');
-  MT.addResult({ id: 'judge', score: 79, at: 1 });
-  const judge = CU.STAGES[3].items.find((x) => x.k === 'sim:judge');
+  MT.addResult({ id: 'judge', mode: 'guide', score: 95, at: 0 });
+  ok(!CU.evalItem(judge).done && CU.evalItem(judge).nextHref === judge.altHref, 'v12 R2 guide score does not pass sim mission');
+  MT.addResult({ id: 'judge', mode: 'practice', score: 79, at: 1 });
   ok(!CU.evalItem(judge).done, 'v12 curriculum sim needs 80');
   MT.addResult({ id: 'judge', score: 80, at: 2 });
   ok(CU.evalItem(judge).done, 'v12 curriculum sim 80 passes');
   const d1 = CU.STAGES[8].items.find((x) => x.k === 'day:1');
   MT.store.set('day-run', { days: [{ lv: 1, stopped: true, parts: { sum: 50 } }] });
-  ok(!CU.evalItem(d1).done, 'v12 curriculum stopped day is not a finish');
+  ok(CU.evalItem(d1).done, 'v12 R1 early-quit/brake day still counts as finished');
   MT.store.set('day-run', { days: [{ lv: 1, stopped: false, parts: { sum: 50 } }] });
   ok(CU.evalItem(d1).done, 'v12 curriculum finished day 1');
   MT.store.set('b-lessons', { B1: { correct: true } }); MT.store.set('b-scene', [{ id: 'b-buy', score: 90 }]);
@@ -83,4 +85,10 @@ module.exports = function (MT, ok) {
   const cc = src('css/curriculum.css');
   const small = cc.split('\n').filter((l) => { const m = l.match(/min-height:\s*(\d+)px/); return m && +m[1] < 40; });
   ok(!small.length && /\.cur-rb-x \{ width: 40px; height: 40px;/.test(cc), 'v12 curriculum buttons >= 40px', small.join(' | '));
+  // 검수 R3~R6
+  ok(!/mode === 'practice' \? lookList\(q\) : null/.test(sv) && /guideBox\(q\)/.test(src('js/scene/view.js')), 'v12 R3 look list after every answer');
+  const labs2 = chartLabels(base(10000, [10000, 10050, 10100]));
+  ok(labs2.indexOf('전일가격') >= 0 && /c\.fillText\(lab, W - tw - 4/.test(src('js/sim/panels.js')), 'v12 R4 line label placed by its width');
+  ok(/item\.ids\.map\(\(id\) => h\('a'/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
+  ok(/html\[data-theme="dark"\] \.cur-rb-next \{ background: #15803d/.test(src('css/curriculum.css')), 'v12 R6 dark green badge contrast');
 };

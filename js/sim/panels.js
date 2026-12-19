@@ -180,7 +180,7 @@
     const H = cv.height, W = cv.width;
     const Y = (p) => H - 16 - (p - lo) / (hi - lo) * (H - 32); const X = (i) => 8 + i / (hs.length - 1) * (W - 90);
     c.clearRect(0, 0, W, H); c.font = '22px sans-serif'; c.lineWidth = 2;
-    lines.forEach(([p, col, lab]) => { c.strokeStyle = col; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(0, Y(p)); c.lineTo(W - 80, Y(p)); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.fillText(lab, W - 76, Y(p) + 7); });
+    lines.forEach(([p, col, lab]) => { c.strokeStyle = col; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(0, Y(p)); const tw = c.measureText(lab).width; c.lineTo(W - tw - 10, Y(p)); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.fillText(lab, W - tw - 4, Y(p) + 7); }); // 글자 폭만큼 오른쪽에 붙여 잘리지 않게
     const di = hs.findIndex((x) => x.d === 1);
     if (di > 0) { c.strokeStyle = '#9aa3ae'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(X(di), 0); c.lineTo(X(di), H); c.stroke(); c.setLineDash([]); c.fillStyle = '#5b6573'; c.fillText('다음 날', X(di) + 6, 24); }
     c.strokeStyle = s.price >= s.prev ? '#d42a2a' : '#1f5fd1'; c.lineWidth = 3; c.beginPath();

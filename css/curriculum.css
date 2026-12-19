@@ -104,3 +104,6 @@ html[data-theme="dark"] .cur-rb-x { background: #1f2937; border-color: #334155; 
 .cur-end-card .c-btns { margin-top: 10px; }
 html[data-theme="dark"] .cur-end-card { background: #142238; border-color: var(--accent2); }
 html[data-theme="dark"] .cur-end-card.done { background: #122921; border-color: var(--good); }
+/* 다크 모드: 밝은 초록(--good) 위 흰 글자는 대비가 약해 어두운 초록 배경으로 (흰 글자 대비 약 5:1) */
+html[data-theme="dark"] .cur-stage.complete .cur-st-no, html[data-theme="dark"] .cur-rb-ok { background: #15803d; color: #fff; }
+html[data-theme="dark"] .cur-rb-next { background: #15803d; border-color: #15803d; color: #fff; }
