@@ -22,7 +22,8 @@ v12에서 끝냄 (계획서 `docs/plans/v12_plan.md`, 검수 `docs/review/done/2
 
 포크 `C:\DATA\cording\AGscalping-trainer`(v1.6.5)에만 있고 본 앱에 아직 없는 것:
 4. ~~BK 과정 삭제~~ → v12.5에서 뺌 (`docs/plans/bk_remove_plan.md`, 기기의 BK 기록 b-* 는 지우지 않음).
-5. **Pretendard 웹폰트** (외부 CDN 1줄). 오프라인 원칙과 맞는지 사용자 확인 필요.
+**포크 이식은 v12.7로 끝났습니다** (Neon 대조 + Claude 확인, `docs/plans/v13_plan.md`).
+5. **Pretendard 글꼴** (선택): 외부 CDN 대신 글꼴 파일을 저장소에 두는 안(약 1~2MB). 사용자 결정 필요.
 6. **실제 화면 확인**: v11.1~v12.4는 시험만 통과, 브라우저 확인은 입장 코드 화면에서 막혀 못 함. 하루 실전 1·2·3단계를 기기에서 한 번씩.
 
 검수는 `tools/review.cmd`(안티그래비티 Neon 중간)로 시키고, 보고서(`docs/review/inbox/`)의 항목만 확인·수정 (`docs/review/README.md`).
