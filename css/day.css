@@ -30,13 +30,13 @@
 .dy-q { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin: 12px 0; }
 .dy-q > b { grid-column: 1 / -1; font-size: 16px; }
 .dy-opt { text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 12px; min-height: 44px; font: inherit; font-size: 15px; cursor: pointer; }
-.dy-opt small { display: block; font-size: 12px; color: var(--ink2); margin-top: 2px; }
+.dy-opt small { display: block; font-size: 13.5px; color: var(--ink2); margin-top: 3px; line-height: 1.4; }
 .dy-opt.on { background: var(--accent); border-color: var(--accent); color: #fff; } .dy-opt.on small { color: #dbe4f5; }
 .dy-pick { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
 .dy-pick input { width: 20px; height: 20px; }
 .dy-grp { margin: 10px 0; } .dy-grp > b { font-size: 15px; }
 .dy-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.dy-chip { min-height: 44px; font-size: 15px; cursor: pointer; } .dy-chip small { font-size: 12px; color: var(--ink2); }
+.dy-chip { min-height: 44px; font-size: 15px; cursor: pointer; } .dy-chip small { font-size: 13px; color: var(--ink2); }
 .dy-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); } .dy-chip.on small { color: #dbe4f5; }
 .dy-score { font-size: 16px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); margin: 8px 0; }
 .dy-miss { color: #9a3412; font-size: 14px; margin: 2px 0; }
@@ -47,8 +47,26 @@
 .dy-card-b { font-size: 17px; font-weight: 600; margin: 8px 0; }
 .dy-chain { font-size: 14px; color: #166534; margin: 4px 0; } .dy-chain.bad { color: #9a3412; }
 .dy-pl { font-weight: 800; } .dy-pl.up { color: var(--up); } .dy-pl.dn { color: var(--dn); }
-.dy-timer { height: 8px; background: #eef2ff; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-.dy-timer i { display: block; height: 100%; background: #7c3aed; transition: width .25s linear; }
+.dy-timer-w { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.dy-timer { flex: 1; height: 11px; background: #eef2ff; border-radius: 99px; overflow: hidden; }
+.dy-timer i { display: block; height: 100%; background: #7c3aed; transition: width .25s linear, background .2s; }
+.dy-timer-s { font-weight: 800; font-size: 16px; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: #6d28d9; }
+.dy-timer-w.warn .dy-timer i { background: #f59e0b; } .dy-timer-w.warn .dy-timer-s { color: #b45309; }
+.dy-timer-w.urgent .dy-timer i { background: #dc2626; } .dy-timer-w.urgent .dy-timer-s { color: #dc2626; animation: dyPulse .6s infinite; }
+@keyframes dyPulse { 50% { opacity: .45; } }
+.dy-top.in-live .dy-steps { display: none; }
+.dy-top.in-live { padding: 4px 0; margin-bottom: 4px; }
+.dy-q.dy-size-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dy-q.dy-size-row .dy-opt { text-align: center; padding: 8px 6px; font-size: 14px; }
+.dy-draft { background: var(--accent-soft); border: 2px solid var(--accent2); border-radius: 14px; padding: 12px 14px; margin: 10px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dy-plan-pop { position: fixed; inset: 0; z-index: 85; background: rgba(15,23,42,.5); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.dy-plan-box { background: var(--card, #fff); color: var(--ink); border-radius: 14px; padding: 16px; width: min(520px, 100%); max-height: 85vh; overflow: auto; box-shadow: var(--sh-3); }
+.dy-ref { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.dy-ref button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card, #fff); color: var(--ink); font: 700 13.5px/1 inherit; cursor: pointer; }
+.dy-ref button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dy-snd-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 14px; }
+.dy-hl-num { font-weight: 800; color: var(--up); } .dy-hl-dn { font-weight: 800; color: var(--dn); }
+@media (max-width: 560px) { .dy-q.dy-size-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dy-live { margin-top: 4px; }
 /* 가이드 (1단계) */
 .dy-mk { outline: 3px solid #f59e0b !important; outline-offset: 2px; border-radius: 6px; }

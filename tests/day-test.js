@@ -114,7 +114,7 @@ module.exports = function (MT, ok) {
   const dbSrc = fs.readFileSync(path.join(__dirname, '..', 'js/day/day-db.js'), 'utf8');
   ok(/return \(\) => \{ if \(gd\) gd\.stop\(\); if \(gd2\) gd2\.stop\(\); \};/.test(dbSrc), 'dbView returns cleanup (spotlight not left behind)');
   ok(/sub = D\.dbView\(/.test(fs.readFileSync(path.join(__dirname, '..', 'js/day/day-view.js'), 'utf8')), 'day view keeps dbView cleanup');
-  ok(/openGuide\(i, false, true\)/.test(view), 'hint opens guide read-only');
+  ok(/const isHint = mode === 'hint'/.test(view) && /past \|\| isHint \|\| cantWait/.test(view), 'hint and impossible waits open guide read-only');
   // 630일 전수 점검 (6장세 × 3단계 × 35시드): 판은 그 장세 후보에서만, 장중 판은 종가 전, 오버나잇 0% 장세의 종가는 관망
   let audit = 0; const why = [];
   for (let ri = 0; ri < 6; ri++) {

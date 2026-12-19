@@ -22,7 +22,7 @@
     // opt.built: 이미 만든 대본을 그대로 재생 (게임 판 해설 다시 보기)
     const vr = opt.built ? { built: opt.built, notes: [] } : MT.varyApply ? MT.varyApply(scen.build(seed, opt.variant), seed, varyLv) : { built: scen.build(seed, opt.variant), notes: [] };
     const built = vr.built;
-    const spec = built.spec;
+    const spec = opt.betWon ? Object.assign({}, built.spec, { betWon: opt.betWon }) : built.spec;
     const sim = new MT.Sim(spec, seed);
     const comment = MT.makeCommentator(sim);
     const feedLog = [];
@@ -45,8 +45,8 @@
         mode === 'hint' ? h('button', { class: 'btn small ghost sim-hint', 'data-act': 'hint', disabled: true, 'aria-label': '힌트 보기' }, ['💡 힌트']) : null,
         h('button', { class: 'btn small', 'data-act': 'pause', 'aria-label': '일시정지' }, ['⏸ 멈춤']),
         h('select', { class: 'speed', 'aria-label': '속도' }, MT.SIM_SPEEDS.map((x) => h('option', { value: x, selected: x === speed }, ['×' + x]))),
-        h('button', { class: 'btn small ghost', 'data-act': 'quit' }, ['그만']),
-      ]),
+        opt.hideQuit ? null : h('button', { class: 'btn small ghost', 'data-act': 'quit' }, [opt.quitLabel || '그만']),
+      ].filter(Boolean)),
     ]);
     const dock = h('div', { class: 'dock', hidden: true, role: 'status', 'aria-live': 'polite' });
     const layer = h('div', { class: 'marks', 'aria-hidden': 'true' });
@@ -109,14 +109,15 @@
         buy: () => act('buy', bookOpt()), sell: (f) => act(f >= 1 ? 'sellAll' : 'sellHalf'),
         restOpt: () => { const o = bookOpt(); return { won: o ? o.won : buyWon || null, tag: o ? o.key : null }; },
         canRest: () => (guideOn >= 0 ? '지금은 주황 테두리 칸에서 바로 체결되는 주문을 해 보십시오' : null),
-        onRest: (k, o) => note('info', { rest: '걸어 둠: ' + SIDE[o.side] + ' ' + MT.fmt(o.qty || 0) + '주 @' + MT.fmt(o.price || 0), cancel: SIDE[o.side] + ' 주문 취소', cancelAll: SIDE[o.side] + ' 주문 ' + o.n + '건 모두 취소', modify: SIDE[o.side] + ' 정정 ' + MT.fmt(o.from || 0) + ' → ' + MT.fmt(o.to || 0) }[k]),
+        onRest: (k, o) => { if (MT.sound) MT.sound.play(k === 'rest' ? 'order' : 'cancel'); note('info', { rest: '걸어 둠: ' + SIDE[o.side] + ' ' + MT.fmt(o.qty || 0) + '주 @' + MT.fmt(o.price || 0), cancel: SIDE[o.side] + ' 주문 취소', cancelAll: SIDE[o.side] + ' 주문 ' + o.n + '건 모두 취소', modify: SIDE[o.side] + ' 정정 ' + MT.fmt(o.from || 0) + ' → ' + MT.fmt(o.to || 0) }[k]); },
         onFill: restFill, onFrac: () => { if (folded()) { strip2.fit(); if (guideOn >= 0) demo(gWait()); } } });
       books.prepend(ob.bar);
     }
-    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => { if (hintGi < 0 || guideOn >= 0 || ended) return; hintsUsed++; const i = hintGi; hintGi = -1; e.currentTarget.disabled = true; e.currentTarget.classList.remove('on'); render(); openGuide(i, false, true); };
+    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => { if (hintGi < 0 || guideOn >= 0 || ended) return; hintsUsed++; const i = hintGi; hintGi = -1; e.currentTarget.disabled = true; e.currentTarget.classList.remove('on'); render(); openGuide(i); };
     top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); MT.simSpeed(speed); };
-    top.querySelector('[data-act=quit]').onclick = () => finish(true);
+    const qBtn = top.querySelector('[data-act=quit]');
+    if (qBtn) qBtn.onclick = () => finish(true);
 
     function setPause(p) { paused = p; top.querySelector('[data-act=pause]').textContent = p ? '▶ 계속' : '⏸ 멈춤'; }
     function flash(text, cls) {
@@ -155,12 +156,12 @@
         speed = Math.max(speed, 2);
       } else if (type === 'buy') {
         const e = sim.buy(o ? o.won : buyWon || null, o ? o.key : null);
-        if (!e) flash(sim.target().status === 'locked' ? '상한가 잠김 — 살 수 없습니다 (이미 늦음)' : '지금은 체결되지 않습니다 (VI 단일가)', 'warn');
-        else { flash('매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price), 'buy'); note('info', '매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (o ? ' (' + o.label.replace('매수 ', '') + ')' : '')); }
+        if (!e) { if (MT.sound) MT.sound.play('fail'); flash(sim.target().status === 'locked' ? '상한가 잠김 — 살 수 없습니다 (이미 늦음)' : '지금은 체결되지 않습니다 (VI 단일가)', 'warn'); }
+        else { if (MT.sound) MT.sound.play('buy'); flash('매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price), 'buy'); note('info', '매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (o ? ' (' + o.label.replace('매수 ', '') + ')' : '')); }
       } else {
         const e = sim.sellNow(type === 'sellAll' ? 1 : 0.5, type);
-        if (!e) flash('팔 물량이 없습니다', 'warn');
-        else { const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : ''); flash(tx, 'sell'); note('info', tx); }
+        if (!e) { if (MT.sound) MT.sound.play('fail'); flash('팔 물량이 없습니다', 'warn'); }
+        else { if (MT.sound) MT.sound.play('sell'); const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : ''); flash(tx, 'sell'); note('info', tx); }
       }
       if (guideOn >= 0) closeGuide();
       render();
@@ -168,6 +169,7 @@
 
     function restFill(e) { // 걸어 둔 주문이 체결됨
       const buy = e.type === 'buy', tx = '◆ 걸어 둔 ' + (buy ? '매수' : '매도') + ' 체결 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (buy ? '' : ' (' + MT.fmtPct(e.ret) + ')');
+      if (MT.sound) MT.sound.play(buy ? 'buy' : 'sell');
       flash(tx, buy ? 'buy' : 'sell'); note('info', tx);
     }
 
@@ -308,11 +310,18 @@
       return [[g.target, '']];
     }
     // view: 앞 설명 돌아보기/돌아오기 (번호를 늘리지 않음). 지난 설명은 이미 한 동작이므로 기다리지 않는다
-    function openGuide(i, view, hint) {
+    function openGuide(i, view) {
       guideOn = i; fired[i] = true;
       if (!view) { guideCount++; if (gHist[gHist.length - 1] !== i) gHist.push(i); }
       const pos = view ? gHist.lastIndexOf(i) : gHist.length - 1, past = pos < gHist.length - 1;
-      const g = past || hint ? Object.assign({}, built.guides[i], { wait: null }) : built.guides[i]; // 힌트·지난 설명은 읽기 전용 (기다리는 동작 없음)
+      const isHint = mode === 'hint';
+      const rawG = built.guides[i];
+      const cantWait = rawG.wait && (
+        ((rawG.wait === 'sellHalf' || rawG.wait === 'sellAll') && sim.pos.qty <= 0) ||
+        ((rawG.wait === 'real' || rawG.wait === 'fake') && sim.log.some((e) => e.type === 'judge')) ||
+        (rawG.wait === 'buy' && (sim.target().status === 'locked' || sim.target().status === 'vi'))
+      );
+      const g = (past || isHint || cantWait) ? Object.assign({}, rawG, { wait: null }) : rawG;
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조
@@ -331,8 +340,8 @@
       const fold = !side && !!strip2;
       dock.className = 'dock d-guide' + (calc ? ' has-calc' : '') + (side ? ' in-side' : '');
       MT.put(dock, ...[
-        h('div', { class: 'g-head' }, [pos > 0 ? h('button', { type: 'button', class: 'btn small ghost g-back', onclick: () => openGuide(gHist[pos - 1], true) }, ['◀ 앞 설명']) : null,
-          h('span', { class: 'g-no' }, ['가이드 ' + (past ? (pos + 1) + ' (지난 설명)' : guideCount) + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤']),
+        h('div', { class: 'g-head' }, [pos > 0 && !isHint ? h('button', { type: 'button', class: 'btn small ghost g-back', onclick: () => openGuide(gHist[pos - 1], true) }, ['◀ 앞 설명']) : null,
+          h('span', { class: 'g-no' }, [isHint ? '💡 힌트' : '가이드 ' + (past ? (pos + 1) + ' (지난 설명)' : guideCount) + '/' + guideTotal]), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤']),
           fold && !g.wait ? h('button', { type: 'button', class: 'btn small ghost g-fold', onclick: foldUp }, ['접기 ▼']) : null]),
         h('p', { class: 'g-sit' }, [g.sit]),
         (function () {
@@ -524,7 +533,7 @@
         let stepped = false;
         while (acc >= MT.Sim.DT && !sim.done) {
           acc -= MT.Sim.DT; sim.step(); sim.checkRest().forEach(restFill); stepped = true;
-          const ev = comment(); if (ev.length) { feedLog.push(...ev); addFeed(ev); }
+          const ev = comment(); if (ev.length) { feedLog.push(...ev); addFeed(ev); if (MT.sound && ev.some((x) => /VI 발동/.test(x.text))) MT.sound.play('vi'); }
           if (mode === 'guide') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { render(); openGuide(gi); stepped = false; break; } }
           else if (mode === 'hint') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { fired[gi] = true; hintGi = gi; const hb = top.querySelector('[data-act=hint]'); if (hb) { hb.disabled = false; hb.classList.add('on'); } } }
           if (scen.judge && built.checks.judgeBy && sim.t >= built.checks.judgeBy + 8 && sim.log.some((e) => e.type === 'judge')) { sim.done = true; }
@@ -563,6 +572,7 @@
         h('div', { class: 'r-var' }, ['이번 상황: ', h('b', null, [built.variantName]), ' · ', mode === 'guide' ? '가이드 모드' : '실전 연습 모드']),
         sim.pos.cost ? h('div', { class: 'r-pnl ' + (pl.pct >= 0 ? 'up' : 'dn') }, ['가상 손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct) + ' (세금·수수료 0.22% 뺌)']) : null,
         left ? h('p', { class: 'muted small' }, ['체결되지 않고 끝난 주문 ' + left + '건 — 점수와는 상관없지만, 실전에서는 나가기 전에 미체결을 모두 거둡니다.']) : null,
+        MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
         mode === 'guide' ? h('div', { class: 'r-next' }, [
           h('b', null, ['이제 가이드 없이 직접 해 보십시오']),
           h('p', null, ['방금과 똑같은 시세가 흐릅니다. 멈춤·설명 없이 스스로 신호를 보고 누릅니다.']),
