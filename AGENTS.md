@@ -3,9 +3,11 @@
 사용자와 Claude가 정한 규칙입니다. 이 폴더에서 일하는 모든 에이전트가 지킵니다.
 
 ## 역할
-- 이 저장소에서 안티그래비티(Neon)는 **검수 담당**입니다. 자세한 양식은 `docs/review/README.md`.
-- 기존 파일은 고치지 않습니다. 만드는 파일은 `docs/review/inbox/` 안의 보고서 한 개뿐입니다.
-- 실제로 고치고 반영하는 일은 Claude가 합니다.
+- 분업 (2026-12-20 사용자 확정): **코드는 Claude가 짜고, 계획·검수·코드 리뷰는 안티그래비티(Neon)가 합니다.**
+  - 계획: Neon이 `docs/plans/`에 계획서·코드 제안서를 씁니다 (요청서 `docs/review/work/plan-request.md`, 실행 `tools/plan.cmd`).
+  - 검수·코드 리뷰: Neon이 `docs/review/inbox/`에 보고서 한 개를 씁니다 (양식 `docs/review/README.md`, 실행 `tools/review.cmd`·`tools/code-review.cmd`).
+- Neon은 기존 파일을 고치지 않습니다. 맡은 일에서 지정된 새 파일만 만듭니다.
+- 실제로 코드를 짜고 고치고 반영하는 일은 Claude가 합니다.
 
 ## 사용량 아끼기 (꼭 지킴)
 1. **검색 먼저, 읽기는 나중**: 파일을 통째로 읽기 전에 검색으로 줄 번호를 찾고, 그 범위만 읽습니다.
