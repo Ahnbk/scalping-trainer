@@ -107,12 +107,32 @@ module.exports = function (MT, ok) {
   MT.store.get = oldGet; MT.store.set = oldSet;
   // 검수 보강 (교차 검증): 장세마다 후보 5개 이상 · 보유 판은 보유 상황만 · 낙주 종목명 통일 · 힌트 읽기 전용 · DB 정리 함수
   ok(D.POOL.every((P) => P.main.length >= 5), 'every regime has 5+ main situations', D.POOL.map((P) => P.main.length).join());
-  ok(D.POOL.every((P) => P.main.filter((p) => p[0] === 'vi').every((p) => ['해제상승', '해제투매'].includes(p[1]))), 'vi in pool only as hold variants');
+  ok(D.POOL.every((P) => P.main.filter((p) => p[0] === 'vi').every((p) => D.isHold({ id: 'vi', variant: p[1] }) || D.techOf('vi', p[1]))), 'vi rounds are either hold or have an answer technique');
+  // 관망이 정답인 상황은 기법 정답이 '관망'
+  ok(D.techOf('breakout', '개장3분휩쏘') === 'none' && D.techOf('breakout', '성공') === 'breakout', 'variant-aware answer technique');
   ok(D.namesFor({ truth: [], db: [] }, { id: 'nakju', seed: 9 }).tgt === 'LG전자', 'nakju name matches scenario');
   const dbSrc = fs.readFileSync(path.join(__dirname, '..', 'js/day/day-db.js'), 'utf8');
   ok(/return \(\) => \{ if \(gd\) gd\.stop\(\); if \(gd2\) gd2\.stop\(\); \};/.test(dbSrc), 'dbView returns cleanup (spotlight not left behind)');
   ok(/sub = D\.dbView\(/.test(fs.readFileSync(path.join(__dirname, '..', 'js/day/day-view.js'), 'utf8')), 'day view keeps dbView cleanup');
   ok(/openGuide\(i, false, true\)/.test(view), 'hint opens guide read-only');
+  // 630일 전수 점검 (6장세 × 3단계 × 35시드): 판은 그 장세 후보에서만, 장중 판은 종가 전, 오버나잇 0% 장세의 종가는 관망
+  let audit = 0; const why = [];
+  for (let ri = 0; ri < 6; ri++) {
+    const P = D.POOL[ri], allow = new Set();
+    P.main.forEach((p) => (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants).forEach((v) => allow.add(p[0] + ':' + v)));
+    P.trap.concat(['점심휩쏘']).forEach((v) => allow.add('tempt:' + v));
+    const off = /오버나잇 0%/.test(MT.marketGuide[ri][3]);
+    for (let lv = 1; lv <= 3; lv++) for (let s = 1; s <= 35; s++) {
+      const d = D.plan(s * 101 + ri, lv, [], { ri: ri });
+      d.rounds.forEach((r) => { if (!allow.has(r.id + ':' + r.variant)) { audit++; why.push(ri + ' ' + r.id + ':' + r.variant); } if ((r.at || '') >= '14:56') { audit++; why.push(ri + ' late ' + r.at); } });
+      if (off) { const cb = D.buildRound(d, d.close).built; if (!cb.checks.noEntry) { audit++; why.push(ri + ' close ' + d.close.variant); } }
+    }
+  }
+  ok(audit === 0, '630-day audit: rounds fit the regime', why.slice(0, 5).join(' | '));
+  // 마감판 지수 칸은 등락률(%)이고 거래대금(조)과 섞이지 않는다
+  let idxBad = 0;
+  [0, 1, 2, 5].forEach((bi) => { for (let s = 1; s <= 20; s++) { const row = D.makeCloseBoard(MT.rng(s), bi, []).find((x) => x[3] === 'idx'); row[1].split(' · ').forEach((v) => { if (Math.abs(parseFloat(v)) > 4) idxBad++; }); } });
+  ok(idxBad === 0, 'close board index row shows % change, not volume', idxBad);
   // 파일 크기
   fs.readdirSync(path.join(__dirname, '..', 'js/day')).forEach((f) => {
     const n = fs.readFileSync(path.join(__dirname, '..', 'js/day', f), 'utf8').split('\n').length;

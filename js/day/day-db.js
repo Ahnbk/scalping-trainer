@@ -7,9 +7,8 @@
   const tipT = '기준(레슨 L5): 오늘 +15% 이상 그리고 거래대금 500억 원 이상. 서열은 상한가 도달 시각이 빠른 순 → 등락률 → 거래대금 순서로 정합니다. 거래대금이 크다고 1등주가 아닙니다.';
 
   D.dbView = function (box, st, L, done) {
-    let gd2 = null; // 서열 가이드 (rankStep 안에서 씀, 정리 때 같이 끈다)
     const rows = st.day.db, picked = new Set();
-    let gd = null;
+    let gd = null, gd2 = null;
     const passN = rows.filter(D.passes).map((x) => x.name), truth = D.truthGroups(rows);
     const order = {}; // 테마 → [이름 순서]
     box.replaceChildren();
@@ -21,6 +20,8 @@
       : '오늘 장 마감표입니다. 내일 볼 관심종목을 고르십시오. (기준은 ⓘ)']);
     const nameCell = (v, r) => h('label', { class: 'dy-pick' }, [
       h('input', { type: 'checkbox', checked: picked.has(r.name), onchange: (e) => {
+        if (gd && (!gd.cur || gd.cur.k !== 'pick')) { e.target.checked = picked.has(r.name); gd.wrong('먼저 위 설명을 읽고 [다음]을 누르십시오.'); return; }
+        if (gd && !e.target.checked && passN.includes(r.name)) { e.target.checked = true; gd.wrong('이미 고른 기준 통과 종목입니다. 나머지 주황 테두리 종목을 체크하십시오.'); return; }
         if (gd && e.target.checked && !passN.includes(r.name)) { e.target.checked = false; gd.wrong(r.name + ' — ' + (r.pct < 15 ? '등락률이 +15%에 못 미칩니다.' : '거래대금이 500억 원에 못 미칩니다.')); return; }
         if (e.target.checked) picked.add(r.name); else picked.delete(r.name); cnt.textContent = picked.size + '개 고름';
         if (gd && gd.cur && gd.cur.k === 'pick' && passN.every((n) => picked.has(n))) gd.next();
@@ -74,7 +75,12 @@
             const k = order[th].indexOf(x.name);
             return h('button', { type: 'button', class: 'chip dy-chip' + (k >= 0 ? ' on' : ''), 'aria-pressed': String(k >= 0), onclick: () => {
               if (list.length === 1) return;
-              if (gd2) { const want = (truth.find((t) => t.theme === th) || { list: [] }).list.map((y) => y.name); if (k >= 0 || want[order[th].length] !== x.name) { gd2.wrong(D.josa(x.name, '은', '는') + ' ' + (order[th].length + 1) + '등이 아닙니다. 상한가 시각 → 등락률 → 거래대금 순서로 보십시오.'); return; } }
+              if (gd2) {
+                if (!gd2.cur || gd2.cur.k !== 'rank-' + th) { gd2.wrong('먼저 위 설명을 읽고 [다음]을 누르십시오.'); return; }
+                if (order[th].length === list.length) { gd2.next(); return; }
+                const want = (truth.find((t) => t.theme === th) || { list: [] }).list.map((y) => y.name);
+                if (k >= 0 || want[order[th].length] !== x.name) { gd2.wrong(D.josa(x.name, '은', '는') + ' ' + (order[th].length + 1) + '등이 아닙니다. 상한가 시각 → 등락률 → 거래대금 순서로 보십시오.'); return; }
+              }
               if (k >= 0) order[th] = order[th].filter((n) => n !== x.name); else order[th].push(x.name);
               draw();
               if (gd2 && gd2.cur && gd2.cur.k === 'rank-' + th && order[th].length === list.length) gd2.next();

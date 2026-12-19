@@ -110,7 +110,7 @@
     // ---------- ④ 골든타임 ----------
     function roundAt(i) {
       if (st.stopped || i >= day.rounds.length) { day.rounds.slice(i).forEach((r) => st.results.push({ i: r.i, id: r.id, variant: r.variant, at: r.at, skipped: true })); return day.drill ? go(5, drillReview) : go(4, closeStage); }
-      const round = day.rounds[i], b = D.buildRound(day, round), n = b.names, tech = D.techOf(round.id), hold = D.HOLD[round.id];
+      const round = day.rounds[i], b = D.buildRound(day, round), n = b.names, tech = D.techOf(round.id, b.built.variantName || round.variant), hold = D.isHold(Object.assign({}, round, { variant: b.built.variantName || round.variant }));
       clean(); drawBar(); body.replaceChildren(); window.scrollTo(0, 0);
       const pick = {};
       const myRank = (() => { if (!n.inDb || !st.mine) return null; const o = st.mine.order[n.theme] || []; return o.indexOf(n.tgt) + 1; })();
@@ -224,7 +224,7 @@
     function closeStage() {
       if (st.stopped) { st.close = { skipped: true }; return go(5, review); }
       const c = day.close, bb = D.buildRound(day, c), built = bb.built, names = bb.names;
-      const card = h('div', { class: 'dy-card' }, [h('div', { class: 'dy-card-t' }, [h('b', null, ['14:56 · 종가 베팅 후보'])]), h('p', { class: 'dy-card-b' }, [D.CARD.jongga({ tgt: names.tgt })]),
+      const card = h('div', { class: 'dy-card' }, [h('div', { class: 'dy-card-t' }, [h('b', null, ['14:56 · 종가 베팅 후보'])]), h('p', { class: 'dy-card-b' }, [D.CARD.jongga({ tgt: names.tgt }, built.variantName)]),
         h('p', { class: 'dy-why' }, ['오늘 장세: ' + MT.marketGuide[day.ri][0] + ' — ' + (/오버나잇 0%/.test(MT.marketGuide[day.ri][3]) ? '오버나잇은 포기하는 장세입니다.' : '미국 선물·동시호가를 보고 정합니다.')])]);
       let gd = null;
       const start = h('button', { class: 'btn big', onclick: () => { if (gd && !(gd.cur && gd.cur.k === 'start')) { gd.wrong('먼저 위 설명을 따라오십시오.'); return; } run(); } }, ['매매 화면으로 ▶']);
@@ -232,7 +232,7 @@
       if (L.n === 1) { // 1단계: 종가 베팅도 가이드로 (무엇을 · 왜 · 무엇을 보고 정하나)
         const M = MT.marketGuide[day.ri], off = /오버나잇 0%/.test(M[3]);
         gd = D.guide(body, [
-          { at: () => [card], sit: '장 막판입니다. 종가 베팅은 오늘 15:20~15:30 동시호가에 사서, 내일 아침 갭(시초가가 오늘 종가보다 높게 시작)에 파는 매매입니다.', why: '52주 신고가 바로 아래에서 버티는 종목은 위에 물린 매물이 적어 다음 날 갭이 잘 납니다.' },
+          { at: () => [card], sit: '장 막판입니다. 종가 베팅은 오늘 14:55~15:18 정규장에 나눠 사고, 15:20~15:30 동시호가에서 예상 체결가를 점검한 뒤, 내일 아침 갭(시초가가 오늘 종가보다 높게 시작)에 파는 매매입니다.', why: '52주 신고가 바로 아래에서 버티는 종목은 위에 물린 매물이 적어 다음 날 갭이 잘 납니다.' },
           { at: () => [card.querySelector('.dy-why')], sit: '먼저 장세를 봅니다: ' + M[0] + '.', why: off ? '이 장세는 밤사이 변수가 커서 오버나잇(하룻밤 들고 가기)을 하지 않습니다. 오늘은 사지 않는 것이 원칙입니다.' : '이 장세는 종가 베팅을 할 수 있습니다. 다만 사기 직전 세 가지를 확인합니다.' },
           { at: () => [card], sit: '사기 직전 확인 세 가지', why: '① 미국 선물이 급락하지 않는가 ② 동시호가 예상 체결가가 무너지지 않는가(매도 폭탄) ③ 장 뒤 시간외에서 받쳐 주는가. 하나라도 어긋나면 사지 않거나 바로 정리합니다.' },
           { k: 'start', wait: true, at: () => [start], sit: '매매 화면에서 이 세 가지가 나오는 순간마다 멈추고 짚어 줍니다.', act: '[매매 화면으로]를 누르십시오.' },
