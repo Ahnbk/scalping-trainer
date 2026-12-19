@@ -36,7 +36,8 @@
     const bi = st.day.bi, M = G(), ans = {};
     let gd = null;
     box.replaceChildren();
-    const head = h('div', { class: 'dy-stage-h' }, [h('b', null, ['① 전날 15:30 · 오늘 장세 판단'])]);
+    const head = h('div', { class: 'dy-stage-h' }, [h('b', null, ['① 전날 15:30 · 오늘 장세 판단']),
+      L.n === 2 && MT.openMarketGuide ? h('button', { class: 'btn small ghost', onclick: () => { st.hints++; MT.openMarketGuide(); } }, ['💡 장세표 보기 (힌트)']) : null]); // ③과 같은 2단계 힌트
     const board = MT.sceneBoard(st.day.closeBoard, '오늘 장 마감 시황판');
     const btn = h('button', { class: 'btn big', disabled: true, onclick: finish }, ['장세 결정 → 종목 선정']);
     const q = { k: 'regime', q: '오늘은 어떤 장이었나?', opt: (i) => M[i][0], sub: L.n === 1 ? (i) => M[i][1] : null };

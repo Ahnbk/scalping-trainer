@@ -42,7 +42,7 @@
       h('div', { class: 'sim-title' }, [h('b', null, [opt.title || scen.title]), h('span', { class: 'badge ' + (mode === 'guide' ? 'b-guide' : 'b-practice') }, [mode === 'guide' ? '가이드 모드' : mode === 'hint' ? '힌트 모드' : '실전 연습 모드'])]),
       h('div', { class: 'sim-clock', 'data-panel': 'clock' }, ['--:--:--']),
       h('div', { class: 'sim-ctrl' }, [
-        mode === 'hint' ? h('button', { class: 'btn small ghost sim-hint', 'data-act': 'hint', disabled: true, 'aria-label': '힌트 보기' }, ['💡 힌트']) : null,
+        mode === 'hint' ? h('button', { class: 'btn small ghost sim-hint', 'data-act': 'hint', 'aria-label': '힌트 보기' }, ['💡 힌트']) : null,
         h('button', { class: 'btn small', 'data-act': 'pause', 'aria-label': '일시정지' }, ['⏸ 멈춤']),
         h('select', { class: 'speed', 'aria-label': '속도' }, MT.SIM_SPEEDS.map((x) => h('option', { value: x, selected: x === speed }, ['×' + x]))),
         opt.hideQuit ? null : h('button', { class: 'btn small ghost', 'data-act': 'quit' }, [opt.quitLabel || '그만']),
@@ -50,7 +50,8 @@
     ]);
     const dock = h('div', { class: 'dock', hidden: true, role: 'status', 'aria-live': 'polite' });
     const layer = h('div', { class: 'marks', 'aria-hidden': 'true' });
-    let marksNow = null, calcOn = null, pausedBefore = false, hintGi = -1, hintsUsed = 0; // 힌트 모드: 지금 볼 가이드 번호 · 쓴 횟수
+    let marksNow = null, calcOn = null, pausedBefore = false, hintGi = -1, lastHintGi = -1, hintsUsed = 0; // 힌트 모드: 새로 온 가이드 번호 · 마지막 가이드 번호 · 쓴 횟수
+    const hintSeen = {}; // 같은 힌트를 다시 열면 횟수에 넣지 않음
     const cards = h('div', { class: 'sim-cards', 'data-panel': 'cards' });
     const strip = h('div', { class: 'sim-strip', hidden: true }); // 요약 줄은 실제 HTS에 없어 그리지 않음
     const books = h('div', { class: 'books n' + (watchKeys.length + 1) });
@@ -113,7 +114,15 @@
         onFill: restFill, onFrac: () => { if (folded()) { strip2.fit(); if (guideOn >= 0) demo(gWait()); } } });
       books.prepend(ob.bar);
     }
-    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => { if (hintGi < 0 || guideOn >= 0 || ended) return; hintsUsed++; const i = hintGi; hintGi = -1; e.currentTarget.disabled = true; e.currentTarget.classList.remove('on'); render(); openGuide(i); };
+    // 힌트: 판 시작부터 누를 수 있음. 아직 결정 시점 전이면 원칙 기준만(횟수에 안 넣음), 지난 힌트는 다시 볼 수 있음(중복 집계 없음)
+    if (mode === 'hint') top.querySelector('[data-act=hint]').onclick = (e) => {
+      if (guideOn >= 0 || ended || calcOn || !dock.hidden) return;
+      const i = hintGi >= 0 ? hintGi : lastHintGi; hintGi = -1;
+      e.currentTarget.classList.remove('on'); render();
+      if (i < 0) { openBaseHint(); return; }
+      if (!hintSeen[i]) { hintSeen[i] = true; hintsUsed++; }
+      openGuide(i);
+    };
     top.querySelector('[data-act=pause]').onclick = () => { if (guideOn < 0 && !calcOn) setPause(!paused); };
     top.querySelector('.speed').onchange = (e) => { speed = Number(e.target.value); MT.simSpeed(speed); };
     const qBtn = top.querySelector('[data-act=quit]');
@@ -353,11 +362,12 @@
           return narrow || fold ? h('details', { class: 'g-look' }, [h('summary', null, ['볼 곳 ' + Math.max(1, looks.length) + '곳 — 화면의 ① 번호 ▼']), list])
             : h('div', { class: 'g-look' }, [h('span', { class: 'g-lab' }, ['볼 곳']), list]);
         })(),
-        MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
+        !isHint && MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
-        h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
-        h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), ob ? bookify(g.act) : g.act]),
-        past ? h('button', { class: 'btn small g-go', onclick: () => openGuide(gHist[pos + 1], true) }, [pos + 1 === gHist.length - 1 ? '지금 설명으로 ▶' : '다음 설명 ▶'])
+        isHint ? h('p', { class: 'g-think g-q' }, [h('span', { class: 'g-lab' }, ['스스로 묻기']), MT.hintPrompt(scen, g)]) : h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
+        isHint ? watchList() : h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), ob ? bookify(g.act) : g.act]),
+        isHint ? h('button', { class: 'btn small g-go', onclick: closeGuide }, ['닫고 계속 ▶'])
+        : past ? h('button', { class: 'btn small g-go', onclick: () => openGuide(gHist[pos + 1], true) }, [pos + 1 === gHist.length - 1 ? '지금 설명으로 ▶' : '다음 설명 ▶'])
         : fold && g.wait ? h('button', { class: 'btn small g-go', 'data-k': 'try', onclick: foldUp }, ['해 보기 ▶'])
           : bookMode ? bookSteps(g.wait)
           : g.wait ? h('p', { class: 'g-wait' }, ['▼ 아래 [' + (btn ? btn.textContent : BTN[g.wait]) + '] 버튼을 누르면 이어집니다'])
@@ -367,7 +377,18 @@
       showCard(dock);
       showMarks(marks, true);
       dimOthers(marks);
-      if (bookMode && !fold && MT.ghostHand) setTimeout(() => { if (guideOn === i) demo(g.wait); }, 500);
+      if (!isHint && bookMode && !fold && MT.ghostHand) setTimeout(() => { if (guideOn === i) demo(g.wait); }, 500);
+    }
+    const watchList = () => h('details', { class: 'g-why' }, [h('summary', null, ['원칙 기준 보기 (' + scen.watch.length + ')']), h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]])))]);
+    // 힌트 모드에서 아직 결정 시점 전: 원칙 기준만 보여 주고 잠깐 멈춤
+    function openBaseHint() {
+      const was = paused; setPause(true);
+      dock.innerHTML = ''; dock.className = 'dock d-guide' + (sideMode() ? ' in-side' : '');
+      MT.put(dock, h('div', { class: 'g-head' }, [h('span', { class: 'g-no' }, ['💡 힌트']), h('span', null, [MT.simClock(spec, sim.t).str + ' · 멈춤'])]),
+        h('p', { class: 'g-sit' }, [MT.hintPrompt(scen, null)]),
+        h('ul', null, scen.watch.map((w) => h('li', null, [h('b', null, [w[0]]), ' — ' + w[1]]))),
+        h('button', { class: 'btn small g-go', onclick: () => { closeGuide(); if (!was) setPause(false); } }, ['닫고 계속 ▶']));
+      dock.hidden = false; showCard(dock);
     }
     /* 휴대폰 [해 보기]·[접기]: 설명창을 접고 할 일 한두 줄만. 주문 칸에는 지금 쓸 단추만 남긴다 */
     function foldUp() {
@@ -537,7 +558,7 @@
           acc -= MT.Sim.DT; sim.step(); sim.checkRest().forEach(restFill); stepped = true;
           const ev = comment(); if (ev.length) { feedLog.push(...ev); addFeed(ev); if (MT.sound && ev.some((x) => /VI 발동/.test(x.text))) MT.sound.play('vi'); }
           if (mode === 'guide') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { render(); openGuide(gi); stepped = false; break; } }
-          else if (mode === 'hint') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { fired[gi] = true; hintGi = gi; const hb = top.querySelector('[data-act=hint]'); if (hb) { hb.disabled = false; hb.classList.add('on'); } } }
+          else if (mode === 'hint') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { fired[gi] = true; hintGi = gi; lastHintGi = gi; const hb = top.querySelector('[data-act=hint]'); if (hb) hb.classList.add('on'); } }
           if (scen.judge && built.checks.judgeBy && sim.t >= built.checks.judgeBy + 8 && sim.log.some((e) => e.type === 'judge')) { sim.done = true; }
         }
         if (stepped) dirty = true;
