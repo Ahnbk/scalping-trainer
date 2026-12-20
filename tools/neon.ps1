@@ -7,6 +7,7 @@ param(
   [Parameter(Mandatory = $true)][string]$Ask,
   [int]$MinPercent = 10
 )
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8 # agy prints UTF-8; read it as UTF-8 so the log is not garbled
 $agy = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
 $plan = @(
   @{ Bucket = 'Gemini Models'; Model = 'gemini-4-neon-medium' },

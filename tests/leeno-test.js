@@ -73,4 +73,19 @@ module.exports = function (MT, ok) {
   ids.forEach((id) => { const d = L.scenes.find((x) => x.id === id); for (const seed of [3, 8]) { const q1 = d.set(MT.rng(seed)), q2 = d.set(MT.rng(seed)); q1.forEach((q, i) => { if (q.tag !== q2[i].tag || q.q !== q2[i].q) detOk = false; }); } });
   const rpick = L.pickReal(MT.rng(5), 'l-abcd:E'); realN = rpick && rpick.real ? 1 : 0;
   ok(detOk && realN === 1, 'leeno: real samples deterministic and used');
+
+  // 움직이는 훈련 심리·수급 해설 (psych-l.js): 6개 상황 · 모든 판 · 칸 15~240자 · 권유 표현·이름 없음 · 출처 등록
+  const ADV = /반드시\s*(오른|수익|성공)|무조건\s*(수익|상승|오른)|100%\s*(승률|수익)|확정\s*수익|매수\s*추천|지금\s*사세요/;
+  const pbad = [];
+  L.scenarios.forEach((sc) => {
+    if (!MT.psychCommon[sc.id]) pbad.push('common:' + sc.id);
+    sc.variants.forEach((v) => {
+      const p = MT.psychOf(sc.id, v);
+      if (!p) { pbad.push(sc.id + '/' + v); return; }
+      ['mind', 'flow', 'why', 'trap'].forEach((k) => { const t = p[k]; if (typeof t !== 'string' || t.length < 15 || t.length > 240 || ADV.test(t) || BAN.test(t)) pbad.push(sc.id + '/' + v + '.' + k); });
+      const raw = MT.psychData[sc.id][v].sources || [];
+      if (!raw.length || raw.some((id) => !MT.psychSources[id])) pbad.push(sc.id + '/' + v + ' src');
+    });
+  });
+  ok(!pbad.length && L.scenarios.length === 6, 'leeno: psych notes cover every live drill', pbad.slice(0, 5).join(','));
 };
