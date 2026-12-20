@@ -47,4 +47,30 @@ module.exports = function (MT, ok) {
   ok(/data-course="l">🎯 리노</.test(html), 'leeno: tab in course bar');
   const big = fs.readdirSync(path.join(ROOT, 'js/leeno')).filter((f) => fs.readFileSync(path.join(ROOT, 'js/leeno', f), 'utf8').split('\n').length > 700);
   ok(!big.length, 'leeno: files <= 700 lines', big.join(','));
+
+  // v18.5 실제 시세 표본: 모든 종류에 표본 · 풀어도 정답 규칙 그대로 (여러 가격대) · 봉 무결 · 종목코드·날짜 없음 · 크기
+  const RB = L.realBars || {}, RR = L.realRules || {};
+  const rbad = [];
+  for (const key of Object.keys(RR)) {
+    const pool = RB[key] || [];
+    if (pool.length < 4) rbad.push(key + ' n=' + pool.length);
+    pool.forEach((smp, i) => {
+      for (const base of L.realBases(RR[key].src === 'idx')) { // 쓰일 수 있는 기준가 전부
+        const b = L.decodeReal(smp, RR[key].src, base, 100000), t = b.length - 1, m = RR[key].rule(b, t);
+        if (!m || m.k !== smp.k) { rbad.push(key + '#' + i + '@' + base); break; }
+        if (b.length !== RR[key].len) { rbad.push(key + '#' + i + ' len'); break; }
+        if (b.some((x, j) => !(x.o > 0 && x.h >= Math.max(x.o, x.c) && x.l <= Math.min(x.o, x.c) && (RR[key].src === 'idx' || x.v > 0) && (!j || Math.abs(x.c / b[j - 1].c - 1) <= (RR[key].src === 'week' ? 0.95 : 0.32))))) { rbad.push(key + '#' + i + ' bar'); break; }
+      }
+    });
+  }
+  ok(!rbad.length, 'leeno: real samples keep their answer shape', rbad.slice(0, 5).join(','));
+  const rtxt = fs.readFileSync(path.join(ROOT, 'js/leeno/real-bars.js'), 'utf8');
+  ok(!/\d{6}|(19|20)\d\d-\d\d-\d\d/.test(rtxt), 'leeno: real samples carry no code or date');
+  ok(rtxt.length <= 340 * 1024, 'leeno: real-bars.js size', Math.round(rtxt.length / 1024) + 'KB');
+  // 실제 표본이 문제에 쓰이고 같은 seed면 같은 차트
+  const ids = ['l-regime', 'l-smart', 'l-vol3', 'l-abcd', 'l-split'];
+  let realN = 0, detOk = true;
+  ids.forEach((id) => { const d = L.scenes.find((x) => x.id === id); for (const seed of [3, 8]) { const q1 = d.set(MT.rng(seed)), q2 = d.set(MT.rng(seed)); q1.forEach((q, i) => { if (q.tag !== q2[i].tag || q.q !== q2[i].q) detOk = false; }); } });
+  const rpick = L.pickReal(MT.rng(5), 'l-abcd:E'); realN = rpick && rpick.real ? 1 : 0;
+  ok(detOk && realN === 1, 'leeno: real samples deterministic and used');
 };

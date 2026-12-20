@@ -1,5 +1,6 @@
 /* 일봉 차트 (SVG): 봉(빨강 오름 · 파랑 내림) · 이동평균선 · 가로선(신고가 등) · 거래량 · 짚을 곳(data-spot).
-   MT.dailyChart(bars, { show: 보일 날 수, mas: [5,20,60], lines: [{price, label, spot}], spots: {이름: [시작날, 끝날]}, upto: 오늘 위치, unit: '주'(주봉일 때) }) */
+   MT.dailyChart(bars, { show: 보일 날 수, mas: [5,20,60], lines: [{price, label, spot}], spots: {이름: [시작날, 끝날]}, upto: 오늘 위치, unit: '주'(주봉일 때),
+   line: true(종가만 있는 자료 — 봉 대신 종가 선, 거래량 없음), real: true(과거 실제 차트 표시) }) */
 (function (root) {
   const MT = root.MT;
   const NS = 'http://www.w3.org/2000/svg';
@@ -11,7 +12,7 @@
     const end = o.upto != null ? o.upto : bars.length - 1;
     const show = Math.min(o.show || 50, end + 1);
     const from = end - show + 1;
-    const W = 640, PH = 240, VH = 56, PAD = 6, RIGHT = 84;
+    const W = 640, PH = 240, VH = o.line ? 0 : 56, PAD = 6, RIGHT = 84;
     const vis = bars.slice(from, end + 1);
     const mas = o.mas || [5, 20, 60];
     let hi = Math.max(...vis.map((b) => b.h)), lo = Math.min(...vis.map((b) => b.l));
@@ -39,9 +40,14 @@
       for (let i = from; i <= end; i++) { const m = MT.sceneGen.ma(bars, n, i); if (m == null) continue; d += (d ? ' L' : 'M') + X(i).toFixed(1) + ' ' + Y(m).toFixed(1); }
       if (d) el('path', { d: d, class: 'dc-ma', stroke: MA_COLOR[n] || '#999', 'data-spot': 'ma' + n }, svg);
     });
-    // 봉
-    const vmax = Math.max(...vis.map((b) => b.v));
-    for (let i = from; i <= end; i++) {
+    // 봉 (종가만 있는 자료는 종가 선 — 시가·꼬리를 지어내지 않는다)
+    if (o.line) {
+      let d = ''; for (let i = from; i <= end; i++) d += (d ? ' L' : 'M') + X(i).toFixed(1) + ' ' + Y(bars[i].c).toFixed(1);
+      el('path', { d: d, class: 'dc-close' }, svg);
+      el('circle', { cx: X(end), cy: Y(bars[end].c), r: 4, class: 'dc-today', 'data-spot': 'today' }, svg);
+    }
+    const vmax = Math.max(...vis.map((b) => b.v)) || 1;
+    for (let i = o.line ? end + 1 : from; i <= end; i++) {
       const b = bars[i]; const up = b.c >= b.o; const cls = up ? 'up' : 'dn';
       el('line', { x1: X(i), x2: X(i), y1: Y(b.h), y2: Y(b.l), class: 'dc-wick ' + cls }, svg);
       el('rect', { x: X(i) - cw * 0.34, y: Y(Math.max(b.o, b.c)), width: cw * 0.68, height: Math.max(1, Math.abs(Y(b.o) - Y(b.c))), class: 'dc-body ' + cls, 'data-spot': i === end ? 'today' : 'd' + i }, svg);
@@ -55,7 +61,7 @@
       t.textContent = l.label + ' ' + MT.fmt(l.price);
     });
     // 범례
-    const leg = MT.h('div', { class: 'dc-leg' }, mas.map((n) => MT.h('span', null, [MT.h('i', { style: 'background:' + (MA_COLOR[n] || '#999') }), n + (o.unit || '일') + '선'])).concat([MT.h('span', { class: 'muted' }, [o.unit === '주' ? '봉 하나 = 1주 · 아래 = 거래량' : '빨강 = 오른 날 · 파랑 = 내린 날 · 아래 = 거래량'])])); // unit '주' = 주봉 차트
+    const leg = MT.h('div', { class: 'dc-leg' }, mas.map((n) => MT.h('span', null, [MT.h('i', { style: 'background:' + (MA_COLOR[n] || '#999') }), n + (o.unit || '일') + '선'])).concat([MT.h('span', { class: 'muted' }, [o.line ? '선 = 매일 종가' : o.unit === '주' ? '봉 하나 = 1주 · 아래 = 거래량' : '빨강 = 오른 날 · 파랑 = 내린 날 · 아래 = 거래량'])]).concat(o.real ? [MT.h('span', { class: 'dc-real' }, ['과거 실제 차트 · 종목·날짜 가림'])] : [])); // unit '주' = 주봉 차트
     return MT.h('div', { class: 'dc-wrap' }, [svg, leg]);
   };
 })(typeof window !== 'undefined' ? window : globalThis);

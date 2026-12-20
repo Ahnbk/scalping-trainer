@@ -52,6 +52,12 @@ rect.dc-spot.sc-hl { fill: rgba(245, 158, 11, .18); }
 .dc-wick.dn, .dc-body.dn { stroke: var(--dn); fill: var(--dn); }
 .dc-vol.up { fill: var(--up); opacity: .35; } .dc-vol.dn { fill: var(--dn); opacity: .35; }
 .dc-ma { fill: none; stroke-width: 2; }
+.dc-close { fill: none; stroke: #1e3a8a; stroke-width: 2.2; }
+.dc-today { fill: #1e3a8a; }
+.dc-real { font-weight: 600; color: #b45309; }
+html[data-theme="dark"] .dc-close { stroke: #93c5fd; }
+html[data-theme="dark"] .dc-today { fill: #93c5fd; }
+html[data-theme="dark"] .dc-real { color: #fbbf24; }
 .dc-hline { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 6 4; }
 .dc-hline.warn { stroke: #b45309; }
 .dc-hl { font-size: 14px; font-weight: 700; fill: #111827; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
