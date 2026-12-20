@@ -85,7 +85,7 @@
           { from: 0, to: T, pct: 9.2, tempo: 8, buy: 0.72, size: 0.3, prog: 1.5 },
           { from: T, to: 22, pct: 9.7, tempo: 12, buy: 0.82, size: 0.35, prog: 3, status: 'VI 가격 바로 아래', why: '프로그램 매수와 붉은 체결로 상승 VI 가격(+10%) 바로 아래까지 왔습니다.' },
           { from: 22, to: F, pct: 9.4, tempo: 6, buy: 0.4, size: 0.3, prog: -1, status: 'VI 앞에서 막힘', why: 'VI 가격 앞 매도 물량을 못 뚫고 매수세가 식습니다.' },
-          { from: F, to: 200, pct: 6.5, tempo: 10, buy: 0.18, size: 0.4, prog: -4, bidMul: 0.6, status: '안착 실패 · 밀림' }] };
+          { from: F, to: F + 3, pct: 8.2, tempo: 10, buy: 0.18, size: 0.4, prog: -4, bidMul: 0.6 }, { from: F + 3, to: 200, pct: 6.5, tempo: 10, buy: 0.18, size: 0.4, prog: -4, bidMul: 0.6, status: '안착 실패 · 밀림' }] };
         guides.push(
           { t: 3, target: 'book', sit: '주도 테마 종목이 프로그램 매수와 함께 상승 VI 가격(+10%)으로 올라갑니다.', look: LOOK.approach, why: 'VI 돌파는 눌림을 기다리는 매매가 아니라, 돈이 강하게 밀어 올릴 때 같이 타는 매매입니다. 아직은 거리가 있습니다.', act: '지켜보십시오.' },
           { t: T + 0.25, target: 'book', wait: 'buy', sit: 'VI 가격 바로 아래, 매도 잔량을 붉은 체결로 빠르게 먹고 있습니다.', look: LOOK.approach, why: 'VI 가격을 뚫기 직전이 1차 진입 자리입니다. 강하게 뚫으면 그때 불타기로 더합니다.', act: '[매수]를 누르십시오 (1차 분할).' },

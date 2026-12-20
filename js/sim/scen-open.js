@@ -63,7 +63,7 @@
         }
       }
       return { variantName: variant, guides: guides, checks: checks,
-        spec: { duration: dur, clockStart: '09:00:00', clockScale: 2, trade: 'tgt', betWon: 2e7, chartFirst: true, stocks: { tgt: st } } };
+        spec: { duration: dur, clock: [{ from: 0, at: '09:00:00', scale: 7.5 }, { from: 26, at: '09:03:15', scale: 2 }], trade: 'tgt', betWon: 2e7, chartFirst: true, stocks: { tgt: st } } };
     },
   });
 

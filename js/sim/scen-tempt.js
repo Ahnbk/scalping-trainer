@@ -43,7 +43,7 @@
           { from: 0, to: 10, pct: 3.6, tempo: 2, buy: 0.5, size: 0.02, prog: 0 },
           { from: 10, to: 15, pct: 8.6, tempo: 11, buy: 0.9, size: 0.06, prog: 0.3, status: '점심 얇은 호가 급등', why: '거래대금이 바닥이라 작은 돈에도 가격이 크게 튑니다.' },
           { from: 15, to: 20, pct: 8.2, tempo: 5, buy: 0.4, size: 0.04, prog: 0 },
-          { from: 20, to: 200, pct: 2.9, tempo: 7, buy: 0.15, size: 0.06, prog: -0.5, status: '휩쏘', why: '얇은 호가는 내려올 때도 순식간입니다.' }] };
+          { from: 20, to: 30, pct: 3.4, tempo: 7, buy: 0.15, size: 0.06, prog: -0.5 }, { from: 30, to: 200, pct: 2.9, tempo: 7, buy: 0.15, size: 0.06, prog: -0.5, status: '휩쏘', why: '얇은 호가는 내려올 때도 순식간입니다.' }] };
         clock = '12:10:00';
         guides = [
           { t: 2, target: 'clock', sit: '12시 10분, 점심시간입니다. 거래대금이 바닥입니다.', look: LOOK.clock, why: '11:30~13:00은 단타 금지 구간입니다.', act: NO_BUY },
@@ -54,7 +54,7 @@
           { from: 0, to: 8, pct: 11.0, tempo: 4, buy: 0.45, size: 0.04, prog: -0.5 },
           { from: 8, to: 14, pct: 13.6, tempo: 12, buy: 0.85, size: 0.08, prog: 0.8, status: '반짝 반등', why: '짧은 반등입니다. 1등주는 이미 풀린 뒤입니다.' },
           { from: 14, to: 22, pct: 13.1, tempo: 6, buy: 0.4, size: 0.05, prog: -1 },
-          { from: 22, to: 200, pct: 8.4, tempo: 9, buy: 0.18, size: 0.07, prog: -3, status: '다시 하락', why: '재료의 힘이 이미 빠졌습니다.' }] };
+          { from: 22, to: 32, pct: 10.6, tempo: 9, buy: 0.18, size: 0.07, prog: -3 }, { from: 32, to: 200, pct: 8.4, tempo: 9, buy: 0.18, size: 0.07, prog: -3, status: '다시 하락', why: '재료의 힘이 이미 빠졌습니다.' }] };
         clock = '09:34:00';
         guides = [
           { t: 2, target: 'book', sit: '방금 이 2등주를 -1.8%에 손절했습니다 (1등주 상한가가 풀려서).', look: LOOK.clock, why: '손절했다는 것은 이 판의 근거가 깨졌다는 뜻입니다.', act: NO_BUY },

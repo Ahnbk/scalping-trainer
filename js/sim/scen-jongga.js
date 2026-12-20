@@ -59,7 +59,7 @@
         if (variant === '시간외급등') {
           clock = [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 40 }, { from: 45, at: '16:00:00', scale: 1440 }, { from: 55, at: '09:00:00', scale: 30, day: 1 }];
           st.segs.push({ from: 30, to: 45, auction: true, pct: 7.2, prog: 0.8, status: '동시호가', why: auctionWhy },
-            { from: 45, to: 55, after: true, pct: 12.8, prog: 0, tempo: 4, buy: 0.72, size: 0.03, status: '시간외(애프터마켓)', why: '장 마감 뒤 호재 공시가 나와 애프터마켓(16:00~20:00, 정규장처럼 실시간 체결, 호가는 얇음)에서 급등합니다.' },
+            { from: 45, to: 49, after: true, pct: 12.9, prog: 0, tempo: 4, buy: 0.72, size: 0.03 }, { from: 49, to: 55, after: true, pct: 13.0, prog: 0, tempo: 4, buy: 0.72, size: 0.03, status: '시간외(애프터마켓)', why: '장 마감 뒤 호재 공시가 나와 애프터마켓(16:00~20:00, 정규장처럼 실시간 체결, 호가는 얇음)에서 급등합니다.' },
             { from: 55, to: 56, newDay: true, jump: true, pct: 6, auction: true, noise: 0, status: '다음 날 시초가' },
             { from: 56, to: 66, pct: 7.2, tempo: 8, buy: 0.68, size: 0.06, prog: 1, noise: 0, status: '갭상승 출발', why: '시간외 급등을 이어받아 갭상승으로 시작했습니다.' },
             { from: 66, to: 90, pct: 1.5, tempo: 7, buy: 0.22, size: 0.06, prog: -2, noise: 0, status: '밀림', why: '갭을 메우며 시가 아래로 밀립니다.' });

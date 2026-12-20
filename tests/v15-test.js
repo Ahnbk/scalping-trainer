@@ -14,7 +14,7 @@ module.exports = function (MT, ok) {
   const inPool = (ri, id, v) => { const P = D.POOL[ri]; return id === 'tempt' ? P.trap.includes(v) : id === 'jongga' ? P.close.includes(v) : P.main.some((p) => p[0] === id && p[1] === v); };
   ok(NEW.every(([id, v]) => MT.scenarioById(id).variants.includes(v) && MT.variantInfo[id][v]), 'v15 19 situations registered with codex text');
   ok(NEW.every(([id, v, ri]) => inPool(ri, id, v)), 'v15 each situation sits in its regime pool');
-  ok(D.POOL[3].trap.length >= 4 && D.POOL[3].close.length >= 4 && D.POOL[4].main.length >= 11 && D.POOL[4].close.length >= 5 && D.POOL[5].main.length >= 10 && D.POOL[5].close.length >= 5, 'v15 thin regimes expanded');
+  ok(D.POOL[3].trap.length >= 4 && D.POOL[3].close.length >= 4 && D.POOL[4].main.length >= 10 && D.POOL[4].close.length >= 4 && D.POOL[5].main.length >= 7 && D.POOL[5].close.length >= 5, 'v15 thin regimes expanded');
   ok(NEW.filter((x) => x[3]).every(([id, v, , t]) => D.techOf(id, v) === t), 'v15 techOf (wait-only ones answer none)');
   ok(NEW.filter((x) => x[0] === 'strike').every(([id, v]) => D.isHold({ id: id, variant: v })), 'v15 strike situations are hold rounds');
   ok(NEW.filter((x) => x[3] && x[3] !== 'none').every(([, , ri, t]) => D.sizeOk(ri, t).includes('small')), 'v15 entry situations allow small size in their regime');

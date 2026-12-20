@@ -72,7 +72,7 @@
   extend('nakju', ['장중속보급락_선물동반반등'], {
     '장중속보급락_선물동반반등': ['수익', '장중 거시 속보로 지수·주도주 동반 투매 → 하락 VI 해제 + 형님주 바닥·프로그램 매수 확인 → 비중 20% 반등'],
   }, (seed, v, r) => {
-    const [n1] = MT.scenNames(r);
+    MT.scenNames(r); // 난수 순서 유지 — 종목명은 카드와 같은 LG전자
     const fut = { name: '코스피200 선물', role: '형님주 · 보기', prev: 400, startPct: 0.2, liqEok: 50, display: 'summary', segs: [
       { from: 0, to: 4, pct: 0.2, tempo: 2, buy: 0.55, size: 1, noise: 0, status: '안정' },
       { from: 4, to: 34, pct: -2.4, tempo: 6, buy: 0.2, size: 1.5, noise: 0, status: '속보 · 선물 급락', why: '장중 거시 속보에 외국인 선물 매도가 쏟아집니다.' },
@@ -85,7 +85,7 @@
       { from: 34, to: 42, pct: -3.4, tempo: 5, buy: 0.4, size: 1.5, prog: -4, noise: 0 },
       { from: 42, to: 200, pct: -2.2, tempo: 8, buy: 0.66, size: 2, prog: 22, noise: 0, status: '투매 멈춤 · 프로그램 매수', why: '형님주에 대량 프로그램 매수가 들어옵니다. 바닥 신호입니다.' },
     ] };
-    const st = { name: n1, role: '주문 종목', prev: r.int(95, 115) * 1000, startPct: 0.5, liqEok: 12, valueStart: 3800, progStart: 80, progQty: 300, segs: [
+    const st = { name: 'LG전자', role: '주문 종목', prev: r.int(95, 115) * 1000, startPct: 0.5, liqEok: 12, valueStart: 3800, progStart: 80, progQty: 300, segs: [
       { from: 0, to: 4, pct: 0.4, tempo: 5, buy: 0.5, size: 0.3, prog: 0.5 },
       { from: 4, to: 34, pct: -16.5, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: '속보 동반 수직 투매', why: '개별 악재가 아니라 지수와 함께 빠집니다. 매수 호가가 비어 미끄러집니다.' },
       { from: 34, to: 42, vi: true },
@@ -132,7 +132,7 @@
         { t: 53, target: 'prog', wait: 'sellAll', sit: '반등 뒤 프로그램 순매수가 매도로 돌아섰습니다.', look: '반등 뒤 프로그램 증감 −', hint: '프로그램 [0778] 맨 위 줄 증감 방향이 바뀌었는지 확인해 보십시오.', why: '반등을 밀던 수급이 빠지고 있으므로 남은 물량을 정리합니다.', act: '[전량 매도]를 누르십시오.' },
       ],
       checks: { entry: { from: X, to: X + 5, lateTo: X + 10 }, partial: { gain: 1.5 }, exit: { at: 53, within: 5, early: true, label: '프로그램 매도 전환' } },
-      spec: { duration: 68, clockStart: '09:00:00', clockScale: 2, trade: 'tgt', betWon: 2e7, chartFirst: true, stocks: { tgt: st } },
+      spec: { duration: 68, clock: [{ from: 0, at: '09:00:00', scale: 8.5 }, { from: 22, at: '09:03:07', scale: 2 }], trade: 'tgt', betWon: 2e7, chartFirst: true, stocks: { tgt: st } },
     };
   });
 
