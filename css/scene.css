@@ -66,6 +66,9 @@ html[data-theme="dark"] .dc-real { color: #fbbf24; }
 @container (max-width: 560px) { .dc-hl { font-size: 20px; } .dc-ax { font-size: 18px; } }
 @container (max-width: 400px) { .dc-hl { font-size: 26px; } .dc-ax { font-size: 24px; } }
 @container (max-width: 290px) { .dc-hl { font-size: 36px; } .dc-ax { display: none; } }
+/* 좁은 판(dc-n, 폭 440): 실제 글자 약 12~13px */
+.dchart.dc-n .dc-ax { font-size: 16px; }
+.dchart.dc-n .dc-hl { font-size: 17px; }
 .dc-spot { fill: rgba(245, 158, 11, .08); stroke: rgba(245, 158, 11, .5); stroke-dasharray: 4 3; }
 .dc-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink2); margin-top: 2px; }
 .dc-leg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }

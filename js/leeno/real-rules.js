@@ -35,7 +35,7 @@
     'l-vol3:d2wick': { src: 'day', len: 110, rule(b, t) { const k = t - 1; if (!volBurst(b, k)) return null; const x = b[t]; return x.c < x.o && x.c < b[k].c && (x.h - x.o) / b[k].c >= 0.04 ? ok(k) : null; } },
     'l-vol3:limit': { src: 'day', len: 110, rule(b, t) { return chg(b, t) >= 0.295 && b[t].c === b[t].h && maxC(b, t - 60, t - 1) < b[t].c * 0.85 ? ok(t) : null; } },
     // ④ ABCD
-    'l-abcd:A': { src: 'day', len: 130, rule(b, t) { return up20(b, t, 2) && ma(b, 20, t - 8) < ma(b, 20, t - 12) && b[t].c > ma(b, 20, t) && maxC(b, t - 60, t - 25) / minC(b, t - 25, t) >= 1.2 && maxC(b, t - 12, t) / minC(b, t - 12, t) < 1.15 ? ok(null) : null; } },
+    'l-abcd:A': { src: 'day', len: 130, rule(b, t) { return up20(b, t, 2) && ma(b, 20, t - 8) < ma(b, 20, t - 12) && b[t].c > ma(b, 20, t) && maxC(b, t - 60, t - 25) / minC(b, t - 25, t) >= 1.2 && maxC(b, t - 12, t) / minC(b, t - 12, t) < 1.15 && volLift(b, t) ? ok(null) : null; } },
     'l-abcd:fall': { src: 'day', len: 130, rule(b, t) { for (let k = t - 9; k <= t; k++) if (!(ma(b, 20, k) < ma(b, 20, k - 1))) return null; return b[t].c < ma(b, 20, t) && b[t].c / maxC(b, t - 60, t) <= 0.8 ? ok(null) : null; } },
     'l-abcd:D2ok': { src: 'day', len: 130, rule(b, t) { if (!d2base(b, t)) return null; const x = b[t]; return x.c >= b[t - 1].c && x.c > x.o ? ok(t - 2) : null; } },
     'l-abcd:D2bad': { src: 'day', len: 130, rule(b, t) { if (!d2base(b, t)) return null; const x = b[t]; return x.c < b[t - 1].c && x.c < x.o ? ok(t - 2) : null; } },
@@ -57,6 +57,7 @@
     return null;
   }
   function volBurst(b, k) { let m = 0; for (let i = Math.max(0, k - 120); i < k; i++) m = Math.max(m, b[i].v); return k >= 80 && b[k].v >= m * 2 && chg(b, k) >= 0.1 && chg(b, k) < 0.295 && b[k].c / b[k].o - 1 >= 0.05; } // 폭발 봉 = 거래량 + 10%↑ 마감 + 몸통 5%↑ 양봉
+  function volLift(b, t) { for (let k = t - 25; k <= t - 5; k++) if (b[k].v >= avgV(b, k, 20) * 2 && b[k].c > b[k].o) return true; return false; } // 바닥에서 거래량 실은 양봉
   function d2base(b, t) { // D(t-2)·D+1(t-1) 연장 조정 — 직전에 매물대 근처까지 오른 상승 추세
     const res = maxH(b, t - 70, t - 3);
     return b[t - 2].c < b[t - 3].c && b[t - 1].c < b[t - 2].c && b[t - 3].c >= res * 0.9 && maxC(b, t - 8, t - 3) >= maxC(b, t - 40, t - 3) * 0.995 && b[t - 1].c / b[t - 3].c > 0.92 && up20(b, t - 3, 5);

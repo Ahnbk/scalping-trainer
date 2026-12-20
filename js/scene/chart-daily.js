@@ -12,7 +12,9 @@
     const end = o.upto != null ? o.upto : bars.length - 1;
     const show = Math.min(o.show || 50, end + 1);
     const from = end - show + 1;
-    const W = 640, PH = 240, VH = o.line ? 0 : 56, PAD = 6, RIGHT = 84;
+    // 좁은 화면(폴드 커버·휴대폰 세로): 좁고 높은 판으로 그려 봉·글자가 덜 줄어들게 (넓은 판을 줄이면 높이 150px 남짓)
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 560;
+    const W = narrow ? 440 : 640, PH = narrow ? 300 : 240, VH = o.line ? 0 : narrow ? 64 : 56, PAD = 6, RIGHT = narrow ? 70 : 84;
     const vis = bars.slice(from, end + 1);
     const mas = o.mas || [5, 20, 60];
     let hi = Math.max(...vis.map((b) => b.h)), lo = Math.min(...vis.map((b) => b.l));
@@ -22,7 +24,7 @@
     const cw = (W - RIGHT) / show;
     const X = (i) => (i - from + 0.5) * cw;
     const Y = (p) => PAD + (hi - p) / (hi - lo) * (PH - PAD * 2);
-    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + (PH + VH), class: 'dchart', role: 'img', 'aria-label': o.label || '일봉 차트' });
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + (PH + VH), class: 'dchart' + (narrow ? ' dc-n' : ''), role: 'img', 'aria-label': o.label || '일봉 차트' });
     el('rect', { x: 0, y: 0, width: W - RIGHT, height: PH, class: 'dc-bg' }, svg);
     // 가격 눈금 3개
     [0.15, 0.5, 0.85].forEach((f) => { const p = hi - (hi - lo) * f; el('line', { x1: 0, x2: W - RIGHT, y1: Y(p), y2: Y(p), class: 'dc-grid' }, svg); const t = el('text', { x: W - RIGHT + 4, y: Y(p) + 4, class: 'dc-ax' }, svg); t.textContent = MT.fmt(MT.roundTick(p)); });

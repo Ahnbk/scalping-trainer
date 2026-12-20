@@ -32,12 +32,13 @@ module.exports = function (MT, ok) {
   // 3단계: 마스터 커리큘럼 — 미션 id가 본 앱에 모두 있고, 진도 계산이 본 앱 저장 모양과 맞고, BK 기록은 지우지 않음
   const CU = MT.curriculum;
   const sum0 = CU.summary();
-  ok(CU.STAGES.length === 9 && sum0.total === 37, 'v12 curriculum 9 stages 37 missions', CU.STAGES.length + '/' + sum0.total);
-  const lessonIds = MT.courses.s.lessons.map((l) => l.id);
+  ok(CU.STAGES.length === 11 && sum0.total === 58, 'v19 curriculum 11 stages 58 missions (leeno 9·10)', CU.STAGES.length + '/' + sum0.total);
+  const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id);
   const missing = [];
   for (const st of CU.STAGES) for (const it of st.items) {
-    if (it.type === 'lesson' && lessonIds.indexOf(it.id) < 0) missing.push(it.k);
-    if (it.type === 'lessonMulti') it.ids.forEach((x) => { if (lessonIds.indexOf(x) < 0) missing.push(it.k + ':' + x); });
+    const ids = it.store === 'l-lessons' ? lLessonIds : lessonIds;
+    if (it.type === 'lesson' && ids.indexOf(it.id) < 0) missing.push(it.k);
+    if (it.type === 'lessonMulti') it.ids.forEach((x) => { if (ids.indexOf(x) < 0) missing.push(it.k + ':' + x); });
     if (it.type === 'sim' && !MT.scenarioById(it.id)) missing.push(it.k);
     // HTS 과정(course h)은 시험 환경에 setup-course.js가 없어 장면 정의(MT.setup.sitDrill)로 본다
     const scenes = MT.courses[it.course] ? MT.courses[it.course].scenes : it.course === 'h' && MT.setup ? [MT.setup.sitDrill] : [];
@@ -63,11 +64,20 @@ module.exports = function (MT, ok) {
   ok(!CU.evalItem(judge).done, 'v12 curriculum sim needs 80');
   MT.addResult({ id: 'judge', score: 80, at: 2 });
   ok(CU.evalItem(judge).done, 'v12 curriculum sim 80 passes');
-  const d1 = CU.STAGES[8].items.find((x) => x.k === 'day:1');
+  const d1 = CU.STAGES.find((x) => x.id === 'st9').items.find((x) => x.k === 'day:1');
   MT.store.set('day-run', { days: [{ lv: 1, stopped: true, parts: { sum: 50 } }] });
   ok(CU.evalItem(d1).done, 'v12 R1 early-quit/brake day still counts as finished');
   MT.store.set('day-run', { days: [{ lv: 1, stopped: false, parts: { sum: 50 } }] });
   ok(CU.evalItem(d1).done, 'v12 curriculum finished day 1');
+  // v19: 리노 레슨·리노 하루는 자기 저장 키로 센다
+  const lr = CU.STAGES.find((x) => x.id === 'st_l1').items.find((x) => x.k === 'lm:R1+R2'), ld3 = CU.STAGES[10].items.find((x) => x.k === 'lday:3');
+  MT.store.set('l-lessons', { R1: { correct: true, at: 1 } });
+  ok(!CU.evalItem(lr).done && CU.evalItem(lr).nextHref === '#l/learn/R2' && CU.onMissionScreen(lr, '#l/learn/R2') && !CU.onMissionScreen(lr, '#learn/R2'), 'v19 leeno lessonMulti uses l-lessons and #l/learn');
+  MT.store.set('l-day-run', { days: [{ lv: 3, parts: { sum: 74 } }] });
+  ok(!CU.evalItem(ld3).done, 'v19 leeno day 3 needs 75');
+  MT.store.set('l-day-run', { days: [{ lv: 3, parts: { sum: 75 } }] });
+  ok(CU.evalItem(ld3).done, 'v19 leeno day 3 passes at 75');
+  MT.store.remove('l-lessons'); MT.store.remove('l-day-run');
   MT.store.set('b-lessons', { B1: { correct: true } }); MT.store.set('b-scene', [{ id: 'b-buy', score: 90 }]);
   CU.start('sim:judge');
   ok(CU.isActive() && typeof CU.nextCard === 'function' && MT.store.get('curLastKey', '') === 'sim:judge', 'v12 curriculum start');
@@ -89,7 +99,7 @@ module.exports = function (MT, ok) {
   ok(!/mode === 'practice' \? lookList\(q\) : null/.test(sv) && /guideBox\(q\)/.test(src('js/scene/view.js')), 'v12 R3 look list after every answer');
   const labs2 = chartLabels(base(10000, [10000, 10050, 10100]));
   ok(labs2.indexOf('전일가격') >= 0 && /c\.fillText\(lab, W - tw - 4/.test(src('js/sim/panels.js')), 'v12 R4 line label placed by its width');
-  ok(/item\.ids\.map\(\(id\) => /.test(src('js/curriculum.js')) && /href: '#learn\/' \+ id/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
+  ok(/item\.ids\.map\(\(id\) => /.test(src('js/curriculum.js')) && /href: \(item\.base \|\| '#'\) \+ 'learn\/' \+ id/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
   ok(/html\[data-theme="dark"\] \.cur-rb-next \{ background: #15803d/.test(src('css/curriculum.css')), 'v12 R6 dark green badge contrast');
   // v12.5 BK 과정 삭제: 파일·스크립트·단추가 없고, 예전 #b/ 주소는 홈으로. BK 기록(b-*)은 지우지 않음
   const root = path.join(__dirname, '..');
@@ -100,7 +110,7 @@ module.exports = function (MT, ok) {
   // 코드 리뷰 R1~R8
   const cuSrc = src('js/curriculum.js');
   ok(/rootEl\.replaceChildren\(\);[^\n]*\n\s*MT\.put\(rootEl, hero, list\);/.test(cuSrc), 'v12 CR1 curriculum home redraw does not duplicate');
-  const d2 = CU.STAGES[8].items.find((x) => x.k === 'day:2'), d3 = CU.STAGES[8].items.find((x) => x.k === 'day:3');
+  const d2 = CU.STAGES[10].items.find((x) => x.k === 'day:2'), d3 = CU.STAGES[10].items.find((x) => x.k === 'day:3');
   const dayKeep = MT.store.get('day-run', null);
   MT.store.set('day-run', { days: [{ lv: 2, parts: { sum: 69 } }, { lv: 3, parts: { sum: 74 } }] });
   ok(!CU.evalItem(d2).done && !CU.evalItem(d3).done, 'v12 CR8 day 2/3 below line fail');

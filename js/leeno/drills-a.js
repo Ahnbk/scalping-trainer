@@ -150,7 +150,7 @@
       const k = real ? b.kIdx : add(b, 2, 19, 1, 18, 12); // 1일차: 10년 만의 거래량 (실제 표본은 자료 안 최대의 2배 넘는 거래량)
       chips = [ch('영업이익 개선 · 시대 재료', 'fund', 'up'), ch('공매도 + 기관·외국인·프로그램 종일 대량 순매도', 'sell', 'dn'), ch('개인(큰손) 대량 순매수', 'smart', 'up')];
       if (kind === 'd1') {
-        q = name + ' — 오늘 10년 만의 거래량이 터졌고 일부 샀습니다. 내일(2일차) 대응은?';
+        q = name + ' — 오늘 ' + (real ? '최근 반년 최대치의 두 배가 넘는' : '10년 만의') + ' 거래량이 터졌고 일부 샀습니다. 내일(2일차) 대응은?';
         a = 0; why = '대량 거래 폭발 다음 날은 음봉 조정이 나올 확률이 높습니다. 1일차에 산 물량은 2일차 시초가나 반등 때 일단 익절합니다.';
         look = [['d' + k, '1일차 거래량 폭발 봉'], ['smart', '큰손 개인이 물량을 받음']];
       } else {
@@ -168,6 +168,6 @@
       screen: () => h('div', null, [h('div', { class: 'sc-chips' }, chips.map((c) => chip(...c))), MT.dailyChart(b, { show: 50, mas: [5, 20, 60], real: b.real, label: '일봉 50일' })]) };
   }
   S.push({ id: 'l-vol3', title: '거래량 폭발 1~3일차 · 상한가 이탈', ref: '2장 2-3', sees: '일봉 (거래량 폭발 봉 · 2일차 음봉) + 수급 칩',
-    intro: '10년 만의 거래량이 터진 종목의 1·2·3일차 대응과, 상한가가 풀린 다음 날의 정리를 연습합니다.',
+    intro: '역사적 거래량(실제 차트 문제는 최근 반년 최대치의 두 배 넘게)이 터진 종목의 1·2·3일차 대응과, 상한가가 풀린 다음 날의 정리를 연습합니다.',
     set(r) { return shuffle(r, ['d1', 'd2clean', 'd2wick', 'limit', r.pick(['d2clean', 'd2wick'])]).map((k) => volQ(r, k)); } });
 })(typeof window !== 'undefined' ? window : globalThis);

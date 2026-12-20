@@ -1,6 +1,6 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum):
    🖥 HTS 세팅 · 🧭 공통 과정 · ⚡ 스캘핑 단타 · 📈 대형주 추세 4개 전 과정을 과정 구분 없이
-   가장 합리적·교육적 학습 순서(9단계 37미션)로 통합해 실시간 진도율을 자동 관리한다. */
+   가장 합리적·교육적 학습 순서(11단계 58미션, 리노 9·10단계 포함)로 통합해 실시간 진도율을 자동 관리한다. */
 (function (root) {
   const MT = root.MT;
   const h = (...a) => MT.h(...a);
@@ -88,19 +88,52 @@
       ],
     },
     {
-      id: 'st9', no: 9, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
+      id: 'st_l1', no: 9, title: '리노 ① — 지수 기준봉 · 스마트머니 · 스윙 ABCD', tag: '🎯 리노 · 일봉·스윙',
+      why: '스캘핑과 다른 관점(지수 안에 섹터, 섹터 안에 종목 · 본진은 스윙)을 따로 익힙니다. 차트 문제는 과거 실제 시세(종목·날짜 가림)입니다.',
+      items: [
+        { k: 'lm:R1+R2', type: 'lessonMulti', ids: ['R1', 'R2'], store: 'l-lessons', base: '#l/', title: '[리노] 3대 철학(R1) · 차트·HTS 연결(R2)', goal: '두 레슨 완료', href: '#l/learn/R1', altHref: '#l/learn/R2', altText: 'R2 차트 세팅' },
+        { k: 'l:R3', type: 'lesson', id: 'R3', store: 'l-lessons', base: '#l/', title: '[리노] 지수 기준봉 · 120선 · 디커플링 (R3)', goal: '레슨 완료', href: '#l/learn/R3' },
+        { k: 'sc:l-regime', type: 'scene', course: 'l', id: 'l-regime', min: 80, title: '[리노] 지수 위치 보고 오늘 비중 정하기', goal: '실전 80점 이상', href: '#l/train/scene/l-regime', altHref: '#l/train/scene/l-regime/practice', altText: '실전 평가' },
+        { k: 'lm:R4+R5', type: 'lessonMulti', ids: ['R4', 'R5'], store: 'l-lessons', base: '#l/', title: '[리노] 스마트머니 2패턴(R4) · 거래량 1~3일차(R5)', goal: '두 레슨 완료', href: '#l/learn/R4', altHref: '#l/learn/R5', altText: 'R5 거래량' },
+        { k: 'sc:l-smart', type: 'scene', course: 'l', id: 'l-smart', min: 80, title: '[리노] 스마트머니 2패턴 · 주도주 소멸', goal: '실전 80점 이상', href: '#l/train/scene/l-smart', altHref: '#l/train/scene/l-smart/practice', altText: '실전 평가' },
+        { k: 'sc:l-vol3', type: 'scene', course: 'l', id: 'l-vol3', min: 80, title: '[리노] 거래량 폭발 1~3일차 · 상한가 이탈', goal: '실전 80점 이상', href: '#l/train/scene/l-vol3', altHref: '#l/train/scene/l-vol3/practice', altText: '실전 평가' },
+        { k: 'l:R6', type: 'lesson', id: 'R6', store: 'l-lessons', base: '#l/', title: '[리노] 스윙 ABCD · 20일선 기울기 (R6)', goal: '레슨 완료', href: '#l/learn/R6' },
+        { k: 'sc:l-abcd', type: 'scene', course: 'l', id: 'l-abcd', min: 80, title: '[리노] ABCD 구간 · D+2 · 20일선 턴', goal: '실전 80점 이상', href: '#l/train/scene/l-abcd', altHref: '#l/train/scene/l-abcd/practice', altText: '실전 평가' },
+      ],
+    },
+    {
+      id: 'st_l2', no: 10, title: '리노 ② — 호가 비율 · 관성 단타 · 종가·시초가 · 분할', tag: '🎯 리노 · 실전 대응',
+      why: '호가창은 매수:매도 순서로 읽습니다(스캘핑 과정과 반대 순서). 하락 중 낙주는 매매하지 않습니다.',
+      items: [
+        { k: 'lm:R7+R8', type: 'lessonMulti', ids: ['R7', 'R8'], store: 'l-lessons', base: '#l/', title: '[리노] 호가창 비율(R7) · 관성·전고점(R8)', goal: '두 레슨 완료', href: '#l/learn/R7', altHref: '#l/learn/R8', altText: 'R8 관성' },
+        { k: 'sim:l-book', type: 'sim', id: 'l-book', min: 80, title: '[리노] 호가창 비율과 전환점', goal: '실전 80점 이상', href: '#l/train/l-book/guide', altHref: '#l/train/l-book/practice', altText: '실전 연습' },
+        { k: 'sim:l-inertia', type: 'sim', id: 'l-inertia', min: 80, title: '[리노] 관성 · 털기 · 하락 중 함정', goal: '실전 80점 이상', href: '#l/train/l-inertia/guide', altHref: '#l/train/l-inertia/practice', altText: '실전 연습' },
+        { k: 'sim:l-high', type: 'sim', id: 'l-high', min: 80, title: '[리노] 전고점 — 보유자 매도 vs 돌파', goal: '실전 80점 이상', href: '#l/train/l-high/guide', altHref: '#l/train/l-high/practice', altText: '실전 연습' },
+        { k: 'lm:R9+R10', type: 'lessonMulti', ids: ['R9', 'R10'], store: 'l-lessons', base: '#l/', title: '[리노] 종가베팅 30~50%(R9) · 시가갭·디커플링(R10)', goal: '두 레슨 완료', href: '#l/learn/R9', altHref: '#l/learn/R10', altText: 'R10 시가갭' },
+        { k: 'sim:l-jongga', type: 'sim', id: 'l-jongga', min: 80, title: '[리노] 종가베팅 다음 날 리듬', goal: '실전 80점 이상', href: '#l/train/l-jongga/guide', altHref: '#l/train/l-jongga/practice', altText: '실전 연습' },
+        { k: 'sim:l-gap', type: 'sim', id: 'l-gap', min: 80, title: '[리노] 가는 갭 · 죽는 갭 · 디커플링', goal: '실전 80점 이상', href: '#l/train/l-gap/guide', altHref: '#l/train/l-gap/practice', altText: '실전 연습' },
+        { k: 'sim:l-leader', type: 'sim', id: 'l-leader', min: 80, title: '[리노] 같은 섹터 새 대장 출현', goal: '실전 80점 이상', href: '#l/train/l-leader/guide', altHref: '#l/train/l-leader/practice', altText: '실전 연습' },
+        { k: 'lm:R11+R12', type: 'lessonMulti', ids: ['R11', 'R12'], store: 'l-lessons', base: '#l/', title: '[리노] 분할·리스크(R11) · 장세 매트릭스(R12)', goal: '두 레슨 완료', href: '#l/learn/R11', altHref: '#l/learn/R12', altText: 'R12 종합' },
+        { k: 'sc:l-split', type: 'scene', course: 'l', id: 'l-split', min: 80, title: '[리노] 분할매매 · 리스크 관리', goal: '실전 80점 이상', href: '#l/train/scene/l-split', altHref: '#l/train/scene/l-split/practice', altText: '실전 평가' },
+        { k: 'sc:l-matrix', type: 'scene', course: 'l', id: 'l-matrix', min: 80, title: '[리노] 장세 매트릭스 — 섞어 풀기', goal: '실전 80점 이상', href: '#l/train/scene/l-matrix', altHref: '#l/train/scene/l-matrix/practice', altText: '실전 평가' },
+      ],
+    },
+    {
+      id: 'st9', no: 11, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
       why: '전날 DB → 08:30 장세 → 09:05 풍향계 → 골든타임(기법 미표기) → 종가 → O/X 복기까지 하루 전체를 완주합니다.',
       items: [
         { k: 'l:L16', type: 'lesson', id: 'L16', title: '[스캘핑] 절대 금지 10계명 & 체크리스트 (L16)', goal: '레슨 완료', href: '#learn/L16' },
         { k: 'day:1', type: 'day', lv: 1, min: 0, title: '[하루 실전] 1단계 (가이드 모드) 완주', goal: '1회 이상 완료', href: '#train/day' },
         { k: 'day:2', type: 'day', lv: 2, min: 70, title: '[하루 실전] 2단계 (힌트 모드) 통과', goal: '70점 이상', href: '#train/day' },
         { k: 'day:3', type: 'day', lv: 3, min: 75, title: '[하루 실전] 3단계 (실전 · 20초 타이머) 졸업', goal: '75점 이상', href: '#train/day' },
+        { k: 'lday:1', type: 'day', course: 'l', lv: 1, min: 0, title: '[리노 하루] 1단계 (가이드) 완주', goal: '1회 이상 완료', href: '#l/train/day' },
+        { k: 'lday:3', type: 'day', course: 'l', lv: 3, min: 75, title: '[리노 하루] 3단계 (실전) 졸업', goal: '75점 이상', href: '#l/train/day' },
       ],
     },
   ];
 
   function evalItem(it) {
-    const lessons = MT.store.get('lessons', {});
+    const lessons = MT.store.get(it.store || 'lessons', {});
     if (it.type === 'lesson') {
       const ok = !!lessons[it.id];
       return { done: ok, status: ok ? '완료' : '미완료', nextHref: it.href };
@@ -109,7 +142,7 @@
       const doneCnt = it.ids.filter((id) => !!lessons[id]).length;
       const ok = doneCnt === it.ids.length;
       const firstTodo = it.ids.find((id) => !lessons[id]) || it.ids[0];
-      return { done: ok, status: ok ? '모두 완료' : doneCnt + ' / ' + it.ids.length + ' 완료', nextHref: '#learn/' + firstTodo };
+      return { done: ok, status: ok ? '모두 완료' : doneCnt + ' / ' + it.ids.length + ' 완료', nextHref: (it.base || '#') + 'learn/' + firstTodo };
     }
     if (it.type === 'hts') {
       // 둘러보기를 끝내면 htsTour는 0으로 돌아가고 htsTourDone이 남는다 (js/hts/hts-view.js)
@@ -139,7 +172,7 @@
       return { done: ok, status: best != null ? '실전 최고 ' + best + '점 (' + res.length + '회)' : all.length ? '가이드만 함 — 실전 미완료' : '미완료', nextHref: all.length ? it.altHref : it.href };
     }
     if (it.type === 'day') {
-      const dg = MT.day && MT.day.load ? MT.day.load() : MT.store.get('day-run', { days: [] });
+      const dg = it.course === 'l' ? (MT.leenoDay && MT.leenoDay.load ? MT.leenoDay.load() : MT.store.get('l-day-run', { days: [] })) : MT.day && MT.day.load ? MT.day.load() : MT.store.get('day-run', { days: [] });
       const runs = (dg.days || []).filter((d) => d.lv === it.lv); // 기록은 복기까지 마친 날만 남는다 (10시 조기 퇴근·HTS 끄기도 원칙대로 끝낸 완주, 도중 중단은 기록 안 됨)
       const best = runs.length ? Math.max(...runs.map((d) => (d.parts && d.parts.sum) || 0)) : null;
       const ok = best != null && best >= it.min;
@@ -177,7 +210,7 @@
     if (old) old.remove();
   }
   // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
-  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'curLastKey', 'curActive'];
+  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 'curLastKey', 'curActive'];
   function reset() {
     RESET_KEYS.forEach((k) => MT.store.remove(k));
     const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
@@ -244,7 +277,7 @@
   function onMissionScreen(it, hash) {
     if (hash == null) return true;
     const cur = baseOf(hash);
-    const cands = [it.href, it.altHref].concat(it.ids ? it.ids.map((id) => '#learn/' + id) : []).filter(Boolean).map(baseOf);
+    const cands = [it.href, it.altHref].concat(it.ids ? it.ids.map((id) => (it.base || '#') + 'learn/' + id) : []).filter(Boolean).map(baseOf);
     return cands.some((c) => cur === c || cur.indexOf(c + '/') === 0);
   }
 
@@ -276,7 +309,7 @@
     }
     if (curDone && !sum.nextItem) {
       return h('div', { class: 'cur-end-card done' }, [
-        h('div', { class: 'cur-end-t' }, [h('span', { class: 'cur-rb-ok' }, ['🏆 100% 마스터']), h('b', null, ['전 과정 9단계 ' + sum.total + '미션을 모두 졸업했습니다!'])]),
+        h('div', { class: 'cur-end-t' }, [h('span', { class: 'cur-rb-ok' }, ['🏆 100% 마스터']), h('b', null, ['전 과정 ' + STAGES.length + '단계 ' + sum.total + '미션을 모두 졸업했습니다!'])]),
         h('div', { class: 'c-btns' }, [h('a', { class: 'btn big', href: '#curriculum' }, ['🎓 커리큘럼 졸업장 보기'])]),
       ]);
     }
@@ -306,7 +339,7 @@
         h('div', null, [
           h('span', { class: 'cur-rank' }, [sum.rank]),
           h('h1', null, ['마스터 커리큘럼']),
-          h('p', { class: 'muted' }, ['🖥 HTS 세팅 · 🧭 공통 · ⚡ 스캘핑 · 📈 대형주 추세 4개 과정을 과정 구분 없이 학습 순서대로 한 번에 익힙니다.']),
+          h('p', { class: 'muted' }, ['🖥 HTS 세팅 · 🧭 공통 · ⚡ 스캘핑 · 📈 대형주 추세 · 🎯 리노 5개 과정을 과정 구분 없이 학습 순서대로 한 번에 익힙니다.']),
         ]),
         h('div', { class: 'cur-pct-box' }, [
           h('b', { class: 'cur-pct' }, [sum.pct + '%']),
@@ -332,7 +365,7 @@
         ].filter(Boolean)),
       ]) : h('div', { class: 'cur-next done' }, [
         h('div', { class: 'cur-next-info' }, [
-          h('span', { class: 'cur-next-l' }, ['🏆 전체 9단계 마스터 완료!']),
+          h('span', { class: 'cur-next-l' }, ['🏆 전체 ' + STAGES.length + '단계 마스터 완료!']),
           h('b', null, ['모든 커리큘럼을 통과했습니다. 매일 하루 실전 3단계로 감각을 유지하거나 처음부터 다시 복습하세요.']),
         ]),
         h('div', { class: 'cur-next-acts' }, [
@@ -349,7 +382,7 @@
     const list = h('div', { class: 'cur-stages' }, sum.stages.map((s) => {
       const isNow = sum.currentStage === s.stage.id;
       const cls = 'cur-stage' + (s.complete ? ' complete' : isNow ? ' now' : '');
-      const det = h('details', { class: cls, open: isNow || (!sum.currentStage && s.stage.no === 9) }, [
+      const det = h('details', { class: cls, open: isNow || (!sum.currentStage && s.stage.no === STAGES.length) }, [
         h('summary', { class: 'cur-st-h' }, [
           h('span', { class: 'cur-st-no' }, [s.complete ? '✓' : String(s.stage.no)]),
           h('div', { class: 'cur-st-t' }, [
@@ -373,7 +406,7 @@
               ]),
             ]),
             h('div', { class: 'cur-it-acts' }, [
-              ...(item.type === 'lessonMulti' ? item.ids.map((id) => (() => { const fin = !!MT.store.get('lessons', {})[id]; return h('a', { class: 'btn small' + (ev.done || fin ? ' ghost' : ''), href: '#learn/' + id, onclick: () => start(item.k), 'aria-label': id + (fin ? ' 완료' : ' 미완료') }, [(fin ? '✓ ' : '') + id]); })()) : [
+              ...(item.type === 'lessonMulti' ? item.ids.map((id) => (() => { const fin = !!MT.store.get(item.store || 'lessons', {})[id]; return h('a', { class: 'btn small' + (ev.done || fin ? ' ghost' : ''), href: (item.base || '#') + 'learn/' + id, onclick: () => start(item.k), 'aria-label': id + (fin ? ' 완료' : ' 미완료') }, [(fin ? '✓ ' : '') + id]); })()) : [
               h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href, onclick: () => start(item.k) }, [item.altHref ? '가이드' : (ev.done ? '복습' : '시작')])]),
               item.altHref && item.type !== 'lessonMulti' ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref, onclick: () => start(item.k) }, [item.altText || '실전']) : null,
             ].filter(Boolean)),

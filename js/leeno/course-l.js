@@ -1,6 +1,6 @@
-/* 리노 과정 — 다섯 번째 과정(탭). 주소 #l/..., 저장 키 'l-'. 전체 커리큘럼·길잡이에는 넣지 않는다.
+/* 리노 과정 — 다섯 번째 과정(탭). 주소 #l/..., 저장 키 'l-'. 전체 커리큘럼 9·10단계와 졸업 단계(리노 하루, #l/train/day)에 들어간다 (v19).
    배우기·퀴즈·장면 판별 화면은 다른 과정과 같은 것을 과정 값만 바꿔 쓰고, 움직이는 훈련은 스캘핑 훈련 화면을 #l/train/<id> 로 연다.
-   시뮬레이터 상황은 MT.leeno.scenarios 에 따로 두어 스캘핑 훈련 목록·하루 실전·기록에 섞이지 않게 한다. */
+   시뮬레이터 상황은 MT.leeno.scenarios 에 따로 두어 스캘핑 훈련 목록·하루 실전·기록에 섞이지 않게 한다. 리노 하루는 js/leeno/day-l-*.js. */
 (function (root) {
   const MT = root.MT;
   const h = (...a) => MT.h(...a);
@@ -130,7 +130,10 @@
   function trainList(view) {
     const sims = h('div', { class: 'cards' }), scenes = h('div', { class: 'cards' });
     UNITS.forEach((u) => { u[3].map(simOf).filter(Boolean).forEach((sc) => MT.put(sims, simCard(sc))); u[2].map(sceneOf).filter(Boolean).forEach((d) => MT.put(scenes, sceneCard(d))); });
-    MT.put(view, h('h1', null, ['훈련 — 리노']), MT.quizCard ? MT.quizCard(C) : null,
+    const ld = MT.leenoDay ? MT.leenoDay.load() : { days: [] }, lastD = ld.days[ld.days.length - 1];
+    const dayCard = MT.leenoDay ? h('a', { class: 'card pg-entry', href: B + 'train/day' }, [h('b', null, ['📅 리노 하루 — 지수 → 종목 → 장중 판 → 종가·다음 날 → 복기']),
+      h('div', { class: 'muted small' }, [lastD ? '지난 하루 ' + lastD.lv + '단계 ' + lastD.parts.sum + '점 · 모두 ' + ld.days.length + '회' : '배운 것을 하루 흐름으로 한 번에 풀어 봅니다 (가이드 · 힌트 · 실전).'])]) : null;
+    MT.put(view, h('h1', null, ['훈련 — 리노']), dayCard, MT.quizCard ? MT.quizCard(C) : null,
       h('h2', null, ['▶ 움직이는 화면 — 호가창·체결·시초가']),
       h('p', { class: 'muted' }, ['가상 호가창이 움직이는 중에 사고, 버티고, 나눠 팔고, 자릅니다. 가이드 모드로 볼 곳을 익힌 뒤 실전 연습으로 채점받습니다.']),
       L.scenarios.length ? sims : h('p', { class: 'muted' }, ['준비 중입니다.']),
@@ -157,7 +160,7 @@
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
-        ['l-scene', 'l-srs', 'l-lessons', 'l-lessonAt'].forEach((k) => MT.store.remove(k));
+        ['l-scene', 'l-srs', 'l-lessons', 'l-lessonAt', 'l-day-run'].forEach((k) => MT.store.remove(k));
         MT.store.set('results', MT.store.get('results', []).filter((x) => !/^l-/.test(x.id)));
         MT.routeAgain();
       } }, ['이 과정 기록 지우기']));
@@ -165,6 +168,7 @@
 
   MT.leenoRoute = function (view, parts) {
     const top = parts[0] || 'home';
+    if (top === 'train' && parts[1] === 'day' && MT.leenoDayView) return MT.leenoDayView(view);
     if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1], C); else MT.lessonList(view, C); }
     else if (top === 'train' && parts[1] === 'scene') return MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide', C);
     else if (top === 'train') trainList(view);

@@ -5,23 +5,24 @@
   const MT = root.MT;
   const NUM = ['①', '②', '③', '④', '⑤'];
 
-  MT.sceneView = function (view, id, mode, C) {
+  // o (선택): 다른 화면(리노 하루 등)에 끼워 쓸 때 { qs: 문제 목록, title, onDone({right, n, spent}) } — 기록·결과 화면은 부른 쪽이 맡는다
+  MT.sceneView = function (view, id, mode, C, o) {
     C = C || MT.courses.s;
     const T = C.base + 'train';
     const h = MT.h;
     const d = C.scenes.find((x) => x.id === id);
     if (!d) { MT.put(view, h('p', null, ['없는 훈련입니다.'])); return () => {}; }
     const seed = Math.floor(Math.random() * 1e9);
-    const qs = d.set(MT.rng(seed));
+    const qs = o && o.qs ? o.qs : d.set(MT.rng(seed));
     let i = 0, right = 0, firstTry = true, t0 = Date.now(), spent = 0, guidedNow = false;
     const prog = h('span', { class: 'sc-prog' });
     const top = h('div', { class: 'sc-top' }, [
-      h('b', null, [d.title]), h('span', { class: 'chip on' }, [mode === 'guide' ? '가이드' : '실전']), prog,
-      h('a', { class: 'btn small ghost', href: T }, ['✕ 나가기'])]);
+      h('b', null, [(o && o.title) || d.title]), h('span', { class: 'chip on' }, [mode === 'guide' ? '가이드' : '실전']), prog,
+      o ? null : h('a', { class: 'btn small ghost', href: T }, ['✕ 나가기'])].filter(Boolean));
     const sees = h('p', { class: 'sc-sees' }, [h('span', { class: 'g-lab' }, ['보는 화면']), d.sees, ' · ' + C.book + ' ' + d.ref]);
     const stage = h('div', { class: 'sc-stage' });
     const qbox = h('div', { class: 'sc-q' });
-    const box = h('div', { class: 'sc-box' }, [top, sees, stage, qbox]);
+    const box = h('div', { class: 'sc-box' }, [top, o ? null : sees, stage, qbox].filter(Boolean));
     MT.put(view, box);
 
     const spot = MT.spotlight ? MT.spotlight() : null; // 가이드: 문제 칸 · 번호 지점만 밝게 (튜토리얼 방식)
@@ -77,9 +78,10 @@
       spent += Math.min(120, (Date.now() - t0) / 1000);
       if (okk && firstTry) right++;
       if (d.onAnswer) d.onAnswer(q, okk && firstTry); // 공통 과정: 틀린 규칙 모으기
+      if (o && o.onAnswer) o.onAnswer(i, okk && firstTry);
       opts.querySelectorAll('.sc-opt').forEach((b) => { b.disabled = true; if (+b.dataset.k === q.a) b.classList.add('right'); });
       showMarks(q);
-      fb.replaceChildren(...[MT.verdictBox ? MT.verdictBox(q) : null, h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), MT.knowBox ? MT.knowBox(q, C, C.lessons.find((L) => L.scene === d.id)) : null, lookList(q),
+      fb.replaceChildren(...[MT.verdictBox ? MT.verdictBox(q) : null, h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), MT.knowBox ? MT.knowBox(q, C, C.lessons.find((L) => L.scene === (o && o.sceneIds ? o.sceneIds[i] : d.id))) : null, lookList(q),
         h('button', { type: 'button', class: 'btn', onclick: next }, [i + 1 < qs.length ? '다음 문제 ▶' : '결과 보기'])].filter(Boolean));
       fb.querySelector('button.btn').focus({ preventScroll: true });
     }
@@ -87,6 +89,7 @@
     function next() { i++; if (i < qs.length) render(); else finish(); }
     function finish() {
       clearMarks();
+      if (o && o.onDone) { if (spot) spot.off(); o.onDone({ right: right, n: qs.length, spent: spent }); return; }
       const pct = Math.round(right / qs.length * 100);
       const slow = Math.max(0, Math.round(spent / qs.length - 25));
       const score = mode === 'practice' ? Math.max(0, pct - slow) : null;

@@ -41,8 +41,9 @@ module.exports = function (MT, ok) {
   ok(Object.keys(L.drills || {}).length === 3 && !dbad, 'leeno: 3 drills valid', dbad);
   // 격리: 스캘핑 상황 목록·커리큘럼·길잡이에 안 섞임
   ok(!MT.scenarios.some((s) => /^l-/.test(s.id)), 'leeno: not in MT.scenarios');
-  const cur = fs.readFileSync(path.join(ROOT, 'js/curriculum.js'), 'utf8') + fs.readdirSync(path.join(ROOT, 'js/road')).map((f) => fs.readFileSync(path.join(ROOT, 'js/road', f), 'utf8')).join('');
-  ok(!/leeno|'l-|#l\//.test(cur), 'leeno: not in curriculum/road');
+  // v19: 전체 커리큘럼에는 들어가고(아래 시험), 길잡이(road)에는 아직 안 섞임
+  const cur = fs.readdirSync(path.join(ROOT, 'js/road')).map((f) => fs.readFileSync(path.join(ROOT, 'js/road', f), 'utf8')).join('');
+  ok(!/leeno|'l-|#l\//.test(cur), 'leeno: not in road');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   ok(/data-course="l">🎯 리노</.test(html), 'leeno: tab in course bar');
   const big = fs.readdirSync(path.join(ROOT, 'js/leeno')).filter((f) => fs.readFileSync(path.join(ROOT, 'js/leeno', f), 'utf8').split('\n').length > 700);
@@ -108,4 +109,31 @@ module.exports = function (MT, ok) {
   })));
   ok(!wbad.length, 'leeno: walls named by guides are inside the 10-level book', wbad.slice(0, 5).join(','));
   ok(!cbad.length, 'leeno: card marks point at real summary cards', cbad.slice(0, 5).join(','));
+
+  // v19: 리노 하루 — 3단계 × seed 여러 개로 계획 → 문제·판이 실제로 만들어지고, 점수 합계 0~100
+  const LD = MT.leenoDay, ldBad = [];
+  [1, 2, 3].forEach((lv) => [3, 77, 1234, 99991].forEach((seed) => {
+    try {
+      const day = LD.plan(seed, lv), again = LD.plan(seed, lv);
+      if (JSON.stringify(day) !== JSON.stringify(again)) ldBad.push('nondet ' + lv + '/' + seed);
+      if (day.next.variant === '미선물급락' || LD.build(day.next).spec.clockStart !== '09:00:00') ldBad.push('next not morning ' + day.next.variant);
+      if (day.rounds.length !== LD.LEVELS[lv - 1].rounds || day.picks.length !== LD.LEVELS[lv - 1].picks) ldBad.push('count ' + lv);
+      ['pre', 'pick', 'close'].forEach((pt) => { const qs = LD.questions(day, pt); if (!qs.length || qs.some((q) => !q || !q.opts || q.a == null || typeof q.screen !== 'function')) ldBad.push('q ' + pt); });
+      day.rounds.concat([day.next]).forEach((x) => { const b = LD.build(x); if (!b || !b.spec || b.variantName !== x.variant) ldBad.push('build ' + x.id); });
+      const full = LD.parts({ pre: { right: 1, n: 1 }, pick: { right: 3, n: 3 }, rounds: [{ score: 100 }], close: { right: 1, n: 1 }, next: { score: 100 } });
+      const zero = LD.parts({ rounds: [] });
+      if (full.sum !== 100 || zero.sum !== 0) ldBad.push('sum ' + full.sum + '/' + zero.sum);
+    } catch (e) { ldBad.push(lv + '/' + seed + ' ' + e.message); }
+  }));
+  ok(!ldBad.length, 'leeno day: plans build and score 0..100', ldBad.slice(0, 5).join(','));
+
+  // v19: 전체 커리큘럼의 리노 항목이 실제 레슨·장면·대본을 가리킨다
+  const cbad2 = [];
+  (MT.curriculum.STAGES || []).forEach((stg) => stg.items.forEach((it) => {
+    if (it.store === 'l-lessons') (it.ids || [it.id]).forEach((id) => { if (!L.lessons.some((x) => x.id === id)) cbad2.push(it.k); });
+    if (it.course === 'l' && it.type === 'scene' && !L.scenes.some((d) => d.id === it.id)) cbad2.push(it.k);
+    if (it.type === 'sim' && /^l-/.test(it.id) && !L.scenarios.some((x) => x.id === it.id)) cbad2.push(it.k);
+  }));
+  const lk = (MT.curriculum.STAGES || []).flatMap((x) => x.items.map((i) => i.k));
+  ok(MT.curriculum.STAGES && !cbad2.length && new Set(lk).size === lk.length && lk.includes('lday:3') && lk.includes('sim:l-gap'), 'curriculum: leeno items resolve and keys unique', cbad2.join(','));
 };
