@@ -136,4 +136,39 @@ module.exports = function (MT, ok) {
   }));
   const lk = (MT.curriculum.STAGES || []).flatMap((x) => x.items.map((i) => i.k));
   ok(MT.curriculum.STAGES && !cbad2.length && new Set(lk).size === lk.length && lk.includes('lday:3') && lk.includes('sim:l-gap'), 'curriculum: leeno items resolve and keys unique', cbad2.join(','));
+
+  // v20 레슨 [과거 사례] 실제 차트: 카드마다 사례가 있고, 봉·날짜·짚을 곳이 맞고, 파일이 크지 않다
+  {
+    const vm = require('vm');
+    const file = path.join(ROOT, 'js', 'case', 'case-charts.js');
+    const g = { }; g.window = g; vm.createContext(g); vm.runInContext(fs.readFileSync(file, 'utf8'), g);
+    const all = g.MT.caseCharts || {}, cbad = [];
+    const cards = []; (L.lessons || []).concat(MT.courses.t ? MT.courses.t.lessons : []).forEach((l) => l.cards.forEach((c) => { if (c.caseCard || c.cases) cards.push([l.id, c]); }));
+    if (cards.filter(([id]) => /^T/.test(id)).length < 2) cbad.push('trend cards');
+    cards.forEach(([id, c]) => {
+      if (!c.cases || c.cases.split('-')[0] !== id) cbad.push(id + ' cases key');
+      const mine = Object.keys(all).filter((k) => all[k].card === c.cases);
+      if (!mine.length) cbad.push(id + ' no charts');
+      const n = c.b.split('<li').length - 1;
+      mine.forEach((k) => { if (!(all[k].step >= (c.caseCard ? 1 : 0) && all[k].step <= n)) cbad.push(k + ' step ' + all[k].step + '/' + n); });
+    });
+    for (const k in all) {
+      const x = all[k];
+      if (x.d.length !== x.b.length || !(x.show > 10 && x.show <= x.b.length)) cbad.push(k + ' length');
+      if (x.b.length - x.show < Math.max(...x.mas) - 1) cbad.push(k + ' ma prep');
+      for (let i = 0; i < x.b.length; i++) { const [o, hh, lo, c, v] = x.b[i]; if (!(o > 0 && v > 0 && hh >= Math.max(o, c) && lo <= Math.min(o, c))) { cbad.push(k + ' bar ' + x.d[i]); break; } if (i && x.d[i] <= x.d[i - 1]) { cbad.push(k + ' date order'); break; } }
+      const from = x.b.length - x.show;
+      for (const s in x.spots) { const [a, z] = x.spots[s]; if (!(a >= from && z >= a && z < x.b.length)) cbad.push(k + ' spot ' + s); }
+      if (x.legend.length !== Object.keys(x.spots).length) cbad.push(k + ' legend');
+      if (BAN.test(x.note + x.limit + x.legend.map((q) => q[1]).join())) cbad.push(k + ' ban');
+      if (x.link && !/^#l\/train\//.test(x.link)) cbad.push(k + ' link');
+    }
+    ok(!cbad.length && Object.keys(all).length >= 20, 'leeno v20: case charts match cards', Object.keys(all).length + ' ' + cbad.slice(0, 5).join(' | '));
+    const kb = fs.statSync(file).size / 1024;
+    const vtxt = fs.readFileSync(path.join(ROOT, 'js', 'case', 'case-view.js'), 'utf8');
+    const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    ok(kb <= 180 && /const CASE_V = '[0-9a-f]{8}'/.test(vtxt) && !/case-charts\.js/.test(idx) && /js\/case\/case-view\.js/.test(idx), 'leeno v20: case data lazy-loaded and under 180KB', kb.toFixed(0) + 'KB');
+    const rb = fs.readFileSync(path.join(ROOT, 'js', 'leeno', 'real-bars.js'), 'utf8');
+    ok(!/\d{6}|(19|20)\d\d-\d\d-\d\d/.test(rb.replace(/^\/\*[\s\S]*?\*\//, '')), 'leeno v20: training samples still hide code and date');
+  }
 };

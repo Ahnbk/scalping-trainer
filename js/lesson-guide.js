@@ -55,7 +55,8 @@
   // 가이드 카드 하나: box에 그리고, 카드 끝(문제까지)이면 onDone()
   MT.lessonGuideCard = function (box, c, q, onDone, key) {
     const body = h('div', { class: 'lc-body lg-on', html: c.b });
-    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body]);
+    const cases = c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null; // [과거 사례] 실제 차트: 읽는 줄의 종목으로 바뀜
+    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, cases]);
     MT.put(box, card);
     const steps = MT.lessonSteps(body);
     let cur = 0;
@@ -71,6 +72,7 @@
       steps.forEach((e, i) => { e.classList.toggle('past', i < cur); e.classList.toggle('cur', i === cur); e.classList.toggle('todo', i > cur); e.classList.remove('again'); });
       lab.textContent = steps.length ? num(cur) + ' ' + (cur + 1) + ' / ' + steps.length + '줄' : '';
       prev.disabled = cur === 0;
+      if (cases && cases.setStep) cases.setStep(cur);
       next.textContent = cur < steps.length - 1 ? '다음 줄 ▶' : q ? '바로 확인 ▶' : '다음 카드 ▶';
       if (scroll && steps[cur] && steps[cur].scrollIntoView) steps[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
     }

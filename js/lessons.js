@@ -58,7 +58,7 @@
         const c = L.cards[i];
         const body = h('div', { class: 'lc-body', html: c.b });
         MT.put(box, h('section', { class: 'lcard' + (c.opinion ? ' opinion' : '') }, [ // opinion: 원 자료 밖 보완 의견 카드 (리노 과정)
-          h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body,
+          h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null, // [과거 사례] 실제 차트 (js/leeno/case-charts-view.js)
         ]), h('div', { class: 'lnav' }, [
           h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => { i--; show(); } }, ['← 이전']),
           h('span', { class: 'muted' }, [(i + 1) + ' / ' + L.cards.length]),
