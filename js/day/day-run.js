@@ -16,7 +16,8 @@
   D.SIZES = [['full', '적극 — 정한 금액 전부'], ['std', '표준 — 절반~2/3'], ['small', '소액 — 1/5 이하'], ['zero', '안 함']];
   D.W = { full: 1, std: 0.6, small: 0.2, zero: 0 };
   const TECH_OF = { pair: 'pair', 'pair-vi': 'pair', breakout: 'breakout', rebreak: 'breakout', sangtta: 'sangtta', nakju: 'nakju', openbet: 'openbet', tempt: 'none' };
-  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1, 'sangtta:거래대금부족_상따함정': 1, 'pair:이미튄_2등주추격함정': 1 };
+  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1, 'sangtta:거래대금부족_상따함정': 1, 'pair:이미튄_2등주추격함정': 1,
+    'sangtta:거시이벤트_상따오버나잇함정': 1, 'nakju:완만하락_수직투매아님함정': 1, 'breakout:급락장_역추세돌파함정': 1, 'breakout:고갈장_허수받침_윗꼬리함정': 1 };
   const VI_HOLD = { 해제상승: 1, 해제투매: 1, 개장직후동적VI: 1 };
   D.HOLD = { strike: 1, leader: 1 }; // 들고 있는 종목 관리 판 (기법 고르기 없음)
   D.isHold = (r) => !!(D.HOLD[r.id] || (r.id === 'vi' && (!r.variant || VI_HOLD[r.variant])));
@@ -31,10 +32,18 @@
     { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['leader'], ['leader', '2등주역전상한가'], ['sangtta', '상풀림후_재안착'], ['sangtta', '거래대금부족_상따함정'], ['pair', '이미튄_2등주추격함정'], ['breakout', '정적VI직전_매물소화돌파'], ['vi', '대장VI']], trap: ['FOMO급등추격', '속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배', '15시25분_예상가허수취소'] },
     { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['pair', '횡보'], ['pair', '디커플링'], ['strike', '프로그램매도'], ['strike', '시가이탈'], ['sangtta', '오전10시이후늦은상따'], ['breakout', '정적VI직전_매물소화돌파'], ['strike', '정상'], ['vi', '돌파실패']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹', '오후장_손실만회유혹'], close: ['갭상승', '독자수급소액종베', '동시호가폭탄', '17시NXT돌파종배', '15시25분_예상가허수취소'] },
     { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak', '거래량급감방어벽눌림'], ['rebreak', '물타기자폭함정'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정'], ['sangtta', '상풀림후_재안착'], ['sangtta', '거래대금부족_상따함정'], ['pair', '이미튄_2등주추격함정'], ['breakout', '정적VI직전_매물소화돌파'], ['strike', '정상'], ['vi', '대장VI'], ['vi', '돌파실패']], trap: ['FOMO급등추격', '잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산', '15시25분_예상가허수취소'] },
-    { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '프리마켓허수갭함정'], ['openbet', '신규주스팩시가베팅'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈'], ['strike', '지수윗꼬리선제익절'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등']], trap: ['속보추격', '잡주VI'], close: ['미선물급락', '고가대비윗꼬리탈락'] },
-    { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['pair', '상풀림'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹'], close: ['동시호가폭탄', '미선물급락', '밤사이거시반전08시청산'] },
-    { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['openbet', '프리마켓허수갭함정'], ['tempt', '윗꼬리돌파유혹'], ['pair', '횡보'], ['sangtta', '거래대금부족_상따함정']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베'] },
+    { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '프리마켓허수갭함정'], ['openbet', '신규주스팩시가베팅'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈'], ['strike', '지수윗꼬리선제익절'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등'], ['breakout', '대형주_프로그램변곡돌파'], ['rebreak', '변동성장_짧은재돌파'], ['sangtta', '거시이벤트_상따오버나잇함정']], trap: ['속보추격', '잡주VI', '거시속보_양방향휩쏘유혹', '이벤트전_예측선취매유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', 'FOMC_이벤트전날_오버나잇포기', '장후반_선물급반전_종배포기'] },
+    { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['pair', '상풀림'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등'], ['nakju', '완만하락_수직투매아님함정'], ['breakout', '급락장_역추세돌파함정'], ['strike', '패닉장_반등실패_즉시청산']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹', '급락장_싸보이는저가매수유혹'], close: ['동시호가폭탄', '미선물급락', '밤사이거시반전08시청산', '급락장_역배열패닉_현금관망', '급락장_헤지주_소액종배'] },
+    { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['openbet', '프리마켓허수갭함정'], ['tempt', '윗꼬리돌파유혹'], ['pair', '횡보'], ['sangtta', '거래대금부족_상따함정'], ['breakout', '고갈장_09시대_단독수급소액돌파'], ['breakout', '고갈장_허수받침_윗꼬리함정'], ['strike', '고갈장_체결침묵_본전정리']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹', '고갈장_10시이후_지루함뇌동유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베', '고갈장_거래대금미달_종배포기', '고갈장_정기변경_동시호가저가매수'] },
   ];
+  // 장세 후보에 따로 지정된 상황('id:상황')은 그 장세 전용 — 지정 없는 후보(['pair'] 등)에서는 뽑지 않는다
+  let PINNED = null;
+  D.baseVars = function (id) {
+    if (!PINNED) { PINNED = {}; D.POOL.forEach((P) => P.main.forEach((p) => { if (p[1]) PINNED[p[0] + ':' + p[1]] = 1; })); }
+    const all = (MT.scenarioById(id) || {}).variants || [];
+    const base = all.filter((v) => !PINNED[id + ':' + v]);
+    return base.length ? base : all;
+  };
   // 장세마다 맞는 비중 (장세별 7대 매매법 비중 칸). windWarn이면 한 단계 축소도 정답 인정
   D.sizeOk = function (ri, tech, windWarn) {
     if (tech === 'none') return ['zero'];
@@ -78,13 +87,14 @@
     const picks = pool.slice(0, Math.min(pool.length, L.rounds - 1)).map((p) => p.slice());
     while (picks.length < L.rounds - 1) { // 후보가 모자라면 지정 variant가 없는 후보에서만 확장 (장세 모순 방지)
       const flex = P.main.filter((x) => !x[1]);
-      const p = r.pick(flex.length ? flex : P.main), sc = MT.scenarioById(p[0]);
+      const p = r.pick(flex.length ? flex : P.main);
       if (p[1]) { picks.push(p.slice()); continue; }
       const usedV = picks.filter((x) => x[0] === p[0]).map((x) => x[1]);
-      const left = (sc.variants || []).filter((v) => !usedV.includes(v));
+      const left = D.baseVars(p[0]).filter((v) => !usedV.includes(v));
       picks.push([p[0], left.length ? r.pick(left) : null]);
     }
-    picks.forEach((p) => { if (!p[1] && o.seen) p[1] = fresh(p[0], MT.scenarioById(p[0]).variants || []); });
+    // 상황이 지정되지 않은 후보는 어느 장세에도 따로 지정되지 않은 기본 상황에서만 고른다 (다른 장세 전용 상황이 섞이지 않게)
+    picks.forEach((p) => { if (!p[1]) p[1] = o.seen ? fresh(p[0], D.baseVars(p[0])) : r.pick(D.baseVars(p[0])); });
     picks.push(['tempt', o.seen ? fresh('tempt', P.trap) : r.pick(P.trap)]);
     const rounds = picks.map((p, i) => ({ id: p[0], variant: p[1] || null, seed: seed * 7 + i * 101 + 3 }));
     if (lv >= 2) rounds.push({ id: 'tempt', variant: '점심휩쏘', seed: seed * 7 + 977, lunch: true });

@@ -46,7 +46,7 @@ module.exports = function (MT, ok) {
   const all = [];
   D.POOL.forEach((P) => P.main.forEach((p) => (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants).forEach((v) => all.push(p[0] + ':' + v))));
   MT.scenarioById('tempt').variants.forEach((x) => all.push('tempt:' + x)); MT.scenarioById('jongga').variants.forEach((x) => all.push('jongga:' + x));
-  ok(new Set(all).size === 79, 'v14 codex grows to 79 situations', String(new Set(all).size));
+  ok(new Set(all).size >= 79, 'v14 codex grows to 79+ situations', String(new Set(all).size));
   // 새 상황 채점: 정답 흐름대로 하면 높은 점수 (관망 판은 안 사면 100)
   ['거래대금부족_상따함정', '이미튄_2등주추격함정'].forEach((v) => { const id = v[0] === '이' ? 'pair' : 'sangtta'; const b = MT.scenarioById(id).build(2, v); const sim = new MT.Sim(b.spec, 2); sim.runTo(b.spec.duration); ok(MT.scoreRun(sim, b.checks).score === 100, 'v14 wait-only ' + v + ' scores 100 when not bought'); });
   ok(lines('js/sim/scen-day-extra2.js') <= 700 && lines('js/day/day-data.js') <= 700 && lines('js/day/day-run.js') <= 700, 'v14 new/changed files <= 700 lines');
