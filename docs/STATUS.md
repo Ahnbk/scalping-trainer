@@ -27,6 +27,7 @@ v12에서 끝냄 (계획서 `docs/plans/v12_plan.md`, 검수 `docs/review/done/2
 6. **실제 화면 확인**: v11.1~v12.4는 시험만 통과, 브라우저 확인은 입장 코드 화면에서 막혀 못 함. 하루 실전 1·2·3단계를 기기에서 한 번씩.
 
 v15 (2026-12-20): 하루 실전 얇은 장세(롤러코스터·급락·고갈장)에 상황 19종 추가 → 도감 98개 (`js/sim/scen-day-extra3.js`, 계획 `docs/plans/v15_day_scenarios_plan.md`, 리뷰 `docs/review/done/2026-12-20-v15-review.md`). 지정 없는 후보(['breakout'] 등)는 다른 장세 전용 상황을 뽑지 않음(`D.baseVars`).
+v16 (2026-12-20): 공통 과정 2단계에 큰 이벤트 강의 C15(달력: FOMC·CPI·PCE·고용·빅테크 실적·잭슨홀·금통위·수출입·만기·정기변경·중국 지표·서머타임)·C16(며칠 안·오늘 밤·발표 직전·속보·만기 동시호가·다음 날 대응) + 퀴즈 10 + 장면 훈련 c-event 8종(이벤트·달·한국 시각 한 묶음, 숫자 매번 바뀜). 커리큘럼 37미션. `js/common/events-c.js`, 리뷰 `docs/review/done/2026-12-20-v16-review.md`.
 유튜브 대조(`docs/review/done/2026-12-20-youtube-content.md`): Neon이 자막을 못 열어 보류. 자막을 받으면 특별강의 #03(NXT 스톱지정가)·#14·#04·#15부터 대조.
 
 검수는 `tools/review.cmd`(안티그래비티 Neon 중간)로 시키고, 보고서(`docs/review/inbox/`)의 항목만 확인·수정 (`docs/review/README.md`).

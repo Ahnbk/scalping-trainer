@@ -32,7 +32,7 @@ module.exports = function (MT, ok) {
   // 3단계: 마스터 커리큘럼 — 미션 id가 본 앱에 모두 있고, 진도 계산이 본 앱 저장 모양과 맞고, BK 기록은 지우지 않음
   const CU = MT.curriculum;
   const sum0 = CU.summary();
-  ok(CU.STAGES.length === 9 && sum0.total === 36, 'v12 curriculum 9 stages 36 missions', CU.STAGES.length + '/' + sum0.total);
+  ok(CU.STAGES.length === 9 && sum0.total === 37, 'v12 curriculum 9 stages 37 missions', CU.STAGES.length + '/' + sum0.total);
   const lessonIds = MT.courses.s.lessons.map((l) => l.id);
   const missing = [];
   for (const st of CU.STAGES) for (const it of st.items) {

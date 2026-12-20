@@ -152,3 +152,5 @@ html[data-theme="dark"] .st.board td { border-bottom-color: var(--line); }
 html[data-theme="dark"] .sc-gd { background: #142238; border-color: #2b4266; }
 html[data-theme="dark"] .sc-opt.right { background: var(--good-soft); border-color: var(--good); }
 html[data-theme="dark"] .sc-opt.wrong { background: var(--up-soft); border-color: var(--up); }
+.sc-now { margin: 0 0 6px; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.st.ev-t th, .st.ev-t td { white-space: normal; overflow-wrap: anywhere; }

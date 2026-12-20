@@ -1,6 +1,6 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum):
    🖥 HTS 세팅 · 🧭 공통 과정 · ⚡ 스캘핑 단타 · 📈 대형주 추세 4개 전 과정을 과정 구분 없이
-   가장 합리적·교육적 학습 순서(9단계 36미션)로 통합해 실시간 진도율을 자동 관리한다. */
+   가장 합리적·교육적 학습 순서(9단계 37미션)로 통합해 실시간 진도율을 자동 관리한다. */
 (function (root) {
   const MT = root.MT;
   const h = (...a) => MT.h(...a);
@@ -34,6 +34,7 @@
         { k: 'lm:L6+L12', type: 'lessonMulti', ids: ['L6', 'L12'], title: '[스캘핑] 하루 타임라인(L6) · 코스피/코스닥 분리 판별(L12)', goal: '두 레슨 완료', href: '#learn/L6', altHref: '#learn/L12', altText: 'L12 장세·거래대금' },
         { k: 'sc:c-day', type: 'scene', course: 'c', id: 'c-day', min: 80, title: '[공통] 오늘 시황 판정 (국면 → 무기 → 비중 → 금지)', goal: '실전 80점 이상', href: '#c/train/scene/c-day', altHref: '#c/train/scene/c-day/practice', altText: '실전 평가' },
         { k: 'sc:c-news', type: 'scene', course: 'c', id: 'c-news', min: 80, title: '[공통] 재료 등급 · 언제 쓰나 판별', goal: '실전 80점 이상', href: '#c/train/scene/c-news', altHref: '#c/train/scene/c-news/practice', altText: '실전 평가' },
+        { k: 'sc:c-event', type: 'scene', course: 'c', id: 'c-event', min: 80, title: '[공통] 큰 이벤트 달력 보고 대응 고르기', goal: '실전 80점 이상', href: '#c/train/scene/c-event', altHref: '#c/train/scene/c-event/practice', altText: '실전 평가' },
       ],
     },
     {
@@ -275,7 +276,7 @@
     }
     if (curDone && !sum.nextItem) {
       return h('div', { class: 'cur-end-card done' }, [
-        h('div', { class: 'cur-end-t' }, [h('span', { class: 'cur-rb-ok' }, ['🏆 100% 마스터']), h('b', null, ['전 과정 9단계 36미션을 모두 졸업했습니다!'])]),
+        h('div', { class: 'cur-end-t' }, [h('span', { class: 'cur-rb-ok' }, ['🏆 100% 마스터']), h('b', null, ['전 과정 9단계 ' + sum.total + '미션을 모두 졸업했습니다!'])]),
         h('div', { class: 'c-btns' }, [h('a', { class: 'btn big', href: '#curriculum' }, ['🎓 커리큘럼 졸업장 보기'])]),
       ]);
     }
