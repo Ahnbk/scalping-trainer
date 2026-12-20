@@ -365,6 +365,7 @@
         !isHint && MT.thinkFor && MT.thinkFor(scen.id, g.look) ? h('p', { class: 'g-think' }, [h('span', { class: 'g-lab' }, ['속으로']), MT.thinkFor(scen.id, g.look)]) : null,
         calc ? h('details', { class: 'g-calc', open: !narrow && !side }, [h('summary', null, [narrow || side ? '계산 보기 ▼' : '계산 보기 — 번호는 화면의 번호와 같습니다']), MT.calcRender(h, calc, { foldRead: true })]) : null,
         isHint ? h('p', { class: 'g-think g-q' }, [h('span', { class: 'g-lab' }, ['스스로 묻기']), MT.hintPrompt(scen, g)]) : h('details', { class: 'g-why' }, [h('summary', null, ['왜 그런가요?']), h('p', null, [g.why])]),
+        !isHint && MT.psychCard ? MT.psychCard(h, scen.id, built.variantName, { cls: 'g-psych', open: false, compact: true }) : null, // 심리·수급 해석 (가이드 모드만, 접힘)
         isHint ? watchList() : h('p', { class: 'g-act' }, [h('span', { class: 'g-lab' }, ['할 일']), ob ? bookify(g.act) : g.act]),
         isHint ? h('button', { class: 'btn small g-go', onclick: closeGuide }, ['닫고 계속 ▶'])
         : past ? h('button', { class: 'btn small g-go', onclick: () => openGuide(gHist[pos + 1], true) }, [pos + 1 === gHist.length - 1 ? '지금 설명으로 ▶' : '다음 설명 ▶'])
@@ -603,6 +604,7 @@
           h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: 'practice', variant: built.variantName }) }, ['같은 종류, 가격만 다른 상황으로']),
         ]) : null,
         h('ul', { class: 'r-items' }, res.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text]))),
+        MT.psychCard ? MT.psychCard(h, scen.id, built.variantName, { cls: 'r-psych', open: mode !== 'guide' }) : null,
         h('details', { class: 'r-review', open: mode !== 'guide' }, [
           h('summary', null, ['복기: 무슨 일이 있었나 (' + feedLog.length + '개)']),
           h('ol', { class: 'feed' }, feedLog.map((e) => feedItem(spec, e))),

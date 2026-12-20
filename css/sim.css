@@ -266,3 +266,18 @@ body.in-sim .view { max-width: 1760px; }
   .amt-w { flex-wrap: nowrap; width: 100%; } .amt { flex: 1 1 auto; } .amt .sb { flex: 1 1 auto; min-width: 0; padding: 0 3px; font-size: 12px; min-height: 36px; }
   .sim-pos.in-acts .ps-time { display: none; }
 }
+
+/* v17 심리·수급 해석 — '왜 그런가요?'(노란 칸)와 구분되는 청회색 별도 항목 */
+.psych-box { margin: 8px 0 10px; border: 1px solid #cbd6ec; background: #f5f7fc; border-radius: 10px; padding: 6px 10px; font-size: 15px; }
+.psych-box summary { cursor: pointer; font-weight: 700; color: #24447a; min-height: 40px; display: flex; align-items: center; font-size: 14px; }
+.psych-box.g-psych { margin: 4px 0 6px; padding: 2px 8px; grid-column: 1; }
+.psych-common { margin: 4px 0 6px; color: #3c4654; font-size: 14px; border-bottom: 1px dashed #d5dfef; padding-bottom: 6px; }
+.psych-dl { margin: 6px 0 4px; display: grid; gap: 6px; }
+.psych-dl dt { font-weight: 700; color: #1f3a68; font-size: 13px; }
+.psych-dl dd { margin: 1px 0 0; color: #2a3340; line-height: 1.55; overflow-wrap: anywhere; }
+.psych-dl .psych-trap dt { color: #8a2d00; }
+.psych-src { margin: 6px 0 2px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+html[data-theme="dark"] .psych-box { background: #1d2433; border-color: #3a4a6b; }
+html[data-theme="dark"] .psych-box summary, html[data-theme="dark"] .psych-dl dt { color: #9fb8ea; }
+html[data-theme="dark"] .psych-dl dd, html[data-theme="dark"] .psych-common { color: var(--ink); }
+html[data-theme="dark"] .psych-dl .psych-trap dt { color: #ffb38a; }

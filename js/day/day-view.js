@@ -440,6 +440,7 @@
       const fin = guide ? back : (r) => { // 다시 풀기 결과
         clean(); body.replaceChildren(); window.scrollTo(0, 0);
         MT.put(body, h('div', { class: 'dy-card' }, [h('b', null, ['다시 풀기 ' + r.res.score + '점']), h('ul', { class: 'r-items' }, r.res.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text])))]),
+          MT.psychCard && r.built ? MT.psychCard(h, round ? round.id : day.close.id, r.built.variantName, { cls: 'r-psych', open: true }) : null,
           h('div', { class: 'dy-row' }, [h('button', { class: 'btn', onclick: () => replay(round, names, 'practice') }, ['한 번 더']), h('button', { class: 'btn ghost', onclick: back }, ['← 복기로'])]));
       };
       const o2 = { mode: guide ? 'guide' : 'practice', showIntro: false, onExit: () => {}, onAgain: () => {}, onFinish: fin };
