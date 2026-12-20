@@ -9,6 +9,8 @@
   const LOOK = L.LOOK = Object.assign(L.LOOK || {}, {
     bidHeavy: '호가창 총매수·총매도 — 매수 잔량이 훨씬 두꺼움 (매수 우위)',
     askHeavy: '호가창 총매도·총매수 — 매도 잔량이 2~5배 (매도 우위)',
+    even: '호가창 총매도·총매수가 비슷함 (1:1 균형)',
+    nearHigh: '차트 전고점 점선에 가까워짐 + 내 손익',
     flip: '총잔량이 매도 우위로 뒤바뀜 + 붉은 체결 급증',
     noFill: '매도 잔량은 두꺼운데 체결창에 붉은 체결이 거의 없음',
     wallGone: '두꺼운 매도벽이 체결 없이 사라짐 + 가격 밀림',
@@ -23,6 +25,9 @@
   });
   const pickName = (r) => r.pick(L.names);
   const base = (r, o) => Object.assign({ name: pickName(r), role: '주문 종목', prev: r.int(40, 160) * 100, liqEok: 2.2, valueStart: 420, progStart: 8, progQty: 300, maOverlay: MA, segs: [] }, o);
+  // 매도벽은 '그 시각 가격에서 n호가 위'에 둔다 — 실제 호가창은 10호가까지만 보이므로 가격대(prev)와 상관없이 화면 안에 들게
+  const wallAt = (st, pct, n) => MT.upTicks(MT.roundTick(st.prev * (1 + pct / 100)), n);
+  const pctOf = (st, px) => (px / st.prev - 1) * 100;
   const spec = (st, o) => Object.assign({ duration: 60, clockStart: '09:35:00', clockScale: 2, trade: 'tgt', betWon: 1.5e7, chartFirst: true, stocks: { tgt: st } }, o);
 
   // ---------- ① 호가창 비율과 전환점 ----------
@@ -43,11 +48,11 @@
         const T = 22, X = 40;
         st.segs.push({ from: 0, to: 14, pct: 4.6, tempo: 3, buy: 0.4, size: 0.04, prog: -0.4, askMul: 0.8, bidMul: 2.6, status: '매수 우위 조정' },
           { from: 14, to: T, pct: 4.8, tempo: 4, buy: 0.55, size: 0.05, prog: 0.4, askMul: 1.3, bidMul: 1.3, status: '1:1 균형' },
-          { from: T, to: 36, pct: 8.6, tempo: 12, buy: 0.86, size: 0.08, prog: 2.6, askMul: 3, bidMul: 0.9, wall: { pct: 8, shares: 60000, eatFrom: 24, eatTo: 34, eatFrac: 0.85 }, status: '매도 우위 역전 · 발동', why: '총잔량이 매도 우위로 뒤바뀌고 붉은 체결이 몰립니다.' },
+          { from: T, to: 36, pct: 8.6, tempo: 12, buy: 0.86, size: 0.08, prog: 2.6, askMul: 3, bidMul: 0.9, wall: { price: wallAt(st, 7.3, 2), shares: 60000, eatFrom: 24, eatTo: 32, eatFrac: 0.85 }, status: '매도 우위 역전 · 발동', why: '총잔량이 매도 우위로 뒤바뀌고 붉은 체결이 몰립니다.' },
           { from: 36, to: X, pct: 8.4, tempo: 5, buy: 0.45, size: 0.06, prog: 0.2, askMul: 1.6, bidMul: 1.4 },
           { from: X, to: 200, pct: 6.2, tempo: 7, buy: 0.22, size: 0.07, prog: -3, askMul: 0.9, bidMul: 2.3, status: '배열 붕괴 · 차익 매물', why: '매수 잔량만 두꺼워지고 체결이 마릅니다.' });
         guides.push({ t: 3, target: 'book', sit: '조정 중이고, 총매수 잔량이 총매도보다 두 배 넘게 두껍습니다.', look: LOOK.bidHeavy, why: '매수 우위(2:1~4:1)는 "여기가 저점"이라는 받침에 물량을 넘기는 함정형인 경우가 많습니다. 여기서 미리 잡지 않습니다.', act: '비율이 뒤바뀌는지 지켜보십시오.' },
-          { t: 16, target: 'book', sit: '총잔량이 1:1 근처로 맞춰졌습니다.', look: LOOK.askHeavy, why: '균형은 아직 진입 자리가 아닙니다. 매도 우위로 완전히 뒤바뀌고 체결이 붙어야 합니다.', act: '조금 더 기다리십시오.' },
+          { t: 16, target: 'book', sit: '총잔량이 1:1 근처로 맞춰졌습니다.', look: LOOK.even, why: '균형은 아직 진입 자리가 아닙니다. 매도 우위로 완전히 뒤바뀌고 체결이 붙어야 합니다.', act: '조금 더 기다리십시오.' },
           { t: T + 0.3, target: 'book', wait: 'buy', sit: '총잔량이 매도 우위(약 1:3)로 뒤바뀌고 붉은 체결이 빠르게 몰립니다.', look: LOOK.flip, why: '비율 전환점 + 체결 발동 + 단기 이평 지지가 겹쳤습니다. 이 순간 분위기가 상승형으로 바뀌면 분봉상 저항처럼 보이는 자리도 뚫습니다.', act: '[매수]로 1차 진입하십시오.' },
           MT.halfGuide(1.8, ' 위 매도벽이 빠르게 줄어듭니다.'),
           { t: X + 0.3, target: 'book', wait: 'sellAll', sit: '매도 우위 배열이 무너지고 매수 잔량만 두꺼워집니다. 체결도 마릅니다.', look: LOOK.collapse, why: '관성의 목표(매도벽)를 다 처리했고 배열이 깨졌습니다. "매수벽이 두꺼우니 안 깨지겠지"가 가장 위험한 생각입니다.', act: '[전량 매도]로 정리하십시오.' });
@@ -66,7 +71,7 @@
       } else if (variant === '상승형발동') {
         const T = 16, X = 36;
         st.segs.push({ from: 0, to: T, pct: 6.0, tempo: 3, buy: 0.55, size: 0.04, prog: 0.3, askMul: 3.2, bidMul: 0.9, noise: 0.6, status: '매도 우위 수렴', why: '위 매도 잔량이 3배 넘게 두꺼운데 가격은 밀리지 않습니다.' },
-          { from: T, to: 32, pct: 9.4, tempo: 13, buy: 0.86, size: 0.09, prog: 2.8, askMul: 2.8, bidMul: 0.9, wall: { pct: 7.5, shares: 50000, eatFrom: 17, eatTo: 26, eatFrac: 0.9 }, status: '발동 · 덩어리 소화', why: '중간 덩어리 매도벽을 붉은 체결이 먹어 치웁니다.' },
+          { from: T, to: 32, pct: 9.4, tempo: 13, buy: 0.86, size: 0.09, prog: 2.8, askMul: 2.8, bidMul: 0.9, wall: { price: wallAt(st, 6.0, 4), shares: 50000, eatFrom: 17, eatTo: 22, eatFrac: 0.9 }, status: '발동 · 덩어리 소화', why: '중간 덩어리 매도벽을 붉은 체결이 먹어 치웁니다.' },
           { from: 32, to: X, pct: 9.2, tempo: 5, buy: 0.45, size: 0.06, prog: 0, askMul: 1.5, bidMul: 1.4 },
           { from: X, to: 200, pct: 7.2, tempo: 7, buy: 0.22, size: 0.07, prog: -3, askMul: 0.9, bidMul: 2.2, status: '배열 붕괴' });
         guides.push({ t: 4, target: 'book', sit: '총매도 잔량이 총매수의 3배가 넘습니다. 그런데 가격은 단기 이평 위에서 버팁니다.', look: LOOK.askHeavy, why: '두꺼운 매도벽은 "못 뚫는다"는 공포로 추격을 막는 상승형 표본입니다. 다만 비율만 보고 사지 않습니다 — 발동을 기다립니다.', act: '체결 속도를 보며 기다리십시오.' },
@@ -78,10 +83,9 @@
         checks.exit = { at: X, within: 5, early: true, label: '배열 붕괴' };
         dur = 56;
       } else { // 허수매도벽 (보완 의견)
-        const wp = 7.2;
-        st.segs.push({ from: 0, to: 18, pct: 5.7, tempo: 1.6, buy: 0.42, size: 0.03, prog: -1.2, askMul: 1.2, bidMul: 1, noise: 0.5, wall: { pct: wp, shares: 140000, eatFrom: 99, eatTo: 99, cancelAt: 18 }, status: '매도 잔량 두꺼움 · 체결 없음', why: '매도 잔량은 4배 가까이 두껍지만 실제 체결이 거의 없습니다.' },
+        st.segs.push({ from: 0, to: 18, pct: 5.7, tempo: 1.6, buy: 0.42, size: 0.03, prog: -1.2, askMul: 1.2, bidMul: 1, noise: 0.5, wall: { price: wallAt(st, 5.6, 5), shares: 140000, eatFrom: 99, eatTo: 99, cancelAt: 18 }, status: '매도 잔량 두꺼움 · 체결 없음', why: '매도 잔량은 4배 가까이 두껍지만 실제 체결이 거의 없습니다.' },
           { from: 18, to: 200, pct: 2.8, tempo: 7, buy: 0.2, size: 0.06, prog: -3, askMul: 0.8, bidMul: 2, status: '벽 취소 → 밀림', why: '큰 매도벽이 체결 없이 사라지고 가격이 밀립니다.' });
-        guides.push({ t: 4, target: 'trades', sit: '총매도 잔량이 총매수의 두 배 가까이 두꺼워 상승형처럼 보입니다. 그런데 체결창에 붉은 체결이 거의 없고 프로그램은 팝니다.', look: LOOK.noFill, why: '[보완 의견] 요즘은 알고리즘이 매도 잔량을 깔아 두고 체결 없이 취소하는 허수가 정교합니다. 비율보다 연속 실체결과 프로그램 순매수를 먼저 확인합니다.', act: '사지 않고 지켜봅니다.' },
+        guides.push({ t: 4, target: 'trades', sit: '총매도 잔량이 총매수의 세 배 가까이 두꺼워 상승형처럼 보입니다. 그런데 체결창에 붉은 체결이 거의 없고 프로그램은 팝니다.', look: LOOK.noFill, why: '[보완 의견] 요즘은 알고리즘이 매도 잔량을 깔아 두고 체결 없이 취소하는 허수가 정교합니다. 비율보다 연속 실체결과 프로그램 순매수를 먼저 확인합니다.', act: '사지 않고 지켜봅니다.' },
           { t: 19, target: 'book', sit: '두꺼운 매도벽이 체결 없이 사라졌고 가격이 밀립니다.', look: LOOK.wallGone, why: '허수였습니다. 비율 숫자만 보고 샀다면 바로 손절 자리입니다.', act: '그대로 관망합니다.' });
         checks.noEntry = true;
         checks.noEntryOk = '매도 잔량은 두꺼웠지만 실체결·프로그램이 받쳐 주지 않아 들어가지 않았습니다.';
@@ -107,11 +111,12 @@
       let st, sp;
       if (variant === '관성소화') {
         st = base(r, { role: '보유 종목', startPct: 6.4 });
+        const wpx = wallAt(st, 8.6, 6), wpc = pctOf(st, wpx);
         st.segs.push({ from: 0, to: 12, pct: 7.6, tempo: 8, buy: 0.72, size: 0.06, prog: 1.5, askMul: 2.6, bidMul: 1, status: '관성 상승' },
-          { from: 12, to: 24, pct: 9.2, tempo: 12, buy: 0.85, size: 0.08, prog: 2.5, askMul: 2.4, bidMul: 0.9, wall: { pct: 9.4, shares: 90000, eatFrom: 13, eatTo: 25, eatFrac: 0.95 }, status: '목표 벽 소화 중', why: '목표 매도벽 잔량이 빠르게 줄어듭니다.' },
-          { from: 24, to: 27, pct: 9.7, tempo: 14, buy: 0.9, size: 0.1, prog: 1, askMul: 1.2, bidMul: 1.2, status: '벽 소화 · 추격 몰림' },
+          { from: 12, to: 24, pct: wpc - 0.15, tempo: 12, buy: 0.85, size: 0.08, prog: 2.5, askMul: 2.4, bidMul: 0.9, wall: { price: wpx, shares: 90000, eatFrom: 13, eatTo: 25, eatFrac: 0.95 }, status: '목표 벽 소화 중', why: '목표 매도벽 잔량이 빠르게 줄어듭니다.' },
+          { from: 24, to: 27, pct: wpc + 0.5, tempo: 14, buy: 0.9, size: 0.1, prog: 1, askMul: 1.2, bidMul: 1.2, status: '벽 소화 · 추격 몰림' },
           { from: 27, to: 200, pct: 7.2, tempo: 9, buy: 0.2, size: 0.08, prog: -3, askMul: 0.9, bidMul: 2.2, status: '차익 매물', why: '목표를 처리한 뒤 차익 매물이 나옵니다.' });
-        guides.push({ t: 3, target: 'chart', sit: '단기 이평을 타고 오르는 중입니다. 위 9%대에 큰 매도벽이 있습니다.', look: LOOK.askHeavy, why: '관성은 목표 덩어리를 처리할 때까지 밀고 갑니다. 그 전에는 흔들려도 팔지 않습니다.', act: '목표 벽 잔량을 보십시오.' },
+        guides.push({ t: 3, target: 'chart', sit: '단기 이평을 타고 오르는 중입니다. 조금 위에 목표가 될 큰 매도 덩어리가 있습니다.', look: LOOK.askHeavy, why: '관성은 목표 덩어리를 처리할 때까지 밀고 갑니다. 그 전에는 흔들려도 팔지 않습니다.', act: '목표 벽 잔량을 보십시오.' },
           { t: 19, target: 'book', wait: 'sellHalf', sit: '목표 매도벽 잔량이 빠르게 얇아집니다.', look: LOOK.wallThin, why: '물량 소화 직전·직후에 매도 호가에 대고 먼저 나눠 팝니다. 소화가 끝나는 순간이 가장 비싸게 팔 기회입니다.', act: '[절반 매도]를 누르십시오.' },
           { t: 25.3, target: 'trades', wait: 'sellAll', sit: '벽이 다 소화되고 개인 추격 체결이 몰립니다.', look: LOOK.highHit, why: '목표 지점에 닿았습니다. 추격이 몰릴 때 남은 물량을 넘깁니다. 지수가 꺾이면 한 템포 더 빨리 팝니다.', act: '[전량 매도]를 누르십시오.' });
         checks.partial = { gain: 1.5 };
@@ -127,12 +132,13 @@
         sp = spec(st, { duration: 42, startPosition: true });
       } else if (variant === '하락중먹기') {
         st = base(r, { startPct: -7.0 });
-        const wp = -6.6;
-        st.segs.push({ from: 0, to: 13, pct: -7.6, tempo: 4, buy: 0.3, size: 0.04, prog: -1.5, askMul: 1, bidMul: 1.4, wall: { pct: wp, shares: 15000, eatFrom: 13.4, eatTo: 13.9, eatFrac: 1 }, status: '하락 중' },
-          { from: 13, to: 17, pct: -6.4, tempo: 9, buy: 0.75, size: 0.05, prog: 0.5, bursts: [{ at: 13.6, qty: 15000, buy: true }], status: '윗호가 덩어리 먹기', why: '누군가 15,000주 덩어리를 한 번에 먹었습니다.' },
+        const lump = Math.round(2.2e8 / 5 / (st.prev * 0.925) * 4 / 100) * 100; // 평소 한 칸 잔량의 약 4배
+        st.segs.push({ from: 0, to: 11, pct: -7.6, tempo: 4, buy: 0.3, size: 0.04, prog: -1.5, askMul: 1, bidMul: 1.4, status: '하락 중' },
+          { from: 11, to: 13.6, pct: -7.5, tempo: 4, buy: 0.35, size: 0.04, prog: -1, askMul: 1, bidMul: 1.4, wall: { price: wallAt(st, -7.5, 2), shares: lump, eatFrom: 13.4, eatTo: 13.6, eatFrac: 1 }, status: '윗호가에 덩어리 등장' },
+          { from: 13.6, to: 17, pct: -6.4, tempo: 9, buy: 0.75, size: 0.05, prog: 0.5, bursts: [{ at: 13.6, qty: lump, buy: true }], status: '윗호가 덩어리 먹기', why: '누군가 윗호가 덩어리를 한 번에 먹었습니다.' },
           { from: 17, to: 200, pct: -10.5, tempo: 7, buy: 0.18, size: 0.06, prog: -3, bidMul: 1.2, status: '다시 꼬꾸라짐', why: '따라붙은 매수를 받아 내며 다시 밀어 내립니다.' });
-        guides.push({ t: 4, target: 'chart', sit: '오늘 −7%대로 계속 빠지는 종목입니다. 평소 윗호가에는 1~2천 주씩만 있습니다.', look: LOOK.belowMa, why: '하락 추세의 낙주는 원칙적으로 매매하지 않습니다.', act: '지켜보기만 하십시오.' },
-          { t: 14.2, target: 'trades', sit: '윗호가에 갑자기 15,000주 덩어리가 걸리더니 붉은 체결이 순식간에 먹었습니다. 가격이 튑니다.', look: LOOK.bigBuyDown, why: '개인은 "바닥 반등 신호"로 보지만, 하락 중 윗호가 덩어리 먹기는 일부를 사서 개인을 따라붙게 한 뒤 다시 꼬꾸라뜨리는 유인 트릭인 경우가 많습니다.', act: '따라 사지 않습니다.' });
+        guides.push({ t: 4, target: 'chart', sit: '오늘 −7%대로 계속 빠지는 종목입니다. 윗호가 잔량은 칸마다 고만고만합니다.', look: LOOK.belowMa, why: '하락 추세의 낙주는 원칙적으로 매매하지 않습니다.', act: '지켜보기만 하십시오.' },
+          { t: 15.3, target: 'trades', sit: '윗호가에 평소의 네 배쯤 되는 덩어리(' + MT.fmt(lump) + '주)가 갑자기 걸리더니 붉은 체결이 한 번에 먹었습니다. 가격이 튑니다.', look: LOOK.bigBuyDown, why: '개인은 "바닥 반등 신호"로 보지만, 하락 중 윗호가 덩어리 먹기는 일부를 사서 개인을 따라붙게 한 뒤 다시 꼬꾸라뜨리는 유인 트릭인 경우가 많습니다.', act: '따라 사지 않습니다.' });
         checks.noEntry = true;
         checks.noEntryOk = '하락 중 윗호가 덩어리 먹기에 따라붙지 않았습니다. 유인 트릭이었습니다.';
         checks.noEntryBad = '하락 중 윗호가 먹기를 반등 신호로 보고 샀습니다. 공매도·주포의 유인 트릭인 경우가 많고, 낙주는 원칙적으로 배제합니다.';
@@ -141,9 +147,9 @@
         st = base(r, { role: '보유 종목', startPct: 6.6 });
         const X = 22;
         st.segs.push({ from: 0, to: 11, pct: 7.0, tempo: 7, buy: 0.65, size: 0.05, prog: 1, askMul: 2.7, bidMul: 1, status: '매도 우위 · 상승' },
-          { from: 11, to: X, pct: 6.6, tempo: 2, buy: 0.42, size: 0.04, prog: -0.5, askMul: 1.1, bidMul: 2.4, wall: { pct: 8.6, shares: 80000, eatFrom: 99, eatTo: 99 }, status: '벽 그대로 · 체결 급감', why: '목표 매도벽이 줄지 않고, 매수 잔량만 두꺼워집니다.' },
+          { from: 11, to: X, pct: 6.6, tempo: 2, buy: 0.42, size: 0.04, prog: -0.5, askMul: 1.1, bidMul: 2.4, wall: { price: wallAt(st, 6.8, 5), shares: 80000, eatFrom: 99, eatTo: 99 }, status: '벽 그대로 · 체결 급감', why: '목표 매도벽이 줄지 않고, 매수 잔량만 두꺼워집니다.' },
           { from: X, to: 200, pct: 4.2, tempo: 8, buy: 0.2, size: 0.06, prog: -3, askMul: 0.8, bidMul: 2.5, status: '지지 이탈', why: '단기 이평 아래로 밀립니다.' });
-        guides.push({ t: 14, target: 'book', sit: '목표 매도벽이 줄지 않고 체결 속도가 뚝 떨어졌습니다. 총잔량은 매수 쪽이 두꺼워집니다.', look: LOOK.collapse, why: '배열이 상승형에서 함정형으로 변질되는 중입니다. 손절 준비를 합니다.', act: '전량 매도를 준비하십시오.' },
+        guides.push({ t: 14, target: 'book', sit: '목표 매도벽이 줄지 않고 체결 속도가 뚝 떨어졌습니다. 매도 우위(약 1:3)였던 총잔량이 1:1까지 와서 매수 쪽이 두꺼워지는 중입니다.', look: LOOK.collapse, why: '배열이 상승형에서 함정형으로 변질되는 중입니다. 손절 준비를 합니다.', act: '전량 매도를 준비하십시오.' },
           { t: X + 0.3, target: 'chart', wait: 'sellAll', sit: '가격이 단기 이평 아래로 내려갔습니다.', look: LOOK.belowMa, why: '진입 근거였던 지지 라인이 깨졌습니다. "매수벽이 두꺼우니 안 깨지겠지"라는 미련을 버리고 바로 자릅니다. 손절 뒤 복수 매매는 하지 않습니다.', act: '[전량 매도]로 손절하십시오.' });
         checks.exit = { at: X, within: 4, early: true, label: '배열 붕괴 · 지지 이탈' };
         sp = spec(st, { duration: 44, startPosition: true });
@@ -172,7 +178,7 @@
         st.segs.push({ from: 0, to: 16, pct: 8.4, tempo: 7, buy: 0.7, size: 0.05, prog: 1.5, askMul: 2.4, bidMul: 1, status: '전고점으로' },
           { from: 16, to: 20, pct: 9.2, tempo: 15, buy: 0.9, size: 0.09, prog: 1, askMul: 1.2, bidMul: 1.3, status: '전고점 · 추격 폭발', why: '전고점에 닿자 개인 추격 매수가 몰립니다.' },
           { from: 20, to: 200, pct: 6.4, tempo: 9, buy: 0.2, size: 0.08, prog: -3, askMul: 0.9, bidMul: 2.2, status: '윗꼬리 · 차익 매물' });
-        guides.push({ t: 13, target: 'chart', wait: 'sellHalf', sit: '아래에서 산 물량이 수익 중이고 전고점이 가까워졌습니다.', look: LOOK.wallThin, why: '이미 아래(눌림)에서 단타 물량을 받아 두었습니다. 전고점은 넘기는 자리입니다. 먼저 절반을 팝니다.', act: '[절반 매도]를 누르십시오.' },
+        guides.push({ t: 13, target: 'chart', wait: 'sellHalf', sit: '아래에서 산 물량이 수익 중이고 전고점이 가까워졌습니다.', look: LOOK.nearHigh, why: '이미 아래(눌림)에서 단타 물량을 받아 두었습니다. 전고점은 넘기는 자리입니다. 먼저 절반을 팝니다.', act: '[절반 매도]를 누르십시오.' },
           { t: 17.3, target: 'trades', wait: 'sellAll', sit: '전고점에 닿자 붉은 추격 체결이 폭발합니다.', look: LOOK.highHit, why: '개인 추격 물량에 미련 없이 넘깁니다. 여기서 "더 갈 것 같다"며 따라 사면 매수·매도 타점이 함께 망가집니다.', act: '[전량 매도]를 누르십시오.' });
         checks.partial = { gain: 2 };
         checks.exit = { at: 17, within: 4, early: true, label: '전고점 도달 · 추격 폭발' };
@@ -193,7 +199,7 @@
             { from: T + 6, to: T + 9, pct: 7.6, tempo: 10, buy: 0.15, size: 0.08, prog: -3, askMul: 0.9, bidMul: 2.3, status: '전고점 아래로 재이탈' },
             { from: T + 9, to: 200, pct: 5.6, tempo: 9, buy: 0.2, size: 0.07, prog: -3, askMul: 0.9, bidMul: 2.3, status: '전고점 아래로 재이탈', why: '돌파하는 척하다 다시 밀립니다.' });
         }
-        guides.push({ t: 5, target: 'book', sit: '일봉으로는 큰 추세의 초입입니다. 전고점 바로 아래에서 매도 우위로 수렴합니다.', look: LOOK.askHeavy, why: '돌파 추격은 큰 추세 초입이면서 전고점 매도벽이 빠르게 소화될 때만 제한적으로 합니다. 확인 전에 미리 사지 않습니다.', act: '전고점 매도벽 잔량을 보십시오.' },
+        guides.push({ t: 5, target: 'book', sit: '일봉으로는 큰 추세의 초입입니다. 전고점 바로 아래에서 매도 우위로 수렴합니다.', look: LOOK.askHeavy, why: '돌파 추격은 큰 추세 초입이면서 전고점 매도벽이 빠르게 소화될 때만 제한적으로 합니다. 확인 전에 미리 사지 않습니다.', act: '가격이 전고점 점선에 다가가는지, 체결 속도가 붙는지 보십시오.' },
           { t: T + 0.3, target: 'book', wait: 'buy', sit: '전고점 매도벽이 빠른 붉은 체결로 70% 넘게 먹혔습니다.', look: LOOK.highEat, why: '강한 관성과 벽 소화 속도가 확인됐습니다. 제한적으로 따라 삽니다. 손절선은 전고점 바로 아래입니다.', act: '[매수]를 누르십시오.' });
         checks.entry = { from: T, to: T + 4, lateTo: T + 9, earlyText: '전고점 벽이 소화되는지 확인하기 전에 미리 샀습니다.' };
         if (!fail) {
@@ -218,6 +224,8 @@
     [LOOK.askHeavy]: [[['book:sumask', '총매도 — 2~5배 두꺼움'], ['book:sumbid', '총매수'], ['chart', '단기 이평 위에서 버팀']], 'ratio'],
     [LOOK.flip]: [[['book:sumask', '매도 우위로 뒤바뀜'], ['trades:tempo', '체결 속도·강도 급증'], ['trades:buytr', '붉은 연속 체결']], 'ratio'],
     [LOOK.noFill]: [[['book:sumask', '총매도 — 두꺼움'], ['trades:tlist', '붉은 체결이 거의 없음'], ['prog:d5', '프로그램 ▼']]],
+    [LOOK.even]: [[['book:sumask', '총매도'], ['book:sumbid', '총매수 — 비슷함'], ['trades:tempo', '아직 체결이 붙지 않음']], 'ratio'],
+    [LOOK.nearHigh]: [[['chart', '전고점 점선이 가까움'], ['pos:pl', '내 손익 — 수익 중']], 'pnl'],
     [LOOK.wallGone]: [[['book:asks', '매도벽이 사라짐'], ['chart', '가격 밀림']]],
     [LOOK.wallThin]: [[['book:wall', '목표 매도벽 잔량'], ['pos:pl', '내 손익']]],
     [LOOK.collapse]: [[['book:sumbid', '매수 잔량만 두꺼워짐'], ['trades:tempo', '체결 급감'], ['prog:d5', '프로그램 ▼']], 'ratio'],

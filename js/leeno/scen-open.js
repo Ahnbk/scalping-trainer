@@ -72,7 +72,7 @@
         guides.push({ t: 3, target: 'trades', sit: '시가 부근에서 거래량 없이 깔짝대고 매수 잔량만 두껍습니다.', look: LOOK.openLine, why: '리듬 불일치 조짐입니다. 절대 추가 매수(물타기)하지 않습니다.', act: '시가 이탈 때 자를 준비를 하십시오.' },
           { when: (sim) => sim.t > 8 && sim.target().price < sim.target().openPx, target: 'chart', wait: 'sellAll', sit: '거래량 없이 시가 아래로 흘러내립니다. 리듬 불일치입니다.', look: LOOK.rhythmDown, why: '전일 40% 물량만 깔끔하게 자릅니다. 충분히 눌린 뒤 다시 고점을 뚫는 진짜 관성이 나오면 그때 재진입합니다.', act: '[전량 매도]로 손절하십시오.' });
         checks.exit = { when: 'belowOpen', after: 8, within: 4, label: '리듬 불일치 · 시가 이탈' };
-        checks.adds = { min: 0, max: 0, high: '리듬이 안 맞는데 추가 매수했습니다. 불일치에서의 물타기는 손실을 두 배로 키웁니다.' };
+        checks.adds = { min: 0, max: 0, ok: '추가 매수 없이 전일 물량만 정리했습니다.', high: '리듬이 안 맞는데 추가 매수했습니다. 불일치에서의 물타기는 손실을 두 배로 키웁니다.' };
         dur = 45;
       } else { // 재료노출일
         startWon = 0.6e7;
@@ -81,7 +81,7 @@
           { from: 8, to: 200, pct: 1.2, tempo: 10, buy: 0.18, size: 0.09, prog: -3.5, askMul: 0.8, bidMul: 2.4, status: '재료 소멸 · 급락', why: '뉴스가 나오자 차익 매물이 쏟아집니다.' });
         guides.push({ t: 1.2, target: 'pos', wait: 'sellAll', sit: '오늘이 호재 발표일입니다. 시초가가 +5% 넘게 갭 상승했습니다.', look: LOOK.newsDay, why: '재료 노출일은 차트가 완벽해도 갭 상승 때 미련 없이 전량 실현합니다. "뉴스 나왔으니 더 간다"가 가장 흔한 착각입니다.', act: '[전량 매도]를 누르십시오.' });
         checks.exit = { at: 6, within: 6, early: true, label: '재료 노출 갭 상승' };
-        checks.adds = { min: 0, max: 0, high: '재료 노출일에 추가로 샀습니다. 재료가 나오면 소멸 급락이 잦습니다.' };
+        checks.adds = { min: 0, max: 0, ok: '재료 노출일에 추가로 사지 않고 전일 물량만 정리했습니다.', high: '재료 노출일에 추가로 샀습니다. 재료가 나오면 소멸 급락이 잦습니다.' };
         dur = 36;
       }
       return { variantName: variant, guides, checks,
@@ -190,13 +190,13 @@
     [LOOK.rhythmUp]: [[['chart', '시가 점선 위로 돌파'], ['trades:tempo', '거래량·체결 폭발']]],
     [LOOK.rhythmDown]: [[['chart', '시가 점선 아래로'], ['trades:tempo', '거래량 없음'], ['pos:pl', '작을 때 자른다']], 'pnl'],
     [LOOK.newsDay]: [[['pos:pl', '어제 종베 물량 — 갭 수익'], ['chart', '시초 갭 상승']], 'pnl'],
-    [LOOK.futDrop]: [[['card-fut', '해외 선물 급락']]],
+    [LOOK.futDrop]: [[['cards:card-fut', '해외 선물 급락']]],
     [LOOK.support]: [[['chart', '지지선에서 저점이 받쳐짐'], ['book:sumask', '매도 우위 유지'], ['prog:d5', '프로그램 ▲']]],
     [LOOK.supBreak]: [[['chart', '저항 돌파'], ['trades:tempo', '체결 급증']]],
     [LOOK.lowBreak]: [[['chart', '저점 두 번째 이탈'], ['prog:d5', '프로그램 ▼']]],
-    [LOOK.decouple]: [[['card-idx', '지수는 계속 하락'], ['chart', '내 종목은 저점을 높임']]],
-    [LOOK.idxEase]: [[['card-idx', '지수 하락 멈춤'], ['chart', '시가 돌파'], ['trades:tempo', '체결 급증']]],
-    [LOOK.rival]: [[['card-lead', '같은 섹터 새 대장 급등'], ['chart', '내 종목 반등의 힘']]],
+    [LOOK.decouple]: [[['cards:card-idx', '지수는 계속 하락'], ['chart', '내 종목은 저점을 높임']]],
+    [LOOK.idxEase]: [[['cards:card-idx', '지수 하락 멈춤'], ['chart', '시가 돌파'], ['trades:tempo', '체결 급증']]],
+    [LOOK.rival]: [[['cards:card-lead', '같은 섹터 새 대장 급등'], ['chart', '내 종목 반등의 힘']]],
     [LOOK.progOut]: [[['prog:d5', '프로그램 순매수 ▼ 전환']], 'prog'],
   });
   Object.assign(MT.thinkFlow, {

@@ -63,12 +63,12 @@
       line = real ? { price: b[b.kIdx - 1].c, label: '급락 전 종가', spot: 'base' } : { price: b[b.kIdx].o, label: '지수 기준봉 시가', spot: 'base' }; // 실제 지수는 종가만 있어 시가 대신 급락 전날 종가
       chips = [ch('급락 음봉 뒤 ' + (b.length - 1 - b.kIdx) + '거래일째 반등', 'days')];
       a = 2; why = '역사적 급락 음봉(기준봉) 위로 종가가 1~2주 이상 완전히 올라서기 전까지는 하락장입니다. 기준봉을 확인하러 올라온 반등에 비중을 싣지 않고 40~50%로 지킵니다.';
-      look = [['base', '기준봉 시가 아래에 있음'], ['days', '반등 기간이 아직 짧음']];
+      look = [['base', real ? '급락 전 종가 아래에 있음' : '기준봉 시가 아래에 있음'], ['days', '반등 기간이 아직 짧음']];
     } else { // panic
       b = real || retry(() => { const x = G.daily(r, s0, [{ days: 120, drift: 0.03, vol: 0.8 }, { days: 18, drift: -0.7, vol: 1.4 }]); add(x, -1.5, -1, -4.8, -4.2, 3); return x; }, () => true);
       chips = [ch('대형 악재 · 미국 선물 −2.3%', 'fut', 'dn')];
       a = 3; why = '대형 악재·극심한 변동성 장세는 평소 물량의 1/5~1/6로 극단적으로 줄이고, 오전장 흐름이 진정될 때까지 서두르지 않습니다. 미국 선물이 급락하면 오버나이트도 줄입니다.';
-      look = [['today', '오늘 큰 음봉'], ['fut', '미국 선물 급락']];
+      look = [['today', real ? '오늘 큰 폭 하락' : '오늘 큰 음봉'], ['fut', '미국 선물 급락']];
     }
     const lines = line ? [line] : [];
     const spots = kind === 'base' ? { base: [b.kIdx, b.kIdx] } : {};

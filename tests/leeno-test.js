@@ -88,4 +88,24 @@ module.exports = function (MT, ok) {
     });
   });
   ok(!pbad.length && L.scenarios.length === 6, 'leeno: psych notes cover every live drill', pbad.slice(0, 5).join(','));
+
+  // v18.7 리뷰 R1·R3: 가이드 시각에 걸려 있는 매도벽은 10호가 안에 보여야 하고, 카드 주소(cards:card-키)는 실제 요약 카드가 있는 종목이어야 한다
+  const wbad = [], cbad = [];
+  L.scenarios.forEach((sc) => sc.variants.forEach((v) => [1, 7, 42].forEach((seed) => {
+    const b = sc.build(seed, v), sim = new MT.Sim(b.spec, seed), fired = {};
+    while (!sim.done) {
+      sim.step();
+      const gi = MT.dueGuide(sim, b.guides, fired); if (gi < 0) continue;
+      fired[gi] = true; const g = b.guides[gi], st = sim.stocks[b.spec.trade], w = st.curSeg && st.curSeg.wall;
+      const saysWall = /벽/.test(g.sit || '') || ((MT.lookMarks[g.look] || [[]])[0] || []).some(([addr]) => addr === 'book:wall' || addr === 'book:asks');
+      if (w && saysWall && st.status !== 'locked') {
+        const wp = w.price || MT.roundTick(st.prev * (1 + w.pct / 100)), live = st.price < wp && !(w.cancelAt != null && sim.t >= w.cancelAt) && !(sim.t >= w.eatTo && (w.eatFrac || 0.75) >= 1);
+        if (live && !st.book.asks.some((x) => x.price === wp)) wbad.push(sc.id + '/' + v + '@' + g.t);
+      }
+      ((MT.lookMarks[g.look] || [[]])[0] || []).forEach(([addr]) => { const m = /^cards:card-(\w+)$/.exec(addr); if (m && !(b.spec.stocks[m[1]] && b.spec.stocks[m[1]].display === 'summary')) cbad.push(sc.id + '/' + v + ' ' + addr); if (/^card-/.test(addr)) cbad.push(sc.id + '/' + v + ' ' + addr); });
+      if (g.wait === 'buy') sim.buy(); if (g.wait === 'sellHalf') sim.sell(0.5, 'sellHalf'); if (g.wait === 'sellAll') sim.sell(1, 'sellAll');
+    }
+  })));
+  ok(!wbad.length, 'leeno: walls named by guides are inside the 10-level book', wbad.slice(0, 5).join(','));
+  ok(!cbad.length, 'leeno: card marks point at real summary cards', cbad.slice(0, 5).join(','));
 };

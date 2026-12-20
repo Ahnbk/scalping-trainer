@@ -32,7 +32,7 @@
     // ③ 거래량 폭발 1~3일차 · 상한가 — k = 폭발 봉 (자료 안에서 그 이전 120일 최대의 2배 넘는 거래량 + 10% 넘는 양봉)
     'l-vol3:d1': { src: 'day', len: 110, rule(b, t) { return volBurst(b, t) ? ok(t) : null; } },
     'l-vol3:d2clean': { src: 'day', len: 110, rule(b, t) { const k = t - 1; if (!volBurst(b, k)) return null; const x = b[t]; const r = x.c / b[k].c - 1; return x.c < x.o && r <= -0.02 && r >= -0.1 && (x.h - x.o) / x.o <= 0.008 ? ok(k) : null; } },
-    'l-vol3:d2wick': { src: 'day', len: 110, rule(b, t) { const k = t - 1; if (!volBurst(b, k)) return null; const x = b[t]; return x.c < b[k].c && (x.h - Math.max(x.o, x.c)) / b[k].c >= 0.04 ? ok(k) : null; } },
+    'l-vol3:d2wick': { src: 'day', len: 110, rule(b, t) { const k = t - 1; if (!volBurst(b, k)) return null; const x = b[t]; return x.c < x.o && x.c < b[k].c && (x.h - x.o) / b[k].c >= 0.04 ? ok(k) : null; } },
     'l-vol3:limit': { src: 'day', len: 110, rule(b, t) { return chg(b, t) >= 0.295 && b[t].c === b[t].h && maxC(b, t - 60, t - 1) < b[t].c * 0.85 ? ok(t) : null; } },
     // ④ ABCD
     'l-abcd:A': { src: 'day', len: 130, rule(b, t) { return up20(b, t, 2) && ma(b, 20, t - 8) < ma(b, 20, t - 12) && b[t].c > ma(b, 20, t) && maxC(b, t - 60, t - 25) / minC(b, t - 25, t) >= 1.2 && maxC(b, t - 12, t) / minC(b, t - 12, t) < 1.15 ? ok(null) : null; } },
@@ -56,7 +56,7 @@
     }
     return null;
   }
-  function volBurst(b, k) { let m = 0; for (let i = Math.max(0, k - 120); i < k; i++) m = Math.max(m, b[i].v); return k >= 80 && b[k].v >= m * 2 && chg(b, k) >= 0.1 && chg(b, k) < 0.295; }
+  function volBurst(b, k) { let m = 0; for (let i = Math.max(0, k - 120); i < k; i++) m = Math.max(m, b[i].v); return k >= 80 && b[k].v >= m * 2 && chg(b, k) >= 0.1 && chg(b, k) < 0.295 && b[k].c / b[k].o - 1 >= 0.05; } // 폭발 봉 = 거래량 + 10%↑ 마감 + 몸통 5%↑ 양봉
   function d2base(b, t) { // D(t-2)·D+1(t-1) 연장 조정 — 직전에 매물대 근처까지 오른 상승 추세
     const res = maxH(b, t - 70, t - 3);
     return b[t - 2].c < b[t - 3].c && b[t - 1].c < b[t - 2].c && b[t - 3].c >= res * 0.9 && maxC(b, t - 8, t - 3) >= maxC(b, t - 40, t - 3) * 0.995 && b[t - 1].c / b[t - 3].c > 0.92 && up20(b, t - 3, 5);

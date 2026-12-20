@@ -1,19 +1,17 @@
-# 앱 현황 (2026-12-20, v18.5)
+# 앱 현황 (2026-12-20, v18.7)
 
 > 이어서 일하는 계정·세션은 이 파일의 **진행 중 / 다음 할 일**부터 봅니다. 큰 단계마다 이 칸을 고치고 커밋합니다.
 
-## 진행 중 (2026-12-20) — v18 "리노" 탭
+## 최근 끝낸 것 (2026-12-20) — v18 "리노" 탭 (v18.7, 푸시·앱 페이지 반영)
 - 근거 자료: 사용자가 정리한 교육자료 docx → `docs/review/work/leeno/source.md` (커밋 안 함). 영상 대본은 모으지 않음.
-- 계획서: `docs/plans/v18_leeno_plan.md` (레슨 12 · 퀴즈 48 · 멈춘 화면 6 · 움직이는 훈련 6) + `docs/plans/v18_5_realbars_plan.md` (차트를 실제 시세로). 둘 다 끝에 Claude 메모.
-- 끝낸 것 (커밋 `c72cc11` v18.3, `8ce5cc0` v18.5 — 아직 **푸시 안 함**):
-  - `js/leeno/`: 레슨·퀴즈(Neon 초안), 과정 화면 `course-l.js`, 멈춘 화면 `drills-a/b.js`, 계산 연습 `calc.js`, 움직이는 훈련 `scen-book.js`·`scen-open.js` (19판), 실제 차트 `real-rules.js`(정답 모양 규칙 한 곳) + `real-bars.js`(도구가 만듦).
-  - 엔진: 큰 체결 한 건 `seg.bursts`, 차트 단기 이평 `def.maOverlay`, 일부 비중으로 시작 `spec.startWon`, 들고 시작해도 진입 채점(`startPosition && !checks.entry`).
-  - 실제 차트: badak-bot 캐시(981종목 일봉 · 코스피 종가)에서 24종류 × 8표본. 종목코드·날짜 없음, 원본과 오차 0.17% 이내, 쓰일 수 있는 기준가 전부에서 정답 모양 유지(시험).
-- 남은 것 (순서대로):
-  1. 움직이는 훈련 6종 심리 해설 `js/leeno/psych-l.js` — Neon 초안 요청 중 (`tools/leeno-psych.cmd`, 요청서 `docs/review/work/leeno-psych-request.md`). 받으면 확인 → index.html·tests FILES에 추가 → psych 시험을 리노에도.
-  2. Neon 최종 리뷰 한 번 (v17 + v18 전체, `before-v18..HEAD`) → 확인·수정.
-  3. 도장 → 시험 → ESLint → 6가지 크기 → 커밋·태그 v18.x → **푸시** → 앱 페이지(아티팩트) 바뀐 파일 올리기 (gate.js 제외).
+- 계획서: `docs/plans/v18_leeno_plan.md`, `docs/plans/v18_5_realbars_plan.md` (끝에 Claude 메모). 리뷰: `docs/review/done/2026-12-20-v18-review.md` (7건 모두 수정).
+- `js/leeno/`: 레슨 12·퀴즈 48(Neon 초안), 과정 화면 `course-l.js`, 멈춘 화면 `drills-a/b.js`(실제 과거 시세 차트), 계산 연습 `calc.js`, 움직이는 훈련 `scen-book.js`·`scen-open.js`(6종 19판), 심리 해설 `psych-l.js`, 실제 차트 규칙 `real-rules.js` + 표본 `real-bars.js`(`node tools/build_real_bars.js`로 다시 만듦).
+- 엔진: `seg.bursts`(큰 체결 한 건), `def.maOverlay`(단기 이평), `spec.startWon`(일부 비중으로 시작), 들고 시작해도 진입 채점(`startPosition && !checks.entry`).
 
+## 다음 할 일 (후보)
+- 리노 탭을 기기(폰·태블릿)에서 직접 한 번 풀어 보기 — 시험·브라우저 확인은 했음.
+- 분봉 실제 시세로 움직이는 훈련 차트 만들기 (키움 ka10080, 50~100종목 · 100~300회 호출 추정) — 계획서 v18_5 5장 후보.
+- 다른 과정의 장면 문제(`js/scene/drills.js`)도 실제 시세 표본으로 (같은 도구에 규칙만 추가).
 
 ## 지금 들어 있는 것
 - 과정 4개 + 마스터 커리큘럼: 공통 · 스캘핑 · 추세(대형주) · HTS. 레슨 카드 → 확인 문제 → 훈련(가이드 → 실전 연습) 순서.
