@@ -1,4 +1,19 @@
-# 앱 현황 (2026-12-18, v10.19)
+# 앱 현황 (2026-12-20, v18.5)
+
+> 이어서 일하는 계정·세션은 이 파일의 **진행 중 / 다음 할 일**부터 봅니다. 큰 단계마다 이 칸을 고치고 커밋합니다.
+
+## 진행 중 (2026-12-20) — v18 "리노" 탭
+- 근거 자료: 사용자가 정리한 교육자료 docx → `docs/review/work/leeno/source.md` (커밋 안 함). 영상 대본은 모으지 않음.
+- 계획서: `docs/plans/v18_leeno_plan.md` (레슨 12 · 퀴즈 48 · 멈춘 화면 6 · 움직이는 훈련 6) + `docs/plans/v18_5_realbars_plan.md` (차트를 실제 시세로). 둘 다 끝에 Claude 메모.
+- 끝낸 것 (커밋 `c72cc11` v18.3, `8ce5cc0` v18.5 — 아직 **푸시 안 함**):
+  - `js/leeno/`: 레슨·퀴즈(Neon 초안), 과정 화면 `course-l.js`, 멈춘 화면 `drills-a/b.js`, 계산 연습 `calc.js`, 움직이는 훈련 `scen-book.js`·`scen-open.js` (19판), 실제 차트 `real-rules.js`(정답 모양 규칙 한 곳) + `real-bars.js`(도구가 만듦).
+  - 엔진: 큰 체결 한 건 `seg.bursts`, 차트 단기 이평 `def.maOverlay`, 일부 비중으로 시작 `spec.startWon`, 들고 시작해도 진입 채점(`startPosition && !checks.entry`).
+  - 실제 차트: badak-bot 캐시(981종목 일봉 · 코스피 종가)에서 24종류 × 8표본. 종목코드·날짜 없음, 원본과 오차 0.17% 이내, 쓰일 수 있는 기준가 전부에서 정답 모양 유지(시험).
+- 남은 것 (순서대로):
+  1. 움직이는 훈련 6종 심리 해설 `js/leeno/psych-l.js` — Neon 초안 요청 중 (`tools/leeno-psych.cmd`, 요청서 `docs/review/work/leeno-psych-request.md`). 받으면 확인 → index.html·tests FILES에 추가 → psych 시험을 리노에도.
+  2. Neon 최종 리뷰 한 번 (v17 + v18 전체, `before-v18..HEAD`) → 확인·수정.
+  3. 도장 → 시험 → ESLint → 6가지 크기 → 커밋·태그 v18.x → **푸시** → 앱 페이지(아티팩트) 바뀐 파일 올리기 (gate.js 제외).
+
 
 ## 지금 들어 있는 것
 - 과정 4개 + 마스터 커리큘럼: 공통 · 스캘핑 · 추세(대형주) · HTS. 레슨 카드 → 확인 문제 → 훈련(가이드 → 실전 연습) 순서.
