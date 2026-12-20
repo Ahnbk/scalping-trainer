@@ -391,7 +391,7 @@
     },
   });
 
-  MT.scenarioById = (id) => S.find((x) => x.id === id);
+  MT.scenarioById = (id) => S.find((x) => x.id === id) || ((MT.leeno && MT.leeno.scenarios) || []).find((x) => x.id === id); // 리노 과정 상황은 따로 둠 (스캘핑 목록에 안 섞임)
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* 지금 띄울 가이드 번호 (없으면 -1). 화면과 시험이 같이 쓴다. */

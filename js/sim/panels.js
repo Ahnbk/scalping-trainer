@@ -185,6 +185,11 @@
     if (di > 0) { c.strokeStyle = '#9aa3ae'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(X(di), 0); c.lineTo(X(di), H); c.stroke(); c.setLineDash([]); c.fillStyle = '#5b6573'; c.fillText('다음 날', X(di) + 6, 24); }
     c.strokeStyle = s.price >= s.prev ? '#d42a2a' : '#1f5fd1'; c.lineWidth = 3; c.beginPath();
     hs.forEach((x, i) => { if (i === di) c.moveTo(X(i), Y(x.p)); else if (i) c.lineTo(X(i), Y(x.p)); else c.moveTo(X(i), Y(x.p)); }); c.stroke();
+    (s.def.maOverlay || []).forEach((m) => { // 단기 이평선 (리노 과정: 실전의 3분봉 5이평 역할). 1초 기록을 n개씩 평균
+      const n = m.period || 12; c.strokeStyle = m.color || '#f59e0b'; c.lineWidth = m.width || 2.5; c.beginPath();
+      let sum = 0; hs.forEach((x, i) => { sum += x.p; if (i >= n) sum -= hs[i - n].p; const avg = sum / Math.min(i + 1, n); if (i) c.lineTo(X(i), Y(avg)); else c.moveTo(X(i), Y(avg)); }); c.stroke();
+      c.fillStyle = m.color || '#f59e0b'; c.fillText(m.label || '단기 이평', 10, H - 22);
+    });
     // 매수·매도 표시
     sim.log.forEach((e) => {
       if (e.type !== 'buy' && e.type !== 'sellHalf' && e.type !== 'sellAll') return;

@@ -11,6 +11,7 @@
      locked: 상한가 잠김 / lockEok: 상한가 매수잔량(억, 시작→끝 선형) / lockEokTo
      wall: {pct 또는 price, shares, eatFrom, eatTo, eatFrac} 매도벽과 소화
      spoof: {shares, cancelAt} 매수 1~2호가 허수 받침 / vi: 단일가(정지)
+     bursts: [{at, qty, buy}] 그 시각에 큰 체결 한 건
      noise: 틱 흔들림 정도 */
 
   function Stock(def, rng) {
@@ -101,6 +102,14 @@
         this.trades.push({ t: t, price: this.price, qty: q * 2, buy: false, prog: true });
         this.sellVol += q * 2;
       }
+      if (s.bursts) s.bursts.forEach((b) => { // 정해진 시각의 큰 덩어리 체결 한 건 (털기 매도·윗호가 먹기 등). 가격 흐름은 구간 pct가 정한다
+        if (t >= b.at && t < b.at + DT) {
+          const px = b.buy ? Math.min(MT.upTicks(this.price, 1), this.limit) : this.price;
+          this.trades.push({ t: t, price: px, qty: b.qty, buy: !!b.buy });
+          if (b.buy) this.buyVol += b.qty; else this.sellVol += b.qty;
+          this.value += b.qty * px; this.lastTradeT = t;
+        }
+      });
       while (this.trades.length > 60) this.trades.shift();
     }
 
@@ -179,7 +188,7 @@
     this.pos = { qty: 0, avg: 0, realized: 0, cost: 0, entries: 0 };
     this.log = [];
     this.step();
-    if (spec.startPosition) { const e = this.buy(); if (e) e.auto = true; }
+    if (spec.startPosition) { const e = this.buy(spec.startWon || null); if (e) e.auto = true; } // startWon: 들고 시작하는 금액 (종베 30~50%처럼 일부만)
   }
   Sim.DT = DT;
 

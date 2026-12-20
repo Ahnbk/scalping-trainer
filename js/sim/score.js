@@ -64,7 +64,7 @@
     }
 
     // ----- 진입 (40) -----
-    if (o.startPosition) {
+    if (o.startPosition && !checks.entry) { // 들고 시작해도 추가 매수 신호(checks.entry)가 있으면 진입도 채점 (종베 다음 날 불타기)
       a = 0; // 들고 시작하는 훈련은 탈출 판단만 본다 (아래에서 두 배로 매김)
     } else if (checks.zones) { // 정해 둔 구간에서만 사는 훈련 (디앤서식 짝꿍: 2차 VI · 상한가 직전)
       const zs = checks.zones;
@@ -119,7 +119,7 @@
     } else if (checks.endOk) {
       b = 40; add('✓', '바닥 신호 뒤 반등을 잡았습니다.');
     } else b = 40;
-    if (o.startPosition) b *= 2;
+    if (o.startPosition && !checks.entry) b *= 2;
 
     // ----- 원칙 (20) -----
     if (checks.partial) {

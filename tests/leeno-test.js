@@ -1,0 +1,50 @@
+// v18 리노 과정 시험: 레슨·퀴즈 완결성 · 연결 id · 판별 훈련 모양 · 금지 표현 · 실존 종목 위치 · 격리 · 700줄
+const fs = require('fs');
+const path = require('path');
+module.exports = function (MT, ok) {
+  const ROOT = path.join(__dirname, '..');
+  const L = MT.leeno || {};
+  const C = MT.courses.l;
+  ok(!!C && C.base === '#l/' && C.key === 'l-', 'leeno: course registered');
+  ok((L.lessons || []).length === 12, 'leeno: 12 lessons', (L.lessons || []).length);
+  const BAN = /리노|LeenoTV|나는주식트레이더다|Gemini|제미나이|만쥬|디앤서|수익\s*보장|원금\s*보장|무조건\s*(수익|오른|상승)|확실히\s*오른|매수\s*추천|지금\s*사세요/;
+  const STOCK = /아난티|위닉스|한진칼|윙입푸드|동성제약|동진쎄미켐|셀트리온|아시아나|우리기술투자|에어부산|SFA|아진산업|일지테크|화천기계|HLB|경인양행|서암기계|일신석재|미코|메가엠디|메가스터디|삼익악기|현대엘리베이터|현대중공업/;
+  const bad = [];
+  (L.lessons || []).forEach((l) => {
+    if (!(l.cards.length >= 3 && l.cards.length <= 5)) bad.push(l.id + ' cards ' + l.cards.length);
+    const ck = l.check; if (!ck || !(ck.a >= 0 && ck.a < ck.opts.length) || !ck.why) bad.push(l.id + ' check');
+    l.cards.forEach((c, i) => {
+      const t = c.t + c.b;
+      if (BAN.test(t)) bad.push(l.id + '#' + i + ' ban ' + t.match(BAN)[0]);
+      if (STOCK.test(t) && !c.caseCard) bad.push(l.id + '#' + i + ' real stock outside [과거 사례]');
+      if (c.caseCard && !/^\[과거 사례\]/.test(c.t)) bad.push(l.id + '#' + i + ' caseCard title');
+      if (c.opinion && !/^\[보완 의견\]/.test(c.t)) bad.push(l.id + '#' + i + ' opinion title');
+      if (/91\.03|16\.04/.test(t) && !/상징/.test(t)) bad.push(l.id + '#' + i + ' symbolic number without note');
+    });
+    if (l.scene && !L.scenes.find((s) => s.id === l.scene)) bad.push(l.id + ' scene ' + l.scene);
+    [l.train, l.train2].filter(Boolean).forEach((id) => { if (L.scenarios.length && !MT.scenarioById(id)) bad.push(l.id + ' train ' + id); });
+    if (l.drill && !(L.drills || {})[l.drill]) bad.push(l.id + ' drill ' + l.drill);
+  });
+  ok(!bad.length, 'leeno: lessons content rules', bad.slice(0, 5).join(' | '));
+  const qb = L.quizBank || [], per = {}, qbad = [];
+  qb.forEach((q) => { per[q.tag] = (per[q.tag] || 0) + 1; const t = q.q + q.opts.join() + q.why; if (BAN.test(t) || STOCK.test(t)) qbad.push(q.id); if (!(q.a >= 0 && q.a < q.opts.length)) qbad.push(q.id + ' a'); });
+  ok(qb.length >= 48 && L.lessons.every((l) => (per[l.id] || 0) >= 3), 'leeno: quiz >=3 per lesson', JSON.stringify(per));
+  ok(new Set(qb.map((q) => q.id)).size === qb.length && !qbad.length, 'leeno: quiz ids unique, no banned/real names', qbad.join(','));
+  // 판별 훈련: 6종, 문제 모양, 차트가 의도한 모양으로 나옴 (L.misses 0)
+  ok(L.scenes.length === 6, 'leeno: 6 scene drills', L.scenes.length);
+  const before = L.misses || 0; let sbad = [];
+  L.scenes.forEach((d) => { for (let s = 1; s <= 40; s++) d.set(MT.rng(s)).forEach((q) => { if (!(q.a >= 0 && q.a < q.opts.length && q.why && q.look.length && typeof q.screen === 'function')) sbad.push(d.id + ':' + q.tag); if (BAN.test(q.q + q.why) || STOCK.test(q.q + q.why + q.opts.join())) sbad.push(d.id + ' ban'); }); });
+  ok(!sbad.length && (L.misses || 0) === before, 'leeno: scene drills valid', sbad.slice(0, 3).join(',') + ' misses ' + ((L.misses || 0) - before));
+  const a1 = L.scenes[0].set(MT.rng(9)).map((q) => q.tag + q.a).join(), a2 = L.scenes[0].set(MT.rng(9)).map((q) => q.tag + q.a).join();
+  ok(a1 === a2, 'leeno: scene same seed same set');
+  let dbad = 0; Object.keys(L.drills || {}).forEach((k) => { for (let s = 1; s <= 60; s++) { const q = L.drills[k](MT.rng(s)); if (!(q.opts.length === 4 && q.a >= 0 && q.opts[q.a] && q.why)) dbad++; } });
+  ok(Object.keys(L.drills || {}).length === 3 && !dbad, 'leeno: 3 drills valid', dbad);
+  // 격리: 스캘핑 상황 목록·커리큘럼·길잡이에 안 섞임
+  ok(!MT.scenarios.some((s) => /^l-/.test(s.id)), 'leeno: not in MT.scenarios');
+  const cur = fs.readFileSync(path.join(ROOT, 'js/curriculum.js'), 'utf8') + fs.readdirSync(path.join(ROOT, 'js/road')).map((f) => fs.readFileSync(path.join(ROOT, 'js/road', f), 'utf8')).join('');
+  ok(!/leeno|'l-|#l\//.test(cur), 'leeno: not in curriculum/road');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok(/data-course="l">🎯 리노</.test(html), 'leeno: tab in course bar');
+  const big = fs.readdirSync(path.join(ROOT, 'js/leeno')).filter((f) => fs.readFileSync(path.join(ROOT, 'js/leeno', f), 'utf8').split('\n').length > 700);
+  ok(!big.length, 'leeno: files <= 700 lines', big.join(','));
+};

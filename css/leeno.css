@@ -1,0 +1,12 @@
+/* 리노 과정 (#l/) */
+body[data-course="l"] .course-bar a.on { background: #b45309; border-color: #b45309; }
+body[data-course="l"] .nav a.on { color: #b45309; }
+@media (min-width: 900px) { body[data-course="l"] .nav a.on { background: #fef3e2; box-shadow: inset 3px 0 0 #b45309; } }
+.l-vlist { margin: 6px 0 0; padding-left: 20px; }
+.l-vlist li { margin: 4px 0; line-height: 1.5; }
+.l-vlist a { display: inline-block; min-height: 32px; padding: 4px 0; }
+.l-matrix .board td { font-size: 14px; }
+.l-opinion { border-left: 4px solid #6b7280; background: #f3f4f6; padding: 8px 10px; border-radius: 6px; }
+.l-case-note { color: var(--ink2); font-size: 14px; }
+html[data-theme="dark"] .l-opinion, html[data-theme="dark"] .lcard.opinion { background: #1f2937; border-color: #9ca3af; }
+.lcard.opinion { border-left: 4px solid #6b7280; background: #f6f7f9; }
