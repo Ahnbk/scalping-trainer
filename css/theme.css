@@ -545,3 +545,6 @@ html[data-theme="dark"] .sc-chip { background: #1f2937; color: var(--ink); }
 html[data-theme="dark"] .sc-gd, html[data-theme="dark"] .know { background: #172336; border-color: #2b4266; color: var(--ink); }
 html[data-theme="dark"] .fb.ok, html[data-theme="dark"] .opt.right, html[data-theme="dark"] .sc-opt.right { background: #133126; border-color: var(--good); color: var(--ink); }
 html[data-theme="dark"] .fb.no, html[data-theme="dark"] .opt.wrong, html[data-theme="dark"] .sc-opt.wrong { background: #3a1a20; border-color: var(--up); color: var(--ink); }
+/* v24: 설명 말풍선·아래 설명 창도 다크 모드 배경 (흰 바탕에 밝은 글자로 안 보이던 것) */
+html[data-theme="dark"] .pop, html[data-theme="dark"] .sheet { background: var(--card); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .pop-x { color: var(--ink); }

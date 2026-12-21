@@ -85,7 +85,7 @@ module.exports = function (MT, ok) {
 
   // 5. 연결 · 인명 · 줄 수
   ok(C.STAGES[1][1].includes('C15') && C.STAGES[1][1].includes('C16') && C.STAGES[1][2].includes('c-event'), 'v16 course-c stage 2 linked');
-  ok(MT.curriculum.STAGES.find((s) => s.id === 'st3').items.some((it) => it.k === 'sc:c-event'), 'v16 curriculum st3 linked');
+  ok(!MT.curriculum.STAGES.some((s) => s.items.concat(s.drills || []).some((it) => it.k === 'sc:c-event')), 'v24 c-event left to train tab (same as lessons C15·C16)');
   const src = fs.readFileSync(path.join(__dirname, '..', 'js/common/events-c.js'), 'utf8');
   ok(!NAMES.test(src), 'v16 no person names');
   ok(src.split('\n').length <= 700, 'v16 events-c.js <= 700 lines', String(src.split('\n').length));

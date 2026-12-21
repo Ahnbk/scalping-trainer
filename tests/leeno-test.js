@@ -130,12 +130,12 @@ module.exports = function (MT, ok) {
 
   // v19: 전체 커리큘럼의 리노 항목이 실제 레슨·장면·대본을 가리킨다
   const cbad2 = [];
-  (MT.curriculum.STAGES || []).forEach((stg) => stg.items.forEach((it) => {
+  (MT.curriculum.STAGES || []).forEach((stg) => stg.items.concat(stg.drills || []).forEach((it) => {
     if (it.store === 'l-lessons') (it.ids || [it.id]).forEach((id) => { if (!L.lessons.some((x) => x.id === id)) cbad2.push(it.k); });
     if (it.course === 'l' && it.type === 'scene' && !L.scenes.some((d) => d.id === it.id)) cbad2.push(it.k);
     if (it.type === 'sim' && /^l-/.test(it.id) && !L.scenarios.some((x) => x.id === it.id)) cbad2.push(it.k);
   }));
-  const lk = (MT.curriculum.STAGES || []).flatMap((x) => x.items.map((i) => i.k));
+  const lk = (MT.curriculum.STAGES || []).flatMap((x) => x.items.concat(x.drills || []).map((i) => i.k));
   ok(MT.curriculum.STAGES && !cbad2.length && new Set(lk).size === lk.length && lk.includes('lday:3') && lk.includes('sim:l-gap'), 'curriculum: leeno items resolve and keys unique', cbad2.join(','));
 
   // v20 레슨 [과거 사례] 실제 차트: 카드마다 사례가 있고, 봉·날짜·짚을 곳이 맞고, 파일이 크지 않다

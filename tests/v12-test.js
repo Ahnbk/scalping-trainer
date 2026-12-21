@@ -32,51 +32,84 @@ module.exports = function (MT, ok) {
   // 3단계: 마스터 커리큘럼 — 미션 id가 본 앱에 모두 있고, 진도 계산이 본 앱 저장 모양과 맞고, BK 기록은 지우지 않음
   const CU = MT.curriculum;
   const sum0 = CU.summary();
-  ok(CU.STAGES.length === 11 && sum0.total === 58, 'v19 curriculum 11 stages 58 missions (leeno 9·10)', CU.STAGES.length + '/' + sum0.total);
-  const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id);
+  const allIt = CU.STAGES.flatMap((st) => st.items.concat(st.drills || []));
+  // v24 배우기 중심: 본 과정은 레슨만 18장, 나중 훈련 33개(핵심 10 · 졸업 2 · 심화 21), 같은 내용 훈련 9개는 빠짐
+  ok(CU.STAGES.length === 11 && sum0.total === 18 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v24 curriculum 11 stages, 18 lessons only', CU.STAGES.length + '/' + sum0.total);
+  ok(sum0.drillTotal === 33 && sum0.coreTotal === 10 && sum0.gradTotal === 2 && sum0.optTotal === 21 && CU.STAGES.every((st) => (st.drills || []).every((d) => ['core', 'grad', 'opt'].includes(d.tier) && d.type !== 'lesson' && d.type !== 'lessonMulti')), 'v24 later drills 33 (core 10 · grad 2 · opt 21)', sum0.drillTotal + '/' + sum0.coreTotal + '/' + sum0.gradTotal);
+  const ks = allIt.map((i) => i.k);
+  const gone = ['hts', 'pad', 'sc:h-sit', 'sc:c-sort', 'sc:c-money', 'sc:c-check', 'sc:c-news', 'sc:c-event', 'sc:l-matrix'];
+  ok(new Set(ks).size === ks.length && ks.length === 51 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
+  ok(CU.STAGES.find((x) => x.id === 'st8').items.map((i) => i.k).join() === 'lm:T4+T5,lm:T12+T14', 'v24 stage 8 has trend lessons');
+  const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id), tLessonIds = MT.courses.t.lessons.map((l) => l.id);
   const missing = [];
-  for (const st of CU.STAGES) for (const it of st.items) {
-    const ids = it.store === 'l-lessons' ? lLessonIds : lessonIds;
+  for (const it of allIt) {
+    const ids = it.store === 'l-lessons' ? lLessonIds : it.store === 't-lessons' ? tLessonIds : lessonIds;
     if (it.type === 'lesson' && ids.indexOf(it.id) < 0) missing.push(it.k);
     if (it.type === 'lessonMulti') it.ids.forEach((x) => { if (ids.indexOf(x) < 0) missing.push(it.k + ':' + x); });
     if (it.type === 'sim' && !MT.scenarioById(it.id)) missing.push(it.k);
-    // HTS 과정(course h)은 시험 환경에 setup-course.js가 없어 장면 정의(MT.setup.sitDrill)로 본다
-    const scenes = MT.courses[it.course] ? MT.courses[it.course].scenes : it.course === 'h' && MT.setup ? [MT.setup.sitDrill] : [];
+    const scenes = MT.courses[it.course] ? MT.courses[it.course].scenes : [];
     if (it.type === 'scene' && !scenes.some((d) => d && d.id === it.id)) missing.push(it.k);
   }
   ok(!missing.length, 'v12 curriculum mission ids exist in app', missing.join(','));
   const keep = {};
-  ['lessons', 'results', 'hts', 'htsTour', 'htsTourDone', 'pad', 'c-scene', 'day-run', 'b-lessons', 'b-scene', 'curActive', 'curLastKey'].forEach((k) => { keep[k] = MT.store.get(k, null); });
+  ['lessons', 'results', 'hts', 'htsTour', 'htsTourDone', 'pad', 'c-scene', 'day-run', 't-lessons', 'b-lessons', 'b-scene', 'curActive', 'curLastKey'].forEach((k) => { keep[k] = MT.store.get(k, null); });
   CU.reset();
-  ok(CU.summary().done === 0, 'v12 curriculum starts at 0 after reset');
-  MT.store.set('htsTour', 0); MT.store.set('htsTourDone', true); // 둘러보기를 끝낸 뒤 실제 저장 모양
-  ok(CU.evalItem(CU.STAGES[0].items[0]).done, 'v12 curriculum hts tour finished counts');
+  ok(CU.summary().done === 0 && CU.summary().drillDone === 0, 'v12 curriculum starts at 0 after reset');
+  MT.store.set('htsTour', 0); MT.store.set('htsTourDone', true); // 둘러보기를 끝낸 뒤 실제 저장 모양 (평가 함수는 남겨 둠)
+  ok(CU.evalItem({ k: 'hts', type: 'hts', href: '#train/hts', altHref: '#train/hts/practice' }).done, 'v12 curriculum hts tour finished counts');
+  const lm0 = CU.STAGES[0].items[0];
   MT.store.set('lessons', { L0: { correct: true, at: 1 } });
-  ok(!CU.evalItem(CU.STAGES[0].items[3]).done, 'v12 curriculum lessonMulti needs all lessons');
+  ok(!CU.evalItem(lm0).done, 'v12 curriculum lessonMulti needs all lessons');
   MT.store.set('lessons', { L0: { correct: true, at: 1 }, L5: { correct: false, at: 2 } });
-  ok(CU.evalItem(CU.STAGES[0].items[3]).done, 'v12 curriculum lessonMulti done');
-  const judge = CU.STAGES[3].items.find((x) => x.k === 'sim:judge');
-  MT.addScene('h-', { id: 'h-sit', score: 85, right: 5, n: 6 });
-  ok(CU.evalItem(CU.STAGES[0].items[2]).done, 'v12 curriculum scene score from addScene');
+  ok(CU.evalItem(lm0).done, 'v12 curriculum lessonMulti done');
+  // 배우기를 끝내면 다음 카드는 같은 단계 훈련이 아니라 다음 배우기
+  CU.start('lm:L0+L5');
+  ok(CU.summary().nextItem.item.k === 'lm:L1+L13+L14' && CU.summary().done === 1, 'v24 after lesson next is the next lesson, not a drill');
+  const na = CU.nextAfter(CU.findItem('lm:L0+L5'), CU.summary());
+  ok(na && na.kind === 'learn' && na.item.k === 'lm:L1+L13+L14' && /다음 배우기로 바로 가기/.test(src('js/curriculum.js')), 'v24 next card points to next lesson');
+  const judge = CU.STAGES[3].drills.find((x) => x.k === 'sim:judge');
+  MT.addScene('c-', { id: 'c-day', score: 85, right: 5, n: 6 });
+  ok(CU.evalItem(CU.STAGES[2].drills[0]).done, 'v12 curriculum scene score from addScene');
   MT.addResult({ id: 'judge', mode: 'guide', score: 95, at: 0 });
   ok(!CU.evalItem(judge).done && CU.evalItem(judge).nextHref === judge.altHref, 'v12 R2 guide score does not pass sim mission');
   MT.addResult({ id: 'judge', mode: 'practice', score: 79, at: 1 });
   ok(!CU.evalItem(judge).done, 'v12 curriculum sim needs 80');
+  const dBefore = CU.summary().done;
   MT.addResult({ id: 'judge', score: 80, at: 2 });
-  ok(CU.evalItem(judge).done, 'v12 curriculum sim 80 passes');
-  const d1 = CU.STAGES.find((x) => x.id === 'st9').items.find((x) => x.k === 'day:1');
+  ok(CU.evalItem(judge).done && CU.summary().coreDone === 1 && CU.summary().done === dBefore, 'v24 drill pass counts as core, not lesson progress');
+  const d1 = CU.STAGES.find((x) => x.id === 'st9').drills.find((x) => x.k === 'day:1');
   MT.store.set('day-run', { days: [{ lv: 1, stopped: true, parts: { sum: 50 } }] });
   ok(CU.evalItem(d1).done, 'v12 R1 early-quit/brake day still counts as finished');
   MT.store.set('day-run', { days: [{ lv: 1, stopped: false, parts: { sum: 50 } }] });
   ok(CU.evalItem(d1).done, 'v12 curriculum finished day 1');
   // v19: 리노 레슨·리노 하루는 자기 저장 키로 센다
-  const lr = CU.STAGES.find((x) => x.id === 'st_l1').items.find((x) => x.k === 'lm:R1+R2'), ld3 = CU.STAGES[10].items.find((x) => x.k === 'lday:3');
+  const lr = CU.STAGES.find((x) => x.id === 'st_l1').items.find((x) => x.k === 'lm:R1+R2'), ld3 = CU.STAGES[10].drills.find((x) => x.k === 'lday:3');
   MT.store.set('l-lessons', { R1: { correct: true, at: 1 } });
   ok(!CU.evalItem(lr).done && CU.evalItem(lr).nextHref === '#l/learn/R2' && CU.onMissionScreen(lr, '#l/learn/R2') && !CU.onMissionScreen(lr, '#learn/R2'), 'v19 leeno lessonMulti uses l-lessons and #l/learn');
   MT.store.set('l-day-run', { days: [{ lv: 3, parts: { sum: 74 } }] });
   ok(!CU.evalItem(ld3).done, 'v19 leeno day 3 needs 75');
   MT.store.set('l-day-run', { days: [{ lv: 3, parts: { sum: 75 } }] });
   ok(CU.evalItem(ld3).done, 'v19 leeno day 3 passes at 75');
+  // v24: 추세 레슨은 t-lessons로 세고 #t/learn으로 간다, 배우기를 다 끝내면 다음은 핵심 훈련
+  const t8 = CU.STAGES.find((x) => x.id === 'st8').items[0];
+  MT.store.set('t-lessons', { T4: { correct: true, at: 1 } });
+  ok(!CU.evalItem(t8).done && CU.evalItem(t8).nextHref === '#t/learn/T5', 'v24 trend lessonMulti uses t-lessons and #t/learn');
+  ok(CU.onMissionScreen(t8, '#t/learn/T4') && !CU.onMissionScreen(t8, '#learn/T4'), 'v24 trend lesson mission screen is #t/learn');
+  ok(CU.findItem('hts') === null && CU.nextAfter(null, CU.summary()).kind === 'learn', 'v24 old curLastKey of removed mission falls back to next lesson');
+  const naMid = CU.nextAfter(CU.findItem('sim:judge'), CU.summary());
+  ok(CU.summary().nextItem && naMid && naMid.kind === 'drill' && naMid.item.k !== 'sim:judge', 'v24 drill done mid-learning goes to next drill', naMid && naMid.item.k);
+  const fill = (ids) => Object.fromEntries(ids.map((id) => [id, { correct: true, at: 1 }]));
+  const need = { lessons: [], 'l-lessons': [], 't-lessons': [] };
+  CU.STAGES.forEach((st) => st.items.forEach((it) => need[it.store || 'lessons'].push(...(it.ids || [it.id]))));
+  Object.keys(need).forEach((k) => MT.store.set(k, fill(need[k])));
+  const sAll = CU.summary();
+  const naEnd = CU.nextAfter(CU.findItem('l:L16'), sAll), naDrill = CU.nextAfter(CU.findItem('sim:pair'), sAll);
+  ok(sAll.pct === 100 && sAll.nextItem === null && naEnd && naEnd.kind === 'drill' && naEnd.item.tier === 'core' && naDrill.kind === 'drill' && /핵심 훈련 몰아 하기/.test(src('js/curriculum.js')), 'v24 all lessons done → next is core drill', sAll.pct + ' ' + (sAll.nextDrill && sAll.nextDrill.item.k));
+  CU.reset();
+  ok(MT.store.get('t-lessons', null) === null, 'v24 reset clears t-lessons');
+  ok(/curTab = null; \/\/ 0%로/.test(src('js/curriculum.js')) && /drillGo\(nx\)/.test(src('js/curriculum.js')) && /html\[data-theme="dark"\] \.pop, html\[data-theme="dark"\] \.sheet/.test(src('css/theme.css')), 'v24 review fixes R1 R4 R5');
+  ok(/\.cur-stages\[hidden\], \.cur-drills\[hidden\] \{ display: none; \}/.test(src('css/curriculum.css')) && /l-prac-fold/.test(src('js/lessons.js')) && /'details' : 'div'/.test(src('js/lessons.js')), 'v24 tab panels hide, lesson practice folds in curriculum');
+  ok(src('css/curriculum.css').split('\n').filter((l) => /\.cur-(tab|fchip) \{/.test(l)).every((l) => +((l.match(/min-height:\s*(\d+)px/) || [])[1] || 0) >= 40), 'v24 tab and filter buttons >= 40px');
   MT.store.remove('l-lessons'); MT.store.remove('l-day-run');
   MT.store.set('b-lessons', { B1: { correct: true } }); MT.store.set('b-scene', [{ id: 'b-buy', score: 90 }]);
   CU.start('sim:judge');
@@ -109,17 +142,17 @@ module.exports = function (MT, ok) {
   ok(!/'b-/.test(src('js/curriculum.js').replace(/\/\/[^\n]*/g, '')) && !/b-\*|'b-'/.test(app), 'v12.5 BK records are not deleted by code');
   // 코드 리뷰 R1~R8
   const cuSrc = src('js/curriculum.js');
-  ok(/rootEl\.replaceChildren\(\);[^\n]*\n\s*MT\.put\(rootEl, hero, list\);/.test(cuSrc), 'v12 CR1 curriculum home redraw does not duplicate');
-  const d2 = CU.STAGES[10].items.find((x) => x.k === 'day:2'), d3 = CU.STAGES[10].items.find((x) => x.k === 'day:3');
+  ok(/rootEl\.replaceChildren\(\);[^\n]*\n\s*MT\.put\(rootEl, hero, tabBar, learnPanel, drillPanel\);/.test(cuSrc), 'v12 CR1 curriculum home redraw does not duplicate');
+  const d2 = CU.STAGES[10].drills.find((x) => x.k === 'day:2'), d3 = CU.STAGES[10].drills.find((x) => x.k === 'day:3');
   const dayKeep = MT.store.get('day-run', null);
   MT.store.set('day-run', { days: [{ lv: 2, parts: { sum: 69 } }, { lv: 3, parts: { sum: 74 } }] });
   ok(!CU.evalItem(d2).done && !CU.evalItem(d3).done, 'v12 CR8 day 2/3 below line fail');
   MT.store.set('day-run', { days: [{ lv: 2, parts: { sum: 70 } }, { lv: 3, parts: { sum: 75 } }] });
   ok(CU.evalItem(d2).done && CU.evalItem(d3).done, 'v12 CR8 day 2/3 on line pass');
   if (dayKeep == null) MT.store.remove('day-run'); else MT.store.set('day-run', dayKeep);
-  const scen = CU.STAGES[1].items.find((x) => x.k === 'sc:c-sort'), lm = CU.STAGES[1].items[0], sim = CU.STAGES[3].items.find((x) => x.k === 'sim:judge');
+  const scen = { k: 'sc:c-sort', type: 'scene', href: '#c/train/scene/c-sort', altHref: '#c/train/scene/c-sort/practice' }, lm = CU.STAGES[1].items[0], sim = CU.STAGES[3].drills.find((x) => x.k === 'sim:judge');
   ok(CU.onMissionScreen(sim, '#train/judge/practice') && CU.onMissionScreen(sim, '#train/judge/guide') && CU.onMissionScreen(scen, '#c/train/scene/c-sort/practice') && CU.onMissionScreen(lm, '#learn/L14'), 'v12 CR3 card on mission screens');
-  ok(!CU.onMissionScreen(sim, '#train/strike/practice') && !CU.onMissionScreen(lm, '#learn/L3') && !CU.onMissionScreen(lm, '#c/learn/L1') && !CU.onMissionScreen(CU.STAGES[0].items[1], '#train/pad2'), 'v12 CR3 no card on other screens');
+  ok(!CU.onMissionScreen(sim, '#train/strike/practice') && !CU.onMissionScreen(lm, '#learn/L3') && !CU.onMissionScreen(lm, '#c/learn/L1') && !CU.onMissionScreen({ k: 'pad', href: '#train/pad', altHref: '#train/pad/practice' }, '#train/pad2'), 'v12 CR3 no card on other screens');
   const scCss = src('css/scene.css');
   ok(scCss.indexOf('.sc-gd { margin: 8px 0;') < scCss.indexOf('@media (min-width: 768px)'), 'v12 CR4 guide box base before media queries');
   ok(CU.RESET_KEYS.indexOf('day-draft') >= 0 && /'day-run', 'day-draft', 'curLastKey'/.test(app), 'v12 CR5 day draft cleared too');

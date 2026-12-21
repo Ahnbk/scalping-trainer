@@ -109,3 +109,36 @@ html[data-theme="dark"] .cur-stage.complete .cur-st-no, html[data-theme="dark"] 
 html[data-theme="dark"] .cur-rb-next { background: #15803d; border-color: #15803d; color: #fff; }
 /* 다크 모드: 밝은 파랑(--accent2) 위 흰 글자 대비 보정 */
 html[data-theme="dark"] .cur-stage.now .cur-st-no, html[data-theme="dark"] .cur-rb-badge, html[data-theme="dark"] .cur-it-acts .btn.alt { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
+/* v24 배우기 중심: 진도 보조 칩 · 2탭(배우기 / 나중 훈련) · 훈련 고르기 · 추천 표시 · 레슨 끝 실습 접기 */
+.cur-hero h1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cur-sub-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.cur-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: #eef2f7; color: var(--ink2, #374151); font-size: 13px; font-weight: 700; }
+.cur-chip.ok::before { content: '✓ '; white-space: pre; }
+.cur-chip.ok { background: var(--good-soft, #e8f6ee); color: var(--good, #11803f); }
+.cur-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+.cur-tab { flex: 1 1 160px; min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line, #d7dde6); background: var(--card, #fff); color: var(--ink2, #374151); font-size: 15px; font-weight: 800; cursor: pointer; }
+.cur-tab.on { background: var(--accent, #14294d); border-color: var(--accent, #14294d); color: #fff; }
+.cur-st-row .tip, .cur-hero h1 .tip { flex: none; min-width: 40px; min-height: 40px; }
+.cur-dfilter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cur-fchip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, #d7dde6); background: var(--card, #fff); color: var(--ink2, #374151); font-size: 14px; font-weight: 700; cursor: pointer; }
+.cur-fchip.on { background: var(--accent2, #2457c5); border-color: var(--accent2, #2457c5); color: #fff; }
+.cur-dgroup { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line, #d7dde6); border-radius: 14px; background: var(--card, #fff); }
+.cur-dg-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+.cur-dg-h b { font-size: 15px; }
+.cur-rec { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fff4e0; color: #8a4b00; }
+.cur-rec.ok { background: var(--good-soft, #e8f6ee); color: var(--good, #11803f); }
+.cur-tier { font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 6px; background: #eef2f7; color: var(--ink2, #374151); }
+.cur-tier.core { background: #fde8e8; color: #a61b1b; }
+.cur-tier.grad { background: #efe7fd; color: #5b21b6; }
+.cur-dnote { margin: 8px 2px 0; }
+.l-prac-fold > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 700; color: var(--muted, #5b6573); }
+html[data-theme="dark"] .cur-chip, html[data-theme="dark"] .cur-tier { background: #1f2937; color: var(--ink2); }
+html[data-theme="dark"] .cur-chip.ok, html[data-theme="dark"] .cur-rec.ok { background: #122921; color: #6ee7a0; }
+html[data-theme="dark"] .cur-tab, html[data-theme="dark"] .cur-fchip, html[data-theme="dark"] .cur-dgroup { background: var(--card); border-color: var(--line); color: var(--ink2); }
+html[data-theme="dark"] .cur-tab.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html[data-theme="dark"] .cur-fchip.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html[data-theme="dark"] .cur-rec { background: #3a2a10; color: #fbbf6a; }
+html[data-theme="dark"] .cur-tier.core { background: #3b1414; color: #fca5a5; }
+html[data-theme="dark"] .cur-tier.grad { background: #2a1d47; color: #c4b5fd; }
+.cur-stages[hidden], .cur-drills[hidden] { display: none; }

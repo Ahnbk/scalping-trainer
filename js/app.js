@@ -32,7 +32,7 @@
     const next = MT.lessonResume(MT.courses.s);
     const cur = MT.curriculum ? MT.curriculum.summary() : null;
     const nextBtn = [
-      cur ? h('a', { class: 'btn big', href: '#curriculum' }, ['🎓 마스터 커리큘럼 (' + cur.pct + '% · ' + cur.done + '/' + cur.total + ') ' + (cur.nextItem ? '— 다음: ' + cur.nextItem.item.title : '— 완료!') + ' →']) : null,
+      cur ? h('a', { class: 'btn big', href: '#curriculum' }, ['🎓 마스터 커리큘럼 (배우기 ' + cur.pct + '% · ' + cur.done + '/' + cur.total + ') ' + (cur.nextItem ? '— 다음: ' + cur.nextItem.item.title : cur.nextDrill ? '— 이제 손에 익힐 훈련' : '— 완료!') + ' →']) : null,
       next ? h('a', { class: 'btn big ghost', href: next.href }, [next.text])
         : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
       h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])].filter(Boolean);

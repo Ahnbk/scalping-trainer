@@ -95,6 +95,7 @@
         const nxt = C.lessons[idx + 1];
         const later = L.scene && C.lessons.slice(idx + 1, idx + 4).filter((l) => l.scene === L.scene).pop(); // 같은 실습을 쓰는 바로 뒤 레슨 (예: 시황 ①②③)
         const sc = L.scene && C.scenes.find((d) => d.id === L.scene);
+        const curOn = !!(MT.curriculum && MT.curriculum.isActive && MT.curriculum.isActive());
         MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
           MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
@@ -103,7 +104,8 @@
             nxt ? h('a', { class: 'btn', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title + ' →']) : h('a', { class: 'btn', href: C.base + 'learn' }, ['레슨 목록 →']),
             h('button', { class: 'btn ghost', onclick: () => { i = 0; show(); } }, ['처음부터 다시 읽기']),
           ]),
-          L.train || L.train2 || sc || L.drill || L.guides ? h('div', { class: 'l-prac' }, [h('b', null, ['배운 것 실습 (선택)']),
+          // 커리큘럼(배우기 중심) 중에는 실습을 접어 두어 다음 배우기에 집중 (펼치면 바로 할 수 있음)
+          L.train || L.train2 || sc || L.drill || L.guides ? h(curOn ? 'details' : 'div', { class: 'l-prac' + (curOn ? ' l-prac-fold' : '') }, [curOn ? h('summary', null, ['이 장 훈련 바로 해 보기 (선택)']) : h('b', null, ['배운 것 실습 (선택)']),
             h('p', null, [later ? '이 실습은 뒤 레슨 "' + later.title + '" 내용까지 나옵니다. 거기까지 읽고 해도 됩니다.' : '설명을 보면서 따라 하는 방식으로 열립니다.']),
             h('div', { class: 'c-btns' }, [
             L.train ? h('a', { class: 'btn ghost', href: (C.simBase || '#') + 'train/' + L.train + '/guide' }, ['이 장 훈련 해 보기']) : null,
