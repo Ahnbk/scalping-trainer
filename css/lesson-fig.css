@@ -31,3 +31,31 @@ html[data-theme="dark"] .lc-body.lf-num .lg-step.lf-sel { background: rgba(249, 
 .lf-mk.lf-nonum { border-style: dashed; }
 .lc-body.lf-num ul, .lc-body.lf-num ol { padding-left: 0; }
 html[data-theme="dark"] .lc-body.lf-num .lg-step.lf-sel > .lg-n { color: #fb923c; }
+
+/* HTS 세팅 그림: 듀얼 모니터는 화면 폭과 상관없이 나란히 (그림 전체를 줄임) */
+.lf-stage .hs-mons.two { grid-template-columns: 1fr 1fr; }
+.lf-stage .hs-mons { margin: 0; }
+
+/* HTS 호가주문창 그림 (v23): 그림은 기준 폭 470px로 그린 뒤 통째로 줄이므로, 실제 HTS 화면의 기기별 규칙(css/hts.css @media)을 그림 안에서는 기본값으로 되돌린다
+   → 어느 기기에서나 같은 그림 (예: 좁은 화면에서 체결강도 글자가 숨던 것, 버튼이 커져 그림이 길어지던 것) */
+@media (max-width: 899px) {
+  .lf-stage .hx button.hb { min-height: 30px; }
+  .lf-stage .hx-r.hd > div { min-height: 30px; } .lf-stage .hx-r.hd button.hb { min-height: 28px; }
+  .lf-stage .hx select, .lf-stage .hx input[type=number], .lf-stage .hx-ck { min-height: 30px; }
+}
+@media (max-width: 520px) {
+  .lf-stage .hx input.hx-q { width: 74px; } .lf-stage .hx-ps button.hb, .lf-stage .hx button.hb { padding: 0 8px; } .lf-stage .hx button.hb.sq { padding: 0; }
+  .lf-stage .hx-ps { gap: 3px; } .lf-stage .hx-cash { font-size: 13px; } .lf-stage .hx button.hx-extb.on { font-weight: 700; }
+  .lf-stage .hx-r.hd button.hb { font-size: 13px; padding: 0 2px; } .lf-stage .hx-r.hd select { font-size: 13px; }
+  .lf-stage .hx-main { margin: 4px 6px 0; } .lf-stage .hx-st { margin: 4px 6px 0; } .lf-stage .hx-ln { margin: 4px 6px 0; } .lf-stage .hx-chart { margin: 4px 6px 6px; }
+  .lf-stage .hx-b1, .lf-stage .hx-b2 { padding-left: 6px; padding-right: 6px; gap: 4px; }
+  .lf-stage .hx-lad { --cols: minmax(0, 1.1fr) minmax(0, 1fr) 84px minmax(0, 1fr) minmax(0, 1.1fr); }
+  .lf-stage .hx-r .px { font-size: 14px; padding-left: 0; } .lf-stage .hx-r > div { font-size: 13px; } .lf-stage .hx-r .q { padding: 0 6px; }
+  .lf-stage .hx-pr small { display: inline; } .lf-stage .hx-o { font-size: 12px; padding: 0 4px; }
+  .lf-stage .hx-info { padding: 3px 6px; }
+}
+@media (min-width: 900px) and (max-height: 879px) {
+  .lf-stage .hx-r.hd > div { min-height: 30px; } .lf-stage .hx-r.hd button.hb { min-height: 28px; } .lf-stage .hx-r.hd select { min-height: 30px; }
+  .lf-stage .hx-ln button.hb { min-height: 30px !important; } .lf-stage .hx-chart { min-height: 140px; padding: 3px; margin-bottom: 6px; } .lf-stage .hx-t { padding: 4px 8px; }
+  .lf-stage .hx-st { min-height: 28px; padding: 4px 8px; }
+}

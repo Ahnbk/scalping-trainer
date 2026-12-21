@@ -53,8 +53,8 @@
     }
 
     // ---------- 호가 본문 ----------
-    const rowH = () => (innerWidth < 900 ? 34 : innerHeight < 880 ? 24 : 26);
-    const rowN = () => Math.max(5, Math.min(10, Math.floor((innerHeight - (innerWidth >= 900 ? 600 : 480)) / rowH() / 2)));
+    const rowH = () => hook.rh || (innerWidth < 900 ? 34 : innerHeight < 880 ? 24 : 26); // hook.rh · hook.n: 배우기 카드 그림처럼 화면 크기와 상관없이 고정
+    const rowN = () => hook.n || Math.max(5, Math.min(10, Math.floor((innerHeight - (innerWidth >= 900 ? 600 : 480)) / rowH() / 2)));
     const ids = (l) => l.map((o) => o.id).join(',');
     const total = (l) => MT.fmt(l.reduce((a, o) => a + o.qty, 0)) + '(' + l.length + ')';
     const chip = (l, side) => (l.length ? h('span', { class: 'hx-o', 'data-ids': ids(l), title: '끌어서 정정·취소' }, [h('i', null, ['◆']), total(l), w.oneCancel ? h('b', { class: 'hx-x', 'data-x': ids(l), role: 'button', 'aria-label': SIDE[side] + ' 주문 바로 취소' }, ['✕']) : null]) : null);

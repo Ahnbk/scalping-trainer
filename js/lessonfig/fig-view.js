@@ -18,10 +18,12 @@
   MT.lessonFigBox = function (c) {
     const f = c && c.fig, sc = f && MT.lessonFigScenes && MT.lessonFigScenes[f.kind];
     if (!sc || !MT.simPanels) return null;
-    const stage = h('div', { class: 'lf-stage', style: 'width:' + sc.w + 'px' });
-    try { sc.build(stage); } catch (e) { return null; } // 그림이 안 되면 글만 (카드는 그대로)
+    const W = f.w || sc.w; // 기준 폭 (카드마다 바꿀 수 있음)
+    const stage = h('div', { class: 'lf-stage', style: 'width:' + W + 'px' });
+    try { sc.build(stage, f); } catch (e) { return null; } // 그림이 안 되면 글만 (카드는 그대로)
     stage.inert = true; stage.setAttribute('aria-hidden', 'true');
-    stage.querySelectorAll('button, a, summary, select, input, [tabindex]').forEach((e) => { e.tabIndex = -1; }); // inert를 모르는 브라우저에서도 Tab으로 못 들어감
+    const noTab = () => stage.querySelectorAll('button, a, summary, select, input, [tabindex]').forEach((e) => { e.tabIndex = -1; }); // inert를 모르는 브라우저에서도 Tab으로 못 들어감
+    noTab();
     const layer = h('div', { class: 'lf-layer', 'aria-hidden': 'true' });
     const view = h('div', { class: 'lf-view' + (f.out ? ' lf-out' : '') }, [stage, layer]);
     const PADL = f.out ? 36 : PADF; // out: 번호표를 칸 왼쪽 바깥에 놓을 자리 (css .lf-view.lf-out)
@@ -69,11 +71,11 @@
       if (!box.isConnected) { if (ro) ro.disconnect(); return; }
       layout();
       const cw = view.clientWidth - PADF - PADL; if (cw <= 0) return;
-      if (!late && sc.late) { late = true; sc.late(stage); }
+      if (!late && sc.late) { late = true; try { sc.late(stage, f); } catch (e) { /* 그림 일부가 안 그려져도 카드는 그대로 */ } noTab(); }
       const sh = stage.offsetHeight; // 줄이기 전 높이 (transform은 배치 크기를 바꾸지 않음)
-      const s = Math.min(1, cw / sc.w, maxH && sh ? maxH / sh : 1); // maxH: 가이드 모드에서 화면 높이에 맞춤
+      const s = Math.min(1, cw / W, maxH && sh ? maxH / sh : 1); // maxH: 가이드 모드에서 화면 높이에 맞춤
       stage.style.transform = s < 1 ? 'scale(' + s + ')' : '';
-      stage.style.margin = '0 0 0 ' + Math.max(0, Math.round((cw - sc.w * s) / 2)) + 'px'; // 가운데
+      stage.style.margin = '0 0 0 ' + Math.max(0, Math.round((cw - W * s) / 2)) + 'px'; // 가운데
       view.style.height = Math.ceil(stage.offsetHeight * s) + 2 * PADF + 'px';
       lastW = cw; place();
     }

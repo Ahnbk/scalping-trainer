@@ -37,8 +37,14 @@
     name: '한빛소재', role: '주문 종목', prev: 4000, startPct: 12, liqEok: 2.5, valueStart: 600, progStart: 15, progQty: 500,
     segs: [{ from: 0, to: 20, pct: 14, tempo: 8, buy: 0.68, size: 0.05, prog: 1.2, noise: 1 }, { from: 20, to: 200, pct: 13, tempo: 0, buy: 0.3, size: 0.05, prog: -1.5, noise: 0 }] } } };
 
+  // 하락하던 종목의 호가가 매도 우위(총매도가 총매수의 2배 넘게)로 뒤집힌 순간, 위에 중간 덩어리 매도벽 (리노 R7)
+  const R7 = { duration: 60, clockStart: '10:12:40', clockScale: 1, trade: 'tgt', betWon: 10000000, stocks: { tgt: {
+    name: '다온바이오', role: '주문 종목', prev: 10000, startPct: -8, liqEok: 1.5, valueStart: 300, progStart: 0, progQty: 300,
+    segs: [{ from: 0, to: 200, pct: -7.6, tempo: 4, buy: 0.6, size: 0.03, askMul: 1.2, bidMul: 0.9, wall: { price: 9290, shares: 30000, eatFrom: 99, eatTo: 99 }, noise: 1 }] } } };
+
   MT.lessonFigScenes = {
-    _specs: { BOOK1, TAPE }, // 시험용 (tests/lessonfig-test.js)
+    _specs: { BOOK1, TAPE, R7 }, // 시험용 (tests/lessonfig-test.js)
+    _run: run, // fig-scenes-hts.js · 시험이 같이 씀
     // 호가창 하나 (L0 카드 1)
     book: { w: 420, build(stage) {
       const { sim } = run(BOOK1, 11, 6);
@@ -66,6 +72,18 @@
       const gap = feed.filter((e) => /끊김/.test(e.text)).slice(-1), rest = feed.filter((e) => !/끊김/.test(e.text)).slice(-2);
       stage.append(trades, prog, h('section', { class: 'panel p-feed', 'data-panel': 'feed' }, [h('div', { class: 'p-h' }, ['실시간 해설']), feedList(spec, rest.concat(gap).reverse())]));
       P().trades(trades, sim, sim.target()); P().prog(prog, sim.target(), sim);
+    } },
+    // 프로그램 창 하나 (HTS 세팅 H7 — 시간 · 현재가 · 순매수 · 증감 4열)
+    prog: { w: 340, build(stage) {
+      const { sim } = run(TAPE, 3, 31);
+      const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' }); stage.append(prog);
+      P().prog(prog, sim.target(), sim);
+    } },
+    // 매도 우위로 뒤집힌 호가창 (리노 R7 총잔량 비율)
+    ratio: { w: 420, build(stage) {
+      const { sim } = run(R7, 5, 8);
+      const el = h('section', { class: 'panel p-book' }); stage.append(el);
+      P().book(el, sim.target(), { role: '주문 종목', trade: true, ob: fakeOb(el, sim), n: 10, key: 'tgt' });
     } },
     // 차트 · 보유 줄 · 버튼 (L0 카드 4): 산 뒤 절반 판 순간
     chart: { w: 460, build(stage) {
