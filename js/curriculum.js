@@ -103,7 +103,7 @@
     },
     {
       id: 'st_l2', no: 10, title: '리노 ② — 호가 비율 · 관성 단타 · 종가·시초가 · 분할', tag: '🎯 리노 · 실전 대응',
-      why: '호가창은 매수:매도 순서로 읽습니다(스캘핑 과정과 반대 순서). 하락 중 낙주는 매매하지 않습니다.',
+      why: '호가 비율은 호가창 배치대로 매도 : 매수 순서로 씁니다(왼쪽 매도 · 오른쪽 매수). 하락 중 낙주는 매매하지 않습니다.',
       items: [
         { k: 'lm:R7+R8', type: 'lessonMulti', ids: ['R7', 'R8'], store: 'l-lessons', base: '#l/', title: '[리노] 호가창 비율(R7) · 관성·전고점(R8)', goal: '두 레슨 완료', href: '#l/learn/R7', altHref: '#l/learn/R8', altText: 'R8 관성' },
         { k: 'sim:l-book', type: 'sim', id: 'l-book', min: 80, title: '[리노] 호가창 비율과 전환점', goal: '실전 80점 이상', href: '#l/train/l-book/guide', altHref: '#l/train/l-book/practice', altText: '실전 연습' },

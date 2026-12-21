@@ -12,7 +12,8 @@ const CACHE = path.join(__dirname, 'cache', 'case');
 const OUT = path.join(ROOT, 'js', 'case', 'case-charts.js');
 const VIEW = path.join(ROOT, 'js', 'case', 'case-view.js');
 
-const CASES = require('./case_defs.js');
+const REFS = require('./case_defs_ref.js'); // v21 참고 차트 (사례 18선 · 사례 연구)
+const CASES = require('./case_defs.js').concat(REFS);
 
 // ---------- 시세 ----------
 function load(code) {
@@ -267,7 +268,15 @@ function build() {
       const extra = c.with ? load(c.with) : c.kind === 'decouple' ? load('KOSPI') : null;
       KIND[c.kind](src, c, S, extra);
     } catch (e) { fails.push('오류 ' + e.message); }
-    let bars = src, sp = spots;
+    let bars = src, sp = spots, zd;
+    if (c.unit === 'week' && c.checkOn === 'day') { // 용어 설명의 봉 확대용: 짚은 날 앞 6 · 뒤 4 일봉도 따로 (주봉으로는 그날 봉 모양이 안 보임)
+      zd = {};
+      for (const k in spots) {
+        const a0 = Math.max(0, spots[k][0] - 6), z0 = Math.min(b.length - 1, spots[k][1] + 4);
+        if (spots[k][1] - spots[k][0] > 5) continue; // 긴 구간은 확대하지 않음
+        zd[k] = { d: b.slice(a0, z0 + 1).map((q) => +q.d), b: b.slice(a0, z0 + 1).map((q) => [q.o, q.h, q.l, q.c, Math.max(1, Math.round(q.v / 1000))]), at: [spots[k][0] - a0, spots[k][1] - a0] };
+      }
+    }
     if (c.unit === 'week' && c.checkOn === 'day') { // 일봉으로 검사한 것을 주봉으로 그림: 짚을 곳도 주 번호로
       const W = weekly(b); bars = W.w; sp = {};
       for (const k in spots) sp[k] = [W.wi[spots[k][0]], W.wi[spots[k][1]]];
@@ -286,6 +295,7 @@ function build() {
       card: c.card, step: c.step, name: c.name, alias: c.alias || '', code: c.code, tag: c.tag, unit: c.unit, mas: c.mas,
       d: rows.map((q) => +q.d), b: rows.map((q) => [q.o, q.h, q.l, q.c, Math.max(1, Math.round(q.v / 1000))]), show: zz - a + 1, // 거래량은 막대 모양만 쓰므로 천 주 단위
       spots: spotsOut, legend, lines, note: c.note, dated: !!c.dated, limit: c.limit || '', link: c.link || '',
+      also: REFS.also[c.id] || undefined, zd: zd || undefined, ref: c.ref || undefined, src: c.src || undefined,
     };
   }
   if (bad) { console.log('\n어긋난 사례 ' + bad + '개 → 파일을 만들지 않았습니다.'); process.exit(1); }

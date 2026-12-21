@@ -57,6 +57,7 @@
       h('ul', { class: 'case-pts' }, c.points.map((p) => h('li', null, [p]))),
       h('div', { class: 'case-lesson' }, [h('b', null, ['교훈 ']), c.lesson]),
     );
+    if (c.chart && MT.caseChartBox) MT.put(view, MT.caseChartBox({ cases: c.chart })); // 실존 종목 사례: 그날 실제 일봉 (js/case/case-view.js)
     // 확인 문제
     const q = c.q;
     const qa = h('div', { class: 'lcard' }, [h('p', { class: 'q-text' }, [q.q])]);

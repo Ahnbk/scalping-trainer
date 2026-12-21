@@ -27,10 +27,13 @@
     ['거름', '한국전자홀딩스', [['호가', '평소 800~1,000만 원도 사기 힘듦'], ['지금', 'VI 발동'], ['시총', '작음']], '어떻게 합니까?', [BUY + ' — VI는 기회', SKIP], 1, '얇은 호가 잡주는 들어가는 순간 슬리피지 손실. 시총 900억+ 필터.', 'n5'],
   ];
   X.CASES = CASES;
+  const CHART_CC = [2, 3, 4, 5, 9, 13]; // tools/case_defs_ref.js · case_defs.js also 와 맞춤 (시험이 확인)
   function caseQ(c) {
     const [kind, name, facts, q, opts, a, lesson, rule] = c;
     const rows = facts.map((f, i) => [f[0], f[1], '', 'f' + i]);
-    return { tag: '사례·' + kind, rule: rule, q: name + ' — ' + q, opts: opts, a: a, why: '[책 사례 · ' + kind + '] ' + lesson,
+    // cases: 고른 뒤 보이는 참고 차트 (js/case/case-view.js) — 날짜를 확인한 사례만 (나머지는 글만)
+    const n = CASES.indexOf(c) + 1;
+    return { tag: '사례·' + kind, rule: rule, cases: CHART_CC.includes(n) ? 'cc-' + n : undefined, q: name + ' — ' + q, opts: opts, a: a, why: '[책 사례 · ' + kind + '] ' + lesson,
       look: rows.slice(0, 2).map((x) => [x[3], x[0]]), guide: { act: opts[a], size: '—', exit: '—', when: '—' }, screen: () => board(rows, '책 사례 — ' + name) };
   }
   // ---------- 6단계: 시황 매뉴얼 무기 판단 ----------

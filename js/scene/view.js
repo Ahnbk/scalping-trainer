@@ -81,7 +81,7 @@
       if (o && o.onAnswer) o.onAnswer(i, okk && firstTry);
       opts.querySelectorAll('.sc-opt').forEach((b) => { b.disabled = true; if (+b.dataset.k === q.a) b.classList.add('right'); });
       showMarks(q);
-      fb.replaceChildren(...[MT.verdictBox ? MT.verdictBox(q) : null, h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), MT.knowBox ? MT.knowBox(q, C, C.lessons.find((L) => L.scene === (o && o.sceneIds ? o.sceneIds[i] : d.id))) : null, lookList(q),
+      fb.replaceChildren(...[MT.verdictBox ? MT.verdictBox(q) : null, h('p', { class: okk ? 'good' : 'bad' }, [okk ? '✓ 맞습니다' : '✗ 정답: ' + q.opts[q.a]]), h('p', null, [q.why]), guideBox(q), q.cases && MT.caseChartBox ? MT.caseChartBox({ cases: q.cases }) : null, MT.knowBox ? MT.knowBox(q, C, C.lessons.find((L) => L.scene === (o && o.sceneIds ? o.sceneIds[i] : d.id))) : null, lookList(q),
         h('button', { type: 'button', class: 'btn', onclick: next }, [i + 1 < qs.length ? '다음 문제 ▶' : '결과 보기'])].filter(Boolean));
       fb.querySelector('button.btn').focus({ preventScroll: true });
     }

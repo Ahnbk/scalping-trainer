@@ -55,8 +55,9 @@
   // 가이드 카드 하나: box에 그리고, 카드 끝(문제까지)이면 onDone()
   MT.lessonGuideCard = function (box, c, q, onDone, key) {
     const body = h('div', { class: 'lc-body lg-on', html: c.b });
+    if (MT.termize) MT.termize(body); // 용어 설명 단추 (줄 나누기 전에: data-term만 쓰므로 innerHTML을 다시 써도 됨)
     const cases = c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null; // [과거 사례] 실제 차트: 읽는 줄의 종목으로 바뀜
-    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, cases]);
+    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, MT.lessonMore ? MT.lessonMore(c) : null, cases]);
     MT.put(box, card);
     const steps = MT.lessonSteps(body);
     let cur = 0;

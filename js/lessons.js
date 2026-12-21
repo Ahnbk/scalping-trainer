@@ -3,12 +3,21 @@
   const MT = window.MT;
   const h = (...a) => MT.h(...a);
 
+  // 카드에 붙은 보완 의견 (원 자료 밖, 리노 과정): 관련 카드 안에서 함께 보이게
+  MT.lessonMore = function (c) {
+    if (!c.more) return null;
+    const body = h('div', { class: 'lc-body', html: c.more.b.replace(/^<b>보완 의견 \(원 자료 외 추가\)<\/b>(<br>)?/, '') });
+    if (MT.termize) MT.termize(body);
+    return h('div', { class: 'l-more' }, [h('div', { class: 'l-more-t' }, ['💡 보완 의견 — ' + c.more.t, h('span', { class: 'muted' }, [' (원 자료 밖)'])]), body]);
+  };
+
   MT.lessonList = function (view, C) {
     C = C || MT.courses.s;
     const ls = MT.store.get(C.key + 'lessons', {});
     MT.put(view, h('h1', null, ['배우기']));
     if (MT.learnTabs && C.id === 's') MT.learnTabs(view, 'learn');
-    MT.put(view, h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다.']));
+    MT.put(view, h('p', { class: 'muted' }, ['위에서부터 차례로 읽으십시오. 장마다 카드 3~5장과 확인 문제 1개가 있습니다. 글 속 점선 용어를 누르면 설명이 나옵니다.']));
+    if (MT.termIndex) MT.put(view, h('button', { type: 'button', class: 'btn ghost', onclick: () => MT.termIndex(C.id) }, ['📚 용어 사전 (이 과정)'])); // js/terms/terms-view.js
     const rs = MT.lessonResume(C), nd = C.lessons.filter((l) => ls[l.id]).length;
     MT.put(view, h('div', { class: 'l-resume' }, [h('span', null, ['지금까지 ', h('b', null, [nd + ' / ' + C.lessons.length]), ' 레슨을 마쳤습니다.']), rs ? h('a', { class: 'btn', href: rs.href }, [rs.text]) : h('b', null, ['✓ 모두 마쳤습니다'])]));
     let part = '';
@@ -57,8 +66,9 @@
         if (MT.lessonModeBar) MT.put(box, MT.lessonModeBar(show));
         const c = L.cards[i];
         const body = h('div', { class: 'lc-body', html: c.b });
+        if (MT.termize) MT.termize(body); // 용어를 누르면 설명 창 (js/terms/terms-view.js)
         MT.put(box, h('section', { class: 'lcard' + (c.opinion ? ' opinion' : '') }, [ // opinion: 원 자료 밖 보완 의견 카드 (리노 과정)
-          h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null, // [과거 사례] 실제 차트 (js/leeno/case-charts-view.js)
+          h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, MT.lessonMore(c), c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null, // [과거 사례] 실제 차트 (js/leeno/case-charts-view.js)
         ]), h('div', { class: 'lnav' }, [
           h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => { i--; show(); } }, ['← 이전']),
           h('span', { class: 'muted' }, [(i + 1) + ' / ' + L.cards.length]),

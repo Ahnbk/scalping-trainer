@@ -4,7 +4,7 @@
    가이드 읽기에서는 box.setStep(줄 번호)로 지금 읽는 줄의 종목으로 바꾼다. */
 (function (root) {
   const MT = root.MT = root.MT || {};
-  const CASE_V = 'ad563d56'; // tools/build_case_charts.js가 자료를 만들 때 고쳐 씀
+  const CASE_V = '98b30e9c'; // tools/build_case_charts.js가 자료를 만들 때 고쳐 씀
   const NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦'];
   let loading = false; const waiting = [];
 
@@ -46,8 +46,9 @@
         plot,
         h('ol', { class: 'lc-legend' }, x.legend.map((g, k) => h('li', null, [h('span', { class: 'lc-n', 'aria-hidden': 'true' }, [NUM[k] || '•']), g[1]]))),
         h('p', { class: 'lc-note' }, [x.note]),
-        x.limit ? h('p', { class: 'lc-limit' }, ['⏱ 일봉의 한계: ' + x.limit + ' ', x.link ? h('a', { href: x.link }, ['장중 연습 →']) : null]) : null,
-        h('p', { class: 'lc-src' }, ['실제 시세(네이버 금융 수정주가) · ' + (x.dated ? '날짜는 교재에 적힌 것' : '원 자료에 날짜가 없어 뉴스·시세로 고른 시기(추정)') + ' · 학습 참고용']),
+        x.ref && !x.limit ? h('p', { class: 'lc-limit' }, ['⏱ 장중 판단은 위 설명을 보세요. 이 차트는 그날 일봉 결과만 보여 줍니다.']) : null,
+        x.limit ? h('p', { class: 'lc-limit' }, [(x.ref ? '⏱ 장중 판단은 위 설명을 보세요. ' : '⏱ 일봉의 한계: ') + x.limit + ' ', x.link ? h('a', { href: x.link }, ['장중 연습 →']) : null]) : null,
+        h('p', { class: 'lc-src' }, ['실제 시세(네이버 금융 수정주가) · ' + (x.src || (x.dated ? '날짜는 교재에 적힌 것' : '원 자료에 날짜가 없어 뉴스·시세로 고른 시기(추정)')) + ' · 학습 참고용']),
       ].filter(Boolean));
       marks(plot, keys);
     }
@@ -74,10 +75,11 @@
     }
     MT.loadCaseCharts((all) => {
       if (!all) { stage.replaceChildren(h('p', { class: 'muted' }, ['차트 자료를 불러오지 못했습니다. 글만 읽어도 됩니다.'])); return; }
-      list = Object.keys(all).filter((id) => all[id].card === c.cases);
+      list = Object.keys(all).filter((id) => all[id].card === c.cases || (all[id].also || []).includes(c.cases)); // also: 같은 사례를 다른 카드에서도
       if (!list.length) { box.remove(); return; }
       list.forEach((id) => chips.append(h('button', { type: 'button', class: 'lc-chip', 'data-id': id, 'aria-pressed': 'false', onclick: () => show(id) }, [all[id].name + ' · ' + all[id].tag])));
       if (list.length === 1) chips.hidden = true; // 종목이 하나면 칩은 숨김
+      if (all[list[0]].ref) box.firstChild.textContent = '📊 참고 차트 — 그날 일봉'; // 장중 판단이 핵심인 사례: 일봉은 참고만
       const first = step >= 0 && list.find((id) => all[id].step === step);
       show(first || list[0]);
     });

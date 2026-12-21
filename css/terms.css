@@ -1,0 +1,28 @@
+/* 용어 설명 (js/terms/terms-view.js) — 글 속 점선 용어 + 설명 창 (PC 가운데 카드, 좁은 화면 아래에서 올라오는 창) */
+.term { font: inherit; color: inherit; background: none; border: 0; padding: 0 1px; margin: 0; cursor: pointer;
+  border-bottom: 1.5px dotted var(--accent2, #2563eb); border-radius: 0; line-height: inherit; min-height: 0; }
+.term:hover, .term:focus-visible { background: var(--accent-soft, rgba(37, 99, 235, .12)); }
+.tm-wrap { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tm-card { background: var(--card, #fff); color: var(--ink, #111); width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+  border-radius: 14px; padding: 14px 16px 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 15px; line-height: 1.6; }
+.tm-head { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.tm-name { font-size: 19px; }
+.tm-x { margin-left: auto; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; cursor: pointer; color: inherit; }
+.tm-short { font-weight: 700; margin: 4px 0 8px; }
+.tm-body { margin: 0 0 10px; }
+.tm-see ul { margin: 4px 0 10px; padding-left: 20px; }
+.tm-zoom { border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 8px; margin: 8px 0 10px; }
+.tm-cap { font-size: 14px; margin-bottom: 4px; }
+.tm-plot { overflow: hidden; }
+.tm-plot svg { width: 100%; height: auto; display: block; }
+.tm-lg { font-size: 14px; margin: 6px 0 0; }
+.tm-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.tm-links .btn { min-height: 44px; }
+.tm-src { font-size: 13px; margin: 6px 0 0; }
+@media (max-width: 719px) {
+  .tm-wrap { align-items: flex-end; padding: 0; }
+  .tm-card { max-width: none; max-height: 85vh; border-radius: 16px 16px 0 0; padding: 12px 14px calc(20px + env(safe-area-inset-bottom)); }
+}
+.tm-index { list-style: none; margin: 6px 0 0; padding: 0; }
+.tm-row { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line, #ddd); padding: 10px 4px; min-height: 44px; cursor: pointer; }
+.tm-row:hover { background: var(--accent-soft, rgba(37, 99, 235, .08)); }

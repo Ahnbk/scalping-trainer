@@ -14,11 +14,12 @@ module.exports = function (MT, ok) {
     if (!(l.cards.length >= 3 && l.cards.length <= 5)) bad.push(l.id + ' cards ' + l.cards.length);
     const ck = l.check; if (!ck || !(ck.a >= 0 && ck.a < ck.opts.length) || !ck.why) bad.push(l.id + ' check');
     l.cards.forEach((c, i) => {
-      const t = c.t + c.b;
+      const t = c.t + c.b + (c.more ? c.more.t + c.more.b : '');
       if (BAN.test(t)) bad.push(l.id + '#' + i + ' ban ' + t.match(BAN)[0]);
       if (STOCK.test(t) && !c.caseCard) bad.push(l.id + '#' + i + ' real stock outside [과거 사례]');
       if (c.caseCard && !/^\[과거 사례\]/.test(c.t)) bad.push(l.id + '#' + i + ' caseCard title');
       if (c.opinion && !/^\[보완 의견\]/.test(c.t)) bad.push(l.id + '#' + i + ' opinion title');
+      if (c.more && !(c.more.t && /원 자료 외/.test(c.more.b))) bad.push(l.id + '#' + i + ' more (보완 의견 표시)');
       if (/91\.03|16\.04/.test(t) && !/상징/.test(t)) bad.push(l.id + '#' + i + ' symbolic number without note');
     });
     if (l.scene && !L.scenes.find((s) => s.id === l.scene)) bad.push(l.id + ' scene ' + l.scene);
@@ -164,10 +165,36 @@ module.exports = function (MT, ok) {
       if (x.link && !/^#l\/train\//.test(x.link)) cbad.push(k + ' link');
     }
     ok(!cbad.length && Object.keys(all).length >= 20, 'leeno v20: case charts match cards', Object.keys(all).length + ' ' + cbad.slice(0, 5).join(' | '));
+    { // v21 참고 차트: 사례 18선(cc-번호) · 사례 연구(chart) · L10 카드가 가리키는 차트가 모두 있다
+      const keys = new Set(); for (const k in all) { keys.add(all[k].card); (all[k].also || []).forEach((x) => keys.add(x)); }
+      const want = ['cc-2', 'cc-3', 'cc-4', 'cc-5', 'cc-9', 'cc-13'];
+      (MT.cases || []).forEach((c) => { if (c.chart) want.push(c.chart); });
+      (MT.lessons || []).forEach((l) => l.cards.forEach((c) => { if (c.cases) want.push(c.cases); }));
+      const miss = want.filter((k) => !keys.has(k));
+      const refs = Object.keys(all).filter((k) => all[k].ref);
+      ok(!miss.length && want.length >= 11 && refs.length >= 10 && refs.every((k) => all[k].src), 'v21: reference charts for book cases resolve', want.length + ' ' + miss.join(','));
+    }
     const kb = fs.statSync(file).size / 1024;
     const vtxt = fs.readFileSync(path.join(ROOT, 'js', 'case', 'case-view.js'), 'utf8');
     const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(kb <= 180 && /const CASE_V = '[0-9a-f]{8}'/.test(vtxt) && !/case-charts\.js/.test(idx) && /js\/case\/case-view\.js/.test(idx), 'leeno v20: case data lazy-loaded and under 180KB', kb.toFixed(0) + 'KB');
+    ok(kb <= 240 && /const CASE_V = '[0-9a-f]{8}'/.test(vtxt) && !/case-charts\.js/.test(idx) && /js\/case\/case-view\.js/.test(idx), 'leeno v20: case data lazy-loaded and under 240KB', kb.toFixed(0) + 'KB');
+    { // v21 용어 설명: 자료가 온전하고, 예시 봉·레슨·영상 주소가 실제로 있다
+      const T = MT.terms || [], tb = [], ids = new Set(), words = new Set();
+      T.forEach((t) => {
+        if (ids.has(t.id)) tb.push('dup ' + t.id); ids.add(t.id);
+        t.courses.forEach((c) => [t.name].concat(t.aka || []).forEach((w) => { if (words.has(c + w)) tb.push('word ' + c + ' ' + w); words.add(c + w); })); // 과정마다 낱말 하나에 뜻 하나
+        if (!t.short || !t.body || t.body.length < 80 || !(t.see || []).length || !(t.courses || []).length) tb.push('fields ' + t.id);
+        const [c, lid] = String(t.lesson).split(':'); const C = MT.courses[c];
+        const hts = c === 'h' && fs.readFileSync(path.join(ROOT, 'js', 'setup', 'setup-lessons.js'), 'utf8').includes("id: '" + lid + "'"); // HTS 과정은 시험에 싣지 않아 파일에서 찾음
+        if (!hts && !(C && C.lessons.some((l) => l.id === lid))) tb.push('lesson ' + t.id + ' ' + t.lesson);
+        if (t.example && !(all[t.example.case] && all[t.example.case].spots[t.example.spot])) tb.push('example ' + t.id);
+        if (t.video && !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(t.video.url)) tb.push('video ' + t.id);
+        if (t.video && t.video.t != null && !(t.video.t > 0)) tb.push('video t ' + t.id);
+        if (BAN.test(t.name + t.short + t.body + t.see.join())) tb.push('ban ' + t.id);
+      });
+      ['기준봉', '매집음봉', '스마트머니', '준-스마트머니'].forEach((w) => { if (!words.has('l' + w)) tb.push('missing ' + w); });
+      ok(!tb.length && T.length >= 40, 'v21: glossary terms well-formed', T.length + ' ' + tb.slice(0, 5).join(' | '));
+    }
     const rb = fs.readFileSync(path.join(ROOT, 'js', 'leeno', 'real-bars.js'), 'utf8');
     ok(!/\d{6}|(19|20)\d\d-\d\d-\d\d/.test(rb.replace(/^\/\*[\s\S]*?\*\//, '')), 'leeno v20: training samples still hide code and date');
   }
