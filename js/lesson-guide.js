@@ -57,10 +57,18 @@
     const body = h('div', { class: 'lc-body lg-on', html: c.b });
     if (MT.termize) MT.termize(body); // 용어 설명 단추 (줄 나누기 전에: data-term만 쓰므로 innerHTML을 다시 써도 됨)
     const cases = c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null; // [과거 사례] 실제 차트: 읽는 줄의 종목으로 바뀜
-    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), body, MT.lessonMore ? MT.lessonMore(c) : null, cases]);
+    const fig = c.fig && MT.lessonFigBox ? MT.lessonFigBox(c) : null; // 창 설명 카드: 실제 화면 그림, 읽는 줄의 번호표가 밝아짐 (js/lessonfig/)
+    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), fig, body, MT.lessonMore ? MT.lessonMore(c) : null, cases]);
     MT.put(box, card);
     const steps = MT.lessonSteps(body);
     let cur = 0;
+    if (fig) requestAnimationFrame(() => fig.pin());
+    // 그림이 위에 붙어 있으면 그 줄을 그림 바로 아래로 (번호표와 글을 같이 보게). 옮겼으면 true
+    const underFig = (el) => {
+      if (!fig || !fig.topPinned() || !el) return false;
+      window.scrollBy({ top: el.getBoundingClientRect().top - ((parseFloat(fig.style.top) || 0) + fig.offsetHeight + 10), behavior: 'smooth' });
+      return true;
+    };
     const lab = h('span', { class: 'lg-cnt', 'aria-live': 'polite' });
     const prev = h('button', { type: 'button', class: 'btn ghost', onclick: () => go(cur - 1) }, ['← 앞 줄']);
     const next = h('button', { type: 'button', class: 'btn lg-next' }); // 누름 처리는 아래 next.onclick 하나만 (둘이면 한 번에 두 줄씩 넘어감)
@@ -74,7 +82,9 @@
       lab.textContent = steps.length ? num(cur) + ' ' + (cur + 1) + ' / ' + steps.length + '줄' : '';
       prev.disabled = cur === 0;
       if (cases && cases.setStep) cases.setStep(cur);
+      if (fig) fig.setStep(cur);
       next.textContent = cur < steps.length - 1 ? '다음 줄 ▶' : q ? '바로 확인 ▶' : '다음 카드 ▶';
+      if (scroll && underFig(steps[cur])) return;
       if (scroll && steps[cur] && steps[cur].scrollIntoView) steps[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
     function go(i) {
@@ -83,6 +93,7 @@
       cur = i; paint(true);
     }
     function finish() {
+      if (fig) fig.setStep(-1);
       steps.forEach((e) => { e.classList.remove('todo', 'cur'); e.classList.add('past'); });
       bar.remove();
       if (!q) return later(onDone); // 카드 그리기가 끝난 뒤 넘어가게 (번호 어긋남 방지)
@@ -106,7 +117,7 @@
           let bi = -1, bs = 0;
           steps.forEach((e, i) => { const s = MT.wordScore(text, { t: '', b: e.textContent }); if (s > bs) { bs = s; bi = i; } });
           steps.forEach((e) => e.classList.remove('again'));
-          if (bi >= 0 && bs >= 2) { steps[bi].classList.add('again'); if (steps[bi].scrollIntoView) steps[bi].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          if (bi >= 0 && bs >= 2) { steps[bi].classList.add('again'); if (fig) fig.setStep(bi); if (!underFig(steps[bi]) && steps[bi].scrollIntoView) steps[bi].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
           fb.replaceChildren(h('p', { class: 'fb no' }, ['✗ 다시 보십시오. ' + (bi >= 0 && bs >= 2 ? '위의 ' + num(bi) + '번 줄에 답이 있습니다.' : '카드를 다시 읽고 고르세요.')]));
           return;
         }

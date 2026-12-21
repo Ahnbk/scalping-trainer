@@ -24,6 +24,7 @@
 - 정적 검사: `node C:/DATA/cording/.tools/eslint/node_modules/eslint/bin/eslint.js -c C:/DATA/cording/.tools/eslint/bugs.config.mjs --no-config-lookup js sw.js`
 - 화면 확인: preview 서버 `scalping-trainer`(포트 8772). 입장 화면을 피하려고 index.html에서 gate.js 줄을 뺀 복사본 `docs/review/work/view.html`(`<base href="/">`)을 열어 본다 — index.html 바뀌면 다시 만든다.
 - 리노 실제 차트 표본 다시 만들기: `node tools/build_real_bars.js` (badak-bot 캐시 읽기만, 새 API 호출 없음)
+- 배우기 카드 화면 그림: 카드에 `fig`(장면 `js/lessonfig/fig-scenes.js`, 번호 = 가이드 줄 번호). 카드 글 줄을 바꾸면 marks 줄 번호도 같이 (시험이 범위 확인).
 - 용어 설명 자료: `js/terms/terms-data.js` 직접 고침 (시험이 레슨·예시 봉·영상 주소 확인). 사례 18선·사례 연구 참고 차트 정의는 `tools/case_defs_ref.js`.
 - 레슨 [과거 사례] 실제 차트 다시 만들기: `node tools/build_case_charts.js` (사례·검사 `tools/case_defs.js`, 시세 캐시 `tools/cache/case/` 커밋 안 함 → 없으면 `--fetch`, 종목당 네이버 1회)
 
