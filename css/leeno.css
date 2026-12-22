@@ -32,3 +32,11 @@ html[data-theme="dark"] .lc-chip[aria-pressed="true"] { background: rgba(245, 15
 .l-more { margin-top: 12px; border-left: 4px solid #6b7280; background: #f3f4f6; padding: 8px 12px; border-radius: 6px; }
 .l-more-t { font-weight: 700; margin-bottom: 4px; }
 html[data-theme="dark"] .l-more { background: #1f2937; border-color: #9ca3af; }
+/* 원문 내용 · 영상 상자 (js/lesson-src.js) */
+.l-src { margin-top: 12px; border: 1px solid var(--line, #d1d5db); border-radius: 8px; padding: 8px 12px; }
+.l-src > summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+.l-src > summary::after { content: " ▾"; }
+.l-src[open] > summary::after { content: " ▴"; }
+.l-src-t { font-weight: 700; }
+.l-src-v { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.l-src-v .btn { min-height: 40px; white-space: normal; }
