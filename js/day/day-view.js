@@ -269,7 +269,7 @@
         bar.classList.remove('in-live');
         const resObj = r.quit ? { score: 0, items: [{ mark: '✗', text: '판을 끝까지 보지 않고 중단했습니다 (0점).' }] } : r.res;
         const sc = D.scoreRound(day, round, hold ? null : pick, resObj);
-        const w = D.roundWon(r.pnl.pct, hold ? { size: 'std' } : pick, r.bought);
+        const w = Math.round(D.roundWon(r.pnl.pct, hold ? { size: 'std' } : pick, r.bought) * (r.share == null ? 1 : r.share));
         st.won += w; st.peakWon = Math.max(st.peakWon || 0, st.won); st.hints += r.hints || 0;
         if (r.bought) { if (r.pnl.pct < 0) st.losses++; else st.losses = 0; }
         if (round.lunch && r.bought) st.violations.push('점심시간(11:30~13:00)에 매매함');

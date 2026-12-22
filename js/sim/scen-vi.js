@@ -43,7 +43,7 @@
           { from: R - 1, to: R, pct: 14.4, tempo: 6, buy: 0.5, size: 0.05, prog: 0 },
           { from: R, to: 200, pct: 10.8, tempo: 10, buy: 0.15, size: 0.07, prog: -3, bidMul: 0.5, status: '1등주 따라 급락' }] };
         guides.push(
-          { t: 2, target: 'lead', sit: '1등주가 상승 VI 가격(+20% 근처, 연습용)으로 빠르게 올라갑니다. 2등주는 아직 +11%입니다.', look: LOOK.tgtRun, why: '아직 VI가 걸리지 않았습니다. 미리 사면 1등주가 VI 앞에서 꺾일 때 같이 물립니다.', act: '손만 올려 두고 기다리십시오.' },
+          { t: 2, target: 'lead', sit: '1등주가 두 번째 상승 VI 가격(+20% 근처)으로 빠르게 올라갑니다. 2등주는 아직 +11%입니다.', look: LOOK.tgtRun, why: '아직 VI가 걸리지 않았습니다. 미리 사면 1등주가 VI 앞에서 꺾일 때 같이 물립니다.', act: '손만 올려 두고 기다리십시오.' },
           { t: T + 0.25, target: 'lead', wait: 'buy', sit: '1등주 상승 VI 발동! 2분 동안 단일가로 멈췄습니다. 2등주는 아직 덜 올랐습니다.', look: LOOK.leadVi, why: '대장주가 멈추면 사지 못한 단타 돈이 2등주로 옮겨 갑니다. 발동 순간 덜 오른 2등주가 기회입니다 (2등주가 이미 튀었다면 추격하지 않습니다).', act: '[매수]를 누르십시오 (호가창 오른쪽 칸 클릭도 됩니다).' },
           MT.halfGuide(1.5, ' 1등주 VI 동안 2등주가 슈팅 중입니다.'),
           { t: R - 1.5, target: 'clock', wait: 'sellAll', sit: '1등주 VI 해제가 몇 초 남지 않았습니다.', look: LOOK.viRelease, why: '"대장주 VI 해제 직전까지 먹고 나온다"가 이 매매의 규칙입니다. 해제 순간 1등주가 밀리면 2등주는 더 크게 밀립니다.', act: '[전량 매도]로 남은 물량을 정리하십시오.' });
@@ -88,11 +88,11 @@
           { from: F, to: F + 3, pct: 8.2, tempo: 10, buy: 0.18, size: 0.4, prog: -4, bidMul: 0.6 }, { from: F + 3, to: 200, pct: 6.5, tempo: 10, buy: 0.18, size: 0.4, prog: -4, bidMul: 0.6, status: '안착 실패 · 밀림' }] };
         guides.push(
           { t: 3, target: 'book', sit: '주도 테마 종목이 프로그램 매수와 함께 상승 VI 가격(+10%)으로 올라갑니다.', look: LOOK.approach, why: 'VI 돌파는 눌림을 기다리는 매매가 아니라, 돈이 강하게 밀어 올릴 때 같이 타는 매매입니다. 아직은 거리가 있습니다.', act: '지켜보십시오.' },
-          { t: T + 0.25, target: 'book', wait: 'buy', sit: 'VI 가격 바로 아래, 매도 잔량을 붉은 체결로 빠르게 먹고 있습니다.', look: LOOK.approach, why: 'VI 가격을 뚫기 직전이 1차 진입 자리입니다. 강하게 뚫으면 그때 불타기로 더합니다.', act: '[매수]를 누르십시오 (1차 분할).' },
-          { t: F + 0.5, target: 'book', wait: 'sellAll', sit: 'VI를 뚫지 못하고 가격이 꺾여 매수가 아래로 내려갑니다.', look: LOOK.fail, why: 'VI에 안착하지 못하면 돌파 실패입니다. 분할 진입이면 최대 −1~−2%, 풀비중이면 −0.5~−1%에서 바로 자릅니다.', act: '[전량 매도]로 손절하십시오.' });
+          { t: T + 0.25, target: 'book', wait: 'buy', sit: 'VI 가격 바로 아래, 매도 잔량을 붉은 체결로 빠르게 먹고 있습니다.', look: LOOK.approach, why: 'VI 가격을 뚫기 직전이 1차 진입 자리입니다. 아직 뚫지 못했으니 1차 금액(500만 원)만 넣고, 강하게 뚫으면 그때 2차를 더합니다(불타기).', act: '[매수]를 누르십시오 (1차만).' },
+          { t: F + 0.5, target: 'book', wait: 'sellAll', sit: 'VI를 뚫지 못하고 가격이 꺾여 매수가 아래로 내려갑니다.', look: LOOK.fail, why: 'VI에 안착하지 못하면 돌파 실패입니다. 뚫지 못했으므로 2차는 넣지 않습니다. 분할 진입이면 최대 −1~−2%, 풀비중이면 −0.5~−1%에서 바로 자릅니다.', act: '[전량 매도]로 손절하십시오.' });
         checks.entry = { from: T, to: T + 5, lateTo: T + 10 };
         checks.exit = { at: F, within: 3, label: 'VI 안착 실패' };
-        spec = { duration: 50, clockStart: '09:30:10', clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } };
+        spec = { duration: 50, clockStart: '09:30:10', clockScale: 1, trade: 'tgt', betWon: 5e6, stocks: { tgt: st } };
       }
       return { variantName: variant, guides: guides, checks: checks, spec: spec };
     },

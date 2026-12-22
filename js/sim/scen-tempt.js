@@ -36,7 +36,7 @@
         clock = '10:41:00';
         guides = [
           { t: 2, target: 'book', sit: '10시 41분, 관심 없던 종목입니다. 조용합니다.', look: LOOK.clock, why: '전날 밤 시나리오에 없던 종목입니다. 3줄 논리가 없습니다.', act: NO_BUY },
-          { t: 9, target: 'book', sit: '"속보: 대규모 공급계약" — 순식간에 +10%!', look: LOOK.spike, why: '장중 속보의 95%는 이미 가격에 들어가 있습니다. 오른 이유를 확인하는 데만 쓰고 추격하지 않습니다 (금지: 속보 추격).', act: NO_BUY },
+          { t: 13.5, target: 'book', sit: '"속보: 대규모 공급계약" — 순식간에 +10%!', look: LOOK.spike, why: '장중 속보의 95%는 이미 가격에 들어가 있습니다. 오른 이유를 확인하는 데만 쓰고 추격하지 않습니다 (금지: 속보 추격).', act: NO_BUY },
           { t: 30, target: 'book', sit: '튄 가격이 밀립니다. 따라 산 사람은 지금 손실입니다.', look: LOOK.fade, why: '안 산 것이 정답이었습니다.', act: '끝까지 보기만 하십시오.' }];
       } else if (variant === '점심휩쏘') {
         st = { name: n2, role: '지켜보는 종목', prev: prev, startPct: 3.4, liqEok: 0.5, valueStart: 140, progStart: 1, segs: [
@@ -47,7 +47,7 @@
         clock = '12:10:00';
         guides = [
           { t: 2, target: 'clock', sit: '12시 10분, 점심시간입니다. 거래대금이 바닥입니다.', look: LOOK.clock, why: '11:30~13:00은 단타 금지 구간입니다.', act: NO_BUY },
-          { t: 11, target: 'book', sit: '얇은 종목 하나가 +8%로 튑니다.', look: LOOK.thin, why: '받아 줄 매수 잔량이 얇아 작은 돈에도 튀고, 내려올 때도 순식간입니다 (금지: 점심 단타).', act: NO_BUY },
+          { t: 14.5, target: 'book', sit: '얇은 종목 하나가 +8%로 튑니다.', look: LOOK.thin, why: '받아 줄 매수 잔량이 얇아 작은 돈에도 튀고, 내려올 때도 순식간입니다 (금지: 점심 단타).', act: NO_BUY },
           { t: 32, target: 'book', sit: '다시 원래 자리로 내려왔습니다.', look: LOOK.fade, why: '점심 휩쏘였습니다.', act: '끝까지 보기만 하십시오.' }];
       } else if (variant === '복수재진입') {
         st = { name: n2, role: '방금 손절한 종목', prev: prev, startPct: 11.2, liqEok: 2, valueStart: 520, progStart: 6, segs: [

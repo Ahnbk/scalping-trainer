@@ -107,11 +107,11 @@
         variantName: v,
         guides: [
           { t: 3, target: 'chart', sit: '갭상승 뒤 당일 시가 아래, 전일 종가 쪽으로 눌리는 중입니다.', look: '차트의 시가 점선 아래 지지 구간', why: '전일 고가 돌파 추격 대신, 시가~전일 종가 지지를 확인한 뒤 시가 재돌파에 선제 진입하면 손절 -2% : 목표 +5% 손익비가 나옵니다.', act: '지켜봅니다.' },
-          { t: 18.25, target: 'chart', wait: 'buy', sit: '지지를 확인하고 당일 시가 점선을 강하게 재돌파했습니다!', look: '차트 시가 점선 돌파 + 프로그램 ▲', why: '선제 진입 타점입니다. 손절은 -2%, 1차 목표는 전일 고가입니다.', act: '[매수]를 누르십시오.' },
+          { t: 18.25, target: 'chart', wait: 'buy', opt: 'add', sit: '지지를 확인하고 당일 시가 점선을 강하게 재돌파했습니다!', look: '차트 시가 점선 돌파 + 프로그램 ▲', why: '선제 진입 타점입니다. 손절은 -2%, 1차 목표는 전일 고가입니다. 이 자리는 시가 매도벽이 먹힌 것을 보고 한 번에 들어가는 방식이라 1차 탐색이 없습니다.', act: '[2차 매수] 한 번으로 들어가십시오.' },
           MT.halfGuide(2.5, ' 전일 고가를 향해 강하게 뻗고 있습니다.'),
           { t: 53, target: 'prog', wait: 'sellAll', sit: '전일 고가 부근에서 프로그램 순매수가 매도로 돌아섰습니다.', look: '프로그램 [0778] 증감 −', why: '목표 구간 도달 + 수급 전환이므로 남은 절반을 정리합니다.', act: '[전량 매도]를 누르십시오.' },
         ],
-        checks: { entry: { from: 17.5, to: 23, lateTo: 29 }, partial: { gain: 2.0 }, exit: { at: 53, within: 5, early: true, label: '전일 고가 도달 · 프로그램 매도' } },
+        checks: { pyramid: {}, entry: { from: 17, to: 23, lateTo: 29 }, partial: { gain: 2.0 }, exit: { at: 53, within: 5, early: true, label: '전일 고가 도달 · 프로그램 매도' } },
         spec: { duration: 72, clockStart: '09:16:00', clockScale: 1, trade: 'tgt', betWon: 2e7, chartFirst: true, stocks: { tgt: st } },
       };
     }
@@ -147,11 +147,11 @@
       variantName: v,
       guides: [
         { t: 2, target: 'prog', sit: '외국인·기관 수급이 몰린 대형주가 100,000원 라운드 피겨 벽 아래에 있습니다.', look: '프로그램 [0778] 순매수와 100,000원 매도벽', why: '대형주 쏠림장에서는 얇은 테마주보다 수급이 탄탄한 대형주의 라운드 피겨 돌파가 안정적입니다.', act: '벽 소화를 기다립니다.' },
-        { t: 16.5, target: 'book', wait: 'buy', sit: '100,000원 18만 주 벽이 프로그램 긁기로 70% 넘게 먹혔습니다.', look: '100,000원 매도벽 잔량 급감', why: '대형주 라운드 피겨 돌파 신호입니다.', act: '[매수]를 누르십시오.' },
+        MT.probeGuide(9, '100,000'), { t: 18.25, target: 'book', wait: 'buy', opt: 'add', sit: '100,000원 18만 주 벽이 프로그램 긁기로 70% 넘게 먹혔습니다.', look: '100,000원 매도벽 잔량 급감', why: '대형주 라운드 피겨 돌파 신호입니다. 남은 4분의 3을 넣습니다.', act: '[2차 매수]를 누르십시오. 1차를 건너뛰었다면 여기서 2차만 사도 맞습니다.' },
         MT.halfGuide(1.2, ' 대형주는 파동이 묵직하므로 +1.2%에서 절반을 챙깁니다.'),
         { t: 56, target: 'prog', wait: 'sellAll', sit: '프로그램 순매수가 매도로 돌아섰습니다.', look: '프로그램 [0778] 증감 −', why: '대형주를 밀던 외국인·기관 수급이 빠집니다. 남은 물량을 정리합니다.', act: '[전량 매도]를 누르십시오.' },
       ],
-      checks: { entry: { from: 16, to: 22, lateTo: 28 }, partial: { gain: 1.0 }, exit: { at: 56, within: 5, early: true, label: '프로그램 매도 출회' } },
+      checks: { pyramid: {}, entry: { from: 17.75, to: 22, lateTo: 28 }, partial: { gain: 1.0 }, exit: { at: 56, within: 5, early: true, label: '프로그램 매도 출회' } },
       spec: { duration: 76, clockStart: '09:38:00', clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
     };
   });
@@ -249,7 +249,7 @@
     return {
       variantName: v,
       guides: [
-        { t: 3, target: 'lead', sit: isNews ? '지수와 삼성전자는 +0.3%로 멀쩡한데, 이 종목만 유상증자 공시로 -17% 폭락합니다.' : '하락 VI 뒤 살짝 반등하려 하지만, 위쪽 삼성전자와 선물이 아직 하락 중입니다.', look: '위쪽 형님주 카드(코스피200 선물 · 삼성전자)', why: isNews ? '낙주 5대 절대 기준: 개별 악재 급락주는 절대 잡지 않습니다.' : '형님주 투매 멈춤 + 프로그램 매수 확인 전에는 절대 진입하지 않습니다.', act: NO_BUY },
+        { t: isNews ? 3 : 30.5, target: 'lead', sit: isNews ? '지수와 삼성전자는 +0.3%로 멀쩡한데, 이 종목만 유상증자 공시로 수직으로 떨어지기 시작합니다.' : '하락 VI 뒤 살짝 반등하려 하지만, 위쪽 삼성전자와 선물이 아직 하락 중입니다.', look: '위쪽 형님주 카드(코스피200 선물 · 삼성전자)', why: isNews ? '낙주 5대 절대 기준: 개별 악재 급락주는 절대 잡지 않습니다.' : '형님주 투매 멈춤 + 프로그램 매수 확인 전에는 절대 진입하지 않습니다.', act: NO_BUY },
         { t: 36, target: 'book', sit: '가짜 반등 직후 -23%까지 2차 폭락이 나옵니다.', look: '호가창 등락률 추가 급락', why: '원칙대로 관망해 큰 손실을 피했습니다.', act: NO_BUY },
       ],
       checks: { noEntry: true, noEntryOk: isNews ? '개별 악재 단독 투매 종목을 잡지 않았습니다. 정답입니다.' : '형님주 바닥 미확인 상태에서 가짜 반등을 참았습니다. 정답입니다.', noEntryBad: isNews ? '개별 악재로 급락하는 칼날을 잡았습니다.' : '삼성전자·선물이 아직 빠지는데 성급히 낙주에 들어갔습니다.' },
@@ -325,7 +325,7 @@
     return {
       variantName: v,
       guides: [
-        { t: 3, target: 'book', sit: cfg.sit1, look: '호가창 등락률과 거래대금', why: cfg.why1, act: NO_BUY },
+        { t: 9.5, target: 'book', sit: cfg.sit1, look: '호가창 등락률과 거래대금', why: cfg.why1, act: NO_BUY },
         { t: 26, target: 'book', sit: '튄 가격이 급락합니다. 안 산 것이 오늘의 수익입니다.', look: '호가창 하락', why: '유혹을 이겨 냈습니다.', act: NO_BUY },
       ],
       checks: { noEntry: true, noEntryOk: '원칙에 없는 유혹(' + v + ')을 참고 사지 않았습니다. 정답입니다.', noEntryBad: '샀습니다. 어긴 규칙: 원칙에 없는 자리(' + v + ')에 뇌동 진입했습니다.' },

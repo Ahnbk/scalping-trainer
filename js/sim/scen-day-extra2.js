@@ -183,12 +183,13 @@
       variantName: v,
       guides: [
         { t: 3, target: 'book', sit: '09:28. 시가 대비 +10%(정적 VI 가격) 바로 아래 10,000원에 8만 주 매도 잔량이 있습니다.', look: '정적 VI 직전 10,000원 매도 잔량', hint: '이 매도 잔량이 실제 체결로 줄어드는지, 그냥 사라지는지 무엇으로 구별하나요?', why: '정적 VI 직전 큰 매도 잔량은 돌파의 마지막 문입니다. 붉은 체결로 실제로 먹힐 때만 들어갑니다.', act: WATCH },
-        { t: 13.75, target: 'book', wait: 'buy', sit: '10,000원 매도 잔량이 굵은 붉은 체결로 빠르게 줄었습니다!', look: '10,000원 잔량 급감 + 굵은 붉은 체결', hint: '호가창 10,000원 잔량과 체결창의 굵은 붉은 체결을 함께 보십시오.', why: '잔량의 70% 넘게 실제 체결로 먹혔습니다. 곧 정적 VI 가격에 닿으면 2분 단일가 뒤 갭이 뜨는 경우가 많습니다. 손절선은 10,000원 아래입니다.', act: '[매수]를 누르십시오.' },
+        MT.probeGuide(7.5, '10,000'),
+        { t: 13.75, target: 'book', wait: 'buy', opt: 'add', sit: '10,000원 매도 잔량이 굵은 붉은 체결로 빠르게 줄었습니다!', look: '10,000원 잔량 급감 + 굵은 붉은 체결', hint: '호가창 10,000원 잔량과 체결창의 굵은 붉은 체결을 함께 보십시오.', why: '잔량의 70% 넘게 실제 체결로 먹혔습니다. 곧 정적 VI 가격에 닿으면 2분 단일가 뒤 갭이 뜨는 경우가 많습니다. 손절선은 10,000원 아래입니다.', act: '[2차 매수]를 누르십시오. 1차를 건너뛰었다면 여기서 2차만 사도 맞습니다.' },
         { t: A + 1, target: 'book', sit: '정적 VI 발동. 2분 동안 단일가로 체결이 멈춥니다.', look: '호가창 정적 VI 띠와 시각', hint: 'VI 중 예상체결가와 매수 잔량이 유지되는지 보십시오.', why: 'VI 중에는 사고팔지 않고 해제 순간의 힘을 봅니다.', act: '들고 기다립니다.' },
         MT.halfGuide(2, ' VI 해제 갭상승입니다.'),
         { t: 53, target: 'prog', wait: 'sellAll', sit: 'VI 해제 뒤 오르던 종목에 프로그램 매도가 나옵니다.', look: 'VI 해제 뒤 프로그램 증감 −', hint: '프로그램 [0778] 증감 방향이 바뀌었는지 확인해 보십시오.', why: '갭을 밀던 수급이 빠집니다. 남은 물량을 정리합니다.', act: '[전량 매도]를 누르십시오.' },
       ],
-      checks: { entry: { from: 13, to: A, lateTo: A }, partial: { gain: 2 }, exit: { at: 53, within: 5, early: true, label: '프로그램 매도 전환' } },
+      checks: { pyramid: {}, entry: { from: 13.25, to: A, lateTo: A }, partial: { gain: 2 }, exit: { at: 53, within: 5, early: true, label: '프로그램 매도 전환' } },
       spec: { duration: 72, clock: [{ from: 0, at: '09:28:00', scale: 1 }, { from: A, at: '09:28:17', scale: 8.5 }, { from: R, at: '09:30:16', scale: 1 }], trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
     };
   });
