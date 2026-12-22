@@ -226,7 +226,7 @@
       h('button', { class: 'btn ghost small', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
-        ['srs', 'lessons', 'lessonAt', 'days', 'scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k));
+        ['day-log', 'srs', 'lessons', 'lessonAt', 'days', 'scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k));
         MT.clearResults('m'); // 리노 훈련 기록은 리노 과정의 지우기에서
         route();
       } }, ['기록 모두 지우기']));
@@ -277,7 +277,7 @@
     if (top === 'curriculum' && MT.curriculum) MT.curriculum.view(view);
     else if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
-    else if (top === 'train' && parts[1] === 'day' && MT.dayView) cleanup = MT.dayView(view);
+    else if (top === 'train' && parts[1] === 'day' && MT.dayView) cleanup = MT.dayView(view, parts.slice(2));
     else if (top === 'train' && parts[1] === 'game' && MT.pairGameView) cleanup = MT.pairGameView(view, parts.slice(3));
     else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide', +parts[3] || 0);
     else if (top === 'train' && parts[1] === 'hts' && MT.hts && MT.hts.view) cleanup = MT.hts.view(view, parts.slice(2));

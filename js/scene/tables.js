@@ -7,9 +7,11 @@
 
   MT.sceneTable = function (cols, rows, o) {
     o = o || {};
-    let sortK = null, dir = 0; // 1 큰 순, -1 작은 순
+    const keep = o.sort || {}; // 다시 그려도 정렬을 이어 가려면 o.sort 묶음을 넘긴다
+    let sortK = keep.k || null, dir = keep.dir || 0; // 1 큰 순, -1 작은 순
     const wrap = h('div', { class: 'st-wrap' });
     function draw() {
+      keep.k = sortK; keep.dir = dir;
       let list = rows.map((r, i) => Object.assign({ _i: i }, r));
       if (sortK && dir) {
         const c = cols.find((x) => x.k === sortK);

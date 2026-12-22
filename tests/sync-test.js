@@ -41,7 +41,7 @@ const state = (d) => { const S = d.MT.syncMerge, o = {}; Object.keys(S.KEYS).for
 
 async function all(MT, ok) {
   // 저장하는 기록 이름은 모두 '맞춤' 아니면 '기기마다 따로'로 정해져 있어야 한다 (새 기록을 만들고 잊지 않게)
-  const LOCAL = ['_sync', 'curActive', 'day-draft', 'course', 'dark', 'fs', 'sound', 'simSpeed', 'simWon', 'vary', 'lessonMode', 'padSet', 'htsSet', 'htsLink'];
+  const LOCAL = ['_sync', 'curActive', 'day-draft', 'day-log', 'course', 'dark', 'fs', 'sound', 'simSpeed', 'simWon', 'vary', 'lessonMode', 'padSet', 'htsSet', 'htsLink'];
   const W0 = world(), K = W0.device().MT.syncMerge.KEYS, miss = [];
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = path.join(d, f.name); if (f.isDirectory()) return walk(p); if (!/\.js$/.test(f.name) || f.name === 'gate.js') return;
     const s = fs.readFileSync(p, 'utf8'); (s.match(/store\.set\('([^']+)'/g) || []).concat((s.match(/const (?:KEY|DRAFT|STORE_KEY) = '[^']+'/g) || [])).forEach((m) => { const k = m.match(/'([^']+)'/)[1]; if (!K[k] && LOCAL.indexOf(k) < 0) miss.push(f.name + ':' + k); }); });

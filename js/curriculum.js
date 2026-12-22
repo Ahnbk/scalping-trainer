@@ -246,7 +246,7 @@
     if (old) old.remove();
   }
   // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
-  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
+  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'day-log', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
   let curTab = null, curFilter = 'core'; // 커리큘럼 홈에서 고른 탭·필터를 다시 그려도 유지 (reset 때 탭은 처음으로)
   function reset() {
     curTab = null; // 0%로 되돌리면 배우기 탭부터

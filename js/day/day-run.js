@@ -247,7 +247,7 @@
     return { key: k, rate: rate[0][1], name: go[0], href: go[1], label: go[2] };
   };
 
-  // ---------- 저장: 'day-run' (하루 요약만, 최근 30일) + 'day-draft' (이어하기 임시 저장) ----------
+  // ---------- 저장: 'day-run' (하루 요약만, 최근 30일. 복기 통째는 day-log.js) + 'day-draft' (이어하기 임시 저장) ----------
   const KEY = 'day-run', DRAFT = 'day-draft';
   D.REFLECT_TAGS = ['#원칙준수', '#관점혼합(돌파→물림스윙)', '#비중원칙붕괴', '#예측매수', '#늦은손절', '#뇌동추격'];
   D.CHECK10 = [
@@ -265,16 +265,16 @@
   // 회고 태그: 하루에 하나. prev(그 하루에 먼저 고른 태그)는 1 빼고 새 태그를 1 더한다 (바꿔도 중복 집계 없음)
   D.saveReflect = function (tag, prev) { const g = D.load(); g.reflect = g.reflect || {}; if (prev === tag) return g; if (prev && g.reflect[prev]) g.reflect[prev] = Math.max(0, g.reflect[prev] - 1); g.reflect[tag] = (g.reflect[tag] || 0) + 1; D.save(g); return g; };
   D.record = function (st) {
-    const g = D.load(), p = D.total(st);
-    if (st.day.picked) { learn(g, st); D.save(g); return { g: g, up: false }; } // 장세를 골라서 한 날: 답을 알고 하므로 하루 기록·통과에는 넣지 않음
-    g.days.push({ at: Date.now(), seed: st.day.seed, lv: st.day.lv, ri: st.day.ri, parts: p, won: st.won, stopped: !!st.stopped, weak: D.weakest(st).key });
+    const g = D.load(), p = D.total(st), at = Date.now();
+    if (st.day.picked) { learn(g, st); D.save(g); return { g: g, up: false, at: at }; } // 장세를 골라서 한 날: 답을 알고 하므로 하루 기록·통과에는 넣지 않음
+    g.days.push({ at: at, seed: st.day.seed, lv: st.day.lv, ri: st.day.ri, parts: p, won: st.won, stopped: !!st.stopped, weak: D.weakest(st).key });
     g.days = MT.trimKeepBest(g.days, 30, (d) => d.lv, (d) => d.parts && d.parts.sum); // 단계마다 최고 기록은 남김 (커리큘럼 통과)
     learn(g, st);
     // 단계는 늘 아무거나 고를 수 있다. 80점을 넘기면 다음 단계를 추천
     let up = false;
     if (p.sum >= 80 && st.day.lv >= (g.rec || 1) && st.day.lv < 3) { g.rec = st.day.lv + 1; g.level = g.rec; up = true; }
     D.save(g);
-    return { g: g, up: up };
+    return { g: g, up: up, at: at };
   };
   // 기법 알아보기 · 상황 도감 (하루와 집중 연습 모두)
   function learn(g, st) {

@@ -112,7 +112,7 @@
 .dy-bar i { display: block; height: 12px; background: #eef0f3; border-radius: 99px; overflow: hidden; }
 .dy-bar i b { display: block; height: 100%; background: var(--accent2); }
 .dy-bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-.dy-codex, .dy-hist { margin: 12px 0; } .dy-codex summary, .dy-hist summary { font-weight: 700; cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+.dy-codex { margin: 12px 0; } .dy-codex summary { font-weight: 700; cursor: pointer; min-height: 36px; display: flex; align-items: center; }
 .dy-cx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .dy-cxi { font-size: 13px; border-radius: 8px; padding: 4px 8px; background: #f3f4f6; color: var(--muted); }
 .dy-cxi.seen { background: #eef4ff; color: var(--ink2); } .dy-cxi.ok { background: #fef3c7; color: #92400e; font-weight: 700; }
@@ -157,3 +157,16 @@ html[data-theme="dark"] .dy-opt.ok { background: #14532d; color: #dcfce7; } html
 .dy-pickbox .dy-chip.on, html[data-theme="dark"] .dy-pickbox .dy-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .dy-pickbox .dy-chip.on small { color: #dbe4f5; }
 .dy-pickbox .dy-chip small { margin-left: 5px; }
+/* 복기 목록 (v28.6) */
+.dy-lg-back { margin: 0 0 4px; } .dy-lg-back a { display: inline-flex; align-items: center; min-height: 40px; }
+.dy-lg-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.dy-lg-f { display: flex; flex-direction: column; gap: 2px; flex: 1 1 130px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.dy-lg-f.wide { flex: 2 1 240px; }
+.dy-lg-f input, .dy-lg-f select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); color: var(--ink); font: inherit; font-size: 16px; font-weight: 400; }
+.dy-lg-tabs { display: flex; gap: 6px; margin: 10px 0 6px; }
+.dy-lg-tabs button { flex: 0 1 140px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.dy-lg-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dy-lg-n { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
+.dy-lg-a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; }
+.dy-lg-past { margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+.dy-rp-why { flex: 1 1 100%; } .dy-rp-why summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 14px; color: var(--accent2); }
