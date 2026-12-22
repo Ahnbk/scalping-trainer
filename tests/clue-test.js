@@ -42,4 +42,24 @@ module.exports = function (MT, ok) {
   const b = MT.scenarioById('vi').build(5, '개장직후동적VI'), sim = new MT.Sim(b.spec, 5), g = b.guides.find((x) => x.when); let at = null;
   while (sim.t < 40 && at == null) { sim.step(); if (g.when(sim)) at = sim.t; }
   ok(at == null || at >= 22.5, 'v28.1 VI release guide after the release', String(at));
+  // 안내대로 사고팔면: 수익 안내의 숫자가 그 순간의 손익과 맞고, 절반을 판 뒤 남은 절반을 언제 파는지 알려 준다
+  const gain = [], rest = [];
+  MT.scenarios.forEach((s) => s.variants.forEach((v) => {
+    const b0 = s.build(1, v), hi = b0.guides.findIndex((x) => x.wait === 'sellHalf');
+    if (hi < 0) return;
+    if (!b0.guides.some((x, i) => i !== hi && x.wait === 'sellAll') && !/나머지는 .*팝니다/.test(b0.guides[hi].why)) rest.push(s.id + ':' + v);
+    [1, 2].forEach((seed) => {
+      const bb = s.build(seed, v), m = new MT.Sim(bb.spec, seed), fired = {};
+      while (!m.done) {
+        m.step(); const i = MT.dueGuide(m, bb.guides, fired); if (i < 0) continue;
+        fired[i] = true; const x = bb.guides[i], w = /수익이 \+([\d.]+)%를 넘었습니다/.exec(x.sit);
+        if (w && !(m.pos.qty > 0 && m.pnl().pct >= +w[1] && m.pnl().pct < +w[1] + 3)) gain.push(s.id + ':' + v + ' ' + w[1]);
+        if (x.wait === 'buy') { const o = x.opt && MT.buyOptsFor(s, bb.spec.betWon, bb.spec.betWon).find((y) => y.key === x.opt); m.buy(o ? o.won : s.buyOptions ? 2e7 : null, o ? o.key : s.buyOptions ? 'small' : null); }
+        if (x.wait === 'sellHalf') m.sell(0.5, 'sellHalf');
+        if (x.wait === 'sellAll') m.sell(1, 'sellAll');
+      }
+    });
+  }));
+  ok(!gain.length, 'v28.1 profit guides match the profit on screen', gain.slice(0, 5).join(' | '));
+  ok(!rest.length, 'v28.1 every half sale says when to sell the rest', rest.join());
 };

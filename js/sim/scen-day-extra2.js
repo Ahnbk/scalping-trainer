@@ -102,7 +102,7 @@
         { t: 20, target: 'lead', sit: '첫 번째 하락 VI가 걸렸습니다. 코스피200 선물과 삼성전자도 함께 급락합니다.', look: '형님주 카드 "속보 · 선물 급락"', hint: '위쪽 형님주 카드 두 개의 방향을 보십시오.', why: '지수 발작형 투매입니다. 형님주가 멈출 때 가장 억울하게 밀린 주도주가 먼저 반등합니다.', act: WATCH },
         { t: 34.5, target: 'book', sit: 'VI가 풀린 뒤에도 또 밀려 두 번째 하락 VI가 걸렸습니다. 다시 2분 동안 단일가로 멈춥니다.', look: '호가창 하락 VI 띠', hint: 'VI 중에는 무엇을 확인하며 기다려야 할까요?', why: 'VI 중에는 방향을 모릅니다. 풀린 뒤 붉은 체결과 형님주 바닥을 함께 확인합니다.', act: WATCH },
         { t: 46.5, target: 'lead', wait: 'buy', sit: '선물·삼성전자가 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. 내 종목도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 바닥 + 프로그램 매수 + 붉은 체결', hint: '형님주 카드, 프로그램 칸, 체결창 세 곳이 같은 방향인지 확인해 보십시오.', why: '낙주 진입 조건이 모두 맞았습니다. 급락장 미끄러짐을 생각해 비중은 평소의 15~20%만 씁니다.', act: '[매수 (비중 20%)]를 누르십시오.' },
-        MT.halfGuide(1.5, ' 투매 뒤 급반등입니다.'),
+        MT.halfGuide(1.5, ' 투매 뒤 급반등입니다.', MT.NAKJU_REST),
       ],
       checks: { entry: { from: 45, to: 54, lateTo: 62, needTag: 'small' }, partial: { gain: 1.5 }, endOk: true },
       spec: { duration: 95, clock: [{ from: 0, at: '10:15:00', scale: 6 }, { from: 18, at: '10:16:48', scale: 20 }, { from: 24, at: '10:18:48', scale: 6 }, { from: 34, at: '10:19:48', scale: 15 }, { from: 42, at: '10:21:48', scale: 3 }], trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } },

@@ -15,12 +15,13 @@
   }
   MT.scenNames = names;
   MT.pickVariant = pickVariant;
-  const halfGuide = MT.halfGuide = (gain, extra) => ({
+  const NAKJU_REST = MT.NAKJU_REST = '낙주 반등은 짧습니다. 절반을 먼저 챙깁니다. 나머지는 프로그램이 매도로 바뀌거나 삼성전자·선물이 다시 밀리면 바로 다 팝니다. 둘 다 없으면 들고 봅니다.';
+  const halfGuide = MT.halfGuide = (gain, extra, why) => ({
     when: (sim) => sim.pos.qty && sim.pnl().pct >= gain && !sim.log.some((e) => e.type === 'sellHalf'),
     target: 'pos', wait: 'sellHalf',
     sit: '수익이 +' + gain + '%를 넘었습니다.' + (extra || ''),
     look: '아래 보유 줄의 손익(%)',
-    why: '한 번에 다 팔지도, 다 들고 가지도 않습니다. 절반을 먼저 챙기면 나머지는 마음 편하게 신호를 기다릴 수 있습니다.',
+    why: why || '한 번에 다 팔지도, 다 들고 가지도 않습니다. 절반을 먼저 챙기면 나머지는 마음 편하게 신호를 기다릴 수 있습니다.',
     act: '[절반 매도]를 누르십시오.',
   });
 
@@ -338,7 +339,7 @@
         checks.entry = { from: 59, to: 68, lateTo: 76, needTag: 'small' };
         checks.exit = { at: 75, within: 5, early: true, label: '프로그램 재매도' };
         guides.push({ t: 60.5, target: 'lead', wait: 'buy', sit: '삼성전자·선물이 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. LG전자도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 카드 "투매 멈춤 · 프로그램 매수" + LG전자 체결창', why: '낙주 기준을 채웠습니다. 비중은 평소의 15~20%만.', act: '[매수 (비중 20%)]를 누르십시오.' },
-          halfGuide(2, ' 급반등이 나왔습니다.'),
+          halfGuide(2, ' 급반등이 나왔습니다.', NAKJU_REST),
           { t: 75, target: 'prog', wait: 'sellAll', sit: '반등하던 LG전자에 프로그램 매도가 다시 쏟아지고, 삼성전자도 다시 밀립니다.', look: '형님주 카드와 LG전자 프로그램 칸 ▼', why: '들어간 이유(형님주 바닥 + 프로그램 매수)가 사라졌습니다. 낙주 반등은 짧게 먹고 나오는 싸움입니다. 이유가 사라지면 수익이든 손실이든 바로 정리합니다.', act: '[전량 매도]를 누르십시오.' });
       } else if (variant === '반등') {
         fut.segs.push({ from: 58, to: 200, pct: -2.6, tempo: 4, buy: 0.6, size: 1, noise: 0, status: '하락 멈춤 · 반등', why: '지수 선물이 바닥을 찍고 돌아섭니다.' });
@@ -350,7 +351,7 @@
         checks.partial = { gain: 1.5 };
         checks.endOk = true;
         guides.push({ t: 60.5, target: 'lead', wait: 'buy', sit: '삼성전자·선물이 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. LG전자도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 카드 "투매 멈춤 · 프로그램 매수" + LG전자 체결창', why: '낙주 5대 기준을 모두 채웠습니다: 5분 -20% 수직 투매 · 개별 악재 없음 · 형님주 바닥 · 프로그램 매수 · VI 해제 뒤 반등. 급락장은 미끄러짐이 커서 비중은 평소의 15~20%만.', act: '[매수 (비중 20%)]를 누르십시오.' },
-          halfGuide(2, ' 급반등이 나왔습니다.'));
+          halfGuide(2, ' 급반등이 나왔습니다.', NAKJU_REST));
       } else {
         fut.segs.push({ from: 58, to: 200, pct: -5.2, tempo: 3, buy: 0.25, size: 1, noise: 0, status: '계속 하락' });
         sam.segs.push({ from: 58, to: 200, pct: -6.5, tempo: 6, buy: 0.25, size: 2, prog: -15, noise: 0, status: '투매 지속 · 프로그램 매도' });
