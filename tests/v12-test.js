@@ -33,17 +33,17 @@ module.exports = function (MT, ok) {
   const CU = MT.curriculum;
   const sum0 = CU.summary();
   const allIt = CU.STAGES.flatMap((st) => st.items.concat(st.drills || []));
-  // v24 배우기 중심: 본 과정은 레슨만 19장, 나중 훈련 34개(핵심 10 · 졸업 2 · 심화 22) (v25 시가 베팅 정석 +1·+1), 같은 내용 훈련 9개는 빠짐
-  ok(CU.STAGES.length === 11 && sum0.total === 19 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v24 curriculum 11 stages, 19 lessons only', CU.STAGES.length + '/' + sum0.total);
-  ok(sum0.drillTotal === 34 && sum0.coreTotal === 10 && sum0.gradTotal === 2 && sum0.optTotal === 22 && CU.STAGES.every((st) => (st.drills || []).every((d) => ['core', 'grad', 'opt'].includes(d.tier) && d.type !== 'lesson' && d.type !== 'lessonMulti')), 'v24 later drills 34 (core 10 · grad 2 · opt 22)', sum0.drillTotal + '/' + sum0.coreTotal + '/' + sum0.gradTotal);
+  // v24 배우기 중심: 본 과정은 레슨만 20장, 나중 훈련 35개(핵심 10 · 졸업 2 · 심화 23) (v25 시가 베팅 정석 +1·+1, v27 시황 보강 +1·+1), 같은 내용 훈련 9개는 빠짐
+  ok(CU.STAGES.length === 11 && sum0.total === 20 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v24 curriculum 11 stages, 20 lessons only', CU.STAGES.length + '/' + sum0.total);
+  ok(sum0.drillTotal === 35 && sum0.coreTotal === 10 && sum0.gradTotal === 2 && sum0.optTotal === 23 && CU.STAGES.every((st) => (st.drills || []).every((d) => ['core', 'grad', 'opt'].includes(d.tier) && d.type !== 'lesson' && d.type !== 'lessonMulti')), 'v24 later drills 35 (core 10 · grad 2 · opt 23)', sum0.drillTotal + '/' + sum0.coreTotal + '/' + sum0.gradTotal);
   const ks = allIt.map((i) => i.k);
   const gone = ['hts', 'pad', 'sc:h-sit', 'sc:c-sort', 'sc:c-money', 'sc:c-check', 'sc:c-news', 'sc:c-event', 'sc:l-matrix'];
-  ok(new Set(ks).size === ks.length && ks.length === 53 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
+  ok(new Set(ks).size === ks.length && ks.length === 55 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
   ok(CU.STAGES.find((x) => x.id === 'st8').items.map((i) => i.k).join() === 'lm:T4+T5,lm:T12+T14', 'v24 stage 8 has trend lessons');
-  const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id), tLessonIds = MT.courses.t.lessons.map((l) => l.id);
+  const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id), tLessonIds = MT.courses.t.lessons.map((l) => l.id), cLessonIds = MT.courses.c.lessons.map((l) => l.id);
   const missing = [];
   for (const it of allIt) {
-    const ids = it.store === 'l-lessons' ? lLessonIds : it.store === 't-lessons' ? tLessonIds : lessonIds;
+    const ids = it.store === 'l-lessons' ? lLessonIds : it.store === 't-lessons' ? tLessonIds : it.store === 'c-lessons' ? cLessonIds : lessonIds;
     if (it.type === 'lesson' && ids.indexOf(it.id) < 0) missing.push(it.k);
     if (it.type === 'lessonMulti') it.ids.forEach((x) => { if (ids.indexOf(x) < 0) missing.push(it.k + ':' + x); });
     if (it.type === 'sim' && !MT.scenarioById(it.id)) missing.push(it.k);
@@ -99,7 +99,7 @@ module.exports = function (MT, ok) {
   const naMid = CU.nextAfter(CU.findItem('sim:judge'), CU.summary());
   ok(CU.summary().nextItem && naMid && naMid.kind === 'drill' && naMid.item.k !== 'sim:judge', 'v24 drill done mid-learning goes to next drill', naMid && naMid.item.k);
   const fill = (ids) => Object.fromEntries(ids.map((id) => [id, { correct: true, at: 1 }]));
-  const need = { lessons: [], 'l-lessons': [], 't-lessons': [] };
+  const need = { lessons: [], 'l-lessons': [], 't-lessons': [], 'c-lessons': [] };
   CU.STAGES.forEach((st) => st.items.forEach((it) => need[it.store || 'lessons'].push(...(it.ids || [it.id]))));
   Object.keys(need).forEach((k) => MT.store.set(k, fill(need[k])));
   const sAll = CU.summary();

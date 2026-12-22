@@ -1,5 +1,5 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum), v24 배우기 중심:
-   단계마다 items = 배우기(레슨, 진도율 기준 11단계 19장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 33개).
+   단계마다 items = 배우기(레슨, 진도율 기준 11단계 20장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 35개).
    레슨과 같은 내용을 되풀이하던 훈련 9개(hts·pad·h-sit·c-sort·c-money·c-check·c-news·c-event·l-matrix)는 커리큘럼에서 빼고 훈련 탭에만 둔다. */
 (function (root) {
   const MT = root.MT;
@@ -30,9 +30,11 @@
       items: [
         { k: 'lm:L2+L4', type: 'lessonMulti', ids: ['L2', 'L4'], title: '[스캘핑] 6대 정량 기준(L2) · 매일 테마 DB 루틴(L4)', goal: '두 레슨 완료', href: '#learn/L2', altHref: '#learn/L4', altText: 'L4 DB 루틴' },
         { k: 'lm:L6+L12', type: 'lessonMulti', ids: ['L6', 'L12'], title: '[스캘핑] 하루 타임라인(L6) · 코스피/코스닥 분리 판별(L12)', goal: '두 레슨 완료', href: '#learn/L6', altHref: '#learn/L12', altText: 'L12 장세·거래대금' },
+        { k: 'lm:C17+C18+C19', type: 'lessonMulti', ids: ['C17', 'C18', 'C19'], store: 'c-lessons', base: '#c/', title: '[공통] 재료 수명(C17) · 수급 이어 읽기(C18) · 연말 달력(C19)', goal: '세 레슨 완료', href: '#c/learn/C17', altHref: '#c/learn/C18', altText: 'C18 수급 이어 읽기' },
       ],
       drills: [
         { k: 'sc:c-day', tier: 'opt', type: 'scene', course: 'c', id: 'c-day', min: 80, title: '[공통] 오늘 시황 판정 (국면 → 무기 → 비중 → 금지)', goal: '실전 80점 이상', href: '#c/train/scene/c-day', altHref: '#c/train/scene/c-day/practice', altText: '실전 평가' },
+        { k: 'sc:c-live', tier: 'opt', type: 'scene', course: 'c', id: 'c-live', min: 80, title: '[공통] 재료 수명 · 수급 흐름 · 연말 달력 판단', goal: '실전 80점 이상', href: '#c/train/scene/c-live', altHref: '#c/train/scene/c-live/practice', altText: '실전 평가' },
       ],
     },
     {
@@ -244,7 +246,7 @@
     if (old) old.remove();
   }
   // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
-  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 't-lessons', 't-lessonAt', 'curLastKey', 'curActive'];
+  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
   let curTab = null, curFilter = 'core'; // 커리큘럼 홈에서 고른 탭·필터를 다시 그려도 유지 (reset 때 탭은 처음으로)
   function reset() {
     curTab = null; // 0%로 되돌리면 배우기 탭부터
