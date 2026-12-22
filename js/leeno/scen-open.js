@@ -38,17 +38,17 @@
       if (variant === '미선물급락') {
         const fut = { name: '나스닥100 선물', role: '해외 선물 · 보기', prev: 20000, startPct: 0.2, liqEok: 50, display: 'summary', segs: [
           { from: 0, to: 10, pct: 0.1, tempo: 2, buy: 0.5, size: 1, noise: 0, status: '보합' },
-          { from: 10, to: 18, pct: -1.6, tempo: 8, buy: 0.18, size: 2, noise: 0, status: '급락', why: '장 마감 직전 해외 선물이 급락합니다.' },
-          { from: 18, to: 200, pct: -1.9, tempo: 5, buy: 0.25, size: 1.5, noise: 0, status: '약세 지속' }] };
+          { from: 10, to: 13.75, pct: -1.6, tempo: 8, buy: 0.18, size: 2, noise: 0, status: '급락', why: '장 마감 직전 해외 선물이 급락합니다.' },
+          { from: 13.75, to: 200, pct: -1.9, tempo: 5, buy: 0.25, size: 1.5, noise: 0, status: '약세 지속' }] };
         const st = { name: pickName(r), role: '오늘 종가베팅 후보 (저점 안전 구간)', prev, startPct: 1.2, liqEok: 2.2, valueStart: 300, progStart: 6, maOverlay: MA, segs: [
           { from: 0, to: 200, pct: 1.8, tempo: 4, buy: 0.58, size: 0.04, prog: 0.6, askMul: 2.2, bidMul: 1, noise: 0.5, status: '양봉 유지 · 회전율 양호' }] };
-        guides.push({ t: 3, target: 'chart', sit: '14:50, 저점 안전 구간의 양봉 종목입니다. 종가베팅을 검토합니다.', look: LOOK.openLine, why: '차트만 보면 종베 후보입니다. 그래도 오버나이트는 밤사이 해외 시장을 함께 봅니다.', act: '위쪽 해외 선물 카드를 같이 보십시오.' },
+        guides.push({ t: 3, target: 'chart', sit: '14:52, 저점 안전 구간의 양봉 종목입니다. 종가베팅을 검토합니다.', look: LOOK.openLine, why: '차트만 보면 종베 후보입니다. 그래도 오버나이트는 밤사이 해외 시장을 함께 봅니다.', act: '위쪽 해외 선물 카드를 같이 보십시오.' },
           { t: 14, target: 'lead', sit: '나스닥100 선물이 −1.5% 넘게 급락합니다.', look: LOOK.futDrop, why: '미국 선물이 급락하면 다음 날 갭하락에 대비해 오버나이트를 줄입니다. 신규 종가베팅은 하지 않습니다.', act: '사지 않고 넘어갑니다.' });
         checks.noEntry = true;
         checks.noEntryOk = '미국 선물 급락을 보고 오늘 종가베팅을 쉬었습니다.';
         checks.noEntryBad = '해외 선물이 급락하는데 종가베팅을 했습니다. 밤사이 위험은 차트 밖에서 옵니다.';
         return { variantName: variant, guides, checks,
-          spec: { duration: 36, clockStart: '14:50:00', clockScale: 8, trade: 'tgt', betWon: 1.2e7, chartFirst: true, stocks: { fut, tgt: st } } };
+          spec: { duration: 36, clockStart: '14:50:00', clockScale: 40, trade: 'tgt', betWon: 1.2e7, chartFirst: true, stocks: { fut, tgt: st } } };
       }
       const gap = variant === '재료노출일' ? 5.5 : 2.0;
       const st = { name: pickName(r), role: variant === '재료노출일' ? '어제 종베 20% 보유 · 오늘 호재 발표일' : '어제 종베 40% 보유', prev, startPct: gap, openPx: MT.roundTick(prev * (1 + gap / 100)), liqEok: 2.5, valueStart: 150, progStart: 6, maOverlay: MA, segs: [] };
@@ -153,7 +153,7 @@
       checks.entry = { from: T, to: T + 5, lateTo: T + 10, earlyText: '지수 압력이 풀리기 전에 미리 샀습니다.' };
       checks.partial = { gain: 1.5 };
       checks.exit = { at: X, within: 5, early: true, label: '프로그램 매도 전환' };
-      return { variantName: variant, guides, checks, spec: { duration: 58, clockStart: '10:05:00', clockScale: 3, trade: 'tgt', betWon: 1.5e7, chartFirst: true, stocks: { idx, tgt: st } } };
+      return { variantName: variant, guides, checks, spec: { duration: 58, clockStart: '10:05:00', clockScale: 5, trade: 'tgt', betWon: 1.5e7, chartFirst: true, stocks: { idx, tgt: st } } };
     },
   });
 
@@ -172,13 +172,13 @@
       const names = MT.sceneGen.shuffle(r, L.names);
       const riv = { name: names[0], role: '같은 섹터 · 보기', prev: r.int(60, 200) * 100, startPct: 6, liqEok: 6, display: 'summary', valueStart: 900, progStart: 30, segs: [
         { from: 0, to: 8, pct: 11, tempo: 14, buy: 0.85, size: 0.3, prog: 4, noise: 0, status: '거래대금 폭발 · 급등' },
-        { from: 8, to: 200, pct: 19, tempo: 12, buy: 0.8, size: 0.3, prog: 3, noise: 0, status: '섹터 1위' }] };
+        { from: 8, to: 200, pct: 15.5, tempo: 12, buy: 0.8, size: 0.3, prog: 3, noise: 0, status: '섹터 1위' }] };
       const st = { name: names[1], role: '어제 종베 후발주 보유', prev, startPct: 1.8, openPx: MT.roundTick(prev * 1.018), liqEok: 2, valueStart: 160, progStart: 4, maOverlay: MA, segs: [
         { from: 0, to: 7, pct: 3.0, tempo: 5, buy: 0.62, size: 0.04, prog: 0.6, status: '시초 반등' },
         { from: 7, to: 10, pct: 3.1, tempo: 3, buy: 0.45, size: 0.03, prog: 0 },
         { from: 10, to: 200, pct: -0.8, tempo: 5, buy: 0.22, size: 0.04, prog: -1.5, askMul: 0.9, bidMul: 2, status: '탄력 급감 · 흘러내림', why: '섹터 돈이 새 대장으로 몰립니다.' }] };
       const guides = [
-        { t: 3, target: 'lead', sit: '같은 섹터의 다른 종목이 거래대금을 터뜨리며 +10% 넘게 치고 나갑니다.', look: LOOK.rival, why: '더 강한 대장주가 나오면 후발주는 탄력이 급감합니다. 내 종목 차트 바닥이 좋아도 마찬가지입니다.', act: '내 종목의 시초 반등을 보십시오.' },
+        { t: 3, target: 'lead', sit: '같은 섹터의 다른 종목이 거래대금을 터뜨리며 순식간에 +8% 가까이 치고 나갑니다.', look: LOOK.rival, why: '더 강한 대장주가 나오면 후발주는 탄력이 급감합니다. 내 종목 차트 바닥이 좋아도 마찬가지입니다.', act: '내 종목의 시초 반등을 보십시오.' },
         { t: 7.3, target: 'chart', wait: 'sellAll', sit: '내 종목이 시초 반등으로 +3%까지 올라왔지만 힘이 약해집니다.', look: LOOK.openLine, why: '대장주 원칙 — 시초 반등 때 일찍 정리합니다. "바닥이 좋으니 따라가겠지"가 함정입니다.', act: '[전량 매도]를 누르십시오.' }];
       return { variantName: variant, guides, checks: { exit: { at: 8, within: 5, early: true, label: '대장주 출현 · 시초 반등' } },
         spec: { duration: 36, clockStart: '09:00:20', clockScale: 2, trade: 'tgt', betWon: 1.5e7, startPosition: true, chartFirst: true, stocks: { lead: riv, tgt: st } } };

@@ -250,14 +250,14 @@
         { t: 20.75, target: 'book', wait: 'buy', sit: '+27%를 뚫고 상한가로 직행합니다!', look: '호가창 등락률과 체결창의 굵은 붉은 체결', why: '"+27% → +29% 직행 순간"이 상따 타점입니다. 오전 10시 전·세계급 재료·첫 상한가라 S급 자리입니다.', act: '[매수]를 누르십시오.' },
       ];
       if (variant === '안착') {
-        st.segs.push({ from: 25, to: 200, locked: true, lockEok: 60, lockEokTo: 160, tempo: 1, prog: 1 });
+        st.segs.push({ from: 25, to: 38, locked: true, lockEok: 60, lockEokTo: 110, tempo: 1, prog: 1 }, { from: 38, to: 200, locked: true, lockEok: 110, lockEokTo: 180, tempo: 1, prog: 1 });
         checks.hold = true;
         guides.push({ t: 40, target: 'book', sit: '상한가에 잠겼고 매수 잔량이 100억 원을 넘어 계속 쌓입니다.', look: '호가창 맨 위 "상한가 잠김 · 잔량 ○○억"', why: '안착 성공입니다. 상따의 수익은 오늘이 아니라 다음 날 시초가 갭상승(+5~10%)에서 나옵니다.', act: '팔지 않고 들고 갑니다. (다음 날 09:00~09:20에 나눠 팝니다)' });
       } else if (variant === '다음날갭상승' || variant === '다음날갭하락') {
         const up = variant === '다음날갭상승';
         clock = [{ from: 0, at: '09:41:05', scale: 1 }, { from: 25, at: '09:41:30', scale: 90 }, { from: 45, at: '09:00:00', scale: 20, day: 1 }];
         dur = 90;
-        st.segs.push({ from: 25, to: 45, locked: true, lockEok: 60, lockEokTo: 170, tempo: 1, prog: 1 },
+        st.segs.push({ from: 25, to: 45, locked: true, lockEok: 75, lockEokTo: 170, tempo: 1, prog: 1 },
           { from: 45, to: 46, newDay: true, jump: true, pct: up ? 7 : -5, auction: true, noise: 0, status: '다음 날 시초가' });
         guides.push({ t: 32, target: 'book', sit: '상한가에 잠겼고 매수 잔량이 100억 원을 넘어 쌓입니다.', look: '호가창 맨 위 "상한가 잠김 · 잔량 ○○억"', why: '안착 성공입니다. 오늘은 팔지 않고 상한가로 마감합니다. 승부는 내일 아침 시초가입니다.', act: '들고 갑니다. 화면이 다음 날 아침으로 넘어갑니다.' });
         if (up) {
@@ -309,19 +309,21 @@
     build(seed, v) {
       const r = MT.rng(seed);
       const variant = pickVariant(r, this.variants, v);
-      const fut = { name: '코스피200 선물', role: '형님주 · 보기', prev: 400, startPct: -0.8, liqEok: 50, display: 'summary', segs: [
+      const fut = { name: '코스피200 선물', role: '형님주 · 보기', prev: 400, startPct: -1.9, liqEok: 50, display: 'summary', segs: [
         { from: 0, to: 58, pct: -3.4, tempo: 3, buy: 0.3, size: 1, noise: 0, status: '하락 중' }] };
-      const sam = { name: '삼성전자', role: '형님주 · 보기', prev: 70000, startPct: -1, liqEok: 80, display: 'summary', valueStart: 9000, progStart: -800, segs: [
+      const sam = { name: '삼성전자', role: '형님주 · 보기', prev: 70000, startPct: -2.4, liqEok: 80, display: 'summary', valueStart: 9000, progStart: -800, segs: [
         { from: 0, to: 58, pct: -4.6, tempo: 6, buy: 0.3, size: 2, prog: -12, noise: 0, status: '투매 중 · 프로그램 매도' }] };
       const st = { name: 'LG전자', role: '주문 종목', prev: r.int(95, 115) * 1000, startPct: 2, liqEok: 12, valueStart: 4200, progStart: 120, progQty: 300, segs: [
-        { from: 0, to: 48, pct: -17.5, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: '수직 투매', why: '개별 악재 없이 지수와 함께 빠집니다. 매수 호가가 텅 비어 미끄러지듯 내려갑니다.' },
+        { from: 0, to: 20, pct: -8.2, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: '수직 투매', why: '개별 악재 없이 지수와 함께 빠집니다. 매수 호가가 텅 비어 미끄러지듯 내려갑니다.' },
+        { from: 20, to: 26, vi: true }, // 시가 -10% → 1차 하락 VI (v25.4: 전에는 VI 없이 그냥 지나갔음)
+        { from: 26, to: 48, pct: -17.4, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: 'VI 풀리고 또 투매', why: '1차 하락 VI가 풀렸는데도 받는 사람이 없어 다시 미끄러집니다.' },
         { from: 48, to: 56, vi: true },
       ] };
       const checks = {};
       const guides = [
         { t: 2, target: 'chart', sit: '아침부터 초주도주가 수직으로 떨어집니다.', look: '차트와 호가창의 얇은 매수 잔량', why: '떨어지는 칼날은 잡지 않습니다. 추락 중 예측 매수는 금지입니다. 바닥 신호를 기다립니다.', act: '지켜보기만 합니다.' },
-        { t: 20, target: 'lead', sit: '삼성전자와 코스피200 선물도 같이 빠집니다.', look: '위쪽 형님주 카드 두 개', why: '개별 악재가 아니라 지수 발작입니다. 이런 날은 형님주(삼성전자·선물)가 멈출 때 가장 억울하게 밀린 종목이 가장 세게 튑니다.', act: '형님주가 멈추는지 지켜보십시오.' },
-        { t: 48.5, target: 'book', sit: '하락 VI가 걸렸습니다. 2분 동안 단일가로 체결이 멈춥니다.', look: '호가창 가운데 노란 "VI 발동" 줄', why: 'VI 중에는 방향을 알 수 없습니다. 풀린 뒤 붉은 체결로 고개를 들 때 한 박자 늦게 사는 것이 원칙입니다.', act: '기다립니다.' },
+        { t: 21, target: 'lead', sit: '시가 대비 −10%에서 첫 번째 하락 VI가 걸렸습니다. 삼성전자와 코스피200 선물도 같이 빠집니다.', look: '위쪽 형님주 카드 두 개', why: '개별 악재가 아니라 지수 발작입니다. 이런 날은 형님주(삼성전자·선물)가 멈출 때 가장 억울하게 밀린 종목이 가장 세게 튑니다.', act: '형님주가 멈추는지 지켜보십시오.' },
+        { t: 48.5, target: 'book', sit: 'VI가 풀린 뒤에도 또 밀려 두 번째 하락 VI가 걸렸습니다. 다시 2분 동안 단일가로 체결이 멈춥니다.', look: '호가창 가운데 노란 "VI 발동" 줄', why: 'VI 중에는 방향을 알 수 없습니다. 풀린 뒤 붉은 체결로 고개를 들 때 한 박자 늦게 사는 것이 원칙입니다.', act: '기다립니다.' },
       ];
       if (variant === '반등후재하락') {
         fut.segs.push({ from: 58, to: 74, pct: -2.6, tempo: 4, buy: 0.6, size: 1, noise: 0, status: '하락 멈춤 · 반등' },
@@ -335,7 +337,7 @@
           { from: 78, to: 200, pct: -19, tempo: 9, buy: 0.18, size: 0.6, prog: -6 });
         checks.entry = { from: 59, to: 68, lateTo: 76, needTag: 'small' };
         checks.exit = { at: 75, within: 5, early: true, label: '프로그램 재매도' };
-        guides.push({ t: 60, target: 'lead', wait: 'buy', sit: '삼성전자·선물이 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. LG전자도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 카드 "투매 멈춤 · 프로그램 매수" + LG전자 체결창', why: '낙주 기준을 채웠습니다. 비중은 평소의 15~20%만.', act: '[매수 (비중 20%)]를 누르십시오.' },
+        guides.push({ t: 60.5, target: 'lead', wait: 'buy', sit: '삼성전자·선물이 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. LG전자도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 카드 "투매 멈춤 · 프로그램 매수" + LG전자 체결창', why: '낙주 기준을 채웠습니다. 비중은 평소의 15~20%만.', act: '[매수 (비중 20%)]를 누르십시오.' },
           halfGuide(2, ' 급반등이 나왔습니다.'),
           { t: 75, target: 'prog', wait: 'sellAll', sit: '반등하던 LG전자에 프로그램 매도가 다시 쏟아지고, 삼성전자도 다시 밀립니다.', look: '형님주 카드와 LG전자 프로그램 칸 ▼', why: '들어간 이유(형님주 바닥 + 프로그램 매수)가 사라졌습니다. 낙주 반등은 짧게 먹고 나오는 싸움입니다. 이유가 사라지면 수익이든 손실이든 바로 정리합니다.', act: '[전량 매도]를 누르십시오.' });
       } else if (variant === '반등') {
@@ -347,7 +349,7 @@
         checks.entry = { from: 59, to: 68, lateTo: 76, needTag: 'small' };
         checks.partial = { gain: 1.5 };
         checks.endOk = true;
-        guides.push({ t: 60, target: 'lead', wait: 'buy', sit: '삼성전자·선물이 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. LG전자도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 카드 "투매 멈춤 · 프로그램 매수" + LG전자 체결창', why: '낙주 5대 기준을 모두 채웠습니다: 5분 -20% 수직 투매 · 개별 악재 없음 · 형님주 바닥 · 프로그램 매수 · VI 해제 뒤 반등. 급락장은 미끄러짐이 커서 비중은 평소의 15~20%만.', act: '[매수 (비중 20%)]를 누르십시오.' },
+        guides.push({ t: 60.5, target: 'lead', wait: 'buy', sit: '삼성전자·선물이 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. LG전자도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 카드 "투매 멈춤 · 프로그램 매수" + LG전자 체결창', why: '낙주 5대 기준을 모두 채웠습니다: 5분 -20% 수직 투매 · 개별 악재 없음 · 형님주 바닥 · 프로그램 매수 · VI 해제 뒤 반등. 급락장은 미끄러짐이 커서 비중은 평소의 15~20%만.', act: '[매수 (비중 20%)]를 누르십시오.' },
           halfGuide(2, ' 급반등이 나왔습니다.'));
       } else {
         fut.segs.push({ from: 58, to: 200, pct: -5.2, tempo: 3, buy: 0.25, size: 1, noise: 0, status: '계속 하락' });
@@ -357,7 +359,7 @@
         guides.push({ t: 66, target: 'lead', sit: 'VI는 풀렸지만 삼성전자·선물이 계속 빠지고 프로그램도 매도입니다.', look: '형님주 카드 "투매 지속"과 LG전자 프로그램 칸 ▼', why: '바닥 신호가 하나도 없습니다. 낙주는 "3번 중 1번만 제대로 먹어도 되는 싸움"이라, 신호가 없으면 사지 않는 것이 정답입니다.', act: '아무것도 누르지 않고 끝까지 관망합니다.' });
       }
       return { variantName: variant, guides: guides, checks: checks,
-        spec: { duration: 110, clockStart: '09:00:30', clockScale: 3, trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } } };
+        spec: { duration: 110, clock: [{ from: 0, at: '09:00:30', scale: 3 }, { from: 20, at: '09:01:30', scale: 20 }, { from: 26, at: '09:03:30', scale: 3 }, { from: 48, at: '09:04:36', scale: 15 }, { from: 56, at: '09:06:36', scale: 5 }], trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } } };
     },
   });
 

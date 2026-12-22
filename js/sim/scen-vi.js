@@ -46,7 +46,7 @@
           { t: 2, target: 'lead', sit: '1등주가 두 번째 상승 VI 가격(+20% 근처)으로 빠르게 올라갑니다. 2등주는 아직 +11%입니다.', look: LOOK.tgtRun, why: '아직 VI가 걸리지 않았습니다. 미리 사면 1등주가 VI 앞에서 꺾일 때 같이 물립니다.', act: '손만 올려 두고 기다리십시오.' },
           { t: T + 0.25, target: 'lead', wait: 'buy', sit: '1등주 상승 VI 발동! 2분 동안 단일가로 멈췄습니다. 2등주는 아직 덜 올랐습니다.', look: LOOK.leadVi, why: '대장주가 멈추면 사지 못한 단타 돈이 2등주로 옮겨 갑니다. 발동 순간 덜 오른 2등주가 기회입니다 (2등주가 이미 튀었다면 추격하지 않습니다).', act: '[매수]를 누르십시오 (호가창 오른쪽 칸 클릭도 됩니다).' },
           MT.halfGuide(1.5, ' 1등주 VI 동안 2등주가 슈팅 중입니다.'),
-          { t: R - 1.5, target: 'clock', wait: 'sellAll', sit: '1등주 VI 해제가 몇 초 남지 않았습니다.', look: LOOK.viRelease, why: '"대장주 VI 해제 직전까지 먹고 나온다"가 이 매매의 규칙입니다. 해제 순간 1등주가 밀리면 2등주는 더 크게 밀립니다.', act: '[전량 매도]로 남은 물량을 정리하십시오.' });
+          { t: R - 1.5, target: 'clock', wait: 'sellAll', sit: '1등주 VI 해제가 10초 남짓 남았습니다.', look: LOOK.viRelease, why: '"대장주 VI 해제 직전까지 먹고 나온다"가 이 매매의 규칙입니다. 해제 순간 1등주가 밀리면 2등주는 더 크게 밀립니다.', act: '[전량 매도]로 남은 물량을 정리하십시오.' });
         checks.entry = { from: T, to: T + 5, lateTo: T + 10 };
         checks.exit = { at: R - 1, within: 4, early: true, label: '1등주 VI 해제 직전' };
         checks.partial = { gain: 1.5 };
@@ -65,7 +65,7 @@
             { from: 50, to: 200, pct: 11.8, tempo: 8, buy: 0.2, size: 0.5, prog: -4, bidMul: 0.6, status: '프로그램 매도 전환' });
           guides.push(
             { t: T + 0.25, target: 'book', sit: '내 종목이 상승 VI에 걸렸습니다. 2분 동안 단일가로 멈춥니다.', look: LOOK.myVi, why: 'VI 중에는 방향을 알 수 없습니다. 해제 순간 위로 갈지(매수세 지속) 아래로 갈지(차익 투매) 보고 바로 움직일 준비를 합니다.', act: '마우스를 호가창(매수·매도 칸)에 올려 두고 해제를 기다리십시오.' },
-            { t: R + 1.5, target: 'trades', sit: 'VI가 풀리며 위로 갭이 뜨고 붉은 체결이 이어집니다.', look: LOOK.afterUp, why: '해제 뒤 매수세가 이어지면 파동을 즐기며 나눠 팝니다. 한 번에 다 팔 필요는 없습니다.', act: '수익이 +2%를 넘으면 절반을 파십시오.' },
+            { t: R + 0.25, target: 'trades', sit: 'VI가 풀리며 위로 갭이 뜨고 붉은 체결이 이어집니다.', look: LOOK.afterUp, why: '해제 뒤 매수세가 이어지면 파동을 즐기며 나눠 팝니다. 한 번에 다 팔 필요는 없습니다.', act: '수익이 +2%를 넘으면 절반을 파십시오.' },
             MT.halfGuide(2, ' VI 해제 뒤 갭상승 파동입니다.'),
             { t: 47, target: 'prog', wait: 'sellAll', sit: '가격은 버티는데 프로그램 순매수가 매도로 돌아섰습니다.', look: LOOK.progTurn, why: '파동이 끝나는 신호입니다. 남은 절반도 정리합니다.', act: '[전량 매도]를 누르십시오.' });
           checks.partial = { gain: 2 };

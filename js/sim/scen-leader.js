@@ -35,8 +35,8 @@
         const X = 25;
         tgt.segs.push({ from: 12, to: 40, pct: 20.5, tempo: 4, buy: 0.4, size: 0.2, prog: -0.5, status: 'VI 앞 주춤 · 체결 둔화', why: '상승 VI를 못 뚫고 멈칫합니다. 체결이 느려지고 거래대금이 줄어듭니다.' },
           { from: 40, to: 200, pct: 17.5, tempo: 8, buy: 0.2, size: 0.3, prog: -3, bidMul: 0.6, status: '대장 자리 잃음' });
-        riv.segs.push({ from: 12, to: 34, pct: 26, tempo: 14, buy: 0.85, size: 0.08, prog: 3, askMul: 1.6, status: '프로그램 매수 · 추월 중', why: '프로그램 순매수와 함께 붉은 체결로 치고 오릅니다.' },
-          { from: 34, to: 200, pct: 28, tempo: 10, buy: 0.75, size: 0.07, prog: 2, status: '새 대장' });
+        riv.segs.push({ from: 12, to: 34, pct: 25.4, tempo: 14, buy: 0.85, size: 0.08, prog: 3, askMul: 1.6, status: '프로그램 매수 · 추월 중', why: '프로그램 순매수와 함께 붉은 체결로 치고 오릅니다.' },
+          { from: 34, to: 200, pct: 25.6, tempo: 10, buy: 0.75, size: 0.07, prog: 2, status: '새 대장' });
         guides.push(
           { t: 16, target: 'book', sit: '내 종목이 VI 가격 앞에서 주춤하며 체결이 느려졌습니다.', look: LOOK.stall, why: '대장 체인지의 첫 신호는 "기존 대장의 둔화"입니다. 아직 판단은 이르니 다른 종목의 움직임을 함께 봅니다.', act: '왼쪽 종목을 보십시오.' },
           { t: 20, target: 'lead', sit: '같은 섹터 다른 종목이 프로그램 매수와 함께 빠르게 따라옵니다.', look: LOOK.rivalProg, why: '거래대금·프로그램이 그쪽으로 옮겨 가고 있습니다. 등락률이 뒤집히면 대장이 바뀐 것입니다.', act: '매도 수량 100%를 골라 두고 마우스를 호가창 매도 칸에 올려 두십시오.' },

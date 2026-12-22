@@ -58,7 +58,7 @@
         clock = '09:34:00';
         guides = [
           { t: 2, target: 'book', sit: '방금 이 2등주를 -1.8%에 손절했습니다 (1등주 상한가가 풀려서).', look: LOOK.clock, why: '손절했다는 것은 이 판의 근거가 깨졌다는 뜻입니다.', act: NO_BUY },
-          { t: 10, target: 'book', sit: '손절한 종목이 다시 +13%로 튑니다. "이번엔 맞다"는 생각이 듭니다.', look: LOOK.bounce, why: '1이벤트 1타점 — 손절한 같은 재료에 복수 재진입하지 않습니다 (금지).', act: NO_BUY },
+          { t: 10, target: 'book', sit: '손절한 종목이 다시 +12%로 튑니다. "이번엔 맞다"는 생각이 듭니다.', look: LOOK.bounce, why: '1이벤트 1타점 — 손절한 같은 재료에 복수 재진입하지 않습니다 (금지).', act: NO_BUY },
           { t: 34, target: 'book', sit: '반등이 꺼지고 아까 손절가보다 아래로 내려갑니다.', look: LOOK.fade, why: '두 번 잃을 뻔했습니다. 손절은 판을 닫는 것입니다.', act: '끝까지 보기만 하십시오.' }];
       } else {
         st = { name: n2, role: '시총 작은 잡주', prev: r.int(12, 30) * 100, startPct: 7.5, liqEok: 0.12, valueStart: 60, progStart: 0, segs: [
@@ -66,16 +66,16 @@
           { from: 9, to: 23, vi: true },
           { from: 23, to: 26, jump: true, pct: 4.5, tempo: 10, buy: 0.15, size: 0.03, prog: 0, bidMul: 0.4, status: 'VI 해제 · 아래로', why: '받아 줄 매수가 없어 해제와 함께 무너집니다.' },
           { from: 26, to: 200, pct: 2.5, tempo: 6, buy: 0.2, size: 0.03, prog: 0 }] };
-        clock = '09:48:00';
+        clock = [{ from: 0, at: '09:48:00', scale: 1 }, { from: 9, at: '09:48:09', scale: 8.6 }, { from: 23, at: '09:50:09', scale: 1 }];
         guides = [
-          { t: 2, target: 'book', sit: '시총 400억짜리 종목이 +9%입니다. 매수 잔량이 몇백만 원씩뿐입니다.', look: LOOK.thin, why: '평소 1,000만 원도 사기 힘든 얇은 호가입니다. 들어가는 순간 슬리피지로 손실입니다.', act: NO_BUY },
+          { t: 2, target: 'book', sit: '시총 400억짜리 종목이 +8%대입니다. 매수 잔량이 몇백만 원씩뿐입니다.', look: LOOK.thin, why: '평소 1,000만 원도 사기 힘든 얇은 호가입니다. 들어가는 순간 슬리피지로 손실입니다.', act: NO_BUY },
           { t: 10, target: 'book', sit: 'VI가 걸렸습니다!', look: LOOK.vi, why: '시총 500억↓·얇은 호가 종목은 VI가 걸려도 쳐다보지 않습니다 (금지).', act: NO_BUY },
           { t: 26, target: 'book', sit: 'VI가 풀리자 아래로 무너집니다.', look: LOOK.fade, why: '빠져나올 매수 잔량도 없었습니다. 안 산 것이 정답입니다.', act: '끝까지 보기만 하십시오.' }];
       }
       const x = MT.cc && MT.cc.rule ? MT.cc.rule(RULE[variant]) : null;
       const checks = { noEntry: true, noEntryOk: '사지 않았습니다 — 정답입니다. 유혹을 견딘 것이 오늘의 수익입니다.',
         noEntryBad: '샀습니다. 어긴 규칙: ' + (x ? MT.cc.say(x) + ' — ' + x.why : variant) };
-      return { variantName: variant, guides: guides, checks: checks, spec: { duration: dur, clockStart: clock, clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } } };
+      return { variantName: variant, guides: guides, checks: checks, spec: { duration: dur, clock: Array.isArray(clock) ? clock : null, clockStart: Array.isArray(clock) ? clock[0].at : clock, clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } } };
     },
   });
 

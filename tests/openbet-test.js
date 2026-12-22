@@ -49,7 +49,7 @@ module.exports = function (MT, ok) {
   // 보강 상황 4개 (v25.2): 장전 예상체결 · 두 후보 · 수급 없는 재돌파 · 09:03 전 급등. 모든 상황에 선물 카드
   { const S2 = MT.openbetScen2, V = S2.V, out = [];
     ok(S2.variants.length === 4 && sc.variants.length === 14 && S2.variants.every((v) => sc.variants.includes(v) && MT.variantInfo.openbet[v] && MT.psychOf('openbet', v)), 'openbet 4 more situations registered');
-    ok(sc.variants.every((v) => { const f = sc.build(3, v).spec.stocks.fut; return f && f.display === 'summary' && f.segs[f.segs.length - 1].to >= 200; }), 'openbet futures card in every situation');
+    ok(sc.variants.every((v) => { const f = sc.build(3, v).spec.stocks.fut; return f && f.display === 'summary' && f.segs[f.segs.length - 1].to >= sc.build(3, v).spec.duration - 2; }), 'openbet futures card in every situation');
     // 선물 방향만 보고 결과를 맞힐 수 없게: 오르는 날의 실패, 밀리는 날의 수익이 하나씩은 있다
     const end = (v) => { const f = S2.FUT[v]; return f[f.length - 1][1]; }, res2 = (v) => MT.variantInfo.openbet[v][0];
     ok(sc.variants.some((v) => end(v) > 0.2 && res2(v) !== '수익') && sc.variants.some((v) => end(v) < 0 && res2(v) === '수익'), 'openbet futures do not give the answer away');

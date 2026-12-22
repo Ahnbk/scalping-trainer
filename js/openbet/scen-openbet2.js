@@ -118,7 +118,7 @@
     '조용한NXT_본장수급': [0.1, [20, 0.3, '보합'], [300, 0.7, '강보합']],
     [V.pre]: [0.1, [OPEN, 0.1, '보합'], [XA, 0.2, '보합'], [300, 0.5, '강보합']],
     [V.two]: [0.2, [300, 0.4, '강보합']],
-    [V.weak]: [0.2, [12, 0, '보합'], [20, -0.6, '하락'], [X + 12, -1.4, '급락'], [300, -1.6, '약세']],
+    [V.weak]: [0.2, [12, 0, '보합'], [20, -0.6, '하락'], [X + 12, -1.0, '하락'], [300, -1.2, '약세']],
     [V.early]: [0.3, [14, 0, '보합'], [300, 0.5, '강보합']],
   };
   function futStock(v) {
@@ -141,8 +141,6 @@
       out = { variantName: picked, guides: b.guides, checks: b.checks,
         spec: { duration: b.dur, clock: b.clock, trade: 'tgt', betWon: b.bet, chartFirst: true, stocks: b.lead ? { lead: b.lead, tgt: st } : { tgt: st } } };
     }
-    // 마지막 구간(급락)이 훈련이 끝나기 전에 다 나오게 한다. 끝 시각이 200초면 너무 천천히 밀려 늦게 판 손해가 안 보인다
-    ['tgt', 'lead'].forEach((k) => { const st = out.spec.stocks[k]; if (!st) return; const g = st.segs[st.segs.length - 1]; g.to = Math.min(g.to, Math.max(g.from + 6, out.spec.duration - 2)); });
     if (FUT[picked]) out.spec.stocks.fut = futStock(picked);
     return out;
   };

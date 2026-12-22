@@ -74,7 +74,7 @@
           tgt.segs.push({ from: R, to: R + 4, pct: 10.6, tempo: 12, buy: 0.15, size: 0.07, prog: -3, bidMul: 0.5, status: '1등주 따라 급락' },
             { from: R + 4, to: 200, pct: 9.8, tempo: 7, buy: 0.2, size: 0.05, prog: -2, bidMul: 0.6 });
           guides.push({ t: R + 0.5, target: 'lead', wait: 'sellAll', sit: 'VI가 풀리자 1등주가 아래로 밀립니다. 2등주도 같이 꺾입니다.', look: LOOK.release,
-            why: '애매해진 자리입니다. 1/3만 넣었으니 손실은 작습니다. 시황 매뉴얼 기준: 소액 1회 진입 후 칼손절 — 물을 타거나 더 사지 않습니다.', act: '[전량 매도]를 바로 누르십시오.' });
+            why: '애매해진 자리입니다. 1/3만 넣었으니 더 밀려도 다치는 폭이 작습니다. 시황 매뉴얼 기준: 소액 1회 진입 후 칼손절 — 물을 타거나 더 사지 않습니다.', act: '[전량 매도]를 바로 누르십시오.' });
           checks.exit = { at: R, within: 3, early: true, label: 'VI 해제 뒤 1등주 밀림' };
           checks.adds = { min: 1, max: 1, ok: '애매한 자리에서 1/3 한 번만 넣고 잘랐습니다 (소액 1회 · 칼손절).', high: '직행이 확인되지 않았는데 더 샀습니다. 애매한 자리는 소액 1회만, 밀리면 바로 자릅니다.' };
           dur = 55;

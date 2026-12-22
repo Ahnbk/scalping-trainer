@@ -75,8 +75,8 @@
     MT.scenNames(r); // 난수 순서 유지 — 종목명은 카드와 같은 LG전자
     const fut = { name: '코스피200 선물', role: '형님주 · 보기', prev: 400, startPct: 0.2, liqEok: 50, display: 'summary', segs: [
       { from: 0, to: 4, pct: 0.2, tempo: 2, buy: 0.55, size: 1, noise: 0, status: '안정' },
-      { from: 4, to: 34, pct: -2.4, tempo: 6, buy: 0.2, size: 1.5, noise: 0, status: '속보 · 선물 급락', why: '장중 거시 속보에 외국인 선물 매도가 쏟아집니다.' },
-      { from: 34, to: 42, pct: -2.6, tempo: 3, buy: 0.4, size: 1, noise: 0, status: '하락 둔화' },
+      { from: 4, to: 34, pct: -2.6, tempo: 6, buy: 0.2, size: 1.5, noise: 0, status: '속보 · 선물 급락', why: '장중 거시 속보에 외국인 선물 매도가 쏟아집니다.' },
+      { from: 34, to: 42, pct: -2.8, tempo: 3, buy: 0.4, size: 1, noise: 0, status: '하락 둔화' },
       { from: 42, to: 200, pct: -1.6, tempo: 4, buy: 0.62, size: 1, noise: 0, status: '하락 멈춤 · 반등', why: '선물이 저점을 높이며 돌아섭니다.' },
     ] };
     const sam = { name: '삼성전자', role: '형님주 · 보기', prev: 70000, startPct: 0.3, liqEok: 80, display: 'summary', valueStart: 9000, progStart: 50, segs: [
@@ -87,23 +87,25 @@
     ] };
     const st = { name: 'LG전자', role: '주문 종목', prev: r.int(95, 115) * 1000, startPct: 0.5, liqEok: 12, valueStart: 3800, progStart: 80, progQty: 300, segs: [
       { from: 0, to: 4, pct: 0.4, tempo: 5, buy: 0.5, size: 0.3, prog: 0.5 },
-      { from: 4, to: 34, pct: -16.5, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: '속보 동반 수직 투매', why: '개별 악재가 아니라 지수와 함께 빠집니다. 매수 호가가 비어 미끄러집니다.' },
+      { from: 4, to: 18, pct: -9.6, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: '속보 동반 수직 투매', why: '개별 악재가 아니라 지수와 함께 빠집니다. 매수 호가가 비어 미끄러집니다.' },
+      { from: 18, to: 24, vi: true }, // 시가 -10% → 1차 하락 VI
+      { from: 24, to: 34, pct: -18.6, tempo: 10, buy: 0.18, size: 0.5, prog: -6, bidMul: 0.3, status: 'VI 풀리고 또 투매' },
       { from: 34, to: 42, vi: true },
-      { from: 42, to: 46, pct: -16, tempo: 6, buy: 0.45, size: 0.4, prog: 0, status: 'VI 해제' },
-      { from: 46, to: 52, pct: -13, tempo: 14, buy: 0.85, size: 0.9, prog: 12, status: '대량 붉은 체결', why: '하락 VI가 풀린 뒤 굵은 매수 체결이 터지며 고개를 듭니다.' },
-      { from: 52, to: 200, pct: -11, tempo: 8, buy: 0.7, size: 0.6, prog: 6 },
+      { from: 42, to: 46, pct: -18, tempo: 6, buy: 0.45, size: 0.4, prog: 0, status: 'VI 해제' },
+      { from: 46, to: 52, pct: -15, tempo: 14, buy: 0.85, size: 0.9, prog: 12, status: '대량 붉은 체결', why: '하락 VI가 풀린 뒤 굵은 매수 체결이 터지며 고개를 듭니다.' },
+      { from: 52, to: 200, pct: -12.5, tempo: 8, buy: 0.7, size: 0.6, prog: 6 },
     ] };
     return {
       variantName: v,
       guides: [
         { t: 7, target: 'chart', sit: '10:15 장중 거시 속보가 뜨자 주도주가 수직으로 밀리기 시작합니다.', look: '속보 뒤 수직 투매 차트', hint: '지금 떨어지는 것이 이 종목만의 악재인지, 시장 전체인지부터 확인해 보십시오.', why: '떨어지는 칼날은 잡지 않습니다. 바닥 신호(형님주 멈춤 + 프로그램 매수)를 기다립니다.', act: WATCH },
-        { t: 20, target: 'lead', sit: '코스피200 선물과 삼성전자도 함께 급락합니다.', look: '형님주 카드 "속보 · 선물 급락"', hint: '위쪽 형님주 카드 두 개의 방향을 보십시오.', why: '지수 발작형 투매입니다. 형님주가 멈출 때 가장 억울하게 밀린 주도주가 먼저 반등합니다.', act: WATCH },
-        { t: 34.5, target: 'book', sit: '하락 VI가 걸렸습니다. 2분 동안 단일가로 체결이 멈춥니다.', look: '호가창 하락 VI 띠', hint: 'VI 중에는 무엇을 확인하며 기다려야 할까요?', why: 'VI 중에는 방향을 모릅니다. 풀린 뒤 붉은 체결과 형님주 바닥을 함께 확인합니다.', act: WATCH },
+        { t: 20, target: 'lead', sit: '첫 번째 하락 VI가 걸렸습니다. 코스피200 선물과 삼성전자도 함께 급락합니다.', look: '형님주 카드 "속보 · 선물 급락"', hint: '위쪽 형님주 카드 두 개의 방향을 보십시오.', why: '지수 발작형 투매입니다. 형님주가 멈출 때 가장 억울하게 밀린 주도주가 먼저 반등합니다.', act: WATCH },
+        { t: 34.5, target: 'book', sit: 'VI가 풀린 뒤에도 또 밀려 두 번째 하락 VI가 걸렸습니다. 다시 2분 동안 단일가로 멈춥니다.', look: '호가창 하락 VI 띠', hint: 'VI 중에는 무엇을 확인하며 기다려야 할까요?', why: 'VI 중에는 방향을 모릅니다. 풀린 뒤 붉은 체결과 형님주 바닥을 함께 확인합니다.', act: WATCH },
         { t: 46.5, target: 'lead', wait: 'buy', sit: '선물·삼성전자가 투매를 멈췄고 대량 프로그램 매수가 들어왔습니다. 내 종목도 VI가 풀리고 붉은 체결이 터집니다.', look: '형님주 바닥 + 프로그램 매수 + 붉은 체결', hint: '형님주 카드, 프로그램 칸, 체결창 세 곳이 같은 방향인지 확인해 보십시오.', why: '낙주 진입 조건이 모두 맞았습니다. 급락장 미끄러짐을 생각해 비중은 평소의 15~20%만 씁니다.', act: '[매수 (비중 20%)]를 누르십시오.' },
         MT.halfGuide(1.5, ' 투매 뒤 급반등입니다.'),
       ],
       checks: { entry: { from: 45, to: 54, lateTo: 62, needTag: 'small' }, partial: { gain: 1.5 }, endOk: true },
-      spec: { duration: 95, clock: [{ from: 0, at: '10:15:00', scale: 2 }, { from: 34, at: '10:16:08', scale: 15 }, { from: 42, at: '10:18:08', scale: 2 }], trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } },
+      spec: { duration: 95, clock: [{ from: 0, at: '10:15:00', scale: 6 }, { from: 18, at: '10:16:48', scale: 20 }, { from: 24, at: '10:18:48', scale: 6 }, { from: 34, at: '10:19:48', scale: 15 }, { from: 42, at: '10:21:48', scale: 3 }], trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } },
     };
   });
 
@@ -239,7 +241,7 @@
     return {
       variantName: v,
       guides: [
-        { t: 4, target: 'chart', sit: '14:56. 미국 선물은 안정적이고, 종목은 52주 신고가 바로 아래에서 버팁니다.', look: '52주 신고가 점선과 현재가 거리', hint: '종가 베팅 4대 기준 중 신고가 거리 기준을 화면에 대 보십시오.', why: '신고가 -1.5~-2% 안 고가권 마감은 종가 베팅 기준을 채웁니다.', act: '기준을 확인하십시오.' },
+        { t: 4, target: 'chart', sit: '14:59. 미국 선물은 안정적이고, 종목은 52주 신고가 바로 아래에서 버팁니다.', look: '52주 신고가 점선과 현재가 거리', hint: '종가 베팅 4대 기준 중 신고가 거리 기준을 화면에 대 보십시오.', why: '신고가 -1.5~-2% 안 고가권 마감은 종가 베팅 기준을 채웁니다.', act: '기준을 확인하십시오.' },
         { t: 8, target: 'book', wait: 'buy', sit: '14:58~15:02. 기준을 채웠습니다. 1차 분할 매수 시간입니다.', look: '종가 1차 분할 매수 호가', hint: '오늘 넣을 금액을 몇 번에 나눠 담기로 했는지 떠올려 보십시오.', why: '종가 베팅은 14:55~15:18에 2~3번 나눠 담습니다.', act: '[매수]를 누르십시오.' },
         { t: 20, target: 'chart', wait: 'buy', sit: '15:10. 여전히 고가권을 지킵니다. 2차 분할 매수 시간입니다.', look: '고가권 유지와 2차 분할', hint: '오늘 고가에서 얼마나 밀려 있는지 보십시오.', why: '고가에서 -2% 안을 지킬 때만 나머지를 채웁니다.', act: '[매수]를 누르십시오.' },
         { t: 33, target: 'book', sit: '15:20 장 마감 동시호가. 예상체결가가 +7%대 고가권을 지킵니다.', look: '동시호가 예상체결가 고가권', hint: '동시호가 동안 계속 지켜봐야 할 숫자는 무엇인가요?', why: aw + ' 예상가가 -3% 넘게 무너지면 들고 가지 않는 것이 오버나잇 포기 기준입니다.', act: '예상체결가를 계속 보십시오.' },

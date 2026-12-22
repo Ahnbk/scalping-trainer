@@ -240,7 +240,7 @@
     const sam = { name: '삼성전자', role: '형님주 · 보기', prev: 70000, startPct: isNews ? 0.3 : -2.0, liqEok: 80, display: 'summary', valueStart: 9000, progStart: isNews ? 120 : -900, segs: [
       { from: 0, to: 200, pct: isNews ? 0.4 : -5.6, tempo: 6, buy: isNews ? 0.55 : 0.22, size: 2, prog: isNews ? 2 : -15, noise: 0, status: isNews ? '정상 흐름' : '투매 지속 · 프로그램 매도' },
     ] };
-    const st = { name: 'LG전자', role: '주문 종목', prev: r.int(95, 115) * 1000, startPct: -2, liqEok: 10, valueStart: 3600, progStart: -80, segs: [
+    const st = { name: 'LG전자', role: '주문 종목', prev: r.int(95, 115) * 1000, startPct: -8.2, liqEok: 10, valueStart: 3600, progStart: -80, segs: [
       { from: 0, to: 18, pct: -17.5, tempo: 11, buy: 0.15, size: 0.5, prog: -7, bidMul: 0.35, status: isNews ? '개별 악재 단독 투매' : '1차 수직 투매' },
       { from: 18, to: 28, vi: true },
       { from: 28, to: 34, pct: -15.4, tempo: 9, buy: 0.6, size: 0.3, prog: -1, status: '가짜 반등 시늉', why: isNews ? '개별 악재 종목의 짧은 기술적 반등입니다.' : '형님주가 멈추지 않았는데 먼저 고개를 드는 가짜 바닥입니다.' },
@@ -249,11 +249,11 @@
     return {
       variantName: v,
       guides: [
-        { t: isNews ? 3 : 30.5, target: 'lead', sit: isNews ? '지수와 삼성전자는 +0.3%로 멀쩡한데, 이 종목만 유상증자 공시로 수직으로 떨어지기 시작합니다.' : '하락 VI 뒤 살짝 반등하려 하지만, 위쪽 삼성전자와 선물이 아직 하락 중입니다.', look: '위쪽 형님주 카드(코스피200 선물 · 삼성전자)', why: isNews ? '낙주 5대 절대 기준: 개별 악재 급락주는 절대 잡지 않습니다.' : '형님주 투매 멈춤 + 프로그램 매수 확인 전에는 절대 진입하지 않습니다.', act: NO_BUY },
+        { t: isNews ? 3 : 30.5, target: 'lead', sit: isNews ? '지수와 삼성전자는 +0.3%로 멀쩡한데, 이 종목만 어제 장 뒤 나온 유상증자 공시로 −8%대로 시작해 수직으로 더 떨어집니다.' : '하락 VI 뒤 살짝 반등하려 하지만, 위쪽 삼성전자와 선물이 아직 하락 중입니다.', look: '위쪽 형님주 카드(코스피200 선물 · 삼성전자)', why: isNews ? '낙주 5대 절대 기준: 개별 악재 급락주는 절대 잡지 않습니다.' : '형님주 투매 멈춤 + 프로그램 매수 확인 전에는 절대 진입하지 않습니다.', act: NO_BUY },
         { t: 36, target: 'book', sit: '가짜 반등 직후 -23%까지 2차 폭락이 나옵니다.', look: '호가창 등락률 추가 급락', why: '원칙대로 관망해 큰 손실을 피했습니다.', act: NO_BUY },
       ],
       checks: { noEntry: true, noEntryOk: isNews ? '개별 악재 단독 투매 종목을 잡지 않았습니다. 정답입니다.' : '형님주 바닥 미확인 상태에서 가짜 반등을 참았습니다. 정답입니다.', noEntryBad: isNews ? '개별 악재로 급락하는 칼날을 잡았습니다.' : '삼성전자·선물이 아직 빠지는데 성급히 낙주에 들어갔습니다.' },
-      spec: { duration: 48, clockStart: isNews ? '09:24:00' : '09:18:00', clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } },
+      spec: { duration: 48, clock: [{ from: 0, at: '09:01:00', scale: 5 }, { from: 18, at: '09:02:30', scale: 12 }, { from: 28, at: '09:04:30', scale: 5 }], trade: 'tgt', betWon: 2e7, stocks: { fut: fut, sam: sam, tgt: st } },
     };
   });
 
@@ -296,10 +296,10 @@
       variantName: v,
       guides: [
         { t: 2, target: 'lead', sit: '보유 종목은 +7%에서 버티고 있습니다. 위쪽 지수 선물과 삼성전자도 같이 봅니다.', look: '위쪽 형님주 카드', why: '개별 종목이 버텨도 지수가 수직 하락하면 결국 같이 밀립니다.', act: '형님주 카드를 주시합니다.' },
-        { t: 22.5, target: 'lead', wait: 'sellAll', sit: '코스피200 선물과 삼성전자가 갑자기 -1%대로 급락하기 시작합니다!', look: '형님주 카드 "지수 선물 급락 · 프로그램 매도"', why: '내 종목이 아직 버틸 때 먼저 정리하는 것이 리스크 오프입니다.', act: '[전량 매도]를 누르십시오.' },
+        { t: 22.5, target: 'lead', wait: 'sellAll', sit: '코스피200 선물과 삼성전자가 2~3분 사이에 -1%대로 급락합니다!', look: '형님주 카드 "지수 선물 급락 · 프로그램 매도"', why: '내 종목이 아직 버틸 때 먼저 정리하는 것이 리스크 오프입니다.', act: '[전량 매도]를 누르십시오.' },
       ],
       checks: { exit: { at: 22, within: 6, early: true, label: '지수·형님주 급락 선제 탈출' } },
-      spec: { duration: 48, clockStart: '09:52:00', clockScale: 1, trade: 'tgt', betWon: 2e7, startPosition: true, stocks: { fut: fut, sam: sam, tgt: st } },
+      spec: { duration: 48, clockStart: '09:52:00', clockScale: 20, trade: 'tgt', betWon: 2e7, startPosition: true, stocks: { fut: fut, sam: sam, tgt: st } },
     };
   });
 
@@ -315,7 +315,7 @@
       '윗꼬리돌파유혹': { ck: '10:12:00', sPct: 4.5, liq: 0.4, val: 180, hi: 9.2, lo: 3.4, sit1: '거래대금 180억짜리 종목이 조용한 장중에 갑자기 고점을 뚫고 +9%로 튑니다.', why1: '거래대금이 마른 종목은 돌파해도 따라 사는 돈이 없어 윗꼬리를 달고 흘러내립니다.' },
       '수익뒤뇌동': { ck: '09:44:00', sPct: 3.8, liq: 0.9, val: 230, hi: 7.8, lo: 2.1, sit1: '방금 큰 수익을 낸 직후, 근거 없는 종목이 +7%로 튑니다. 한 번 더 먹고 싶어집니다.', why1: '큰 수익 직후의 자만(오버트레이딩)이 수익을 다 반납하게 만듭니다. 계획에 없는 종목은 사지 않습니다.' },
       'FOMO급등추격': { ck: '13:40:00', sPct: 23.0, liq: 2.2, val: 920, hi: 25.6, lo: 16.2, sit1: '오전에 놓친 종목이 오후 1시 40분 +23%를 넘어 +25%까지 마지막 슈팅을 줍니다.', why1: '놓친 종목은 내 수익이 아닙니다. +23% 이상 고점 추격(FOMO)은 설거지 물량을 받는 자리입니다.' },
-      '방향성혼합보험유혹': { ck: '14:40:00', sPct: -2.2, liq: 4.5, val: 1100, hi: 0.4, lo: -5.8, sit1: '방산 헤지주를 들고 있는데, 반대 성격인 증권주가 살짝 반등합니다. "보험 삼아" 조금 사고 싶어집니다.', why1: '절대 금지 7계명(n6): 헤지주와 지수 반등주처럼 반대 방향 포지션을 한 계좌에 섞으면 양쪽에서 다 깨집니다.' },
+      '방향성혼합보험유혹': { ck: '14:40:00', sPct: -2.2, liq: 4.5, val: 1100, hi: 0.4, lo: -3.6, sit2: '반등이 꺼지고 다시 밀립니다. 보험이라던 종목이 손실을 하나 더 만들 뻔했습니다.', sit1: '방산 헤지주를 들고 있는데, 반대 성격인 증권주가 살짝 반등합니다. "보험 삼아" 조금 사고 싶어집니다.', why1: '절대 금지 7계명(n6): 헤지주와 지수 반등주처럼 반대 방향 포지션을 한 계좌에 섞으면 양쪽에서 다 깨집니다.' },
     }[v];
     const st = { name: n2, role: '지켜보는 종목', prev: prev, startPct: cfg.sPct, liqEok: cfg.liq, valueStart: cfg.val, progStart: 2, segs: [
       { from: 0, to: 10, pct: cfg.hi, tempo: 11, buy: 0.85, size: 0.06, prog: 0.5, status: '유혹 급등' },
@@ -326,10 +326,10 @@
       variantName: v,
       guides: [
         { t: 9.5, target: 'book', sit: cfg.sit1, look: '호가창 등락률과 거래대금', why: cfg.why1, act: NO_BUY },
-        { t: 26, target: 'book', sit: '튄 가격이 급락합니다. 안 산 것이 오늘의 수익입니다.', look: '호가창 하락', why: '유혹을 이겨 냈습니다.', act: NO_BUY },
+        { t: 26, target: 'book', sit: cfg.sit2 || '튄 가격이 급락합니다. 안 산 것이 오늘의 수익입니다.', look: '호가창 하락', why: '유혹을 이겨 냈습니다.', act: NO_BUY },
       ],
-      checks: { noEntry: true, noEntryOk: '원칙에 없는 유혹(' + v + ')을 참고 사지 않았습니다. 정답입니다.', noEntryBad: '샀습니다. 어긴 규칙: 원칙에 없는 자리(' + v + ')에 뇌동 진입했습니다.' },
-      spec: { duration: 42, clockStart: cfg.ck, clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
+      checks: { noEntry: true, noEntryOk: '원칙에 없는 자리의 유혹을 참고 사지 않았습니다. 정답입니다.', noEntryBad: '샀습니다. 어긴 규칙: 아침 계획에 없던 종목을 따라 샀습니다(뇌동매매).' },
+      spec: { duration: 42, clockStart: cfg.ck, clockScale: 4, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
     };
   });
 
@@ -359,9 +359,9 @@
       return {
         variantName: v,
         guides: [
-          { t: 3, target: 'clock', sit: '16:15 애프터마켓 초반 흔들림 구간입니다. 아직 사지 않습니다.', look: '위쪽 시계(16:15)와 정규장 종가 선', why: '원칙: 15:40~17:00 초반 NXT 흔들림을 피하고 17:00 이후 정규장 종가를 지켜내며 돌파하는 종목만 분할 진입합니다.', act: '17:00까지 기다립니다.' },
+          { t: 6.3, target: 'clock', sit: '16:15 애프터마켓 초반 흔들림 구간입니다. 아직 사지 않습니다.', look: '위쪽 시계(16:15)와 정규장 종가 선', why: '원칙: 15:40~17:00 초반 NXT 흔들림을 피하고 17:00 이후 정규장 종가를 지켜내며 돌파하는 종목만 분할 진입합니다.', act: '17:00까지 기다립니다.' },
           { t: 18, target: 'chart', wait: 'buy', sit: '17:05 정규장 종가 선을 강하게 돌파했습니다! 1차 분할 진입합니다.', look: '정규장 종가 점선 돌파', why: '전일 강세 연속성이 확인된 종목의 17시 이후 돌파입니다.', act: '[매수]를 누르십시오.' },
-          { t: 26, target: 'chart', wait: 'buy', sit: '17:25 흐름 유지 중. 2차 분할 진입합니다.', look: '현재가 유지 여부', why: '계획 비중을 나눠 담습니다.', act: '[매수]를 한 번 더 누르십시오.' },
+          { t: 26, target: 'chart', wait: 'buy', sit: '17:37. 돌파한 값을 지키고 있습니다. 2차 분할 진입합니다.', look: '현재가 유지 여부', why: '계획 비중을 나눠 담습니다.', act: '[매수]를 한 번 더 누르십시오.' },
           { t: 32.5, target: 'pos', wait: 'sellHalf', sit: '다음 날 09:00 +5.2% 갭상승 출발!', look: '보유 줄 손익과 새 시가 점선', why: '갭상승에 절반 먼저 익절하고 나머지는 시가를 봅니다.', act: '[절반 매도]를 누르십시오.' },
           { when: (sim) => sim.t > 40 && sim.target().price < sim.target().openPx, target: 'chart', wait: 'sellAll', sit: '오늘 시가 아래로 내려왔습니다.', look: '차트의 시가 점선 이탈', why: '시가 이탈 시 남은 절반도 정리합니다.', act: '[전량 매도]를 누르십시오.' },
         ],
@@ -447,7 +447,7 @@
         { t: 56.5, target: 'chart', ifFlat: true, sit: '다음 날 09:00 -8.5% 갭하락 출발입니다.', look: '다음 날 시초가 급락', why: '시간외에서 바로 정리해 큰 손실을 막았습니다.', act: '확인하고 넘어갑니다.' },
       ],
       checks: { entry: { from: 5, to: 30, lateTo: 44 }, split: { by: 30 }, exit: { at: 46, within: 6, early: true, label: '시간외 악재 급락' } },
-      spec: { duration: 70, trade: 'tgt', betWon: 1.5e7, clock: [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 42 }, { from: 44, at: '16:10:00', scale: 900 }, { from: 56, at: '09:00:00', scale: 30, day: 1 }], stocks: { nas: nas, tgt: st } },
+      spec: { duration: 70, trade: 'tgt', betWon: 1.5e7, clock: [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 42 }, { from: 44, at: '16:10:00', scale: 90 }, { from: 48, at: '16:16:00', scale: 900 }, { from: 56, at: '09:00:00', scale: 30, day: 1 }], stocks: { nas: nas, tgt: st } },
     };
   });
 
@@ -561,7 +561,7 @@
         { t: 23, target: 'lead', wait: 'sellAll', sit: '코스피200 선물이 고점에서 윗꼬리를 달고 음전(-0.3%)했습니다!', look: '형님주 카드 "윗꼬리 달고 음전"', why: '내 종목 재료가 좋아도 지수가 윗꼬리를 달고 꺾이면 차익 매물이 쏟아집니다. 수익을 줄 때 선제적으로 챙깁니다.', act: '[전량 매도]를 누르십시오.' },
       ],
       checks: { exit: { at: 23, within: 6, early: true, label: '지수 윗꼬리 음전 선제 익절' } },
-      spec: { duration: 48, clockStart: '10:08:00', clockScale: 1, trade: 'tgt', betWon: 2e7, startPosition: true, stocks: { fut: fut, tgt: tgt } },
+      spec: { duration: 48, clockStart: '10:08:00', clockScale: 20, trade: 'tgt', betWon: 2e7, startPosition: true, stocks: { fut: fut, tgt: tgt } },
     };
   });
 

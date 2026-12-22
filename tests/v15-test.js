@@ -41,7 +41,7 @@ module.exports = function (MT, ok) {
   });
   ok(at('jongga', '장후반_선물급반전_종배포기', 15.75).stocks.nas.pctNow() <= -1, 'v15 R2 futures below -1% when the guide says so');
   { const sim = at('tempt', '급락장_싸보이는저가매수유혹', 9); ok(sim.target().progCum < 0 && MT.simPanels.d5(sim.target()) <= 0, 'v15 R4 program stays negative on the fake bounce'); }
-  ok(at('nakju', '완만하락_수직투매아님함정', 42).target().pctNow() <= -14.5, 'v15 R5 nakju reaches -15% at the guide');
+  ok(at('nakju', '완만하락_수직투매아님함정', 42).target().pctNow() <= -12.9, 'v15 R5 nakju reaches -13% at the guide');
   { const sim = at('strike', '패닉장_반등실패_즉시청산', 20.5); ok(sim.stocks.fut.pctNow() < -2.4 && sim.stocks.sam.pctNow() < -3.1, 'v15 R5 index cards break the morning low at the sell guide'); }
   ok(at('jongga', '고갈장_정기변경_동시호가저가매수', 40).target().pctNow() <= -2, 'v15 R6 auction price is -2%+ at the buy guide');
   // 수익 상황은 정답대로 하면 실제로 번다
