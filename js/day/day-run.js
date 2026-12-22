@@ -240,7 +240,7 @@
     '④ 진입 전 객관적 손절가(−1~−2%)와 익절가를 정했는가?',
     '⑤ 지금 시간이 09:00~09:03 / 11:30~13:00 금지 구간이 아닌가?',
   ];
-  D.load = () => Object.assign({ level: 1, rec: 1, days: [], tech: {}, codex: {}, reflect: {} }, MT.store.get(KEY, {}));
+  D.load = () => { const g = Object.assign({ level: 1, rec: 1, days: [], tech: {}, codex: {}, reflect: {} }, MT.store.get(KEY, {})); if (!Array.isArray(g.days)) g.days = []; ['tech', 'codex', 'reflect'].forEach((k) => { if (!g[k] || typeof g[k] !== 'object') g[k] = {}; }); return g; };
   D.save = (g) => MT.store.set(KEY, g);
   D.loadDraft = () => MT.store.get(DRAFT, null);
   D.saveDraft = (d) => MT.store.set(DRAFT, d);
@@ -250,7 +250,7 @@
   D.record = function (st) {
     const g = D.load(), p = D.total(st);
     g.days.push({ at: Date.now(), seed: st.day.seed, lv: st.day.lv, ri: st.day.ri, parts: p, won: st.won, stopped: !!st.stopped, weak: D.weakest(st).key });
-    if (g.days.length > 30) g.days = g.days.slice(-30);
+    g.days = MT.trimKeepBest(g.days, 30, (d) => d.lv, (d) => d.parts && d.parts.sum); // 단계마다 최고 기록은 남김 (커리큘럼 통과)
     learn(g, st);
     // 단계는 늘 아무거나 고를 수 있다. 80점을 넘기면 다음 단계를 추천
     let up = false;

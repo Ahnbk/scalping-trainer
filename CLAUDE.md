@@ -4,9 +4,10 @@
 
 ## 시작 순서
 1. `docs/STATUS.md` — 앱 현황 · **진행 중** · 다음 할 일
-2. `git log --oneline -15` · `git status` (커밋 안 된 것 확인)
-3. 진행 중 계획서 `docs/plans/<버전>_plan.md` 맨 끝 **Claude 메모** (동의·바꿈·안 함)
-4. `AGENTS.md` (Neon 규칙) · `docs/review/README.md` (리뷰 보고서 양식)
+2. `docs/CHANGELOG.md` 맨 위 — 최근에 무엇이 왜 바뀌었는지. **작업을 마치면 여기에 새 버전을 적는다** (2026-12-22 사용자: 다른 계정에서 참고하게)
+3. `git log --oneline -15` · `git status` (커밋 안 된 것 확인)
+4. 진행 중 계획서 `docs/plans/<버전>_plan.md` 맨 끝 **Claude 메모** (동의·바꿈·안 함)
+5. `AGENTS.md` (Neon 규칙) · `docs/review/README.md` (리뷰 보고서 양식)
 
 ## 무엇
 - 정적 PWA 주식 매매 연습 앱. GitHub `Ahnbk/scalping-trainer` (master, 공개) → GitHub Pages. 비공개 앱 페이지(아티팩트) slug `c855cdd7-8f92-43c6-b6d3-5b43ce77d28a` — `publish_files` patch 모드로 바뀐 파일만 올림.
@@ -20,13 +21,14 @@
 
 ## 명령
 - 시험: `node tests/run.js` → 마지막 줄 `OK n passed` (약 2분)
+- 빠른 시험: `node tools/test_fast.js` (같은 시험을 나눠 동시에, 약 15초)
 - 버전 도장: `PYTHONIOENCODING=utf-8 python tools/stamp_versions.py` (새 script 줄은 `?v=0`으로 넣고 도장)
 - 정적 검사: `node C:/DATA/cording/.tools/eslint/node_modules/eslint/bin/eslint.js -c C:/DATA/cording/.tools/eslint/bugs.config.mjs --no-config-lookup js sw.js`
 - 화면 확인: preview 서버 `scalping-trainer`(포트 8772). 입장 화면을 피하려고 index.html에서 gate.js 줄을 뺀 복사본 `docs/review/work/view.html`(`<base href="/">`)을 열어 본다 — index.html 바뀌면 다시 만든다.
 - 리노 실제 차트 표본 다시 만들기: `node tools/build_real_bars.js` (badak-bot 캐시 읽기만, 새 API 호출 없음)
 - 배우기 카드 화면 그림: 카드에 `fig`(장면 `js/lessonfig/fig-scenes.js` · HTS·모니터는 `fig-scenes-hts.js`, 번호 = 가이드 줄 번호). 카드 글 줄을 바꾸면 marks 줄 번호도 같이 (시험이 범위 확인).
 - 용어 설명 자료: `js/terms/terms-data.js` 직접 고침 (시험이 레슨·예시 봉·영상 주소 확인). 사례 18선·사례 연구 참고 차트 정의는 `tools/case_defs_ref.js`.
-- 레슨 [과거 사례] 실제 차트 다시 만들기: `node tools/build_case_charts.js` (사례·검사 `tools/case_defs.js`, 시세 캐시 `tools/cache/case/` 커밋 안 함 → 없으면 `--fetch`, 종목당 네이버 1회)
+- 레슨 [과거 사례] 실제 차트 다시 만들기: `node tools/build_case_charts.js` → 버전 도장 (사례·검사 `tools/case_defs.js`, 시세 캐시 `tools/cache/case/` 커밋 안 함 → 없으면 `--fetch`, 종목당 네이버 1회)
 
 ## Neon(안티그래비티) 도구 — 터미널 탭에서 `& .\tools\X.cmd`
 | 파일 | 하는 일 | 요청서 / 결과 |

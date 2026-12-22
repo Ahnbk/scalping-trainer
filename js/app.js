@@ -26,7 +26,7 @@
     const done = MT.lessons.filter((l) => ls[l.id]).length;
     const st = MT.srs.load();
     const due = MT.srs.dueCount(st);
-    const res = MT.store.get('results', []);
+    const res = MT.store.get('results', []).filter((r) => !/^l-/.test(r.id)); // 리노 훈련(l-*)은 리노 과정에서 따로 셈
     const recent = res.slice(-20);
     const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
     const next = MT.lessonResume(MT.courses.s);
@@ -225,7 +225,9 @@
       h('button', { class: 'btn ghost small', onclick: (e) => {
         const b = e.currentTarget;
         if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
-        ['results', 'srs', 'lessons', 'lessonAt', 'days', 'day-run', 'day-draft', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k)); route();
+        ['srs', 'lessons', 'lessonAt', 'days', 'scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k));
+        MT.store.set('results', MT.store.get('results', []).filter((r) => /^l-/.test(r.id))); // 리노 훈련 기록은 리노 과정의 지우기에서
+        route();
       } }, ['기록 모두 지우기']));
   }
 

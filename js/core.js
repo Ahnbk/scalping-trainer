@@ -77,7 +77,13 @@
   } catch (e) { /* 옮기지 못해도 앱은 계속 */ }
   MT.store = {
     get(key, dflt) {
-      try { const v = ls.getItem(PFX + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; }
+      try {
+        const v = ls.getItem(PFX + key); if (v == null) return dflt;
+        const x = JSON.parse(v);
+        // 저장값이 깨져 모양이 다르면(목록·묶음 자리에 null 등) 기본값으로 — 화면이 멈추지 않게
+        if (dflt && typeof dflt === 'object' && (!x || typeof x !== 'object' || Array.isArray(x) !== Array.isArray(dflt))) return dflt;
+        return x;
+      } catch (e) { return dflt; }
     },
     set(key, val) {
       try { ls.setItem(PFX + key, JSON.stringify(val)); } catch (e) { /* 용량 초과 시 무시 */ }
@@ -88,12 +94,21 @@
     remove(key) { ls.removeItem(PFX + key); },
   };
 
-  // 훈련 기록: 최근 300건만 보관
+  // 오래된 기록부터 지워 max건으로 줄이되, 묶음(keyOf)마다 최고 점수 한 건은 남긴다 → 통과한 훈련이 나중에 '미완료'로 돌아가지 않게. keyOf가 null이면 보호하지 않음
+  MT.trimKeepBest = function (list, max, keyOf, scoreOf) {
+    let extra = list.length - max;
+    if (extra <= 0) return list;
+    const best = new Map();
+    list.forEach((r) => { const k = keyOf(r); if (k == null) return; const b = best.get(k); if (!b || (scoreOf(r) || 0) >= (scoreOf(b) || 0)) best.set(k, r); });
+    const keep = new Set(best.values());
+    return list.filter((r) => keep.has(r) || extra-- <= 0);
+  };
+  // 훈련 기록: 300건 보관 (훈련·상황마다 실전 최고 기록은 남김: 커리큘럼 통과와 상황별 ✓ 표시가 이 기록을 봄)
   MT.MAX_RESULTS = 300;
   MT.addResult = function (r) {
-    const list = MT.store.get('results', []);
+    let list = MT.store.get('results', []);
     list.push(r);
-    while (list.length > MT.MAX_RESULTS) list.shift();
+    list = MT.trimKeepBest(list, MT.MAX_RESULTS, (x) => (x.mode === 'guide' || !x.id ? null : x.id + '/' + x.v), (x) => x.score);
     MT.store.set('results', list);
     return list;
   };

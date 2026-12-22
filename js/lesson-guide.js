@@ -58,7 +58,7 @@
     if (MT.termize) MT.termize(body); // 용어 설명 단추 (줄 나누기 전에: data-term만 쓰므로 innerHTML을 다시 써도 됨)
     const cases = c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null; // [과거 사례] 실제 차트: 읽는 줄의 종목으로 바뀜
     const fig = c.fig && MT.lessonFigBox ? MT.lessonFigBox(c) : null; // 창 설명 카드: 실제 화면 그림, 읽는 줄의 번호표가 밝아짐 (js/lessonfig/)
-    const card = h('section', { class: 'lcard' }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), fig, body, MT.lessonMore ? MT.lessonMore(c) : null, cases]);
+    const card = h('section', { class: 'lcard' + (c.opinion ? ' opinion' : '') }, [h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), fig, body, MT.lessonMore ? MT.lessonMore(c) : null, cases]);
     MT.put(box, card);
     const steps = MT.lessonSteps(body);
     let cur = 0;

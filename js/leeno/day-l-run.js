@@ -71,12 +71,12 @@
 
   // 기록 — 복기까지 마친 날만, 최근 30일
   const KEY = 'l-day-run';
-  LD.load = () => Object.assign({ level: 1, days: [] }, MT.store.get(KEY, {}));
+  LD.load = () => { const g = Object.assign({ level: 1, days: [] }, MT.store.get(KEY, {})); if (!Array.isArray(g.days)) g.days = []; return g; };
   LD.save = (g) => MT.store.set(KEY, g);
   LD.record = function (st, lv) {
     const g = LD.load(), p = LD.parts(st);
     g.days.push({ at: Date.now(), lv: lv, parts: p });
-    if (g.days.length > 30) g.days = g.days.slice(-30);
+    g.days = MT.trimKeepBest(g.days, 30, (d) => d.lv, (d) => d.parts && d.parts.sum); // 단계마다 최고 기록은 남김 (커리큘럼 통과)
     if (lv === g.level && lv < 3 && p.sum >= 70) g.level = lv + 1; // 70점 넘으면 다음 단계 추천
     LD.save(g);
     if (MT.markStudy) MT.markStudy();

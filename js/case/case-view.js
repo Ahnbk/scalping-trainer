@@ -4,7 +4,8 @@
    가이드 읽기에서는 box.setStep(줄 번호)로 지금 읽는 줄의 종목으로 바꾼다. */
 (function (root) {
   const MT = root.MT = root.MT || {};
-  const CASE_V = '98b30e9c'; // tools/build_case_charts.js가 자료를 만들 때 고쳐 씀
+  // 자료 주소(버전 번호 포함)는 index.html의 <link data-lazy="case-charts">에 있다: 버전 도장·오프라인 담기(sw.js)는 거기서, 불러오기는 여기서
+  const caseSrc = () => { const l = document.querySelector('link[data-lazy="case-charts"]'); return (l && l.getAttribute('href')) || 'js/case/case-charts.js'; };
   const NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦'];
   let loading = false; const waiting = [];
 
@@ -16,7 +17,7 @@
     loading = true;
     const s = document.createElement('script');
     const done = () => { loading = false; const w = waiting.splice(0); w.forEach((f) => { try { f(MT.caseCharts || null); } catch (e) { console.error(e); } }); };
-    s.src = 'js/case/case-charts.js?v=' + CASE_V;
+    s.src = caseSrc();
     s.onload = done; s.onerror = done;
     document.head.appendChild(s);
   };
@@ -52,7 +53,7 @@
       ].filter(Boolean));
       marks(plot, keys);
     }
-    let offResize = null; // 칩을 바꾸면 앞 차트의 resize 리스너를 바로 뗀다
+    let offResize = null; // 칩을 바꾸면 앞 차트의 크기 관찰을 바로 멈춘다
     function marks(plot, keys) { // 짚을 곳마다 번호 (차트 크기가 바뀌면 다시)
       if (offResize) offResize();
       const place = () => {
@@ -70,8 +71,8 @@
         });
       };
       requestAnimationFrame(place);
-      window.addEventListener('resize', place);
-      offResize = () => { window.removeEventListener('resize', place); offResize = null; };
+      const ro = new ResizeObserver(place); ro.observe(plot); // 화면에서 빠질 때도 불리므로 카드를 넘기면 스스로 멈춘다
+      offResize = () => { ro.disconnect(); offResize = null; };
     }
     MT.loadCaseCharts((all) => {
       if (!all) { stage.replaceChildren(h('p', { class: 'muted' }, ['차트 자료를 불러오지 못했습니다. 글만 읽어도 됩니다.'])); return; }

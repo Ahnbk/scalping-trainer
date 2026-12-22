@@ -177,7 +177,7 @@ module.exports = function (MT, ok) {
     const kb = fs.statSync(file).size / 1024;
     const vtxt = fs.readFileSync(path.join(ROOT, 'js', 'case', 'case-view.js'), 'utf8');
     const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(kb <= 240 && /const CASE_V = '[0-9a-f]{8}'/.test(vtxt) && !/case-charts\.js/.test(idx) && /js\/case\/case-view\.js/.test(idx), 'leeno v20: case data lazy-loaded and under 240KB', kb.toFixed(0) + 'KB');
+    ok(kb <= 240 && /data-lazy="case-charts"/.test(vtxt) && /<link data-lazy="case-charts" href="js\/case\/case-charts\.js\?v=\d+">/.test(idx) && !/<script[^>]*case-charts\.js/.test(idx) && /js\/case\/case-view\.js/.test(idx), 'leeno v20: case data lazy-loaded and under 240KB', kb.toFixed(0) + 'KB');
     { // v21 용어 설명: 자료가 온전하고, 예시 봉·레슨·영상 주소가 실제로 있다
       const T = MT.terms || [], tb = [], ids = new Set(), words = new Set();
       T.forEach((t) => {

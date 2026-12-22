@@ -10,7 +10,6 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const CACHE = path.join(__dirname, 'cache', 'case');
 const OUT = path.join(ROOT, 'js', 'case', 'case-charts.js');
-const VIEW = path.join(ROOT, 'js', 'case', 'case-view.js');
 
 const REFS = require('./case_defs_ref.js'); // v21 참고 차트 (사례 18선 · 사례 연구)
 const CASES = require('./case_defs.js').concat(REFS);
@@ -300,11 +299,9 @@ function build() {
   }
   if (bad) { console.log('\n어긋난 사례 ' + bad + '개 → 파일을 만들지 않았습니다.'); process.exit(1); }
   const json = JSON.stringify(out);
-  const ver = require('crypto').createHash('md5').update(json).digest('hex').slice(0, 8);
   fs.writeFileSync(OUT, '/* 자동 생성: node tools/build_case_charts.js — 손으로 고치지 마십시오. 레슨 [과거 사례] 카드의 실제 일봉 (네이버 금융 수정주가, 거래량 천 주). */\n' +
     '(function (root) { (root.MT = root.MT || {}).caseCharts = ' + json + '; })(typeof window !== \'undefined\' ? window : globalThis);\n');
-  if (fs.existsSync(VIEW)) { const v = fs.readFileSync(VIEW, 'utf8'); fs.writeFileSync(VIEW, v.replace(/const CASE_V = '[^']*'/, "const CASE_V = '" + ver + "'")); }
-  console.log('\n만듦 ' + path.relative(ROOT, OUT) + ' ' + Object.keys(out).length + '개 · ' + (fs.statSync(OUT).size / 1024).toFixed(0) + 'KB · v=' + ver);
+  console.log('\n만듦 ' + path.relative(ROOT, OUT) + ' ' + Object.keys(out).length + '개 · ' + (fs.statSync(OUT).size / 1024).toFixed(0) + 'KB · 다음: python tools/stamp_versions.py (버전 번호)');
 }
 
 if (process.argv.includes('--fetch')) fetchAll().then(build); else build();

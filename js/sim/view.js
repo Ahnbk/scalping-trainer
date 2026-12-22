@@ -424,6 +424,7 @@
     }
     // 손 동작 보여 주기: (매도면 수량 고르기 →) 호가창 칸 누르기
     function demo(wait) {
+      if (ended) return; // 화면을 떠난 뒤 늦게 도는 타이머
       const side = wait === 'buy' ? 'buy' : 'sell';
       const want = wait === 'sellAll' ? 1 : 0.5;
       const dbl = !MT.padSettings || MT.padSettings().click === 'double';
