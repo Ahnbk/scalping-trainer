@@ -122,6 +122,8 @@
   .dy-gd { max-height: 52vh; padding: 8px 10px; }
   .dy-bar { grid-template-columns: 76px minmax(0, 1fr) 40px; }
 }
+/* 키가 낮은 화면(휴대폰 가로): 위 막대를 붙이지 않아 가이드가 짚는 곳이 보일 자리를 남긴다 */
+@media (max-height: 520px) { .dy-top { position: static; } .dy-gd { max-height: 48vh; padding: 6px 10px; } .dy-gd p { margin: 3px 0; font-size: 14px; } }
 /* 집중 연습 실력 추이 (day-trend.js) */
 .dy-trend { margin: 14px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
 .dy-tr-h { display: flex; align-items: center; gap: 6px; } .dy-tr-h h3 { margin: 0; }

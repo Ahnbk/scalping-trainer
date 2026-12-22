@@ -316,12 +316,9 @@
       // 모든 번호 지점이 아래 안내 칸 위에 들어오도록: 들어가면 가운데쯤, 안 들어가면 첫 지점을 맨 위로
       if (markRects.length) { const br = box.getBoundingClientRect(); top = Math.min(top, br.top + Math.min(...markRects.map((m) => m.T))); bot = Math.max(bot, br.top + Math.max(...markRects.map((m) => m.B))); }
       const limit = acts.getBoundingClientRect().top - 12;
-      const pbar = document.querySelector('.practice-bar'); // 위 '연습용' 띠 (휴대폰은 두 줄이라 더 높다) 아래부터 쓴다
-      const T0 = Math.max(56, (pbar ? pbar.getBoundingClientRect().bottom : 0) + 14);
-      const room = limit - T0;
       // 다 안 들어가면(태블릿 가로·휴대폰처럼 낮은 화면) 가장 위 지점이 아니라 ①번 지점을 맨 위로 — 설명을 ①부터 읽으므로
       const fTop = Math.min(first[0].getBoundingClientRect().top, ...(markRects.length ? [box.getBoundingClientRect().top + markRects[0].T] : []));
-      if (top < T0 - 8 || bot > limit) window.scrollBy({ top: bot - top < room ? top - T0 - (room - (bot - top)) / 2 : fTop - T0, behavior: 'smooth' });
+      MT.scrollFit(top, bot, limit, { first: fTop });
       setTimeout(placeMarks, 450);
     }
     const ro = new ResizeObserver(() => { if (marksNow) placeMarks(); }); ro.observe(box);

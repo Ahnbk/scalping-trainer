@@ -12,14 +12,27 @@
     const card = h('div', { class: 'dy-gd', role: 'status', 'aria-live': 'polite' });
     box.append(card);
     const unmark = () => { marked.forEach((e) => e.classList.remove('dy-mk')); marked = []; if (spot) spot.off(); };
+    /* 짚은 곳을 안내 상자에 가리지 않는 자리로 옮긴다 (2026-12-23 사용자: "겹쳐서 클릭하기가 어렵다").
+       상자는 화면 아래에 붙어 있으므로 그 위 빈 곳에 맞춘다. 체크할 줄이 여럿이면 아직 안 한 줄부터. */
+    function fit() {
+      const left = marked.filter((e) => e.isConnected && !e.querySelector('input:checked')), els = left.length ? left : marked.filter((e) => e.isConnected);
+      if (stopped || !els.length) return;
+      const w = els[0].closest('.st-wrap'), a = els[0].getBoundingClientRect(), b = w && w.getBoundingClientRect(); // 좁은 화면: 옆으로 밀리는 표 안의 칸
+      if (b && a.width <= b.width && (a.left < b.left - 1 || a.right > b.right + 1)) w.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+      const rs = els.map((e) => e.getBoundingClientRect()), bar = document.querySelector('.dy-top'), cs = getComputedStyle(card);
+      const limit = window.innerHeight - (parseFloat(cs.bottom) || 0) - card.offsetHeight - 12;
+      MT.scrollFit(Math.min(...rs.map((r) => r.top)), Math.max(...rs.map((r) => r.bottom)), limit, { under: bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0 });
+    }
+    const refit = () => fit();
+    box.addEventListener('change', refit); window.addEventListener('resize', refit);
+    const unfit = () => { box.removeEventListener('change', refit); window.removeEventListener('resize', refit); };
     function show() {
       unmark();
       if (stopped) return;
-      if (i >= steps.length) { card.remove(); if (onEnd) onEnd(); return; }
+      if (i >= steps.length) { unfit(); card.remove(); if (onEnd) onEnd(); return; }
       const s = steps[i], passed = i < max;
       marked = (s.at ? s.at() : []).filter(Boolean);
       marked.forEach((e) => e.classList.add('dy-mk'));
-      if (marked[0]) marked[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
       if (spot) spot.on(() => [card.getBoundingClientRect()].concat(marked.filter((e) => e.isConnected).map((e) => ({ rect: e.getBoundingClientRect(), ring: true, label: s.wait ? '여기를 누르기' : '' }))));
       card.replaceChildren(...[
         h('div', { class: 'dy-gd-n' }, ['가이드 ' + (i + 1) + ' / ' + steps.length]),
@@ -30,11 +43,12 @@
         h('div', { class: 'dy-gd-btns' }, [
           i > 0 ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { i--; show(); } }, ['◀ 앞 설명']) : null,
           s.wait && !passed ? null : h('button', { type: 'button', class: 'btn', onclick: () => g.next() }, [passed ? '다음 설명 ▶' : '알겠습니다, 계속 ▶'])].filter(Boolean))].filter(Boolean));
+      fit(); // 상자 글이 바뀐 뒤 (높이가 정해진 뒤)에 맞춘다
     }
     const g = {
       next() { if (stopped) return; i++; max = Math.max(max, i); show(); },
-      wrong(t) { const m = card.querySelector('.dy-gd-msg'); if (m) { m.hidden = false; m.textContent = '✗ ' + t; } },
-      stop() { stopped = true; unmark(); card.remove(); },
+      wrong(t) { const m = card.querySelector('.dy-gd-msg'); if (m) { m.hidden = false; m.textContent = '✗ ' + t; fit(); } },
+      stop() { stopped = true; unfit(); unmark(); card.remove(); },
       get step() { return i; },
       get cur() { return steps[i]; }, // 지금 단계 (wait 단계의 k = 기다리는 질문)
     };

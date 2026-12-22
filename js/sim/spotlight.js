@@ -4,6 +4,16 @@
 (function (root) {
   const MT = root.MT;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* 짚은 곳이 위 띠 아래 ~ 안내 상자 위(limit)에 오게 화면을 옮긴다. 다 안 들어가면 first(①번 지점의 위)를 맨 위로.
+     모든 훈련 가이드가 같이 쓴다. tops = 위에 붙어 있는 띠들 (없으면 '연습용' 띠만) */
+  MT.scrollFit = function (top, bot, limit, o) {
+    o = o || {};
+    const pbar = document.querySelector('.practice-bar'); // 휴대폰은 두 줄이라 더 높다
+    const stuck = pbar && getComputedStyle(pbar).position === 'sticky'; // 키가 낮은 화면은 띠가 붙지 않는다 → 짧은 글("여기를 누르기") 자리만
+    const T0 = Math.max(stuck ? Math.max(56, pbar.getBoundingClientRect().bottom + 14) : 30, (o.under || 0) + 14), room = limit - T0;
+    if (top >= T0 - 8 && bot <= limit) return;
+    window.scrollBy({ top: bot - top < room ? top - T0 - (room - (bot - top)) / 2 : (o.first == null ? top : o.first) - T0, behavior: o.behavior || 'smooth' });
+  };
   MT.spotlight = function () {
     let el = null, raf = 0, getRects = null, last = '';
     const PAD = 6;

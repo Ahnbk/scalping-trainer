@@ -113,7 +113,6 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 .sim-acts { position: sticky; bottom: calc(var(--nav-h) + 6px); z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 6px; background: rgba(245,247,250,.96); border-radius: 12px; box-shadow: 0 -2px 10px rgba(0,0,0,.06); }
 .acts-for { flex-basis: 100%; font-size: 13px; color: var(--muted); padding: 0 4px; }
 .sim-acts .btn { flex: 1 1 0; min-width: 0; min-height: 52px; font-size: 16px; padding: 6px 4px; }
-@media (min-width: 900px) { .sim-acts { bottom: 8px; } }
 
 /* 가이드: 지점 표시(번호 + 얇은 테두리) + 아래 안내 칸(말풍선). 내용 위에 상자를 덮지 않는다.
    참고: NN/g 코치마크(맥락 안에서·짧게·가리지 않게), Apple TipKit(요소에 붙은 팁), Material 리치 툴팁 */
