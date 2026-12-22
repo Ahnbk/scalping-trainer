@@ -69,7 +69,7 @@
       const src = z ? z.b : x.b, at = z ? z.at : sp, week = x.unit === 'week' && !z;
       const bars = src.map((r) => ({ o: r[0], h: r[1], l: r[2], c: r[3], v: r[4] }));
       const end = Math.min(bars.length - 1, at[1] + 4), from = Math.max(0, at[0] - 5);
-      const chart = MT.dailyChart(bars, { show: end - from + 1, upto: end, mas: z ? [] : [5, 20], spots: { k: at }, unit: week ? '주' : '일', label: x.name + ' 봉 확대' });
+      const chart = MT.dailyChart(bars, { show: end - from + 1, upto: end, mas: z ? [] : [5, 20], spots: { k: at }, unit: week ? '주' : '일', label: x.name + ' 봉 확대', win: false });
       chart.querySelectorAll('.dc-spot').forEach((e) => e.classList.add('sc-hl'));
       const lg = x.legend.find((g) => g[0] === ex.spot);
       const d = String(z ? z.d[at[0]] : x.d[sp[0]]);

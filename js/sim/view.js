@@ -38,6 +38,7 @@
 
     // ---------- 뼈대 ----------
     box.innerHTML = '';
+    box.classList.toggle('sim-real', mode === 'practice'); // 실전 연습: 실제 창에 없는 ⓘ·도움 글을 감춘다 (css/hts-win.css)
     const top = h('div', { class: 'sim-top' }, [
       h('div', { class: 'sim-title' }, [h('b', null, [opt.title || scen.title]), h('span', { class: 'badge ' + (mode === 'guide' ? 'b-guide' : 'b-practice') }, [mode === 'guide' ? '가이드 모드' : mode === 'hint' ? '힌트 모드' : '실전 연습 모드'])]),
       h('div', { class: 'sim-clock', 'data-panel': 'clock' }, ['--:--:--']),
@@ -58,7 +59,7 @@
     const bookEls = {};
     watchKeys.forEach((k) => { bookEls[k] = h('section', { class: 'panel p-book', 'data-panel': 'lead' }); MT.put(books, bookEls[k]); });
     bookEls[tKey] = h('section', { class: 'panel p-book', 'data-panel': 'book' }); MT.put(books, bookEls[tKey]);
-    const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [h('div', { class: 'p-h' }, ['가격 흐름 ', h('small', null, ['점선 = 내가 그어 둔 기준선(실제 차트에서도 직접 긋습니다) · 점 = 내 매수/매도'])]), h('canvas', { height: 120 })]);
+    const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [MT.htsBar('chart', { note: sim.target().def.name }), h('p', { class: 'hw-n' }, ['점선 = 내가 그어 둔 기준선(실제 차트에서도 직접 긋습니다) · 점 = 내 매수/매도']), h('canvas', { height: 120 })]);
     const prog = h('section', { class: 'panel p-prog', 'data-panel': 'prog' });
     const trades = h('section', { class: 'panel p-trades', 'data-panel': 'trades' });
     const feed = h('section', { class: 'panel p-feed', 'data-panel': 'feed', hidden: mode !== 'guide' }, [h('div', { class: 'p-h' }, ['실시간 해설 ', h('small', null, ['화면에서 바뀐 것과 그 뜻'])]), h('ol', { class: 'feed' }, [h('li', { class: 'f-empty' }, ['아직 변화가 없습니다. 잠김·프로그램 방향·체결 끊김 같은 변화가 생기면 여기에 뜹니다.'])])]);
@@ -541,7 +542,7 @@
     function bookRows() {
       const base = watchKeys.length ? 8 : 10;
       if (box.clientWidth < 1060) return base;
-      let n = Math.max(5, Math.min(base, Math.floor((window.innerHeight - (ob ? 500 : 460) - (cards.hidden ? 0 : cards.offsetHeight + 8)) / 48)));
+      let n = Math.max(5, Math.min(base, Math.floor((window.innerHeight - (ob ? 526 : 486) - (cards.hidden ? 0 : cards.offsetHeight + 8)) / 48)));
       if (wallPx) { let p = sim.target().price, k = 1; while (p < wallPx && k <= 10) { p = MT.upTicks(p, 1); k++; } n = Math.max(n, Math.min(base, k)); }
       return n;
     }
@@ -549,7 +550,7 @@
       const ck = MT.simClock(spec, sim.t);
       top.querySelector('.sim-clock').textContent = (ck.day ? '다음 날 ' : '') + ck.str;
       cards.innerHTML = '';
-      for (const k in sim.stocks) if (sim.stocks[k].def.display === 'summary') MT.put(cards, P.card(sim.stocks[k], k));
+      for (const k in sim.stocks) if (sim.stocks[k].def.display === 'summary') MT.put(cards, P.card(sim.stocks[k], k, mode !== 'practice'));
       cards.hidden = !cards.childNodes.length;
       const n = bookRows();
       const hints = mode === 'guide';
@@ -660,6 +661,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; if (ob) ob.stop(); dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; box.classList.remove('sim-real'); if (ob) ob.stop(); dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

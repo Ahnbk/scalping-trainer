@@ -1,0 +1,25 @@
+/* 실제 HTS 창처럼 보이는 제목 막대 (js/common/hts-win.js) */
+.hw-t { display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 2px 6px 2px 8px; margin: 0 -8px 8px; background: #2f4d7d; color: #fff; font-size: 13px; line-height: 1.25; border-radius: 4px 4px 0 0; }
+.hw-t .hw-no { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hw-t b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.hw-t small { flex: 1 1 0; min-width: 0; color: #dbe6f7; font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-t .hw-x { flex: none; color: #b9c9e4; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+.hw-t .cb { flex: none; width: 24px; height: 24px; min-width: 24px; min-height: 24px; font-size: 14px; margin: 0; }
+.panel:has(> .hw-t), .scard:has(> .hw-t) { padding: 0 8px 8px; border-color: #2f4d7d; border-radius: 5px; }
+.scard .hw-t { min-height: 22px; margin-bottom: 5px; }
+.scard .hw-x { display: none; }
+.sc-mini .hw-x { display: none; }
+.sc-val { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.sc-spark { color: var(--muted);  display: block; width: 100%; height: 26px; margin-top: 3px; }
+html[data-theme="dark"] .panel:has(> .hw-t), html[data-theme="dark"] .scard:has(> .hw-t) { border-color: #4a6aa0; }
+html[data-theme="dark"] .hw-t .cb { background: #1f2b3d; color: #cfe0f8; border-color: #4a6aa0; }
+.hw-n { margin: -2px 0 6px; font-size: 13px; color: var(--muted); }
+.dc-wrap > .hw-t, .pad-mid > .hw-t { margin: 0 0 6px; }
+.p-book.trade:has(> .hw-t) { border-color: var(--accent); }
+.books.n2 .p-book:has(> .hw-t) { padding: 0 6px 6px; }
+.books.n2 .p-book > .hw-t { margin-left: -6px; margin-right: -6px; }
+@container (max-width: 480px) { .p-book .hw-x { display: none; } }
+@media (max-width: 480px), (max-height: 760px) { .hw-t { min-height: 24px; padding-top: 0; padding-bottom: 0; margin-bottom: 5px; font-size: 12px; } .hw-t small { font-size: 11px; } .hw-t .hw-x { display: none; } }
+@media (max-width: 480px) { .books.n2 .p-book:has(> .hw-t) { padding: 0 4px 4px; } .books.n2 .p-book > .hw-t { margin-left: -4px; margin-right: -4px; padding: 0 4px; gap: 3px; } }
+/* 실전 연습 모드: 실제 HTS 창에 없는 계산 보기(ⓘ)와 도움 글은 감춘다 — 설명은 가이드 모드에서 */
+.sim-real .sim-grid .cb, .sim-real .sim-cards .cb, .sim-real .sim-pos .cb, .sim-real .sim-acts .cb, .sim-real .hw-n, .sim-real .bk-foot2, .sim-real .tp-row small { display: none; }

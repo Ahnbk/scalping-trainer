@@ -1,6 +1,6 @@
 /* 일봉 차트 (SVG): 봉(빨강 오름 · 파랑 내림) · 이동평균선 · 가로선(신고가 등) · 거래량 · 짚을 곳(data-spot).
    MT.dailyChart(bars, { show: 보일 날 수, mas: [5,20,60], lines: [{price, label, spot}], spots: {이름: [시작날, 끝날]}, upto: 오늘 위치, unit: '주'(주봉일 때),
-   line: true(종가만 있는 자료 — 봉 대신 종가 선, 거래량 없음), real: true(과거 실제 차트 표시) }) */
+   line: true(종가만 있는 자료 — 봉 대신 종가 선, 거래량 없음), real: true(과거 실제 차트 표시), win: false(HTS 창 제목 막대 없음) }) */
 (function (root) {
   const MT = root.MT;
   const NS = 'http://www.w3.org/2000/svg';
@@ -64,6 +64,6 @@
     });
     // 범례
     const leg = MT.h('div', { class: 'dc-leg' }, mas.map((n) => MT.h('span', null, [MT.h('i', { style: 'background:' + (MA_COLOR[n] || '#999') }), n + (o.unit || '일') + '선'])).concat([MT.h('span', { class: 'muted' }, [o.line ? '선 = 매일 종가' : o.unit === '주' ? '봉 하나 = 1주 · 아래 = 거래량' : '빨강 = 오른 날 · 파랑 = 내린 날 · 아래 = 거래량'])]).concat(o.real ? [MT.h('span', { class: 'dc-real' }, ['과거 실제 차트 · 종목·날짜 가림'])] : [])); // unit '주' = 주봉 차트
-    return MT.h('div', { class: 'dc-wrap' }, [svg, leg]);
+    return MT.h('div', { class: 'dc-wrap' }, [o.win === false ? null : MT.htsBar('chart', { note: o.label || '' }), svg, leg].filter(Boolean));
   };
 })(typeof window !== 'undefined' ? window : globalThis);

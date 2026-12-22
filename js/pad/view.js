@@ -27,7 +27,7 @@
     const nav = h('div', { class: 'pad-nav' });
     const foot = h('div', { class: 'pad-foot' }); // 호가창 바로 아래 (휴대폰 가로에서도 함께 보이게)
     const wrap = h('div', { class: 'pad-wrap' }, [
-      h('div', { class: 'pad-mid' }, [h('div', { class: 'pad-head' }, [['매도', 'sell'], ['매도잔량', 'qa'], ['호가', 'p'], ['매수잔량', 'qb'], ['매수', 'buy']].map((x) => h('span', { class: x[1] }, [x[0]]))), lad,
+      h('div', { class: 'pad-mid' }, [MT.htsBar('order', { note: '가상 계좌' }), h('div', { class: 'pad-head' }, [['매도', 'sell'], ['매도잔량', 'qa'], ['호가', 'p'], ['매수잔량', 'qb'], ['매수', 'buy']].map((x) => h('span', { class: x[1] }, [x[0]]))), lad,
         h('div', { class: 'pad-drop', 'data-drop': '1' }, ['취소주문 (◆를 끌어 놓기)']), foot]),
     ]);
     const msg = h('div', { class: 'pad-msg', 'aria-live': 'polite' });

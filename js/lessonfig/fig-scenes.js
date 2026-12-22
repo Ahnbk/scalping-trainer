@@ -90,7 +90,7 @@
       const spec = scen('breakout', 7);
       const { sim } = run(spec, 7, 30, { 17: (s) => s.buy(spec.betWon), 27: (s) => s.sell(0.5, 'sellHalf') });
       stage._sim = sim;
-      const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [h('div', { class: 'p-h' }, ['가격 흐름 ', h('small', null, ['점선 = 내가 그어 둔 기준선'])]), h('canvas', { 'aria-hidden': 'true' })]);
+      const chart = h('section', { class: 'panel p-chart', 'data-panel': 'chart' }, [MT.htsBar('chart', { note: sim.target().def.name }), h('p', { class: 'hw-n' }, ['점선 = 내가 그어 둔 기준선']), h('canvas', { 'aria-hidden': 'true' })]);
       const p = sim.pos, pl = sim.pnl(), first = sim.log.find((e) => e.type === 'buy');
       const sec = first ? MT.simClock(spec, sim.t).sec - MT.simClock(spec, first.t).sec : 0;
       const tile = (lab, val, cls, spot) => h('div', { class: 'ps ' + (cls || ''), 'data-spot': spot || null }, [h('span', { class: 'ps-l' }, [lab]), h('b', { class: 'ps-v' }, [val])]);

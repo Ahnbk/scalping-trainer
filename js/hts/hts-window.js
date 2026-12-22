@@ -25,7 +25,7 @@
     const sel = (cls, label, opts, cur, fn) => { const s = h('select', { class: cls, 'aria-label': label }, opts.map((o) => h('option', { value: o }, [String(o)]))); s.value = String(cur); s.onchange = () => fn(s.value); return s; };
     const chk = (cls, label, on, fn) => { const i = h('input', { type: 'checkbox' }); i.checked = !!on; i.onchange = () => fn(i.checked); return h('label', { class: 'hx-ck ' + cls }, [i, h('span', null, [label])]); };
     const links = h('div', { class: 'hx-ln', role: 'group', 'aria-label': '관련 화면 단추' }, H.LINKS.map((l) => btn(l[0], 'sq', () => { say('[' + l[0] + '] ' + l[1] + ' 화면이 열립니다.', 'info'); emit({ k: 'link', v: l[0] }); }, { title: l[1], 'aria-label': l[1] })));
-    MT.put(el, h('div', { class: 'hx-t' }, [h('span', { class: 'hx-g', title: '공유그룹 번호' }, ['1']), h('b', null, ['호가주문창']), h('small', null, ['차트 붙은 화면 · 가상 계좌'])]),
+    MT.put(el, h('div', { class: 'hx-t' }, [h('span', { class: 'hx-g', title: '공유그룹 번호' }, ['1']), h('b', null, ['[' + MT.HTS_WIN.order2[0] + '] ' + MT.HTS_WIN.order2[1]]), h('small', null, ['가상 계좌'])]),
       bar1, bar2, st, h('div', { class: 'hx-main' }, [lad, extEl]), links, chart, popEl);
     MT.put(holder, el);
     const mini = H.chart(chart, () => w, (k) => emit({ k: 'period', v: k }));

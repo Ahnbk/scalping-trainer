@@ -49,6 +49,7 @@
     el.className = 'panel p-book' + (ob ? ' ob' + (compact ? ' four' : '') : '') + (compact ? ' compact' : '') + (opt.trade ? ' trade' : ' watch');
     el.innerHTML = '';
     MT.put(el, ...[
+      MT.htsBar('order'),
       h('div', { class: 'bk-top' }, [
         h('span', { class: 'role ' + (opt.trade ? 'r-trade' : 'r-watch') }, [opt.role]),
         h('b', { class: 'bk-name' }, [s.def.name]),
@@ -71,15 +72,27 @@
     ].filter(Boolean));
   };
 
-  P.card = function (s, key) {
+  // 카드 안 가격 흐름선 (실제 창에서 보는 것은 값과 흐름뿐)
+  function spark(s) {
+    const v = s.hist.slice(-60).map((x) => x.p); while (v.length < 2) v.push(s.price);
+    const lo = Math.min(...v), rg = (Math.max(...v) - lo) || 1;
+    const pts = v.map((p, i) => (i / (v.length - 1) * 100).toFixed(1) + ',' + (23 - (p - lo) / rg * 20).toFixed(1)).join(' ');
+    return h('div', { html: '<svg class="sc-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>' });
+  }
+  // guide: 대본의 판정 글자(급락 · 멈춤)와 색은 실제 창에 없으므로 가이드·힌트에서만 보여 준다
+  P.card = function (s, key, guide) {
+    const real = s.status === 'locked' || s.status === 'vi' || s.status === 'auction'; // 실제 창에도 나오는 상태
     const pct = s.pctNow();
     const st = s.status === 'locked' ? '상한가 잠김' : s.status === 'vi' ? 'VI 발동' : s.status === 'auction' ? '동시호가' : s.status;
-    const bad = /급락|하락|투매|매도|약세|풀림/.test(st || '');
-    const good = /멈춤|반등|매수|안정|강보합/.test(st || '');
+    const bad = guide && /급락|하락|투매|매도|약세|풀림/.test(st || '');
+    const good = guide && /멈춤|반등|매수|안정|강보합/.test(st || '');
     return h('div', { class: 'scard' + (bad ? ' broken' : good ? ' okc' : ''), 'data-spot': 'card-' + key }, [
+      MT.htsBar(MT.htsCardKey(s.def.name)),
       h('div', { class: 'sc-name' }, [h('span', { class: 'role r-watch' }, [s.def.role || '보기']), ' ' + s.def.name]),
       h('div', { class: 'sc-px ' + (pct >= 0 ? 'up' : 'dn') }, [MT.fmt(s.price) + ' ', h('span', null, [MT.arrow(pct) + MT.fmtPct(pct)])]),
-      h('div', { class: 'sc-st' }, [(bad ? '▼ ' : good ? '▲ ' : '') + (st || ' ')]),
+      s.def.valueStart && s.value > 0 ? h('div', { class: 'sc-val' }, ['거래대금 ' + MT.eok(s.value)]) : null, // [0101]에도 나오는 값
+      spark(s),
+      real || (guide && st) ? h('div', { class: 'sc-st' }, [(bad ? '▼ ' : good ? '▲ ' : '') + st]) : null,
     ]);
   };
 
@@ -102,7 +115,7 @@
     const big = Math.max(1, ...list.slice(0, 9).map((x) => x.qty)) * 0.7;
     el.innerHTML = '';
     MT.put(el,
-      h('div', { class: 'p-h', 'data-spot': 'thead' }, ['체결 ', h('small', null, ['실제로 거래된 가격·수량']), cb('tape', '', '체결')]),
+      MT.htsBar('tape', { spot: 'thead', note: s.def.name, add: [cb('tape', '', '체결')] }),
       h('div', { class: 'tp-row', 'data-spot': 'tempo' }, [h('span', { class: 'tp-str ' + (str >= 100 ? 'up' : 'dn') }, ['체결강도 ' + str.toFixed(1) + '%']), h('small', null, [' 매수 체결량 ÷ 매도 체결량 × 100 (오늘 누적)'])]),
     );
     const ul = h('div', { class: 'tl', 'data-spot': 'tlist' });
@@ -148,7 +161,7 @@
     }
     el.innerHTML = '';
     MT.put(el,
-      h('div', { class: 'p-h' }, ['프로그램 [0778] ', h('small', null, ['종목일별 프로그램매매추이']), cb('prog', '', '프로그램')]),
+      MT.htsBar('prog', { note: s.def.name, add: [cb('prog', '', '프로그램')] }),
       rows.length ? h('div', { class: 'pg-wrap' }, [h('table', { class: 'pg-tbl' }, [
         h('thead', null, [h('tr', null, ['시간', '현재가', '순매수(억)', '증감(억)'].map((x) => h('th', { scope: 'col' }, [x])))]),
         h('tbody', null, rows),
