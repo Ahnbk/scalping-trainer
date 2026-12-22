@@ -36,4 +36,4 @@
 | tools/plan.cmd | 계획서 | docs/review/work/plan-request.md → docs/plans/*_plan.md, *_code_proposal.md |
 | tools/review.cmd · code-review.cmd · content-review.cmd | 검수·코드 리뷰 | docs/review/work/ → docs/review/inbox/날짜-주제.md |
 | tools/leeno-draft.cmd · leeno-psych.cmd · psych-draft.cmd | 내용 초안(새 파일) | docs/review/work/*-request.md |
-모든 .cmd는 `tools/neon.ps1`을 거친다: 사용량을 보고 Gemini Neon → (모자라면) Claude Sonnet → (둘 다 모자라면) 실행 안 함·종료 코드 3·로그 `NO_QUOTA` = 협업을 멈추고 Claude 단독으로. 로그 맨 위 `USAGE`·`MODEL`·끝 `EXIT` 줄로 결과를 본다.
+모든 .cmd는 `tools/neon.ps1`을 거친다: Gemini 몫이 10% 아래면 실행 안 함·종료 코드 3·로그 `NO_QUOTA` = 협업을 멈추고 그때 선택된 Claude 모델이 전부 직접 (2026-12-22 사용자, Sonnet으로 바꾸지 않음). 로그 맨 위 `USAGE`·`MODEL`·끝 `EXIT` 줄로 결과를 본다.

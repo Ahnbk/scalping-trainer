@@ -1,5 +1,5 @@
-# Neon (Antigravity CLI) runner with quota fallback.
-# Order: Gemini quota -> Neon medium; else Claude/GPT quota -> Claude Sonnet medium; else stop (exit 3) and Claude works alone.
+# Neon (Antigravity CLI) runner with a quota check.
+# Gemini quota left -> Neon medium; else stop (exit 3, NO_QUOTA): the Claude model selected in the chat does everything itself (2026-12-22, no Sonnet fallback).
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\neon.ps1 -Root <workspace dir> -Log <log path> -Ask "<prompt>"
 param(
   [Parameter(Mandatory = $true)][string]$Root,
@@ -10,8 +10,7 @@ param(
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 # agy prints UTF-8; read it as UTF-8 so the log is not garbled
 $agy = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
 $plan = @(
-  @{ Bucket = 'Gemini Models'; Model = 'gemini-4-neon-medium' },
-  @{ Bucket = 'Claude and GPT models'; Model = 'claude-sonnet-5-5-medium' }
+  @{ Bucket = 'Gemini Models'; Model = 'gemini-4-neon-medium' }
 )
 
 function Get-Left([string]$bucket) {
@@ -43,12 +42,12 @@ foreach ($p in $plan) {
   $out | Out-File -FilePath $Log -Append -Encoding utf8
   $text = ($out | Out-String)
   if ($code -ne 0 -and $text -match '(?i)quota|rate.?limit|exhausted|resource_exhausted|429') { # only a failed run counts (a report may mention these words)
-    "QUOTA_HIT $($p.Model) - trying next" | Out-File -FilePath $Log -Append -Encoding utf8
+    "QUOTA_HIT $($p.Model)" | Out-File -FilePath $Log -Append -Encoding utf8
     continue
   }
   "EXIT $code" | Out-File -FilePath $Log -Append -Encoding utf8
   exit $code
 }
-"NO_QUOTA - stop collaboration, Claude continues alone" | Out-File -FilePath $Log -Append -Encoding utf8
+"NO_QUOTA - stop collaboration, the selected Claude model does it all" | Out-File -FilePath $Log -Append -Encoding utf8
 "EXIT 3" | Out-File -FilePath $Log -Append -Encoding utf8
 exit 3
