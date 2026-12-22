@@ -4,19 +4,7 @@
    제도 수치: 정적 VI = 직전 단일가 체결가(여기서는 시가) ±10%, 2분 단일가 · 장 마감 동시호가 15:20~15:30 (KRX). */
 (function (root) {
   const MT = root.MT;
-  function extend(id, addVariants, infoMap, builder) {
-    const sc = MT.scenarioById(id);
-    if (!sc) return;
-    const orig = sc.build.bind(sc);
-    addVariants.forEach((v) => { if (sc.variants.indexOf(v) < 0) sc.variants.push(v); });
-    if (MT.variantInfo && infoMap) MT.variantInfo[id] = Object.assign(MT.variantInfo[id] || {}, infoMap);
-    sc.build = function (seed, v) {
-      const r = MT.rng(seed);
-      const picked = MT.pickVariant(r, sc.variants, v);
-      if (addVariants.indexOf(picked) >= 0) return builder(seed, picked, r, sc);
-      return orig(seed, picked);
-    };
-  }
+  const extend = MT.extendScenario; // js/sim/scenarios.js
   const NO_BUY = '사지 않고 끝까지 지켜봅니다.';
   const WATCH = '지켜보십시오.';
 

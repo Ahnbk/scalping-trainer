@@ -4,19 +4,7 @@
    제도 수치: 장 마감 동시호가 15:20~15:30 (KRX). 한국은행 기준금리 결정은 흔히 오전 10시 전후 발표. */
 (function (root) {
   const MT = root.MT;
-  function extend(id, addVariants, infoMap, builder) {
-    const sc = MT.scenarioById(id);
-    if (!sc) return;
-    const orig = sc.build.bind(sc);
-    addVariants.forEach((v) => { if (sc.variants.indexOf(v) < 0) sc.variants.push(v); });
-    if (MT.variantInfo && infoMap) MT.variantInfo[id] = Object.assign(MT.variantInfo[id] || {}, infoMap);
-    sc.build = function (seed, v) {
-      const r = MT.rng(seed);
-      const picked = MT.pickVariant(r, sc.variants, v);
-      if (addVariants.indexOf(picked) >= 0) return builder(seed, picked, r, sc);
-      return orig(seed, picked);
-    };
-  }
+  const extend = MT.extendScenario; // js/sim/scenarios.js
   const NO_BUY = '사지 않고 끝까지 지켜봅니다.';
   const WATCH = '지켜보십시오.';
   const SELL = '[전량 매도]를 누르십시오.';

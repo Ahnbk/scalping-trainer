@@ -62,4 +62,22 @@ module.exports = function (MT, ok) {
   }));
   ok(!gain.length, 'v28.1 profit guides match the profit on screen', gain.slice(0, 5).join(' | '));
   ok(!rest.length, 'v28.1 every half sale says when to sell the rest', rest.join());
+  // v28.3 누를 곳이 안내 상자에 가리지 않게 옮기는 계산 (MT.scrollFit)
+  const rd = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  let moved = 0;
+  const win = { MT: {}, scrollBy: (o) => { moved = o.top; } }, doc = { querySelector: () => ({ getBoundingClientRect: () => ({ bottom: 39 }) }) };
+  new Function('window', 'document', 'getComputedStyle', rd('js/sim/spotlight.js'))(win, doc, () => ({ position: 'sticky' }));
+  const fitAt = (top, bot, limit, o) => { moved = 0; win.MT.scrollFit(top, bot, limit, o); return [top - moved, bot - moved]; };
+  let fitOk = true;
+  for (let top = -600; top <= 1600; top += 37) for (const hh of [20, 44, 120, 300]) for (const limit of [150, 300, 425, 700]) {
+    const [a, b] = fitAt(top, top + hh, limit); // 옮긴 뒤 자리
+    if (hh <= limit - 56 ? a < 48 || b > limit + 0.01 : Math.abs(a - 56) > 0.01 && (a < 48 || b > limit)) fitOk = false;
+  }
+  ok(fitOk, 'v28.3 scrollFit always puts the target between the top bar and the guide box');
+  const p = { top: -150, bottom: -110 }; // 볼 곳은 화면 안, 눌러야 할 칸은 위로 벗어남
+  fitAt(100, 900, 500, { first: 100, press: [p] }); const y1 = p.top - moved;
+  const q = { top: 1000, bottom: 1040 }; fitAt(100, 300, 500, { first: 100, press: [q] }); const y2 = q.bottom - moved;
+  ok(y1 >= 48 && y1 + 40 <= 500 && y2 <= 500.01 && y2 - 40 >= 48, 'v28.3 scrollFit keeps the cell to press on screen', y1 + ' ' + y2);
+  const gsrc = rd('js/day/day-guide.js');
+  ok(/MT\.scrollFit\(/.test(gsrc) && !/scrollIntoView/.test(gsrc) && /min-width: 900px\) \{ :root \{ --nav-h: 0px/.test(rd('css/app.css')), 'v28.3 day guide fits above its box, wide screens have no bottom menu gap');
 };

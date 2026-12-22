@@ -301,7 +301,8 @@ details.g-look summary { cursor: pointer; font-weight: 700; color: var(--coach-i
 .g-coach:empty { display: none; }
 .g-coach .dock, .g-coach .calc-pop { position: static; max-height: none; margin: 0; width: auto; box-shadow: 0 0 0 2px #f59e0b, var(--sh-2); }
 .g-coach .d-guide.has-calc { display: block; }
-.g-coach .g-go { position: static; }
+.g-coach .dock, .g-coach .calc-pop { overflow: visible; } /* 스크롤은 해설 칸(.g-feed)이 한다 → 설명이 길어도 아래 단추가 해설 칸 바닥에 늘 보인다 */
+.g-coach .dock .g-go, .g-coach .dock .g-wait, .g-coach .calc-pop > .btn { bottom: 8px; }
 .g-coach .calc-read { grid-template-columns: minmax(0, 1fr); }
 .g-coach .calc-read dd { margin-bottom: 6px; }
 .g-coach .calc-tb .cf { display: block; padding: 0 0 3px; font-size: 13px; }

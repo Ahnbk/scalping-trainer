@@ -398,6 +398,20 @@
   });
 
   MT.scenarioById = (id) => S.find((x) => x.id === id) || ((MT.leeno && MT.leeno.scenarios) || []).find((x) => x.id === id); // 리노 과정 상황은 따로 둠 (스캘핑 목록에 안 섞임)
+  // 기존 대본에 상황만 더한다 (scen-day-extra*.js가 같이 쓴다): builder(seed, 상황, r, 대본)
+  MT.extendScenario = function (id, addVariants, infoMap, builder) {
+    const sc = MT.scenarioById(id);
+    if (!sc) return;
+    const orig = sc.build.bind(sc);
+    addVariants.forEach((v) => { if (sc.variants.indexOf(v) < 0) sc.variants.push(v); });
+    if (MT.variantInfo && infoMap) MT.variantInfo[id] = Object.assign(MT.variantInfo[id] || {}, infoMap);
+    sc.build = function (seed, v) {
+      const r = MT.rng(seed);
+      const picked = MT.pickVariant(r, sc.variants, v);
+      if (addVariants.indexOf(picked) >= 0) return builder(seed, picked, r, sc);
+      return orig(seed, picked);
+    };
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* 지금 띄울 가이드 번호 (없으면 -1). 화면과 시험이 같이 쓴다. */

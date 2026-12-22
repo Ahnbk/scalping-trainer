@@ -258,7 +258,7 @@
       // 훈련 칸이 화면보다 길면(태블릿 가로 등 낮은 화면) 오른쪽 안내 칸은 화면 높이로 맞추고 따라 내려온다(sticky) → 아래 번호 지점으로 내려가도 설명이 보임
       const tall = grid.offsetHeight > window.innerHeight - 40;
       grid.classList.toggle('feed-stick', tall);
-      const f = Math.floor(tall ? window.innerHeight - 54 : window.innerHeight - gt - 20);
+      const f = Math.floor(window.innerHeight - (tall ? Math.max(46, gt - window.scrollY) + 8 : gt + 20)); // 아직 안 내려갔으면 그만큼 짧게 → 해설 칸 바닥의 [계속] 단추가 늘 화면 안에
       const v = Math.max(0, f) + 'px';
       if (grid.style.getPropertyValue('--fill') !== v) grid.style.setProperty('--fill', v);
     }
@@ -295,7 +295,8 @@
       });
     }
     const onWin = () => { fitFeed(); if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (folded()) unfold(); if (marksNow) placeMarks(); } };
-    window.addEventListener('resize', onWin);
+    const onScroll = () => { if (grid.classList.contains('feed-stick')) fitFeed(); };
+    window.addEventListener('resize', onWin); window.addEventListener('scroll', onScroll, { passive: true });
     function showCard(card) {
       if (floatCard && floatCard !== card && floatCard !== dock) floatCard.remove();
       floatCard = card;
@@ -318,7 +319,9 @@
       const limit = acts.getBoundingClientRect().top - 12;
       // 다 안 들어가면(태블릿 가로·휴대폰처럼 낮은 화면) 가장 위 지점이 아니라 ①번 지점을 맨 위로 — 설명을 ①부터 읽으므로
       const fTop = Math.min(first[0].getBoundingClientRect().top, ...(markRects.length ? [box.getBoundingClientRect().top + markRects[0].T] : []));
-      MT.scrollFit(top, bot, limit, { first: fTop });
+      // PC: 볼 곳과 함께 지금 눌러야 할 호가창 칸도 보이게. 다 안 들어가면 누를 칸이 먼저
+      const press = sideMode() && byBook() ? [fracBtn(), bookCell()].filter(Boolean).map(rectOf) : [];
+      MT.scrollFit(top, bot, limit, { first: fTop, press: press });
       setTimeout(placeMarks, 450);
     }
     const ro = new ResizeObserver(() => { if (marksNow) placeMarks(); }); ro.observe(box);
@@ -448,6 +451,7 @@
       const dbl = !MT.padSettings || MT.padSettings().click === 'double';
       const press = dbl ? '<b>두 번</b>(더블클릭)' : '<b>한 번</b>(원클릭)';
       const name = sim.target().def.name;
+      const bt = acts.querySelector('.btn[data-k="' + (wait === 'buy' && scen.buyOptions ? 'buy:' + wantKey(curG) : wait) + '"]'); // 실제 단추 이름 (분할 매수는 '1차 250만' 등)
       const li = wait === 'buy'
         ? ['주문 호가창(' + name + ')의 <b>오른쪽 분홍 끝 칸 = 매수</b>입니다', '현재가보다 <b>2호가 위</b> 줄(손 모양 자리)을 ' + press + ' 누릅니다', '1~3호가 위 = 바로 체결 · 현재가와 같거나 아래 = ◆로 걸려 기다립니다']
           .concat(scen.buyOptions ? ['호가창 클릭 매수는 <b>' + bookOpt().label.replace('매수 ', '') + '</b>' + (split ? '으로 들어갑니다 (÷ ' + MT.fmt(sim.target().price) + '원 ≈ ' + MT.fmt(Math.floor(bookOpt().won / sim.target().price)) + '주)' : '로 들어갑니다')] : [])
@@ -457,7 +461,7 @@
         h('ol', null, li.map((x) => h('li', { html: x }))),
         h('div', { class: 'g-book-btns' }, [
           h('button', { type: 'button', class: 'btn small ghost', onclick: () => demo(wait) }, ['▶ 손 동작 다시 보기']),
-          h('small', null, ['급할 때는 아래 [' + BTN[wait] + '] 단추도 됩니다 · 클릭 방식은 호가창 위에서 더블/원클릭']),
+          h('small', null, ['급할 때는 아래 [' + (bt ? bt.textContent : BTN[wait]) + '] 단추도 됩니다 · 클릭 방식은 호가창 위에서 더블/원클릭']),
         ]),
       ]);
     }
@@ -658,6 +662,6 @@
     }
     last = performance.now();
     timer = requestAnimationFrame(loop);
-    return function cleanup() { ended = true; box.classList.remove('sim-real'); if (ob) ob.stop(); dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
+    return function cleanup() { ended = true; box.classList.remove('sim-real'); if (ob) ob.stop(); dimOthers(null); if (strip2) strip2.remove(); if (hand) hand.remove(); ro.disconnect(); window.removeEventListener('resize', onWin); window.removeEventListener('scroll', onScroll); cancelAnimationFrame(timer); document.removeEventListener('keydown', onKey); };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,19 +2,7 @@
    기존 시나리오의 variants와 build()를 확장해 엔진 수정 없이 실전 근접 상황을 추가한다. */
 (function (root) {
   const MT = root.MT;
-  function extend(id, addVariants, infoMap, builder) {
-    const sc = MT.scenarioById(id);
-    if (!sc) return;
-    const orig = sc.build.bind(sc);
-    addVariants.forEach((v) => { if (sc.variants.indexOf(v) < 0) sc.variants.push(v); });
-    if (MT.variantInfo && infoMap) MT.variantInfo[id] = Object.assign(MT.variantInfo[id] || {}, infoMap);
-    sc.build = function (seed, v) {
-      const r = MT.rng(seed);
-      const picked = MT.pickVariant(r, sc.variants, v);
-      if (addVariants.indexOf(picked) >= 0) return builder(seed, picked, r, sc);
-      return orig(seed, picked);
-    };
-  }
+  const extend = MT.extendScenario; // js/sim/scenarios.js
 
   const NO_BUY = '사지 않고 끝까지 지켜봅니다.';
 

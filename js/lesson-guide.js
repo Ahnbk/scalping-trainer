@@ -62,7 +62,13 @@
     MT.put(box, card);
     const steps = MT.lessonSteps(body);
     let cur = 0;
-    if (fig) requestAnimationFrame(() => fig.pin());
+    // 그림이 크거나 키가 낮은 화면은 첫 줄이 아래 [다음 줄] 막대 밑에 숨는다 → 가려진 만큼만 올린다
+    requestAnimationFrame(() => {
+      if (fig) fig.pin();
+      if (!box.isConnected || cur !== 0 || !steps[0] || !bar.isConnected) return;
+      const over = steps[0].getBoundingClientRect().bottom - (bar.getBoundingClientRect().top - 8);
+      if (over > 0 && window.scrollY < 4) window.scrollBy({ top: over, behavior: 'smooth' });
+    });
     // 그림이 위에 붙어 있으면 그 줄을 그림 바로 아래로 (번호표와 글을 같이 보게). 옮겼으면 true
     const underFig = (el) => {
       if (!fig || !fig.topPinned() || !el) return false;
