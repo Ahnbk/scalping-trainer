@@ -12,6 +12,11 @@ module.exports = function (MT, ok, files) {
   ok(!bad.length, 'no claim that tick grows at 10,000 won ' + bad.join(' | '));
   const q81 = MT.quizBank.find((q) => q.id === 'q81');
   ok(q81 && /10원 그대로/.test(q81.opts[q81.a]), 'q81 answer matches tick table');
+  // VI 제도 수치 (한국거래소 규정 화면 RGL03010409·RGL03010201, 2026-12-22 확인): 동적 3%/6%, 정적 10%, 2분 + 30초 안 무작위 종료, 횟수 제한 없음
+  const vc = [].concat(...MT.lessons.map((l) => l.cards)).filter((c) => /^VI는 (왜|얼마나)/.test(c.t)).map((c) => c.b).join(' ');
+  const vt = (MT.terms || []).find((t) => t.id === 'vi');
+  [vc, vt && vt.body].forEach((t, i) => ok(t && /3%/.test(t) && /6%/.test(t) && /10%/.test(t) && /직전 단일가/.test(t) && /2분\s*~\s*2분 30초/.test(t) && /횟수 제한이 없/.test(t), 'VI facts match KRX rule ' + i));
+  ok(Math.round(10000 * 1.1) === 11000 && Math.round(11200 * 1.1) === 12320 && /12,320원/.test(vc), 'VI example numbers');
 };
 /* 훈련 화면은 실제 HTS와 같게: 체결창에 '프로그램' 꼬리표를 그리지 않는다 (실제 체결창엔 없음) */
 module.exports.realLike = function (MT, ok) {
