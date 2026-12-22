@@ -89,6 +89,12 @@ async function all(MT, ok) {
   ok((await solo.MT.sync.importText(code)).changed.length === 0, 'sync: same code twice changes nothing');
   const bad = [await solo.MT.sync.importText('hello'), await solo.MT.sync.importText(code.slice(0, code.length >> 1)), await solo.MT.sync.importText('STK0.' + btoa(JSON.stringify({ app: 'x' })))];
   ok(bad.every((b) => !b.ok && b.why) && solo.MT.store.get('lessons').L5, 'sync: broken codes are refused');
+  { // 한 기기에서 지우면 다른 기기에 딸린 기록(복기)을 정리하라고 지운 때를 한 번만 알려 준다
+    const W2 = world(), a = W2.device(), b = W2.device(), got = []; b.MT.syncWiped = (k, z) => got.push([k, z]);
+    a.MT.store.set('day-run', { level: 1, rec: 1, days: [{ at: W2.now, lv: 1, parts: { sum: 50 } }] }); await a.start(); await b.start(); await W2.settle(60);
+    const had = (b.MT.store.get('day-run', {}).days || []).length; W2.now += 1000; const t = W2.now; a.MT.store.remove('day-run'); await W2.settle(60); b.MT.store.set('days', ['2026-12-01']); await W2.settle(60);
+    ok(had === 1 && !b.MT.store.get('day-run') && got.length === 1 && got[0][0] === 'day-run' && got[0][1] === t, 'v28.7 sync: a wipe on one device is told once to the other', JSON.stringify([had, got, t]));
+  }
   const evil = await solo.MT.sync.importText('STK0.' + btoa(JSON.stringify({ app: 'stock-trainer', s: 1, d: { lessons: 'x', results: { a: 1 }, days: [1, '2026-01-01'], sound: { v: 1 }, 'day-run': { v: [] }, srs: { v: [1] } } })));
   ok(evil.ok && solo.MT.store.get('lessons').L5 && solo.MT.store.get('sound') === undefined && !Array.isArray(solo.MT.store.get('day-run', {})), 'sync: wrong shapes and settings are ignored');
 

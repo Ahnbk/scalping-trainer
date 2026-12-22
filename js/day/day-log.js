@@ -28,6 +28,9 @@
   };
   D.logTag = function (at, tag) { const all = D.logLoad(), e = all.find((x) => x.at === at); if (e) { e.tag = tag; MT.store.set(KEY, all); } };
 
+  // 다른 기기에서 하루 기록을 지우면 (맞추기가 알려 준다) 그 전에 마친 복기도 이 기기에서 지운다. 지운 뒤에 마친 것은 남긴다
+  MT.syncWiped = function (key, z) { if (key === 'day-run') MT.store.set(KEY, D.logLoad().filter((e) => e.at > z)); };
+
   // ---------- 목록 ----------
   const two = (n) => String(n).padStart(2, '0');
   D.logWhen = function (at) { const d = new Date(at), y = d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : ''; return y + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); };

@@ -403,6 +403,13 @@
       }
     }
 
+    // 지난 복기에서 새로 시작하면 진행 중이던 다른 하루의 임시 저장이 덮인다 → 있을 때만 한 번 더 눌러 확인
+    const draftOk = (b) => {
+      if (b.dataset.arm || !(D.loadDraft && D.loadDraft())) return true;
+      const t = b.textContent; b.dataset.arm = '1'; b.textContent = '하던 하루의 임시 저장이 지워집니다 — 한 번 더 누르면 시작';
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = t; } }, 5000);
+      return false;
+    };
     // ---------- ⑥ 복기 ----------
     let recorded = past ? { up: false, at: past.at } : null, myTag = past ? past.tag : null;
     function review() {
@@ -449,7 +456,7 @@
         replayList(rs, true),
         past ? h('div', { class: 'dy-row' }, [
           h('a', { class: 'btn big', href: '#train/day/log' }, ['← 복기 목록']),
-          h('button', { class: 'btn ghost', onclick: () => { clean(); history.replaceState(null, '', '#train/day'); play(view, lv, day.seed, { again: day0, pick: day.picked ? { ri: day.ri } : null }); } }, ['같은 하루 다시']),
+          h('button', { class: 'btn ghost', onclick: (e) => { if (!draftOk(e.currentTarget)) return; clean(); history.replaceState(null, '', '#train/day'); play(view, lv, day.seed, { again: day0, pick: day.picked ? { ri: day.ri } : null }); } }, ['같은 하루 다시']),
         ]) : h('div', { class: 'dy-row' }, [
           h('button', { class: 'btn big', onclick: () => { clean(); play(view, D.load().level || lv, (Date.now() % 1e9) + lv); } }, ['새 하루 ▶']),
           h('button', { class: 'btn ghost', onclick: () => { clean(); play(view, lv, day.seed, { again: day0, pick: day.picked ? { ri: day.ri } : null }); } }, ['같은 하루 다시']),

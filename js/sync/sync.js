@@ -31,9 +31,11 @@
   // ---------- 합친 값을 이 기기에 적기 ----------
   function apply(key, M) {
     if (!MT.store.raw(key, M.v)) return false;
-    const m = meta(), x = Object.assign({}, M); delete x.v;
+    const m = meta(), x = Object.assign({}, M), z = +(m[key] || {}).z || 0; delete x.v;
     if (Object.keys(x).length) m[key] = x; else delete m[key];
-    return MT.store.raw(META, m);
+    const ok = MT.store.raw(META, m);
+    if ((+x.z || 0) > z && MT.syncWiped) { try { MT.syncWiped(key, x.z); } catch (e) { /* 딸린 기록 정리가 맞추기를 막지 않게 */ } } // 다른 기기에서 지웠다는 소식
+    return ok;
   }
   function mergeIn(from) { // from = { 기록 이름: 묶음 } → 이 기기에서 달라진 기록 이름들
     const changed = [];

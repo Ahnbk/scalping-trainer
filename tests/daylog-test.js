@@ -54,6 +54,8 @@ module.exports = function (MT, ok) {
     const pk = make(901, 2, 3); pk.day.picked = true; pk.day0 = JSON.stringify(pk.day); const runN = D.load().days.length, pAt = finish(pk);
     ok(D.load().days.length === runN && D.logGet(pAt) && D.logDays()[0].picked, 'daylog: picked-regime day is reviewed but not scored');
 
+    const L0 = D.logLoad(), cutAt = L0[8].at; MT.syncWiped('day-run', cutAt); const L1 = D.logLoad(); MT.syncWiped('lessons', 9e15);
+    ok(L1.length === L0.filter((e) => e.at > cutAt).length && L1.length > 0 && !D.logGet(cutAt) && D.logLoad().length === L1.length, 'v28.7 daylog: a wipe on another device clears only the days before it');
     // 60일 정리: 단계마다 최고는 남김
     const best = make(700, 3, 1); best.st.results.forEach((x) => { x.score = { tech: 25, size: 15, trade: 100, total: 100 }; }); best.st.db.total = 20; const bAt = finish(best);
     const base = make(701, 1, 0); for (let i = 0; i < 70; i++) finish(base);
@@ -68,5 +70,6 @@ module.exports = function (MT, ok) {
   const dv = rd('js/day/day-view.js'), html = rd('index.html');
   ok(html.indexOf('day-run.js') < html.indexOf('day-log.js') && html.indexOf('day-log.js') < html.indexOf('day-log-view.js') && html.indexOf('day-log-view.js') < html.indexOf('day-view.js'), 'daylog: scripts load in order');
   ok(/let recorded = past \? /.test(dv) && /if \(!recorded\) \{ recorded = D\.record\(st\); if \(D\.logAdd\)/.test(dv), 'daylog: reopening never records or clears the draft');
+  ok(/if \(!draftOk\(e\.currentTarget\)\) return; clean\(\); history\.replaceState/.test(dv), 'v28.7 daylog: replaying a past day asks before dropping the saved draft');
   ok(/'day-log'/.test(rd('js/app.js')) && !MT.syncMerge.KEYS['day-log'], 'daylog: cleared with the course, not synced');
 };
