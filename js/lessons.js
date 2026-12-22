@@ -39,7 +39,8 @@
     const idx = C.lessons.findIndex((l) => l.id === id);
     const L = C.lessons[idx];
     if (!L) { location.hash = C.base + 'learn'; return; }
-    let i = MT.lessonPos(C, L), back = i > 0; // 보던 카드부터
+    const pk = /\/fav\/(\d+)$/.exec(location.hash), peek = !!pk; // 즐겨찾기에서 연 카드: 공부하던 위치를 바꾸지 않는다 (js/favorites.js)
+    let i = peek ? Math.max(0, Math.min(L.cards.length - 1, +pk[1])) : MT.lessonPos(C, L), back = !peek && i > 0; // 보던 카드부터
     const box = h('div', { class: 'lesson' });
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: C.base + 'learn' }, ['← 레슨 목록']), ' · ' + L.part + ' · ' + L.chapter]), h('h1', null, [L.title]), box);
 
@@ -48,8 +49,8 @@
     }
     function show() {
       box.innerHTML = '';
-      MT.lessonSave(C, L, i);
-      MT.put(box, dots(), back ? h('p', { class: 'l-back', role: 'status' }, ['지난번에 보던 곳부터 이어집니다. ', h('button', { type: 'button', class: 'btn small ghost', onclick: () => { i = 0; show(); } }, ['처음부터 보기'])]) : null);
+      if (!peek) MT.lessonSave(C, L, i);
+      MT.put(box, peek ? h('div', { class: 'fav-peek' }, [h('span', null, ['★ 즐겨찾기에서 연 카드입니다. 공부하던 위치와 진도는 바뀌지 않습니다.']), h('a', { class: 'btn small ghost', href: '#fav' }, ['← 즐겨찾기로'])]) : null, dots(), back ? h('p', { class: 'l-back', role: 'status' }, ['지난번에 보던 곳부터 이어집니다. ', h('button', { type: 'button', class: 'btn small ghost', onclick: () => { i = 0; show(); } }, ['처음부터 보기'])]) : null);
       back = false;
       if (i < L.cards.length && MT.lessonGuideCard && MT.lessonMode() === 'guide') { // 가이드: 한 줄씩 짚고 바로 확인 (js/lesson-guide.js)
         const c = L.cards[i], q = MT.lessonGuidePlan(L, C)[i];
@@ -58,7 +59,7 @@
         // 건너뛰기는 위에 둔다: 아래에 두면 [다음 줄]을 빠르게 누를 때 단추가 손가락 밑으로 올라와 카드가 통째로 넘어감
         MT.put(box, h('div', { class: 'lg-top' }, [MT.lessonModeBar(show), h('button', { class: 'btn ghost small lg-skip', type: 'button', onclick: () => go(at + 1) }, [at === L.cards.length - 1 ? '확인 문제로 건너뛰기 ⤼' : '이 카드 건너뛰기 ⤼'])]));
         MT.put(box, h('p', { class: 'lg-cardno muted' }, ['카드 ' + (at + 1) + ' / ' + L.cards.length]));
-        MT.lessonGuideCard(box, c, q, () => go(at + 1), C.key);
+        MT.lessonGuideCard(box, c, q, () => go(at + 1), C.key, MT.fav ? MT.fav.btn(C.id, L.id, c.t, at) : null);
         MT.put(box, h('div', { class: 'lnav lg-cardnav' }, [
           h('button', { class: 'btn ghost', disabled: at === 0, onclick: () => go(at - 1) }, ['← 이전 카드']),
         ]));
@@ -70,7 +71,7 @@
         const fig = c.fig && MT.lessonFigBox ? MT.lessonFigBox(c) : null; // 창 설명 카드: 실제 화면 그림 + 줄 번호표 (js/lessonfig/)
         if (fig) MT.lessonFigLink(body, fig);
         MT.put(box, h('section', { class: 'lcard' + (c.opinion ? ' opinion' : '') }, [ // opinion: 원 자료 밖 보완 의견 카드 (리노 과정)
-          h('h2', null, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), fig, body, MT.lessonMore(c), MT.lessonSrc ? MT.lessonSrc(c) : null, c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null, // [과거 사례] 실제 차트 (js/leeno/case-charts-view.js)
+          h('h2', { class: 'lc-h' }, [h('span', { class: 'lc-h-t' }, [c.t, c.tip ? MT.tipBtn(c.tip) : null]), MT.fav ? MT.fav.btn(C.id, L.id, c.t, i) : null]), fig, body, MT.lessonMore(c), MT.lessonSrc ? MT.lessonSrc(c) : null, c.cases && MT.caseChartBox ? MT.caseChartBox(c) : null, // [과거 사례] 실제 차트 (js/leeno/case-charts-view.js)
         ]), h('div', { class: 'lnav' }, [
           h('button', { class: 'btn ghost', disabled: i === 0, onclick: () => { i--; show(); } }, ['← 이전']),
           h('span', { class: 'muted' }, [(i + 1) + ' / ' + L.cards.length]),
@@ -88,17 +89,19 @@
       function answer(k) {
         const ok = k === q.a;
         opts.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
-        const ls = MT.store.get(C.key + 'lessons', {});
-        ls[L.id] = { correct: ok || (ls[L.id] && ls[L.id].correct) || false, at: Date.now() };
-        MT.store.set(C.key + 'lessons', ls); MT.lessonSave(C, L, null);
-        MT.markStudy();
+        if (!peek) { // 즐겨찾기에서 연 레슨은 답만 확인하고 완료·진도는 남기지 않는다
+          const ls = MT.store.get(C.key + 'lessons', {});
+          ls[L.id] = { correct: ok || (ls[L.id] && ls[L.id].correct) || false, at: Date.now() };
+          MT.store.set(C.key + 'lessons', ls); MT.lessonSave(C, L, null);
+          MT.markStudy();
+        }
         const nxt = C.lessons[idx + 1];
         const later = L.scene && C.lessons.slice(idx + 1, idx + 4).filter((l) => l.scene === L.scene).pop(); // 같은 실습을 쓰는 바로 뒤 레슨 (예: 시황 ①②③)
         const sc = L.scene && C.scenes.find((d) => d.id === L.scene);
         const curOn = !!(MT.curriculum && MT.curriculum.isActive && MT.curriculum.isActive());
         MT.put(wrap, 
           h('div', { class: 'fb ' + (ok ? 'ok' : 'no') }, [h('b', null, [ok ? '✓ 맞았습니다. ' : '✗ 틀렸습니다. ']), q.why]),
-          MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
+          !peek && MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
           // 공부 흐름이 먼저: 다음 레슨이 주 단추, 실습은 아래에 따로 (선택)
           h('div', { class: 'c-btns' }, [
             nxt ? h('a', { class: 'btn', href: C.base + 'learn/' + nxt.id }, ['다음 레슨: ' + nxt.title + ' →']) : h('a', { class: 'btn', href: C.base + 'learn' }, ['레슨 목록 →']),

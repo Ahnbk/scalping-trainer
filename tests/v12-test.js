@@ -121,10 +121,10 @@ module.exports = function (MT, ok) {
   ['js/hts/hts-view.js', 'js/pad/view.js', 'js/lessons.js', 'js/sim/view.js', 'js/scene/view.js', 'js/day/day-view.js'].forEach((f) => ok(/MT\.curriculum && MT\.curriculum\.nextCard \? MT\.curriculum\.nextCard\(\) : null/.test(src(f)), 'v12 next mission card in ' + f));
   const app = src('js/app.js');
   ok(app.indexOf('MT.curriculum.renderRibbon()') > 0 && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 't')"), 'v12 ribbon before course branches');
-  ok(/a\.dataset\.nav === 'curriculum' \? '#curriculum'/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
+  ok(/a\.dataset\.nav === 'curriculum' \|\| a\.dataset\.nav === 'fav' \? '#' \+ a\.dataset\.nav/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
   const html = src('index.html');
   ok(/data-nav="curriculum"/.test(html) && /js\/curriculum\.js\?v=/.test(html) && html.indexOf('js/curriculum.js') < html.indexOf('js/app.js') && !/data-course="b"/.test(html) && !/jsdelivr|pretendard/i.test(html), 'v12 index curriculum wired, no BK, no web font');
-  ok((html.match(/data-nav="/g) || []).length <= 5, 'v12 main menu 5 or fewer');
+  ok((html.match(/data-nav="/g) || []).length <= 6, 'v12 main menu 6 or fewer'); // v24.3: 사용자가 요청한 즐겨찾기 탭으로 6칸 (344px에서 칸 54×61px, 글자 11px)
   const cc = src('css/curriculum.css');
   const small = cc.split('\n').filter((l) => { const m = l.match(/min-height:\s*(\d+)px/); return m && +m[1] < 40; });
   ok(!small.length && /\.cur-rb-x \{ width: 40px; height: 40px;/.test(cc), 'v12 curriculum buttons >= 40px', small.join(' | '));

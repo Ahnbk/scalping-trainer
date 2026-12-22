@@ -1,0 +1,46 @@
+/* 배우기 카드 즐겨찾기 (js/favorites.js) + 주 메뉴 6칸 */
+/* 좁은 휴대폰(344px 등): 하단 주 메뉴 6칸이 줄바꿈 없이 들어가게 */
+@media (max-width: 480px) {
+  .nav a { padding: 4px 1px; font-size: 11px; letter-spacing: -0.04em; white-space: nowrap; min-width: 0; }
+  .nav a .ni { font-size: 18px; line-height: 1.1; }
+}
+
+/* 카드 제목 + 즐겨찾기 단추 */
+.lcard h2.lc-h { display: flex; align-items: flex-start; gap: 8px; }
+.lc-h-t { flex: 1; min-width: 0; }
+.fav-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--muted);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.fav-btn:hover { border-color: #f59e0b; color: #d97706; }
+.fav-btn.on { background: #fffbeb; border-color: #f59e0b; color: #d97706; }
+
+/* 즐겨찾기 살펴보기 띠 · 되돌리기 띠 · 목록 */
+.fav-peek, .fav-undo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; margin: 8px 0 12px; border-radius: 10px;
+  background: #fffbeb; border: 1px solid #fcd34d; font-size: 14px; color: #78350f;
+}
+.fav-grp-h { margin: 20px 0 8px; font-size: 17px; }
+.fav-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fav-list .card, .fav-list .fav-undo { margin: 0; }
+.fav-item { padding: 0; overflow: hidden; }
+.fav-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; }
+.fav-tog {
+  flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border: 0; background: none; padding: 6px 4px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+}
+.fav-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fav-t b { overflow-wrap: anywhere; font-size: 16px; line-height: 1.4; }
+.fav-chev { flex: none; color: var(--muted); font-size: 16px; }
+.fav-body { border-top: 1px solid var(--line); padding: 12px 14px; }
+.fav-note { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: #fffbeb; font-size: 13px; color: #92400e; }
+.fav-empty { text-align: center; padding: 24px 16px; }
+.fav-empty .c-btns { justify-content: center; }
+html[data-theme="dark"] .fav-btn { background: #1f2937; border-color: #334155; color: var(--muted); }
+html[data-theme="dark"] .fav-btn.on { background: #2b2210; border-color: #f59e0b; color: #fbbf24; }
+html[data-theme="dark"] .fav-peek, html[data-theme="dark"] .fav-undo, html[data-theme="dark"] .fav-note {
+  background: #2b2210; border-color: #b45309; color: #fde68a;
+}

@@ -239,6 +239,13 @@
     view.innerHTML = '';
     const all = (location.hash || '#home').slice(1).split('/');
     if (all[0] === 'b') { location.replace('#home'); return; } // BK 과정은 v12.5에서 뺐음: 예전 주소·즐겨찾기는 홈으로
+    if (all[0] === 'fav' && MT.fav) { // 즐겨찾기: 과정과 관계없는 화면이라 고른 과정은 그대로 둔다 (js/favorites.js)
+      courseUI(MT.course(MT.store.get('course', 's')));
+      if (MT.curriculum && MT.curriculum.renderRibbon) MT.curriculum.renderRibbon();
+      document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === 'fav'));
+      document.body.classList.remove('in-sim');
+      MT.fav.view(view); window.scrollTo(0, 0); return;
+    }
     const C = all[0] === 't' ? MT.courses.t : all[0] === 'c' && MT.courses.c ? MT.courses.c : all[0] === 'h' && MT.courses.h ? MT.courses.h : all[0] === 'l' && MT.courses.l ? MT.courses.l : MT.courses.s;
     const parts = C.id !== 's' ? all.slice(1) : all;
     const top = parts[0] || 'home';
@@ -282,7 +289,7 @@
     if (document.body.dataset.course === C.id) return; // 과정이 그대로면 다시 칠하지 않음
     MT.store.set('course', C.id);
     document.body.dataset.course = C.id;
-    document.querySelectorAll('[data-nav]').forEach((a) => { a.setAttribute('href', a.dataset.nav === 'curriculum' ? '#curriculum' : C.base + a.dataset.nav); });
+    document.querySelectorAll('[data-nav]').forEach((a) => { a.setAttribute('href', a.dataset.nav === 'curriculum' || a.dataset.nav === 'fav' ? '#' + a.dataset.nav : C.base + a.dataset.nav); });
     document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
     const on = document.querySelector('.course-bar a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 좁은 화면: 고른 과정이 보이게
