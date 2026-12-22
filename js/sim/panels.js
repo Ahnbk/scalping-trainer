@@ -11,7 +11,7 @@
     if (s.status === 'locked') return h('div', { class: 'band locked', 'data-spot': 'band' }, ['상한가 잠김 · 매수잔량 ' + MT.eok((s.book.lockedQty || 0) * s.limit) + ' ', cb('lock', sk, '상한가 잔량')]);
     if (s.status === 'vi') return h('div', { class: 'band vi', 'data-spot': 'band' }, ['VI 발동 · 2분 단일가 (체결 멈춤)']);
     if (s.curSeg && s.curSeg.after) return h('div', { class: 'band auction', 'data-spot': 'band' }, ['시간외(애프터마켓) · 실시간 ' + MT.fmt(s.price) + ' (종가 대비 ' + MT.fmtPct((s.price / (s.closeCand || s.prev) - 1) * 100) + ')']);
-    if (s.status === 'auction') return h('div', { class: 'band auction', 'data-spot': 'band' }, ['동시호가 · 예상체결가 ' + MT.fmt(s.price) + ' (' + MT.fmtPct(s.pctNow()) + ')']);
+    if (s.status === 'auction') return h('div', { class: 'band auction', 'data-spot': 'band' }, ['동시호가 · 예상체결가 ' + MT.fmt(s.price) + ' (' + MT.fmtPct(s.pctNow()) + ')' + (s.expWon ? ' · 예상 거래대금 ' + MT.eok(s.expWon) : '')]);
     return h('div', { class: 'band empty', 'data-spot': 'band' }, [' ']);
   }
 
@@ -170,7 +170,7 @@
     const lines = [];
     (s.def.lines || []).forEach((l) => lines.push([l.price, l.color, l.label]));
     const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '기준선']); // 실제 차트에서도 벽 가격에 직접 긋는 수평선
-    if (s.def.openPx || s.dayClose != null) lines.push([s.openPx, '#6b7280', '시가']);
+    if (MT.openKnown(s)) lines.push([s.openPx, '#6b7280', '시가']);
     let lo = Math.min(...hs.map((x) => x.p)), hi = Math.max(...hs.map((x) => x.p));
     // 키움 종합차트 '기준선 → 전일가격'과 같은 선. 다른 선이 없고 화면 범위 근처일 때만 (멀면 차트가 납작해짐)
     const near = Math.max(hi - lo, MT.tickSize(s.prev) * 4) / 2;

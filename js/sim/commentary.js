@@ -95,7 +95,7 @@
           m.gapWarnSeg = s.segIdx; say('bad', '체결이 ' + (t - s.lastTradeT).toFixed(0) + '초째 끊김 — 템포가 죽고 있음');
         }
         // 시가 이탈 (시가선을 보여 주는 종목만)
-        if (s.def.openPx || s.dayClose != null) {
+        if (MT.openKnown(s)) {
           const below = s.price < s.openPx;
           if (below && !m.belowOpen) say('bad', '당일 시가 ' + MT.fmt(s.openPx) + '원 이탈');
           m.belowOpen = below;

@@ -55,6 +55,9 @@
     }
     const span = Math.max(DT, s.to - s.from);
     const k = Math.min(1, (t - s.from + DT) / span);
+    // 장 시작 동시호가(pre): 예상 거래대금(exp, 억)만 움직이고, 09:00에 한꺼번에 체결된다
+    if (s.pre) this.expWon = (s.exp[0] + (s.exp[1] - s.exp[0]) * k) * 1e8;
+    else if (this.expWon) { this.value += this.expWon; this.expWon = 0; this.high = this.price; }
 
     // 1) 가격
     if (s.locked) {
@@ -69,7 +72,7 @@
       if (p < this.lower) p = this.lower;
       this.price = p;
     }
-    if (this.price > this.high) this.high = this.price;
+    if (!s.pre && this.price > this.high) this.high = this.price;
     if (s.auction && !s.after && !s.newDay) this.closeCand = this.price; // 정규장 종가 후보 (시간외는 제외)
 
     // 2) 프로그램
@@ -165,6 +168,8 @@
     this.book = { asks: asks, bids: bids };
   };
 
+  // 오늘 시가 선을 보여 줄 수 있나 (장 시작 동시호가 중에는 아직 시가가 없다)
+  MT.openKnown = function (s) { return !!(s.def.openPx || s.dayClose != null) && !(s.curSeg && s.curSeg.pre); };
   Stock.prototype.pctNow = function () { return MT.pct(this.price, this.prev); };
   Stock.prototype.sums = function () {
     const a = this.book.asks.reduce((x, y) => x + y.qty, 0);

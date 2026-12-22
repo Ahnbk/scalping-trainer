@@ -89,7 +89,7 @@
       ['상한가', '① × 1.3 → 호가 단위로 내림', MT.fmt(s.limit) + '원 (+30%)'],
     ];
     (s.def.lines || []).forEach((l) => rows.push(['거리: ' + l.label, '(② ÷ ' + MT.fmt(l.price) + ' − 1) × 100', MT.fmtPct((s.price / l.price - 1) * 100)]));
-    if (s.openPx && (s.def.openPx || s.dayClose != null)) rows.push(['거리: 당일 시가', '(② ÷ ' + MT.fmt(s.openPx) + ' − 1) × 100', MT.fmtPct((s.price / s.openPx - 1) * 100)]);
+    if (s.openPx && MT.openKnown(s)) rows.push(['거리: 당일 시가', '(② ÷ ' + MT.fmt(s.openPx) + ' − 1) × 100', MT.fmtPct((s.price / s.openPx - 1) * 100)]);
     const tk = MT.tickSize(s.price);
     rows.push(['1틱 가치', '호가 단위 ' + tk + '원 ÷ ② × 100', (tk / s.price * 100).toFixed(2) + '%']);
     return { title: '등락률·기준선까지 거리', rows: rows, result: s.def.name + ' ' + MT.fmt(s.price) + '원 ' + MT.arrow(s.pctNow()) + MT.fmtPct(s.pctNow()),

@@ -68,7 +68,7 @@
       ],
       drills: [
         { k: 'sim:sangtta', tier: 'opt', type: 'sim', id: 'sangtta', min: 80, title: '[스캘핑] 상따 매매 (오전 10시 전 1등주 첫 상한가)', goal: '실전 80점 이상', href: '#train/sangtta/guide', altHref: '#train/sangtta/practice', altText: '실전 연습' },
-        { k: 'sim:openbet', tier: 'opt', type: 'sim', id: 'openbet', min: 80, title: '[스캘핑] 시가 베팅 (시가 재돌파 · 갭 구간 · 10분 시간 손절)', goal: '실전 80점 이상', href: '#train/openbet/guide', altHref: '#train/openbet/practice', altText: '실전 연습' },
+        { k: 'sim:openbet', tier: 'opt', type: 'sim', id: 'openbet', min: 80, title: '[스캘핑] 시가 베팅 (장전 예상체결 · 두 후보 · 시가 재돌파 · 10분 시간 손절)', goal: '실전 80점 이상', href: '#train/openbet/guide', altHref: '#train/openbet/practice', altText: '실전 연습' },
         { k: 'sc:openbet-std', tier: 'opt', type: 'scene', course: 's', id: 'openbet-std', min: 80, title: '[스캘핑] 시가 베팅 정석 판정 (갭 · 예상체결 · NXT · 파는 규칙)', goal: '실전 80점 이상', href: '#train/scene/openbet-std', altHref: '#train/scene/openbet-std/practice', altText: '실전 평가' },
         { k: 'sim:jongga', tier: 'core', type: 'sim', id: 'jongga', min: 80, title: '[스캘핑] 종가 베팅 (17시 NXT · 08시 거시 반전 청산)', goal: '실전 80점 이상', href: '#train/jongga/guide', altHref: '#train/jongga/practice', altText: '실전 연습' },
       ],
