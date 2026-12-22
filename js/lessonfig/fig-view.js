@@ -27,7 +27,7 @@
     const layer = h('div', { class: 'lf-layer', 'aria-hidden': 'true' });
     const view = h('div', { class: 'lf-view' + (f.out ? ' lf-out' : '') }, [stage, layer]);
     const PADL = f.out ? 36 : PADF; // out: 번호표를 칸 왼쪽 바깥에 놓을 자리 (css .lf-view.lf-out)
-    const box = h('figure', { class: 'lf' }, [view, h('figcaption', null, [(sc.draw ? '🖼 예시 그림' : '🖼 연습 화면 그대로') + ' · 번호 = 아래 글의 줄 번호' + (f.cap ? ' — ' + f.cap : '')])]);
+    const box = h('figure', { class: 'lf' }, [view, h('figcaption', null, ['🖼 ' + (sc.draw ? f.cap : '연습 화면 그대로' + (f.cap ? ' — ' + f.cap : '')) + ' · 그림 번호는 아래 글 번호와 같습니다'])]);
     let cur = -1, late = false, ro = null, lastW = 0, maxH = 0;
 
     function paint() {

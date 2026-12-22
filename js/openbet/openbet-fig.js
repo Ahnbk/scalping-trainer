@@ -39,8 +39,8 @@
     gapzone: { w: 390, draw: true, build(stage) { stage.innerHTML = gapHtml(); } },
   });
   const card = (id, i) => S.lessons.find((L) => L.id === id).cards[i];
-  card('L11g', 0).fig = { kind: 'gapzone', cap: '전일 종가 10,000원일 때', marks: [[2, '.gz-down'], [3, '.gz-flat'], [4, '.gz-best'], [5, '.gz-high'], [6, '.gz-over']] };
-  card('L11h', 0).fig = { kind: 'openpath', cap: '가격이 지나는 길', marks: [[2, '.ob-watch'], [3, '.ob-prev'], [4, '.ob-low'], [5, '.ob-cross'], [6, '.ob-open']] };
-  card('L11h', 2).fig = { kind: 'opensell', cap: '10,520원에 산 뒤', marks: [[2, '.ob-half'], [3, '.ob-goal'], [4, '.ob-stop'], [5, '.ob-time']] };
+  card('L11g', 0).fig = { kind: 'gapzone', cap: '어제 10,000원에 끝난 종목의 예', marks: [[2, '.gz-down'], [3, '.gz-flat'], [4, '.gz-best'], [5, '.gz-high'], [6, '.gz-over']] };
+  card('L11h', 0).fig = { kind: 'openpath', cap: '어제 10,000원에 끝나고 오늘 10,500원에 시작한 종목의 예', marks: [[2, '.ob-watch'], [3, '.ob-prev'], [4, '.ob-low'], [5, '.ob-cross'], [6, '.ob-open']] };
+  card('L11h', 2).fig = { kind: 'opensell', cap: '10,520원에 산 종목의 예', marks: [[2, '.ob-half'], [3, '.ob-goal'], [4, '.ob-stop'], [5, '.ob-time']] };
   S.fig = { N: N, PATH: PATH };
 })(typeof window !== 'undefined' ? window : globalThis);
