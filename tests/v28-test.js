@@ -80,6 +80,9 @@ module.exports = function (MT, ok) {
   const off = [];
   MT.scenarios.forEach((sc) => sc.variants.forEach((v) => { const b = sc.build(3, v), t = MT.sceneOf(sc, b), at = (b.spec.clockStart || (b.spec.clock && b.spec.clock[0].at) || '').slice(0, 5); const m = t.match(/^(\d\d:\d\d)/); if (t !== sc.scene && (!m || m[1] !== at || /undefined/.test(t))) off.push(v + ' ' + at); }));
   ok(!off.length && MT.sceneOf(MT.scenarioById('strike'), MT.scenarioById('strike').build(3, '만기일_마감전정리')).startsWith('15:08'), 'v28 start window matches the situation clock', off.join());
+  // 차트 기준선: 이름표가 겹치지 않고, 보이는 높이 그대로 그린다 (v28.1)
+  const tg = MT.spreadTags([20, 22, 190], 30, 16, 200), tb = MT.spreadTags([198, 199], 30, 16, 200);
+  ok(tg[1] - tg[0] >= 30 && tg[2] === 190 && tb[1] <= 200 && tb[1] - tb[0] >= 30 && src('js/sim/panels.js').includes('cv.clientHeight'), 'v28.1 chart line labels stay apart', JSON.stringify([tg, tb]));
   const dv = src('js/day/day-view.js');
   ok(/again: day0/.test(dv) && /today: true/.test(dv) && /JSON\.parse\(o\.again\)/.test(dv), 'v28 same day again and today are fixed days');
   ok(!/warn && !day\.drill/.test(dv + src('js/day/day-run.js')), 'v28 size-down rule lives in one place (D.isDown)');

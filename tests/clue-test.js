@@ -1,0 +1,45 @@
+/* v28.1 하루 실전: 신호 카드 · 단서 · 매매 화면 첫 장면이 서로 맞는지 (상황 전부) */
+module.exports = function (MT, ok) {
+  const D = MT.day, A = { lead: '가나전자', tgt: '다라정밀', theme: '로봇' }, B = { lead: '다라정밀', tgt: '가나전자', theme: '로봇' };
+  const all = []; MT.scenarios.forEach((s) => { if (D.CARD[s.id]) s.variants.forEach((v) => all.push([s, v])); });
+  const nums = (t) => (String(t).replace(/−/g, '-').match(/[+-]\d+(?:\.\d+)?%|\d[\d,]*억/g) || []);
+  const clue = (s, v) => (s.id === 'jongga' ? D.closeClue(v).c : D.clueOf(s.id, v, D.techOf(s.id, v)));
+  const no = [], num = [], lunch = [], josa = [], start = [], dead = [];
+  all.forEach(([s, v]) => {
+    const c = clue(s, v), t = D.techOf(s.id, v), card = D.CARD[s.id](A, v), k = s.id + ':' + v;
+    if (!c[0] || !c[1] || /undefined/.test(c.join())) no.push(k);
+    if (t === 'none' && (!(D.CLUES[s.id] || {})[v] || !/관망입니다/.test(c[1]))) no.push(k + '(관망)');
+    if (t && t !== 'none' && /그래서 관망/.test(c[1])) no.push(k + '(관망 아님)');
+    const have = nums(card); nums(c[0]).forEach((x) => { if (!have.includes(x)) num.push(k + ' ' + x); }); // 단서의 숫자는 카드에 있는 숫자
+    if (/점심/.test(c.join()) !== (v === '점심휩쏘')) lunch.push(k);
+    if (/정밀(가|는|를) |전자(이|은|을) /.test(card + D.CARD[s.id](B, v))) josa.push(k);
+    // (반대 헤지주 +4%와 장전 예상체결은 빼고) 카드의 등락률은 매매 화면이 시작될 때의 값이어야 한다 (뒤에 벌어질 일을 미리 적지 않는다)
+    if (['tempt', 'nakju', 'sangtta', 'pair', 'openbet'].includes(s.id)) {
+      const b = s.build(5, v), at = Object.values(b.spec.stocks).map((x) => x.startPct), pc = nums(card.replace(/\([^)]*\)/g, '')).filter((x) => /%/.test(x)).map(parseFloat);
+      if (v !== '방향성혼합보험유혹' && v !== '장전예상체결부터' && pc.some((p) => !at.some((a) => Math.abs(a - p) <= 1.6))) start.push(k + ' ' + pc + ' / ' + at);
+    }
+  });
+  Object.keys(D.CLUES).forEach((id) => Object.keys(D.CLUES[id]).forEach((v) => { if (v !== '_' && !all.some(([s, x]) => s.id === id && x === v)) dead.push(id + ':' + v); }));
+  Object.keys(D.CLOSE_CLUE).forEach((v) => { if (v !== '_' && !all.some(([s, x]) => s.id === 'jongga' && x === v)) dead.push('jongga:' + v); });
+  ok(all.length > 90 && !no.length, 'v28.1 every situation has a fitting clue', no.slice(0, 5).join());
+  ok(!num.length, 'v28.1 clue numbers are on the card', num.slice(0, 5).join(' | '));
+  ok(!lunch.length, 'v28.1 lunch clue only at lunch', lunch.slice(0, 5).join());
+  ok(!josa.length, 'v28.1 card particles', josa.slice(0, 5).join());
+  ok(!start.length, 'v28.1 card prices match the opening of the screen', start.slice(0, 6).join(' | '));
+  ok(!dead.length, 'v28.1 no clue for a missing situation', dead.join());
+  // 카드가 같으면 정답도 같다 (카드만 보고 가릴 수 없는 문제 금지)
+  const by = {}; all.forEach(([s, v]) => { const c = D.CARD[s.id](A, v); (by[c] = by[c] || new Set()).add(String(D.techOf(s.id, v))); });
+  ok(Object.values(by).every((x) => x.size === 1), 'v28.1 same card, same answer');
+  // 종가 베팅 가이드: 사지 않을 자리에는 "사기 직전 확인"이 없고, 0% 장세의 예외는 헤지주만
+  const st = (v, ri) => D.closeSteps(v, ri || 0).map((x) => x.join(' ')).join(' ');
+  ok(!/사기 직전/.test(st('고가대비윗꼬리탈락')) && /−3\.8%/.test(st('고가대비윗꼬리탈락')) && /사기 직전/.test(st('갭상승')) && !/사기 직전/.test(st('갭상승', 3)) && /소액만 예외/.test(st('급락장_헤지주_소액종배', 4)) && !/예외/.test(st('FOMC_이벤트전날_오버나잇포기', 3)) && /오늘은 사지 않습니다/.test(st('미선물급락', 4)) && /소액으로 합니다/.test(st('독자수급소액종베', 5)), 'v28.1 closing guide by situation');
+  // 대형주 상황에는 대형주 이름, 새로 상장한 종목은 DB에 없다고 알린다
+  const day = D.plan(3, 1, [], {}), nb = D.namesFor(day, { id: 'breakout', variant: '대형주라운드피겨', seed: 5 }), nl = D.namesFor(day, { id: 'openbet', variant: '신규주스팩시가베팅', seed: 5 });
+  ok(nb.big && D.BIG.some((x) => x[1] === nb.tgt) && /대형주/.test(D.dbNote(nb, '')) && /상장/.test(D.dbNote(nl, '')) && D.dbNote({ inDb: true }, '') === null && /못 미친/.test(D.dbNote({ fresh: true }, '10분시간손절')), 'v28.1 big-cap names and DB note');
+  // 1단계 가이드 비중: 사는 자리에서 '안 함'을 고르게 하지 않는다
+  ok([0, 1, 2, 3, 4, 5].every((ri) => ['pair', 'breakout', 'sangtta', 'nakju', 'openbet'].every((t) => [true, false].every((d) => { const z = D.guideSize(ri, t, d); return z !== 'zero' && D.sizeOk(ri, t, d).includes(z) && D.sizeWhy(ri, t).length > 15; }))) && D.guideSize(3, 'none', false) === 'zero', 'v28.1 guide size fits the market and the trade');
+  // VI가 풀리기 전에 "해제" 안내가 나오지 않는다
+  const b = MT.scenarioById('vi').build(5, '개장직후동적VI'), sim = new MT.Sim(b.spec, 5), g = b.guides.find((x) => x.when); let at = null;
+  while (sim.t < 40 && at == null) { sim.step(); if (g.when(sim)) at = sim.t; }
+  ok(at == null || at >= 22.5, 'v28.1 VI release guide after the release', String(at));
+};

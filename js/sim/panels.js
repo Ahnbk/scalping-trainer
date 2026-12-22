@@ -172,18 +172,28 @@
   };
 
 
+  // 이름표 세로 자리: 원래 높이를 지키되 서로 gap 이상 떨어지게 (위에서 아래로 밀고, 바닥을 넘으면 위로 되민다)
+  MT.spreadTags = function (ys, gap, min, max) {
+    const o = ys.map((y, i) => [Math.min(max, Math.max(min, y)), i]).sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < o.length; i++) o[i][0] = Math.max(o[i][0], o[i - 1][0] + gap);
+    for (let i = o.length - 1, m = max; i >= 0; i--) { o[i][0] = Math.min(o[i][0], m); m = o[i][0] - gap; }
+    const out = []; o.forEach(([y, i]) => { out[i] = y; }); return out;
+  };
+
   P.chart = function (el, sim, s) {
     const cv = el.querySelector('canvas');
     const w = el.clientWidth - 16; if (w <= 0) return;
-    const ch = sim.spec.chartFirst ? (el.clientWidth < 400 ? 170 : 230) : el.clientWidth < 400 ? 96 : 130;
-    if (cv.width !== w * 2 || cv.height !== ch * 2) { cv.width = w * 2; cv.height = ch * 2; cv.style.width = '100%'; cv.style.height = ch + 'px'; }
+    let ch = sim.spec.chartFirst ? (el.clientWidth < 400 ? 170 : 230) : el.clientWidth < 400 ? 96 : 130;
+    if (cv.style.height !== ch + 'px') { cv.style.width = '100%'; cv.style.height = ch + 'px'; }
+    ch = cv.clientHeight || ch; // 넓은 화면은 CSS가 높이를 110px로 줄인다. 보이는 크기 그대로 그려야 선·글자가 눌려 흐려지지 않는다
+    if (cv.width !== w * 2 || cv.height !== ch * 2) { cv.width = w * 2; cv.height = ch * 2; }
     const c = cv.getContext('2d');
     const hs = s.hist.slice(-120);
     if (hs.length < 2) { c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = '#9aa3ae'; c.font = '24px sans-serif'; c.textAlign = 'center'; c.fillText('시세가 쌓이면 여기에 그려집니다', cv.width / 2, cv.height / 2); c.textAlign = 'start'; return; }
-    const lines = [];
+    const lines = [], dark = typeof document !== 'undefined' && !!document.documentElement && document.documentElement.getAttribute('data-theme') === 'dark';
     (s.def.lines || []).forEach((l) => lines.push([l.price, l.color, l.label]));
     const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '기준선']); // 실제 차트에서도 벽 가격에 직접 긋는 수평선
-    if (MT.openKnown(s)) lines.push([s.openPx, '#6b7280', '시가']);
+    if (MT.openKnown(s)) lines.push([s.openPx, dark ? '#d1d5db' : '#4b5563', '시가']);
     let lo = Math.min(...hs.map((x) => x.p)), hi = Math.max(...hs.map((x) => x.p));
     // 키움 종합차트 '기준선 → 전일가격'과 같은 선. 다른 선이 없고 화면 범위 근처일 때만 (멀면 차트가 납작해짐)
     const near = Math.max(hi - lo, MT.tickSize(s.prev) * 4) / 2;
@@ -191,9 +201,17 @@
     lines.forEach((l) => { lo = Math.min(lo, l[0]); hi = Math.max(hi, l[0]); });
     if (hi === lo) { hi += MT.tickSize(hi); lo -= MT.tickSize(lo); }
     const H = cv.height, W = cv.width;
-    const Y = (p) => H - 16 - (p - lo) / (hi - lo) * (H - 32); const X = (i) => 8 + i / (hs.length - 1) * (W - 90);
-    c.clearRect(0, 0, W, H); c.font = '22px sans-serif'; c.lineWidth = 2;
-    lines.forEach(([p, col, lab]) => { c.strokeStyle = col; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(0, Y(p)); const tw = c.measureText(lab).width; c.lineTo(W - tw - 10, Y(p)); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.fillText(lab, W - tw - 4, Y(p) + 7); }); // 글자 폭만큼 오른쪽에 붙여 잘리지 않게
+    c.clearRect(0, 0, W, H); c.font = 'bold 24px sans-serif';
+    const tagW = lines.map((l) => c.measureText(l[2]).width + 16), padR = Math.min(W * 0.4, Math.max(74, ...tagW) + 14);
+    const Y = (p) => H - 20 - (p - lo) / (hi - lo) * (H - 40); const X = (i) => 8 + i / (hs.length - 1) * (W - 8 - padR);
+    // 기준 점선: 2px로 또렷하게, 이름표는 오른쪽 끝에 바탕을 깔아서. 두 선이 가까우면 이름표만 아래로 비킨다
+    const tagY = MT.spreadTags(lines.map((l) => Y(l[0])), 30, 16, H - 16);
+    lines.forEach(([p, col, lab], k) => {
+      const y = Math.round(Y(p) / 2) * 2, x0 = W - tagW[k] - 2;
+      c.strokeStyle = col; c.lineWidth = 4; c.setLineDash([14, 8]); c.beginPath(); c.moveTo(0, y); c.lineTo(W - padR + 4, y); c.stroke(); c.setLineDash([]);
+      c.fillStyle = col; c.fillRect(x0, tagY[k] - 15, tagW[k], 30); c.fillStyle = dark && lab === '시가' ? '#111827' : '#fff'; c.fillText(lab, x0 + 8, tagY[k] + 9);
+    });
+    c.font = '22px sans-serif'; c.lineWidth = 2;
     const di = hs.findIndex((x) => x.d === 1);
     if (di > 0) { c.strokeStyle = '#9aa3ae'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(X(di), 0); c.lineTo(X(di), H); c.stroke(); c.setLineDash([]); c.fillStyle = '#5b6573'; c.fillText('다음 날', X(di) + 6, 24); }
     c.strokeStyle = s.price >= s.prev ? '#d42a2a' : '#1f5fd1'; c.lineWidth = 3; c.beginPath();

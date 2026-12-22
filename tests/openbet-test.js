@@ -89,7 +89,7 @@ module.exports = function (MT, ok) {
     const early = []; S2.variants.filter((v) => v !== V.early).forEach((v) => { for (let s = 1; s <= 40; s++) { const b = MT.varyApply(sc.build(s, v), s, 'mid').built, sim = new MT.Sim(b.spec, s), x = b.checks.entry ? b.checks.entry.from : 26; while (sim.t < x - 0.5) { sim.step(); const st = sim.target(); if (MT.openKnown(st) && MT.simClock(b.spec, sim.t).sec > 32410 && st.price > st.openPx) { early.push(v + s + '@' + sim.t); break; } } } });
     ok(!early.length, 'openbet varied numbers never cross the open before the signal', early.slice(0, 4).join());
     ok(!out.length, 'openbet 4 more situations behave as told', out.slice(0, 5).join(' | ') + ' n=' + out.length);
-    ok(S2.variants.every((v) => D.POOL[3].main.some((p) => p[0] === 'openbet' && p[1] === v) && D.CARD.openbet(nm0, v) !== D.CARD.openbet(nm0, '성공') && !/시가 베팅|관망|undefined/.test(D.CARD.openbet(nm0, v))) && D.techOf('openbet', V.weak) === 'none', 'openbet day cards v25.2'); }
+    ok(S2.variants.every((v) => D.POOL[3].main.some((p) => p[0] === 'openbet' && p[1] === v) && D.CARD.openbet(nm0, v) !== D.CARD.openbet(nm0, '성공') && !/시가 베팅|관망|undefined/.test(D.CARD.openbet(nm0, v))) && D.techOf('openbet', V.weak) === 'openbet', 'openbet day cards v25.2'); }
   // 하루 실전 카드 · 장세
   const nm = { theme: '테마', lead: '가나', tgt: '다라' };
   ok(NEW.every((v) => D.POOL[3].main.some((p) => p[0] === 'openbet' && p[1] === v) && D.CARD.openbet(nm, v) !== D.CARD.openbet(nm, '성공') && !/시가 베팅|관망/.test(D.CARD.openbet(nm, v))), 'openbet day cards');

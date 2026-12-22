@@ -36,7 +36,7 @@
 .dy-pick input { width: 20px; height: 20px; }
 .dy-grp { margin: 10px 0; } .dy-grp > b { font-size: 15px; }
 .dy-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.dy-chip { min-height: 44px; font-size: 15px; cursor: pointer; } .dy-chip small { font-size: 13px; color: var(--ink2); }
+.dy-chip { min-height: 44px; font-size: 15px; cursor: pointer; } .dy-chip small { font-size: 13px; color: inherit; opacity: .9; }
 .dy-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); } .dy-chip.on small { color: #dbe4f5; }
 .dy-score { font-size: 16px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); margin: 8px 0; }
 .dy-miss { color: #9a3412; font-size: 14px; margin: 2px 0; }

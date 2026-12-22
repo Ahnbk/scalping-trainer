@@ -16,7 +16,7 @@
   D.SIZES = [['full', '적극 — 정한 금액 전부'], ['std', '표준 — 절반~2/3'], ['small', '소액 — 1/5 이하'], ['zero', '안 함']];
   D.W = { full: 1, std: 0.6, small: 0.2, zero: 0 };
   const TECH_OF = { pair: 'pair', 'pair-vi': 'pair', breakout: 'breakout', rebreak: 'breakout', sangtta: 'sangtta', nakju: 'nakju', openbet: 'openbet', tempt: 'none' };
-  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'openbet:재돌파_수급없음': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1, 'sangtta:거래대금부족_상따함정': 1, 'pair:이미튄_2등주추격함정': 1,
+  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'sangtta:거래대금부족_상따함정': 1, 'pair:이미튄_2등주추격함정': 1,
     'sangtta:거시이벤트_상따오버나잇함정': 1, 'nakju:완만하락_수직투매아님함정': 1, 'breakout:급락장_역추세돌파함정': 1, 'breakout:고갈장_허수받침_윗꼬리함정': 1 };
   const VI_HOLD = { 해제상승: 1, 해제투매: 1, 개장직후동적VI: 1 };
   D.HOLD = { strike: 1, leader: 1 }; // 들고 있는 종목 관리 판 (기법 고르기 없음)
@@ -145,8 +145,11 @@
   };
 
   // 판에 들어갈 종목 이름 (정답 관심종목에서). 대본 속 이름을 이 이름으로 바꾼다
+  const BIG_VAR = /대형주라운드피겨|대형주_프로그램변곡|정기변경|15시10분선제청산|만기일_마감전/; // 대형주여야 말이 되는 상황
   D.namesFor = function (day, round) {
     const r = MT.rng(round.seed + 11);
+    if (BIG_VAR.test(round.variant || '')) { const nm = r.pick(D.BIG); return { lead: nm[1], tgt: nm[1], theme: nm[0], inDb: false, big: true }; }
+    if (round.variant === '신규주스팩시가베팅') { const nm = MT.scenNames(r); return { lead: nm[0], tgt: nm[1], theme: '', inDb: false, listed: true }; }
     if (round.id === 'nakju') return { lead: '삼성전자', tgt: 'LG전자', theme: '대형 초주도주', inDb: false };
     if (day.drill && round.id !== 'tempt') { const nm = MT.scenNames ? MT.scenNames(r) : ['가온테크', '나래전자']; return { lead: nm[0], tgt: nm[1], theme: '', inDb: false, fresh: true }; } // 집중 연습은 판마다 다른 종목
     const pairs = day.truth.filter((t) => t.list.length >= 2), any = day.truth.length ? day.truth : null;

@@ -204,12 +204,11 @@
       if (!day.drill && day.wind && !st.windSeen && (round.at || '09:30') >= '09:05') return windStage(i);
       const b = D.buildRound(day, round), n = b.names, tech = D.techOf(round.id, b.built.variantName), hold = D.isHold ? D.isHold(round) : !!D.HOLD[round.id];
       clean(); drawBar(); body.replaceChildren(); window.scrollTo(0, 0);
-      const pick = {};
+      const pick = {}, clue = D.clueOf(round.id, b.built.variantName, tech);
       const myRank = (() => { if (!n.inDb || !st.mine) return null; const o = st.mine.order[n.theme] || []; return o.indexOf(n.tgt) + 1; })();
       const inMine = st.mine && st.mine.picked.includes(n.tgt);
-      const chain = day.drill || round.id === 'nakju' || round.id === 'tempt' ? null : n.fresh ? '오늘 새로 뜬 테마 — 어제 DB에는 없었습니다.'
-        : inMine ? '✓ 내 관심종목 (' + n.theme + (myRank ? ' · 내가 정한 ' + myRank + '등' : '') + ')' + (myRank && n.rank && myRank !== n.rank ? ' ✗ 실제 서열은 ' + n.rank + '등 — 어제 서열이 틀렸습니다' : '')
-          : '✗ 내 DB에 없던 종목 — 실전이라면 이 신호를 놓쳤을 수 있습니다';
+      const chain = day.drill || round.id === 'nakju' || round.id === 'tempt' ? null : D.dbNote(n, b.built.variantName) || (inMine ? '✓ 내 관심종목 (' + n.theme + (myRank ? ' · 내가 정한 ' + myRank + '등' : '') + ')' + (myRank && n.rank && myRank !== n.rank ? ' ✗ 실제 서열은 ' + n.rank + '등 — 어제 서열이 틀렸습니다' : '')
+          : '✗ 내 DB에 없던 종목 — 실전이라면 이 신호를 놓쳤을 수 있습니다');
       const rawCard = D.CARD[round.id] ? D.CARD[round.id](n, b.built.variantName) : (MT.scenarioById(round.id) || {}).scene;
       const cardNodes = String(rawCard || '').split(/([+\-−]\d+(?:\.\d+)?%|\d{1,3}(?:,\d{3})+원)/g).map((p) => (/^\+\d/.test(p) ? h('span', { class: 'dy-hl-num' }, [p]) : /^[\-−]\d/.test(p) ? h('span', { class: 'dy-hl-dn' }, [p]) : /원$/.test(p) ? h('b', null, [p]) : p));
       const card = h('div', { class: 'dy-card' }, [
@@ -235,7 +234,7 @@
         drawQ(qTech, 'tech', D.TECH, '무엇을 할까?', (v) => v === tech);
         drawQ(qSize, 'size', D.SIZES, '얼마나?', (v) => D.sizeOk(day.ri, tech, wDown).includes(v));
         MT.put(colR, qTech, qSize);
-      } else MT.put(colR, h('p', { class: 'dy-why' }, ['들고 있는 종목은 미리 정한 탈출 신호(3-Strike: 시가 이탈 · 프로그램 매도 · 체결 끊김)가 나올 때 팝니다. 신호가 없으면 들고 갑니다.']));
+      } else MT.put(colR, h('p', { class: 'dy-why' }, [L.n === 1 ? clue.join(' ') : D.clueOf(round.id)[1]]));
       MT.put(colR, h('div', { class: 'dy-row' }, [start]));
       if (L.cardSec && !hold) { // 3단계: 20초 안에 결정, 남은 초 + 5초 이하 빨간 점멸 + 틱음
         let left = L.cardSec, lastSec = L.cardSec;
@@ -257,13 +256,13 @@
       }
       if (L.n === 1) {
         const M = MT.marketGuide;
-        const okSize = hold ? null : D.sizeOk(day.ri, tech, wDown)[0];
-        const steps = hold ? [{ at: () => [card], sit: '이번 판은 이미 들고 있는 종목입니다.', why: '보유 종목 관리는 "언제 파는가"가 전부입니다. 탈출 신호가 나오면 바로, 없으면 들고 갑니다.' }, { k: 'start', wait: true, at: () => [start], act: '[매매 화면으로]를 누르십시오. 화면이 멈추며 볼 곳을 짚어 줍니다.' }]
+        const okSize = hold ? null : D.guideSize(day.ri, tech, wDown);
+        const steps = hold ? [{ at: () => [card], sit: '이번 판은 이미 들고 있는 종목입니다. 언제 파는지가 전부입니다. ' + clue[0], why: clue[1] }, { k: 'start', wait: true, at: () => [start], act: '[매매 화면으로]를 누르십시오. 화면이 멈추며 볼 곳을 짚어 줍니다.' }]
           : [
             { at: () => [card], sit: '신호 카드에는 기법 이름이 없습니다. 실전처럼 화면만 보고 어떤 자리인지 알아봅니다.', why: '같은 급등이라도 짝꿍·돌파·상따·관망은 들어가는 곳과 나오는 곳이 모두 다릅니다.' },
-            { at: () => [card], sit: '단서: ' + D.CLUE[tech] },
+            { at: () => [card], sit: '단서: ' + clue[0], why: clue[1] },
             { k: 'tech', wait: true, at: () => [qTech.querySelector('[data-i="' + tech + '"]')], act: '주황 테두리를 누르십시오.' },
-            { k: 'size', wait: true, at: () => [qSize.querySelector('[data-i="' + okSize + '"]')], sit: '비중은 아침에 정한 장세(' + M[day.ri][0] + ' → ' + M[day.ri][3] + ')' + (wDown ? '에서 ' + D.downWhy(day, round.at) + ' 때문에 한 단계 축소합니다.' : '가 정합니다.'), why: tech === 'none' ? '사지 않으니 비중도 없습니다.' : M[day.ri][4], act: '주황 테두리를 누르십시오.' },
+            { k: 'size', wait: true, at: () => [qSize.querySelector('[data-i="' + okSize + '"]')], sit: '오늘 장세(' + M[day.ri][0] + ')에서 ' + techName(tech) + ' 비중은 "' + sizeName(okSize) + '"입니다.' + (wDown && okSize !== D.guideSize(day.ri, tech, false) ? ' ' + D.downWhy(day, round.at) + ' 때문에 한 단계 줄인 값입니다.' : ''), why: D.sizeWhy(day.ri, tech), act: '주황 테두리를 누르십시오.' },
             { k: 'start', wait: true, at: () => [start], sit: tech === 'none' ? '안 사기로 했어도 화면은 지켜봅니다. 유혹을 견디는 연습입니다.' : '이제 실제 매매 화면입니다. 중요한 순간마다 멈추고 볼 곳을 짚어 줍니다.', act: '[매매 화면으로]를 누르십시오.' },
           ];
         if (!hold && tech === 'none') steps.splice(3, 1); // 관망이면 비중 묻지 않음
@@ -329,20 +328,20 @@
           h('p', null, ['이 자리: ', h('b', null, [titleOf(x.id) + ' · ' + x.variant])]),
           x.pick ? h('p', null, [(tOk ? '✓ ' : '✗ ') + '알아보기: ' + techName(x.pick.tech) + (tOk ? '' : ' → 정답 ' + techName(x.tech)) + (x.pick.late ? ' (시간 초과)' : '')]) : null,
           x.pick ? h('p', null, [(sOk ? '✓ ' : '✗ ') + '비중: ' + sizeName(x.pick.size) + (sOk ? '' : ' → 이 장세(' + M[day.ri][0] + (wDown ? ' + ' + D.downWhy(day, x.at) + ' 축소' : '') + ')는 ' + D.sizeOk(day.ri, x.tech, wDown).map(sizeName).join('·'))]) : null,
-          x.pick && !tOk ? h('p', { class: 'dy-why' }, [D.CLUE[x.tech]]) : null,
+          x.pick && !tOk ? h('p', { class: 'dy-why' }, [D.clueOf(x.id, x.variant, x.tech).join(' ')]) : null,
           h('p', null, ['매매 ' + x.score.trade + '점 · 이 판 ' + x.score.total + '점' + (x.hints ? ' · 힌트 ' + x.hints + '번' : '')]),
           h('ul', { class: 'r-items' }, x.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text]))),
         ]) : h('p', { class: 'muted' }, ['실전 단계: 정답과 채점은 장 뒤 복기에서 한 번에 봅니다.']),
       ]), h('div', { class: 'dy-row' }, [h('button', { class: 'btn big', onclick: next }, ['다음 ▶'])]));
     }
-    // 오전 10시 수익 달성 시 조기 퇴근 묻기 (마스터북 디앤서·만쥬 원칙)
+    // 오전 10시 수익 달성 시 조기 퇴근 묻기 (시황 매뉴얼 원칙)
     function earlyQuitAsk(next) {
       st.earlyAsked = true; clean(); body.replaceChildren();
       const quit = h('button', { class: 'btn big', onclick: () => { st.stopped = true; st.earlyQuit = true; next(); } }, ['☕ 10시 조기 퇴근 — 오늘 수익 확정']);
       const keep = h('button', { class: 'btn ghost', onclick: () => next() }, ['조금 더 지켜본다']);
       MT.put(body, h('div', { class: 'dy-card' }, [
         h('b', null, ['오전 10시, 이미 충분한 수익(' + won(st.won) + ')을 냈습니다!']),
-        h('p', null, ['마스터북 원칙(디앤서·만쥬): 아침에 크게 벌었으면 "일당 채우기" 뇌동을 멈추고 오전 10시에 조기 퇴근해 수익을 지킵니다.']),
+        h('p', null, ['시황 매뉴얼 원칙: 아침에 크게 벌었으면 "일당 채우기" 뇌동을 멈추고 오전 10시에 조기 퇴근해 수익을 지킵니다.']),
       ]), h('div', { class: 'dy-row' }, [quit, keep]));
     }
     // 연속 손절 · 일일 손실 한도(-2.5%) · 수익 30% 페이백 → HTS 종료 묻기
@@ -364,22 +363,19 @@
       if (st.stopped) { st.close = { skipped: true }; return go(5, review); }
       const c = day.close, bb = D.buildRound(day, c), built = bb.built, names = bb.names, held = c.id === 'strike'; // held = 15:08 보유 종목 정리
       const card = h('div', { class: 'dy-card' }, [h('div', { class: 'dy-card-t' }, [h('b', null, [held ? '15:08 · 보유 종목' : '14:56 · 종가 베팅 후보'])]), h('p', { class: 'dy-card-b' }, [D.CARD[c.id]({ tgt: names.tgt }, built.variantName)]),
-        h('p', { class: 'dy-why' }, [held ? '오늘 산 물량을 마감까지 어떻게 할지 정합니다.' : '오늘 장세: ' + MT.marketGuide[day.ri][0] + ' — ' + (/오버나잇 0%/.test(MT.marketGuide[day.ri][3]) ? '오버나잇은 포기하는 장세입니다.' : '미국 선물·동시호가를 보고 정합니다.')]),
+        h('p', { class: 'dy-why' }, [held ? '오늘 산 물량을 마감까지 어떻게 할지 정합니다.' : '오늘 장세: ' + MT.marketGuide[day.ri][0] + ' — ' + D.closeLine(day.ri)]),
         day.special && D.cardOf(day.special).close ? h('p', { class: 'dy-why' }, ['📅 ' + D.cardOf(day.special).row]) : null]);
       let gd = null;
       const start = h('button', { class: 'btn big', onclick: () => { if (gd && !(gd.cur && gd.cur.k === 'start')) { gd.wrong('먼저 위 설명을 따라오십시오.'); return; } run(); } }, ['매매 화면으로 ▶']);
       MT.put(body, card, h('div', { class: 'dy-row' }, [start]));
       if (L.n === 1) { // 1단계: 종가 베팅도 가이드로 (무엇을 · 왜 · 무엇을 보고 정하나)
-        const M = MT.marketGuide[day.ri], off = /오버나잇 0%/.test(M[3]);
+        const clue = D.clueOf(c.id, built.variantName), why = card.querySelector('.dy-why');
         gd = D.guide(body, held ? [
-          { at: () => [card], sit: '장 막판입니다. 오늘 산 종목을 아직 들고 있습니다.', why: '당일 물량은 15:10~15:15에 먼저 정리합니다. 15:20부터는 동시호가라 내가 고른 값에 팔 수 없습니다.' },
+          { at: () => [card], sit: '장 막판입니다. 오늘 산 종목을 아직 들고 있습니다. ' + clue[0], why: clue[1] },
           { k: 'start', wait: true, at: () => [start], sit: '시계와 프로그램을 함께 봅니다.', act: '[매매 화면으로]를 누르십시오.' },
-        ] : [
-          { at: () => [card], sit: '장 막판입니다. 종가 베팅은 오늘 14:55~15:18 정규장에 나눠 사고, 15:20~15:30 동시호가에서 예상체결가를 점검한 뒤 내일 아침 갭에 파는 매매입니다.', why: '52주 신고가 바로 아래에서 버티는 종목은 위에 물린 매물이 적어 다음 날 갭이 잘 납니다.' },
-          { at: () => [card.querySelector('.dy-why')], sit: '먼저 장세를 봅니다: ' + M[0] + '.', why: off ? '이 장세는 밤사이 변수가 커서 오버나잇(하룻밤 들고 가기)을 하지 않습니다. 오늘은 사지 않는 것이 원칙입니다.' : '이 장세는 종가 베팅을 할 수 있습니다. 다만 사기 직전 세 가지를 확인합니다.' },
-          { at: () => [card], sit: '사기 직전 확인 세 가지', why: '① 미국 선물이 급락하지 않는가 ② 동시호가 예상 체결가가 무너지지 않는가(매도 폭탄) ③ 장 뒤 시간외에서 받쳐 주는가. 하나라도 어긋나면 사지 않거나 바로 정리합니다.' },
-          { k: 'start', wait: true, at: () => [start], sit: '매매 화면에서 이 세 가지가 나오는 순간마다 멈추고 짚어 줍니다.', act: '[매매 화면으로]를 누르십시오.' },
-        ]);
+        ] : D.closeSteps(built.variantName, day.ri).map((s) => (s[0] === 'start'
+          ? { k: 'start', wait: true, at: () => [start], sit: s[1], act: '[매매 화면으로]를 누르십시오.' }
+          : { at: () => [s[0] === 'why' ? why : card], sit: s[1], why: s[2] })));
         sub = () => gd.stop();
       }
       function run() {

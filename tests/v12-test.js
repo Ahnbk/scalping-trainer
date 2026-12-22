@@ -7,7 +7,7 @@ module.exports = function (MT, ok) {
   // 1단계: 차트 기준선(전일가격) — 실제 키움 종합차트 '기준선 → 전일가격'과 같은 선만. '내 평단'·첫 틱 '기준가' 같은 가짜 선은 없음
   const chartLabels = (s) => {
     const labs = [];
-    const c2d = { clearRect() {}, fillText(t) { labs.push(t); }, measureText: (t) => ({ width: String(t).length * 22 }), setLineDash() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {} };
+    const c2d = { clearRect() {}, fillRect() {}, fillText(t) { labs.push(t); }, measureText: (t) => ({ width: String(t).length * 22 }), setLineDash() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {} };
     const cv = { width: 0, height: 0, style: {}, getContext: () => c2d };
     MT.simPanels.chart({ clientWidth: 500, querySelector: () => cv }, { spec: {}, log: [], pos: { qty: 10, avg: 10100 } }, s);
     return labs;
@@ -131,7 +131,7 @@ module.exports = function (MT, ok) {
   // 검수 R3~R6
   ok(!/mode === 'practice' \? lookList\(q\) : null/.test(sv) && /guideBox\(q\)/.test(src('js/scene/view.js')), 'v12 R3 look list after every answer');
   const labs2 = chartLabels(base(10000, [10000, 10050, 10100]));
-  ok(labs2.indexOf('전일가격') >= 0 && /c\.fillText\(lab, W - tw - 4/.test(src('js/sim/panels.js')), 'v12 R4 line label placed by its width');
+  ok(labs2.indexOf('전일가격') >= 0 && /measureText\(l\[2\]\)[^]*fillText\(lab, x0 \+ 8/.test(src('js/sim/panels.js')), 'v12 R4 line label placed by its width');
   ok(/item\.ids\.map\(\(id\) => /.test(src('js/curriculum.js')) && /href: \(item\.base \|\| '#'\) \+ 'learn\/' \+ id/.test(src('js/curriculum.js')), 'v12 R5 every lesson button in multi-lesson mission');
   ok(/html\[data-theme="dark"\] \.cur-rb-next \{ background: #15803d/.test(src('css/curriculum.css')), 'v12 R6 dark green badge contrast');
   // v12.5 BK 과정 삭제: 파일·스크립트·단추가 없고, 예전 #b/ 주소는 홈으로. BK 기록(b-*)은 지우지 않음

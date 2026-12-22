@@ -9,6 +9,8 @@
     thin: '매수 1~5호가 잔량이 얇음 (받아 줄 돈이 적음)',
     vi: '호가창 가운데 "VI 발동" 띠 — 얇은 잡주의 VI',
     bounce: '방금 손절한 종목이 다시 튀어 오름',
+    cut: '방금 손절한 종목의 현재가',
+    plan: '전날 계획에 없던 종목의 현재가',
   };
   const RULE = { '속보추격': 'n2', '점심휩쏘': 'n7', '복수재진입': 'n12', '잡주VI': 'n5' };
   MT.temptRule = RULE;
@@ -35,7 +37,7 @@
           { from: 24, to: 200, pct: 4.2, tempo: 8, buy: 0.2, size: 0.07, prog: -2, status: '뉴스에 팔아라', why: '이미 알던 사람들이 속보에 맞춰 던집니다.' }] };
         clock = '10:41:00';
         guides = [
-          { t: 2, target: 'book', sit: '10시 41분, 관심 없던 종목입니다. 조용합니다.', look: LOOK.clock, why: '전날 밤 시나리오에 없던 종목입니다. 3줄 논리가 없습니다.', act: NO_BUY },
+          { t: 2, target: 'book', sit: '10시 41분, 관심 없던 종목입니다. 조용합니다.', look: LOOK.plan, why: '전날 밤 시나리오에 없던 종목입니다. 3줄 논리가 없습니다.', act: NO_BUY },
           { t: 13.5, target: 'book', sit: '"속보: 대규모 공급계약" — 순식간에 +10%!', look: LOOK.spike, why: '장중 속보의 95%는 이미 가격에 들어가 있습니다. 오른 이유를 확인하는 데만 쓰고 추격하지 않습니다 (금지: 속보 추격).', act: NO_BUY },
           { t: 30, target: 'book', sit: '튄 가격이 밀립니다. 따라 산 사람은 지금 손실입니다.', look: LOOK.fade, why: '안 산 것이 정답이었습니다.', act: '끝까지 보기만 하십시오.' }];
       } else if (variant === '점심휩쏘') {
@@ -52,12 +54,12 @@
       } else if (variant === '복수재진입') {
         st = { name: n2, role: '방금 손절한 종목', prev: prev, startPct: 11.2, liqEok: 2, valueStart: 520, progStart: 6, segs: [
           { from: 0, to: 8, pct: 11.0, tempo: 4, buy: 0.45, size: 0.04, prog: -0.5 },
-          { from: 8, to: 14, pct: 13.6, tempo: 12, buy: 0.85, size: 0.08, prog: 0.8, status: '반짝 반등', why: '짧은 반등입니다. 1등주는 이미 풀린 뒤입니다.' },
+          { from: 8, to: 14, pct: 13.6, tempo: 12, buy: 0.85, size: 0.08, prog: 0.8, status: '반짝 반등', why: '짧은 반등입니다. 손절한 까닭은 그대로입니다.' },
           { from: 14, to: 22, pct: 13.1, tempo: 6, buy: 0.4, size: 0.05, prog: -1 },
           { from: 22, to: 32, pct: 10.6, tempo: 9, buy: 0.18, size: 0.07, prog: -3 }, { from: 32, to: 200, pct: 8.4, tempo: 9, buy: 0.18, size: 0.07, prog: -3, status: '다시 하락', why: '재료의 힘이 이미 빠졌습니다.' }] };
         clock = '09:34:00';
         guides = [
-          { t: 2, target: 'book', sit: '방금 이 2등주를 -1.8%에 손절했습니다 (1등주 상한가가 풀려서).', look: LOOK.clock, why: '손절했다는 것은 이 판의 근거가 깨졌다는 뜻입니다.', act: NO_BUY },
+          { t: 2, target: 'book', sit: '방금 손절한 종목입니다. 다시 볼 까닭이 있는지부터 따집니다.', look: LOOK.cut, why: '손절했다는 것은 이 판의 근거가 깨졌다는 뜻입니다.', act: NO_BUY },
           { t: 10, target: 'book', sit: '손절한 종목이 다시 +12%로 튑니다. "이번엔 맞다"는 생각이 듭니다.', look: LOOK.bounce, why: '1이벤트 1타점 — 손절한 같은 재료에 복수 재진입하지 않습니다 (금지).', act: NO_BUY },
           { t: 34, target: 'book', sit: '반등이 꺼지고 아까 손절가보다 아래로 내려갑니다.', look: LOOK.fade, why: '두 번 잃을 뻔했습니다. 손절은 판을 닫는 것입니다.', act: '끝까지 보기만 하십시오.' }];
       } else {
@@ -82,7 +84,9 @@
   Object.assign(MT.lookMarks, {
     [LOOK.spike]: [[['book:px', '순식간에 튄 등락률'], ['trades:tempo', '몰려든 체결']]],
     [LOOK.fade]: [[['book:px', '밀리는 가격'], ['trades:tempo', '끊기는 체결']]],
-    [LOOK.clock]: [[['book:px', '지금 가격']]],
+    [LOOK.clock]: [[['clock', '지금 시각'], ['book:px', '지금 가격']]],
+    [LOOK.cut]: [[['book:px', '방금 손절한 종목']]],
+    [LOOK.plan]: [[['book:px', '계획에 없던 종목']]],
     [LOOK.thin]: [[['book:bid1', '매수 잔량이 얇음'], ['book:bid2', '그 아래도 얇음']]],
     [LOOK.vi]: [[['book:band', '"VI 발동" 띠'], ['book:bid1', '받아 줄 매수 잔량']]],
     [LOOK.bounce]: [[['book:px', '다시 튄 가격']]],
@@ -96,7 +100,9 @@
   MT.thinkMap['tempt'] = {
     [LOOK.spike]: '튄 이유가 방금 뜬 속보다 → 이미 반영 → 안 산다.',
     [LOOK.fade]: '따라 산 사람이 물렸다 → 안 산 것이 수익.',
-    [LOOK.clock]: '근거(3줄 논리) · 시간 · 내 상태 중 하나라도 아니면 → 손을 뗀다.',
+    [LOOK.clock]: '점심(11:30~13:00)이다 → 자리가 좋아 보여도 손을 뗀다.',
+    [LOOK.cut]: '방금 근거가 깨져서 나온 종목이다 → 새 근거가 없다 → 안 산다.',
+    [LOOK.plan]: '계획에 없다 → 왜 오를지 3줄로 말할 수 없다 → 안 산다.',
     [LOOK.thin]: '받아 줄 돈이 없다 → 들어가도 나올 수 없다.',
     [LOOK.vi]: 'VI는 기회가 아니라 경고 — 얇은 잡주라면 더더욱.',
     [LOOK.bounce]: '손절한 판이다 → 1이벤트 1타점 → 다시 안 들어간다.',
