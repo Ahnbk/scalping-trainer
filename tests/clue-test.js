@@ -80,4 +80,14 @@ module.exports = function (MT, ok) {
   ok(y1 >= 48 && y1 + 40 <= 500 && y2 <= 500.01 && y2 - 40 >= 48, 'v28.3 scrollFit keeps the cell to press on screen', y1 + ' ' + y2);
   const gsrc = rd('js/day/day-guide.js');
   ok(/MT\.scrollFit\(/.test(gsrc) && !/scrollIntoView/.test(gsrc) && /min-width: 900px\) \{ :root \{ --nav-h: 0px/.test(rd('css/app.css')), 'v28.3 day guide fits above its box, wide screens have no bottom menu gap');
+  // v28.5 하루 실전 1단계: 고르는 화면마다 가이드가 있다 (09:05 풍향계 · 10시 조기 퇴근이 빠져 있었음)
+  const dvw = rd('js/day/day-view.js'), part = (a, b) => dvw.slice(dvw.indexOf(a), dvw.indexOf(b, dvw.indexOf(a)));
+  [['function windStage', 'if (day.drill) go'], ['function earlyQuitAsk', 'function stopAsk'], ['function stopAsk', 'function closeStage'], ['function closeStage', 'function run()'], ['function roundAt', 'let lived']].forEach(([a, b]) => ok(/L\.n === 1\)[^]*D\.guide\(body/.test(part(a, b)), 'v28.5 guide on every choice screen: ' + a));
+  const btn = (t) => ({ textContent: t }), K = btn('계획 비중 유지'), C2 = btn('09:05 이후 비중 한 단계 축소'), seenW = {};
+  for (let sd = 1; sd < 60; sd++) for (let ri = 0; ri < 6; ri++) {
+    const w = MT.day.plan(sd, 1, [], { ri: ri }).wind; if (!w) continue;
+    const tr = [btn('a'), btn('b'), btn('c')], ss = MT.day.windSteps(w, tr, K, C2), last = ss[ss.length - 1]; seenW[w.warn] = 1;
+    if (!(last.wait && last.k === 'wind' && last.at()[0] === (w.warn ? C2 : K) && last.act.includes(last.at()[0].textContent) && w.rows.every((x) => ss.some((s) => s.sit.includes(x[1]))) && !/\d{4}억/.test(w.rows[2][1]))) { ok(false, 'v28.5 wind guide answer', sd + ' ' + ri); break; }
+  }
+  ok(seenW.true && seenW.false, 'v28.5 wind guide covers both answers');
 };

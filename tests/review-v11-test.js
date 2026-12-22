@@ -10,7 +10,7 @@ module.exports = function (MT, ok) {
   // R2 결과가 반영된 판 뒤 임시 저장 → 이어하기는 다음 판부터
   ok(/curRoundIdx = i \+ 1;[^\n]*\r?\n\s*saveSnap\(\);/.test(dv), 'R2 resume starts at next round');
   // R3 풍향계는 고른 뒤에야 끝난 것
-  ok(/const pick = \(down\) => \{\r?\n\s*st\.windSeen = true;/.test(dv), 'R3 wind done only after choice');
+  ok(/const pick = \(down\) => \{\r?\n(?:\s*if \(gd\) \{[^]{0,400}?gd\.stop\(\); gd = null;\r?\n\s*\}\r?\n)?\s*st\.windSeen = true;/.test(dv) && dv.split('st.windSeen = true').length === 3, 'R3 wind done only after choice');
   // R4 소리 테스트는 꺼져 있어도 재생, 새 파일은 풀린 뒤 재생
   const snd = src('js/sim/sound.js');
   ok(/play\(key, force\)/.test(snd) && /MT\.sound\.play\(k, true\)/.test(snd) && /await decodeSlot\(k, buf\)/.test(snd), 'R4 sound test and decode order');

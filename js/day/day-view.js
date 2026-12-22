@@ -164,18 +164,23 @@
       if (!w) { st.windSeen = true; return roundAt(nextIdx); }
       const head = h('div', { class: 'dy-stage-h' }, [h('b', null, ['09:05 · 풍향계 대형주 점검 (삼성전자 · SK하이닉스)'])]);
       const brd = MT.sceneBoard(w.rows, '09:05 풍향계 수급판');
+      let gd = null;
       const pick = (down) => {
+        if (gd) { // 1단계: 설명을 다 읽은 뒤 맞는 단추만
+          if (!(gd.cur && gd.cur.k === 'wind')) { gd.wrong('먼저 위 설명을 따라오십시오.'); return; }
+          if (down !== w.warn) { gd.wrong('아직 아닙니다. 주황 테두리를 보십시오.'); return; }
+          gd.stop(); gd = null;
+        }
         st.windSeen = true; st.windDown = down; saveSnap(); // 고른 뒤에야 끝난 것으로 저장 (고르기 전 이어하기는 풍향계부터)
         const ok = down === w.warn;
         if (!L.now) return roundAt(nextIdx);
         D.fill(body, head, h('div', { class: 'dy-score' }, [h('b', null, [ok ? '✓ 정확한 풍향계 판단!' : '△ 풍향계 참고']), ' — ' + w.why]),
           h('div', { class: 'dy-row' }, [h('button', { class: 'btn big', onclick: () => roundAt(nextIdx) }, ['골든타임 계속 ▶'])]));
       };
+      const keep = h('button', { class: 'btn big', onclick: () => pick(false) }, ['계획 비중 유지']), cut = h('button', { class: 'btn ghost', onclick: () => pick(true) }, ['09:05 이후 비중 한 단계 축소']);
       D.fill(body, head, h('p', { class: 'dy-lead' }, ['개장 5분, 메이저(외국계·프로그램)가 삼성전자·SK하이닉스를 사고 있나요, 팔고 있나요?']), brd,
-        h('div', { class: 'dy-row' }, [
-          h('button', { class: 'btn big', onclick: () => pick(false) }, ['계획 비중 유지']),
-          h('button', { class: 'btn ghost', onclick: () => pick(true) }, ['09:05 이후 비중 한 단계 축소']),
-        ]));
+        h('div', { class: 'dy-row' }, [keep, cut]));
+      if (L.n === 1) { gd = D.guide(body, D.windSteps(w, [...brd.querySelectorAll('tbody tr')], keep, cut)); sub = () => { if (gd) gd.stop(); }; }
     }
 
     if (day.drill) go(3, () => roundAt(0));
@@ -337,12 +342,17 @@
     // 오전 10시 수익 달성 시 조기 퇴근 묻기 (시황 매뉴얼 원칙)
     function earlyQuitAsk(next) {
       st.earlyAsked = true; clean(); body.replaceChildren();
-      const quit = h('button', { class: 'btn big', onclick: () => { st.stopped = true; st.earlyQuit = true; next(); } }, ['☕ 10시 조기 퇴근 — 오늘 수익 확정']);
-      const keep = h('button', { class: 'btn ghost', onclick: () => next() }, ['조금 더 지켜본다']);
+      const quit = h('button', { class: 'btn big', onclick: () => { if (gd) gd.stop(); st.stopped = true; st.earlyQuit = true; next(); } }, ['☕ 10시 조기 퇴근 — 오늘 수익 확정']);
+      const keep = h('button', { class: 'btn ghost', onclick: () => { if (gd) gd.stop(); next(); } }, ['조금 더 지켜본다']);
+      let gd = null;
       MT.put(body, h('div', { class: 'dy-card' }, [
         h('b', null, ['오전 10시, 이미 충분한 수익(' + won(st.won) + ')을 냈습니다!']),
         h('p', null, ['시황 매뉴얼 원칙: 아침에 크게 벌었으면 "일당 채우기" 뇌동을 멈추고 오전 10시에 조기 퇴근해 수익을 지킵니다.']),
       ]), h('div', { class: 'dy-row' }, [quit, keep]));
+      if (L.n === 1) { // 어느 쪽도 감점이 없는 선택 → 둘 다 짚고 차이만 알려 준다
+        gd = D.guide(body, [{ k: 'early', wait: true, at: () => [quit, keep], sit: '오전 10시가 되기 전에 이미 충분히 벌었습니다 (+1.5% 이상). 원칙대로라면 여기서 끝냅니다.', why: '10시가 지나면 거래가 줄어 좋은 자리가 드뭅니다. 번 돈이 있으면 기준이 느슨해져 아침 수익을 돌려주기 쉽습니다.', act: '[조기 퇴근]을 누르면 남은 판과 종가 단계 없이 복기로 갑니다. 연습을 이어 가려면 [조금 더 지켜본다]를 누르십시오. 어느 쪽도 감점은 없습니다.' }]);
+        sub = () => { if (gd) gd.stop(); };
+      }
     }
     // 연속 손절 · 일일 손실 한도(-2.5%) · 수익 30% 페이백 → HTS 종료 묻기
     function stopAsk(next, why) {
@@ -380,7 +390,7 @@
       }
       function run() {
         if (gd) { gd.stop(); gd = null; }
-        body.replaceChildren();
+        body.replaceChildren(); bar.classList.add('in-live'); window.scrollTo(0, 0); // 위 막대를 얇게 (두꺼우면 호가 칸을 덮는다)
         const box = h('div', { class: 'dy-live sim' });
         MT.put(body, box);
         sub = MT.trainView(box, c.id, { mode: L.sim, built: built, seed: c.seed, showIntro: false, hideQuit: true, title: names.tgt + (held ? ' · 마감 전 정리' : ' · 종가 베팅'), onExit: () => {}, onAgain: () => {},
@@ -451,14 +461,14 @@
       if (withClose && st.close && st.close.built) items.push(h('div', { class: 'dy-rp' }, [h('span', null, [(day.close.id === 'strike' ? '15:08 마감 전 정리 · ' : '14:56 종가 베팅 · ') + st.close.score.total + '점']), h('button', { class: 'btn small ghost', onclick: () => replay(null, null, 'guide') }, ['해설']), h('button', { class: 'btn small', onclick: () => replay(null, null, 'practice') }, ['다시 풀기'])]));
       return h('section', null, [h('h3', null, ['판마다 다시 보기']), h('p', { class: 'muted small' }, ['해설 = 가이드로 멈춰 가며 다시 보기 · 다시 풀기 = 같은 판을 도움 없이. 낮은 점수부터.']), h('div', { class: 'dy-replays' }, items)]);
     }
-    const back = () => { clean(); if (day.drill) drillReview(); else review(); };
+    const back = () => { clean(); bar.classList.remove('in-live'); if (day.drill) drillReview(); else review(); };
     function replay(round, names, mode) {
-      clean(); body.replaceChildren(); window.scrollTo(0, 0);
+      clean(); body.replaceChildren(); bar.classList.add('in-live'); window.scrollTo(0, 0);
       const box = h('div', { class: 'dy-live sim' });
       MT.put(body, h('div', { class: 'dy-row' }, [h('button', { class: 'btn ghost', onclick: back }, ['← 복기로'])]), box);
       const guide = mode === 'guide';
       const fin = guide ? back : (r) => { // 다시 풀기 결과
-        clean(); body.replaceChildren(); window.scrollTo(0, 0);
+        clean(); bar.classList.remove('in-live'); body.replaceChildren(); window.scrollTo(0, 0);
         MT.put(body, h('div', { class: 'dy-card' }, [h('b', null, ['다시 풀기 ' + r.res.score + '점']), h('ul', { class: 'r-items' }, r.res.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text])))]),
           MT.psychCard && r.built ? MT.psychCard(h, round ? round.id : day.close.id, r.built.variantName, { cls: 'r-psych', open: true }) : null,
           h('div', { class: 'dy-row' }, [h('button', { class: 'btn', onclick: () => replay(round, names, 'practice') }, ['한 번 더']), h('button', { class: 'btn ghost', onclick: back }, ['← 복기로'])]));
