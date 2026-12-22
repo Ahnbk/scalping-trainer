@@ -644,7 +644,7 @@
       const intro = h('div', { class: 'result-wrap' }, [h('div', { class: 'result intro' }, [
         h('h3', null, [scen.title + ' (' + scen.chapter + ')']),
         opt.caseTitle ? h('p', { class: 'i-case' }, ['책 사례: ' + opt.caseTitle]) : null,
-        h('p', { class: 'i-scene' }, [scen.scene]),
+        h('p', { class: 'i-scene' }, [MT.sceneOf ? MT.sceneOf(scen, built) : scen.scene]),
         MT.marketFit && MT.marketFit(scen.id) ? h('p', { class: 'i-fit' }, [h('span', { class: 'g-lab' }, ['맞는 장세']), MT.marketFit(scen.id)]) : null,
         vr.notes.length ? h('p', { class: 'i-vary' }, [h('span', { class: 'g-lab' }, ['수치 변동 ' + (MT.varyLevels.find((x) => x[0] === varyLv) || [])[1]]), vr.notes[0]]) : null,
         h('p', null, [scen.summary]),

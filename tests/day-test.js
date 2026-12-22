@@ -124,7 +124,7 @@ module.exports = function (MT, ok) {
     const off = /오버나잇 0%/.test(MT.marketGuide[ri][3]);
     for (let lv = 1; lv <= 3; lv++) for (let s = 1; s <= 35; s++) {
       const d = D.plan(s * 101 + ri, lv, [], { ri: ri });
-      d.rounds.forEach((r) => { if (!allow.has(r.id + ':' + r.variant)) { audit++; why.push(ri + ' ' + r.id + ':' + r.variant); } if ((r.at || '') >= '14:56') { audit++; why.push(ri + ' late ' + r.at); } });
+      d.rounds.forEach((r) => { const k = r.id + ':' + r.variant; if (!allow.has(k) && !(d.special && (D.ONLY_ON[k] === d.special || D.cardOf(d.special).trap === r.variant))) { audit++; why.push(ri + ' ' + r.id + ':' + r.variant); } if ((r.at || '') >= '14:56') { audit++; why.push(ri + ' late ' + r.at); } });
       if (off) { const cb = D.buildRound(d, d.close).built; if (!cb.checks.noEntry) { audit++; why.push(ri + ' close ' + d.close.variant); } }
     }
   }

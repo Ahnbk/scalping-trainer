@@ -142,3 +142,16 @@ html[data-theme="dark"] .dy-tr-svg .tr-y, html[data-theme="dark"] .dy-tr-svg .tr
 html[data-theme="dark"] .dy-tr-svg .tr-d.ok { fill: #4ade80; } html[data-theme="dark"] .dy-tr-svg .tr-d.mid { fill: #fbbf24; } html[data-theme="dark"] .dy-tr-svg .tr-d.bad { fill: #f87171; }
 .dy-stage-h .btn.small, .btn.small.sim-hint { min-height: 40px; } /* 2단계 힌트 단추 누르는 칸 40px+ */
 .dy-trend .dy-chip.on, html[data-theme="dark"] .dy-trend .dy-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); } /* 고른 기법 = 채움, 나머지 = 테두리 */
+/* 오늘 일정 · 장중 돌발 카드 · 상황 고르기 (day-event-view.js) */
+.dy-ev { border-color: #f59e0b; } .dy-ev.cal { border-color: #60a5fa; }
+.dy-ev + .dy-q, .dy-col > .dy-q[data-q="ev"] { grid-template-columns: minmax(0, 1fr); }
+.dy-opt.ok { border-color: #16a34a; background: #f0fdf4; color: #14532d; font-weight: 700; } .dy-opt.no { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+.dy-ev-r { border: 1px solid var(--line); border-left: 4px solid #16a34a; border-radius: 10px; padding: 8px 12px; margin: 6px 0; } .dy-ev-r.no { border-left-color: #dc2626; }
+.dy-ev-r p { margin: 4px 0; font-size: 14px; }
+.dy-pickbox > summary { font-weight: 700; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.dy-pk-t { display: block; margin: 8px 0 2px; font-size: 14px; }
+.dy-pickbox .dy-chip:disabled { opacity: .45; cursor: default; }
+html[data-theme="dark"] .dy-opt.ok { background: #14532d; color: #dcfce7; } html[data-theme="dark"] .dy-opt.no { background: #7f1d1d; color: #fee2e2; }
+.dy-pickbox .dy-chip.on, html[data-theme="dark"] .dy-pickbox .dy-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dy-pickbox .dy-chip.on small { color: #dbe4f5; }
+.dy-pickbox .dy-chip small { margin-left: 5px; }

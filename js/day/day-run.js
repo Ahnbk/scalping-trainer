@@ -7,9 +7,9 @@
 
   // 도움 3단계: 가이드(멈춰서 짚기) → 힌트(멈추지 않고 💡 단추) → 실전(도움 없음, 신호 카드 20초)
   D.LEVELS = [
-    { n: 1, name: '가이드', sim: 'guide', rounds: 3, maxStops: 3, criteria: true, now: true, cardSec: 0, desc: '기본 3판. 단계마다 기준을 보여 주고, 매매 화면은 중요한 순간에 멈춰 짚어 줍니다.' },
-    { n: 2, name: '힌트', sim: 'hint', rounds: 4, maxStops: 3, criteria: false, now: true, cardSec: 0, desc: '기본 4판 + 점심 유혹. 기준은 ⓘ로만. 막히면 💡 힌트 단추(읽기 전용, 기록에 남음).' },
-    { n: 3, name: '실전', sim: 'practice', rounds: 5, maxStops: 2, criteria: false, now: false, cardSec: 20, desc: '기본 5판 + 점심·심리 유혹. 신호 카드 20초 제한, 연속 손절 2번이면 HTS 종료.' },
+    { n: 1, name: '가이드', sim: 'guide', rounds: 3, cards: 1, maxStops: 3, criteria: true, now: true, cardSec: 0, desc: '기본 3판 + 돌발 상황 1번. 단계마다 기준을 보여 주고, 매매 화면은 중요한 순간에 멈춰 짚어 줍니다.' },
+    { n: 2, name: '힌트', sim: 'hint', rounds: 4, cards: 1, maxStops: 3, criteria: false, now: true, cardSec: 0, desc: '기본 4판 + 점심 유혹 + 돌발 상황 1번. 기준은 ⓘ로만. 막히면 💡 힌트 단추(읽기 전용, 기록에 남음).' },
+    { n: 3, name: '실전', sim: 'practice', rounds: 5, cards: 2, maxStops: 2, criteria: false, now: false, cardSec: 20, desc: '기본 5판 + 점심·심리 유혹 + 돌발 상황 2번. 신호 카드 20초 제한, 연속 손절 2번이면 HTS 종료.' },
   ];
   D.TECH = [['pair', '짝꿍 — 1등주 잠김 보고 2등주'], ['breakout', '돌파 — 큰 매도 잔량 소화'], ['sangtta', '상따 — 1등주 첫 상한가'],
     ['nakju', '낙주 — 투매 뒤 반등'], ['openbet', '시가 베팅 — 프리마켓 선행'], ['none', '관망 — 이번엔 안 산다']];
@@ -30,11 +30,14 @@
   // 장세(MT.marketGuide 순서)마다 장중 판 후보(모두 5개 이상) · 함정 · 종가 베팅 상황
   D.POOL = [
     { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['leader'], ['leader', '2등주역전상한가'], ['sangtta', '상풀림후_재안착'], ['sangtta', '거래대금부족_상따함정'], ['pair', '이미튄_2등주추격함정'], ['breakout', '정적VI직전_매물소화돌파'], ['vi', '대장VI']], trap: ['FOMO급등추격', '속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배', '15시25분_예상가허수취소'] },
-    { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['strike', '프로그램매도'], ['strike', '시가이탈'], ['sangtta', '오전10시이후늦은상따'], ['breakout', '정적VI직전_매물소화돌파'], ['strike', '정상'], ['vi', '돌파실패']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹', '오후장_손실만회유혹'], close: ['갭상승', '동시호가폭탄', '17시NXT돌파종배', '15시25분_예상가허수취소'] },
-    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak', '거래량급감방어벽눌림'], ['rebreak', '물타기자폭함정'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정'], ['sangtta', '상풀림후_재안착'], ['sangtta', '거래대금부족_상따함정'], ['pair', '이미튄_2등주추격함정'], ['breakout', '정적VI직전_매물소화돌파'], ['strike', '정상'], ['vi', '대장VI'], ['vi', '돌파실패']], trap: ['FOMO급등추격', '잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산', '15시25분_예상가허수취소'] },
+    { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['strike', '프로그램매도'], ['strike', '시가이탈'], ['sangtta', '오전10시이후늦은상따'], ['breakout', '정적VI직전_매물소화돌파'], ['strike', '정상'], ['vi', '돌파실패'],
+      ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['strike', '유상증자공시_즉시정리'], ['vi', '해제상승'], ['vi', '해제투매'], ['openbet', '재돌파_수급없음'], ['openbet', '조용한NXT_본장수급']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹', '오후장_손실만회유혹', 'FOMO급등추격'], close: ['갭상승', '동시호가폭탄', '17시NXT돌파종배', '15시25분_예상가허수취소', '호재갭인데프로그램매도', 'strike:15시10분선제청산'] },
+    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak', '거래량급감방어벽눌림'], ['rebreak', '물타기자폭함정'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정'], ['sangtta', '상풀림후_재안착'], ['sangtta', '거래대금부족_상따함정'], ['pair', '이미튄_2등주추격함정'], ['breakout', '정적VI직전_매물소화돌파'], ['strike', '정상'], ['vi', '대장VI'], ['vi', '돌파실패'], ['strike', '유상증자공시_즉시정리']], trap: ['FOMO급등추격', '잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹'], close: ['갭상승', '호재갭인데프로그램매도', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산', '15시25분_예상가허수취소'] },
     { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '프리마켓허수갭함정'], ['openbet', '신규주스팩시가베팅'], ['openbet', '10분시간손절'], ['openbet', 'NXT과열_눌림재돌파'], ['openbet', '조용한NXT_본장수급'], ['openbet', '장전예상체결부터'], ['openbet', '두후보_먼저넘는쪽'], ['openbet', '재돌파_수급없음'], ['openbet', '0903전_급등유혹'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈'], ['strike', '지수윗꼬리선제익절'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등'], ['breakout', '대형주_프로그램변곡돌파'], ['rebreak', '변동성장_짧은재돌파'], ['sangtta', '거시이벤트_상따오버나잇함정']], trap: ['속보추격', '잡주VI', '거시속보_양방향휩쏘유혹', '이벤트전_예측선취매유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', 'FOMC_이벤트전날_오버나잇포기', '장후반_선물급반전_종배포기'] },
-    { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등'], ['nakju', '완만하락_수직투매아님함정'], ['breakout', '급락장_역추세돌파함정'], ['strike', '패닉장_반등실패_즉시청산']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹', '급락장_싸보이는저가매수유혹'], close: ['미선물급락', '밤사이거시반전08시청산', '급락장_역배열패닉_현금관망', '급락장_헤지주_소액종배'] },
-    { main: [['openbet', '발매도계속'], ['openbet', '프리마켓허수갭함정'], ['tempt', '윗꼬리돌파유혹'], ['sangtta', '거래대금부족_상따함정'], ['breakout', '고갈장_09시대_단독수급소액돌파'], ['breakout', '고갈장_허수받침_윗꼬리함정'], ['strike', '고갈장_체결침묵_본전정리']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹', '고갈장_10시이후_지루함뇌동유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베', '고갈장_거래대금미달_종배포기', '고갈장_정기변경_동시호가저가매수'] },
+    { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['nakju', '장중속보급락_선물동반반등'], ['openbet', '갭하락_시가돌파반등'], ['nakju', '완만하락_수직투매아님함정'], ['breakout', '급락장_역추세돌파함정'], ['strike', '패닉장_반등실패_즉시청산'],
+      ['strike', '사이드카급락_보유정리'], ['strike', '지수급락동반이탈'], ['strike', '시가이탈'], ['vi', '해제투매']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹', '급락장_싸보이는저가매수유혹', '급락뒤급반등_추격유혹'], close: ['미선물급락', '밤사이거시반전08시청산', '급락장_역배열패닉_현금관망', '급락장_헤지주_소액종배'] },
+    { main: [['openbet', '발매도계속'], ['openbet', '프리마켓허수갭함정'], ['tempt', '윗꼬리돌파유혹'], ['sangtta', '거래대금부족_상따함정'], ['breakout', '고갈장_09시대_단독수급소액돌파'], ['breakout', '고갈장_허수받침_윗꼬리함정'], ['strike', '고갈장_체결침묵_본전정리'],
+      ['strike', '템포사망'], ['strike', '시가이탈'], ['strike', '유상증자공시_즉시정리'], ['openbet', '재돌파_수급없음'], ['openbet', '10분시간손절'], ['sangtta', '오전10시이후늦은상따']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹', '오후장_손실만회유혹', '고갈장_10시이후_지루함뇌동유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베', '고갈장_거래대금미달_종배포기', '고갈장_정기변경_동시호가저가매수'] },
   ];
   // 장세 후보에 따로 지정된 상황('id:상황')은 그 장세 전용 — 지정 없는 후보(['pair'] 등)에서는 뽑지 않는다
   let PINNED = null;
@@ -68,7 +71,8 @@
 
   // 하루 판 짜기 (같은 씨앗 = 같은 하루)
   // focus: 약한 기법 id 목록 → 그 기법이 나오는 장세를 더 자주 고른다 (반복 연습)
-  // o.seen: 이미 본 상황('id:상황') → 안 본 상황을 먼저 (도감 채우기). o.ri: 장세 고정 (집중 연습)
+  // o.seen: 이미 본 상황('id:상황') → 안 본 상황을 먼저 (도감 채우기). o.ri: 장세 고정 (집중 연습 · 골라서 하루)
+  // o.special: 오늘 일정 id · 'none' 보통 날 · 없으면 무작위. o.cards: 장중 돌발 수 (없으면 단계 기준) → day-event.js
   D.plan = function (seed, lv, focus, o) {
     o = o || {};
     const r = MT.rng(seed), L = D.LEVELS[lv - 1], seen = o.seen || {};
@@ -78,10 +82,12 @@
       if (fit.length) ri = r.pick(fit);
     }
     if (o.ri != null) ri = o.ri;
+    else if (o.special && D.cardOf(o.special) && !D.cardOf(o.special).ris.includes(ri)) ri = r.pick(D.cardOf(o.special).ris);
+    const special = D.pickSpecial(r, ri, o.special, seen), SP = special ? D.cardOf(special) : {};
     const fresh = (id, list) => { const nv = list.filter((v) => !seen[id + ':' + v]); return nv.length ? r.pick(nv) : r.pick(list); };
     const db = D.makeDB(r, ri);
     const truth = D.truthGroups(db.rows);
-    const P = D.POOL[ri];
+    const P = D.POOL[ri], fits = (id, v) => D.dayFits(id + ':' + v, special); // 일정이 있어야 맞는 상황은 그날에만
     let pool = shuf(r, P.main);
     if (focus && focus.length) pool = pool.filter((p) => focus.includes(D.techOf(p[0], p[1]) || p[0])).concat(pool.filter((p) => !focus.includes(D.techOf(p[0], p[1]) || p[0])));
     const picks = pool.slice(0, Math.min(pool.length, L.rounds - 1)).map((p) => p.slice());
@@ -95,18 +101,26 @@
     }
     // 상황이 지정되지 않은 후보는 어느 장세에도 따로 지정되지 않은 기본 상황에서만 고른다 (다른 장세 전용 상황이 섞이지 않게)
     picks.forEach((p) => { if (!p[1]) p[1] = o.seen ? fresh(p[0], D.baseVars(p[0])) : r.pick(D.baseVars(p[0])); });
-    picks.push(['tempt', o.seen ? fresh('tempt', P.trap) : r.pick(P.trap)]);
+    if (SP.round && !picks.some((p) => p[0] === SP.round[0] && p[1] === SP.round[1])) picks[picks.length - 1] = SP.round.slice();
+    const traps = P.trap.filter((v) => fits('tempt', v));
+    picks.push(['tempt', SP.trap || (o.seen ? fresh('tempt', traps) : r.pick(traps))]);
     const rounds = picks.map((p, i) => ({ id: p[0], variant: p[1] || null, seed: seed * 7 + i * 101 + 3 }));
     if (lv >= 2) rounds.push({ id: 'tempt', variant: '점심휩쏘', seed: seed * 7 + 977, lunch: true });
     // 화면 시계 순서대로 (09:00 시가 → … → 12:10 점심)
     const at = (x) => { const b = MT.scenarioById(x.id).build(x.seed, x.variant || undefined); x.variant = b.variantName; const c = b.spec.clockStart || (b.spec.clock && b.spec.clock[0].at) || '09:30:00'; return c; };
     rounds.forEach((x) => { x.at = at(x); });
     rounds.sort((a, b) => a.at.localeCompare(b.at)).forEach((x, i) => { x.i = i; });
-    const closePool = Array.isArray(P.close) ? P.close : P.close ? [P.close] : ['갭상승', '동시호가폭탄', '미선물급락', '시간외급등'];
-    const close = { id: 'jongga', variant: o.seen ? fresh('jongga', closePool) : r.pick(closePool), seed: seed * 7 + 1999 };
+    // 마감 판: 종가 베팅 또는 15:08 보유 종목 정리('strike:상황'). 돌발·일정이 정한 것이 먼저
+    const cards = D.pickCards(r, ri, special, rounds, o.cards != null ? o.cards : L.cards, seen);
+    const force = cards.map((c) => D.cardOf(c.id).close).find(Boolean);
+    const keyOf = (v) => (v.includes(':') ? v : 'jongga:' + v);
+    const closePool = (force ? [].concat(force) : P.close).map(keyOf).filter((k) => force || D.dayFits(k, special));
+    const nvClose = o.seen ? closePool.filter((k) => !seen[k]) : [];
+    const [cid, cvar] = r.pick(nvClose.length ? nvClose : closePool).split(':');
+    const close = { id: cid, variant: cvar, seed: seed * 7 + 1999 };
     const bi = D.baseOf(ri);
     const wind = D.makeWind ? D.makeWind(r, ri) : null;
-    return { seed: seed, lv: lv, ri: ri, bi: bi, db: db.rows, truth: truth, closeBoard: D.makeCloseBoard(r, bi, truth), board: D.makeBoard(r, ri, truth), wind: wind, rounds: rounds, close: close };
+    return { seed: seed, lv: lv, ri: ri, bi: bi, db: db.rows, truth: truth, closeBoard: D.makeCloseBoard(r, bi, truth), board: D.makeBoard(r, ri, truth, special), special: special, cards: cards, wind: wind, rounds: rounds, close: close };
   };
 
   // 집중 연습: 한 기법만 5판 (그 기법이 나오는 장세에서, 상황을 바꿔 가며). 시황·DB 단계는 건너뛴다
@@ -116,7 +130,7 @@
     const ofTech = (p) => (tech === 'none' ? p[0] === 'tempt' : D.techOf(p[0], p[1]) === tech);
     const fit = D.POOL.map((P, i) => i).filter((i) => tech === 'none' || D.POOL[i].main.some(ofTech));
     const ri = r.pick(fit.length ? fit : [0]);
-    const day = D.plan(seed, lv, [], { ri: ri, seen: seen });
+    const day = D.plan(seed, lv, [], { ri: ri, seen: seen, special: 'none', cards: 0 });
     let cand = [];
     D.POOL.forEach((P) => P.main.filter(ofTech).forEach((p) => { (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants.filter((v) => D.techOf(p[0], v) === tech)).forEach((v) => cand.push([p[0], v])); }));
     if (tech === 'none') MT.scenarioById('tempt').variants.forEach((v) => cand.push(['tempt', v])); // 유혹 상황은 대본 목록 그대로 (빠짐 방지)
@@ -197,7 +211,7 @@
     const trade = res ? res.score : 0;
     if (!tech) return { tech: null, size: null, trade: trade, total: trade };
     const t = pick && pick.tech === tech ? 25 : 0;
-    const wDown = !!(day.wind && day.wind.warn && !day.drill && (round.at || '09:30') >= '09:05');
+    const wDown = D.isDown(day, round.at);
     const s = pick && D.sizeOk(day.ri, tech, wDown).includes(pick.size) ? 15 : 0;
     return { tech: t, size: s, trade: trade, total: t + s + Math.round(trade * 0.6) };
   };
@@ -208,7 +222,7 @@
   D.total = function (st) {
     const rs = st.results.filter((x) => !x.skipped);
     const inDay = rs.length ? rs.reduce((a, x) => a + x.score.total, 0) / rs.length : 0;
-    const rule = Math.max(0, 10 - st.violations.length * 5);
+    const rule = Math.max(0, 10 - st.violations.length * 5 - D.cardMiss(st) * D.CARD_MISS);
     const close = st.close ? (st.close.skipped ? 10 : Math.round(st.close.score.total / 10)) : 10;
     const parts = { db: st.db ? st.db.total : 0, market: (st.closeMk ? st.closeMk.total : 0) + (st.market ? st.market.total : 0), trade: Math.round(inDay * 0.4), rule: rule, close: close };
     parts.sum = parts.db + parts.market + parts.trade + parts.rule + parts.close;
@@ -224,8 +238,8 @@
       db: ['전날 DB 고르기·서열', '#learn/L4', '레슨 L4 DB 루틴 다시 보기'],
       market: ['장 전 시황 판단', '#c/home', '공통 과정 시황 훈련'],
       trade: ['장중 매매', badRound ? '#train/' + badRound.id + '/practice' : '#train', badRound ? '가장 낮았던 판의 훈련 (' + (MT.scenarioById(badRound.id) || {}).title + ')' : '훈련 목록'],
-      rule: ['하루 규칙 (손절 뒤 멈춤 · 재진입 금지 · 점심 금지)', '#train/tempt/practice', '유혹 견디기 훈련'],
-      close: ['종가 베팅', '#train/jongga/practice', '종가 베팅 훈련'],
+      rule: st.violations.length ? ['하루 규칙 (손절 뒤 멈춤 · 재진입 금지 · 점심 금지)', '#train/tempt/practice', '유혹 견디기 훈련'] : ['오늘 일정 · 돌발 상황 대처', '#c/train/scene/c-event', '일정 대응 훈련'],
+      close: st.day.close.id === 'strike' ? ['마감 전 보유 종목 정리', '#train/strike/practice', '보유 종목 관리 훈련'] : ['종가 베팅', '#train/jongga/practice', '종가 베팅 훈련'],
     }[k];
     return { key: k, rate: rate[0][1], name: go[0], href: go[1], label: go[2] };
   };
@@ -249,6 +263,7 @@
   D.saveReflect = function (tag, prev) { const g = D.load(); g.reflect = g.reflect || {}; if (prev === tag) return g; if (prev && g.reflect[prev]) g.reflect[prev] = Math.max(0, g.reflect[prev] - 1); g.reflect[tag] = (g.reflect[tag] || 0) + 1; D.save(g); return g; };
   D.record = function (st) {
     const g = D.load(), p = D.total(st);
+    if (st.day.picked) { learn(g, st); D.save(g); return { g: g, up: false }; } // 장세를 골라서 한 날: 답을 알고 하므로 하루 기록·통과에는 넣지 않음
     g.days.push({ at: Date.now(), seed: st.day.seed, lv: st.day.lv, ri: st.day.ri, parts: p, won: st.won, stopped: !!st.stopped, weak: D.weakest(st).key });
     g.days = MT.trimKeepBest(g.days, 30, (d) => d.lv, (d) => d.parts && d.parts.sum); // 단계마다 최고 기록은 남김 (커리큘럼 통과)
     learn(g, st);
@@ -265,7 +280,8 @@
       if (x.tech && x.pick) { const t = g.tech[x.tech] = g.tech[x.tech] || { n: 0, ok: 0, n3: 0, ok3: 0 }; const ok = x.pick.tech === x.tech ? 1 : 0; t.n++; t.ok += ok; if (st.day.lv === 3) { t.n3++; t.ok3 += ok; } }
       const k = x.id + ':' + x.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, x.score.total);
     });
-    if (st.close && !st.close.skipped && st.close.score) { const k = 'jongga:' + st.close.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, st.close.score.total); }
+    if (st.close && !st.close.skipped && st.close.score) { const k = st.day.close.id + ':' + st.close.variant, c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, st.close.score.total); }
+    (st.cards || []).forEach((x) => { const k = D.codexKey(x.id), c = g.codex[k] = g.codex[k] || { seen: 0, best: 0 }; c.seen++; c.best = Math.max(c.best, x.ok ? 100 : 0); });
   }
   // 집중 연습 기록: 하루 점수(30일 목록)에는 넣지 않고 기법·도감만
   // 기법마다 최근 20회 보관 (6기법 × 20 = 최대 120건, 한 건 약 80바이트). avg = 5판 평균 점수 → 추이 그래프(day-trend.js)
@@ -288,5 +304,5 @@
     if (tried.length && T[tried[0]].ok / T[tried[0]].n < 0.9) return tried[0];
     return list.slice().sort((a, b) => ((T[a] || {}).n || 0) - ((T[b] || {}).n || 0))[0];
   };
-  D.newState = (day) => ({ day: day, closeMk: null, db: null, mine: null, market: null, results: [], close: null, violations: [], losses: 0, stopped: false, won: 0, peakWon: 0, hints: 0 });
+  D.newState = (day) => ({ day: day, closeMk: null, db: null, mine: null, market: null, results: [], close: null, cards: [], violations: [], losses: 0, stopped: false, won: 0, peakWon: 0, hints: 0 });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,7 +31,7 @@ module.exports = function (MT, ok) {
   let leak = [];
   for (let ri = 0; ri < 6; ri++) for (let lv = 1; lv <= 3; lv++) for (let s = 1; s <= 40; s++) {
     const d = D.plan(s * 37 + ri, lv, [], { ri: ri });
-    d.rounds.concat([d.close]).forEach((r) => { const k = r.id + ':' + r.variant; if (home[k] != null && home[k] !== ri) leak.push(ri + ' ' + k); });
+    d.rounds.concat([d.close]).forEach((r) => { const k = r.id + ':' + r.variant; if (home[k] != null && home[k] !== ri && !(d.special && D.ONLY_ON[k] === d.special) && !(r === d.close && d.cards.some((c) => [].concat(D.cardOf(c.id).close || []).includes(r.variant)))) leak.push(ri + ' ' + k); });
   }
   ok(!leak.length, 'v15 regime-only situations never leak into other regimes', leak.slice(0, 3).join(', '));
   // 리뷰 R2~R6: 가이드가 말하는 순간 화면 숫자도 그 상태

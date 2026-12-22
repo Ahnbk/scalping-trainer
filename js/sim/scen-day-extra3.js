@@ -27,6 +27,8 @@
   const nasd = (segs, start) => card('나스닥100 선물', '미국 · 보기', 21000, start, segs);
   const S = (from, to, pct, status, o) => Object.assign({ from: from, to: to, pct: pct, tempo: 2, buy: 0.5, size: 1, noise: 0, status: status }, o || {});
 
+  MT.dayScenKit = { extend: extend, nb: nb, fut: fut, sam: sam, nasd: nasd, S: S, NO_BUY: NO_BUY, SELL: SELL }; // scen-day-extra4.js가 같이 쓴다
+
   // ---------------------------------------------------------------- breakout 4종
   extend('breakout', ['대형주_프로그램변곡돌파', '급락장_역추세돌파함정', '고갈장_09시대_단독수급소액돌파', '고갈장_허수받침_윗꼬리함정'], {
     대형주_프로그램변곡돌파: ['수익', '롤러코스터장: 잡주 대신 대형주 — 프로그램 매수 변곡 + 50,000원 벽이 체결로 먹힐 때 소액 진입 → 절반 익절 → 프로그램 ▼ 정리'],

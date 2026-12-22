@@ -80,18 +80,19 @@
   };
 
   // ② 장 전 시황판 (08:30). 장세마다 다른 숫자 → 알아보는 신호는 MT.marketGuide[ri][1]
-  D.makeBoard = function (r, ri, groups) {
+  D.makeBoard = function (r, ri, groups, special) {
+    const SP = special && D.cardOf ? D.cardOf(special) : null, night = special === 'fomc' ? '밤사이 미국 물가 지표 충격' : '밤사이 FOMC 금리 발표'; // 오늘 밤 FOMC인 날에 이미 발표가 난 것처럼 적지 않는다
     const f = (v, d) => (v > 0 ? '+' : '') + v.toFixed(d == null ? 1 : d) + '%';
     const lead = groups[0], th = groups.length;
     const sumVal = groups.reduce((a, t) => a + t.list.reduce((b, x) => b + x.val, 0), 0);
     const up10 = groups.reduce((a, t) => a + t.list.length, 0);
     const B = [
-      () => { const kp = r.int(9, 12), kq = r.int(11, 14); return { nas: r.range(0.6, 1.6), fut: r.range(0.1, 0.5), fx: r.range(-3, 3), kospi: '20·60일선 위, 이틀째 상승', vol: kp + kq, kp: kp, kq: kq, news: '큰 일정 없음 · 테마 관련 후속 기사', nxt: lead ? lead.list[0].name + ' +' + r.int(3, 6) + '% (어제 1등주가 프리마켓에서도 강함)' : '-' }; },
+      () => { const kp = r.int(9, 12), kq = r.int(11, 14); return { nas: r.range(0.6, 1.6), fut: r.range(0.1, 0.5), fx: r.range(-3, 3), kospi: '20·60일선 위, 이틀째 상승', vol: kp + kq, kp: kp, kq: kq, news: r.pick(['테마 관련 후속 기사 이어짐', '어제 주도 테마의 추가 수주 기사', '중소형 테마 기사 많음 · 밤사이 악재 없음']), nxt: lead ? lead.list[0].name + ' +' + r.int(3, 6) + '% (어제 1등주가 프리마켓에서도 강함)' : '-' }; },
       () => { const kp = r.int(17, 22), kq = r.int(5, 7); return { nas: r.range(0.8, 2), fut: r.range(0.3, 0.8), fx: r.range(-8, -3), kospi: '코스피 52주 신고가권 · 코스닥은 약보합', vol: kp + kq, kp: kp, kq: kq, news: '외국인 현물 대량 순매수(시총 상위 반도체·조선) · 중소형 테마 기사 적음', nxt: '대한반도체 +2% · 테마주 조용' }; },
       () => { const kp = r.int(8, 10), kq = r.int(7, 8); return { nas: r.range(-0.4, 0.4), fut: r.range(-0.2, 0.2), fx: r.range(-2, 2), kospi: '박스권 가운데 · 20일선 근처', vol: kp + kq, kp: kp, kq: kq, news: '주도 테마가 날마다 바뀜 (그제 다른 테마 → 어제 ' + (lead ? lead.theme : '-') + ')', nxt: lead ? lead.list[0].name + ' +' + r.int(1, 3) + '%' : '-' }; },
-      () => { const up = r() < 0.5, kp = r.int(10, 13), kq = r.int(8, 10); return { nas: up ? r.range(2.4, 3.4) : -r.range(2.4, 3.4), fut: up ? r.range(1.2, 1.8) : -r.range(1.2, 1.8), fx: r.range(8, 15) * (up ? -1 : 1), kospi: '갭 ' + (up ? '상승' : '하락') + ' 예상 · 사흘째 위아래로 크게 흔들림', vol: kp + kq, kp: kp, kq: kq, news: r.pick(['밤사이 FOMC 금리 발표', '중동 충돌로 유가 +6%', '빅테크 실적 발표 뒤 급변동', '관세 발언으로 선물 급변']), nxt: '프리마켓 종목마다 ±5% 넘게 엇갈림' }; },
-      () => { const kp = r.int(12, 16), kq = r.int(8, 10); return { nas: -r.range(2.8, 4.2), fut: -r.range(1.6, 2.4), fx: r.range(15, 25), kospi: '예상 시가 -2% 안팎 · 120일선 아래로', vol: kp + kq, kp: kp, kq: kq, news: '미국 경기 침체 공포 · 반대매매 경고', nxt: '대부분 -3% 넘게 하락, 어제 주도주 ' + (lead ? lead.list[0].name : '') + ' -6%' }; },
-      () => { const kp = r.int(6, 7), kq = r.int(4, 5); return { nas: r.range(-0.3, 0.3), fut: r.range(-0.1, 0.1), fx: r.range(-1, 1), kospi: '좁은 박스권 · 거래 없음', vol: kp + kq, kp: kp, kq: kq, news: '눈에 띄는 재료 없음', nxt: '거래대금 상위도 수십억 원대' }; },
+      () => { const up = r() < 0.5, kp = r.int(10, 13), kq = r.int(8, 10); return { nas: up ? r.range(2.4, 3.4) : -r.range(2.4, 3.4), fut: up ? r.range(1.2, 1.8) : -r.range(1.2, 1.8), fx: r.range(8, 15) * (up ? -1 : 1), kospi: '갭 ' + (up ? '상승' : '하락') + ' 예상 · 사흘째 위아래로 크게 흔들림', vol: kp + kq, kp: kp, kq: kq, news: r.pick([night, '중동 충돌로 유가 +6%', '빅테크 실적 발표 뒤 급변동', '관세 발언으로 선물 급변']), nxt: '프리마켓 종목마다 ±5% 넘게 엇갈림' }; },
+      () => { const kp = r.int(12, 16), kq = r.int(8, 10); return { nas: -r.range(2.8, 4.2), fut: -r.range(1.6, 2.4), fx: r.range(15, 25), kospi: '예상 시가 -2% 안팎 · 120일선 아래로', vol: kp + kq, kp: kp, kq: kq, news: r.pick(['미국 경기 침체 공포 · 반대매매 경고', '미국 반도체 수출 규제 발표 · 기술주 투매', '해외 은행 부실 소식 · 안전자산 쏠림']), nxt: '대부분 -3% 넘게 하락, 어제 주도주 ' + (lead ? lead.list[0].name : '') + ' -6%' }; },
+      () => { const kp = r.int(6, 7), kq = r.int(4, 5); return { nas: r.range(-0.3, 0.3), fut: r.range(-0.1, 0.1), fx: r.range(-1, 1), kospi: '좁은 박스권 · 거래 없음', vol: kp + kq, kp: kp, kq: kq, news: r.pick(['눈에 띄는 재료 없음', '기사 대부분이 이미 나온 이야기', '큰 투자자들 관망 기사']), nxt: '거래대금 상위도 수십억 원대' }; },
     ][ri]();
     return [
       ['미국 증시 (어젯밤 나스닥)', f(B.nas), B.nas > 0 ? 'up' : 'dn', 'nas'],
@@ -100,6 +101,7 @@
       ['코스피 위치', B.kospi, '', 'kospi'],
       ['어제 시장 거래대금 (코스피 · 코스닥)', B.vol + '조 원 (코스피 ' + B.kp + '조 · 코스닥 ' + B.kq + '조)', '', 'vol'],
       ['어제 주도 테마 (내 DB)', th ? th + '개 · 기준 통과 ' + up10 + '종목 · 합산 ' + MT.fmt(sumVal) + '억' + (lead && lead.list[0].lim ? ' · 1등주 ' + lead.list[0].lim + ' 상한가' : '') : '기준 통과 종목 없음', '', 'theme'],
+      ['오늘 일정', SP ? SP.row : '특별한 일정 없음', '', 'cal'],
       ['밤사이 뉴스', B.news, '', 'news'],
       ['NXT 프리마켓 (08:00~08:50)', B.nxt, '', 'nxt'],
     ];
@@ -262,7 +264,7 @@
       : v === '독자수급소액종베'
         ? '14:56 중소형 테마는 조용하지만 ' + n.tgt + '만 단독 수주 재료 + 프로그램 순매수가 거래대금의 18%를 넘으며 신고가 아래에서 버팁니다.'
         : v === '17시NXT돌파종배'
-          ? '16:00 전일 강세 연속성이 확인된 ' + n.tgt + '. 애프터마켓(NXT)에서 17:00 이후 정규장 종가를 돌파하는지 지켜봅니다.'
+          ? '15:28 전일 강세 연속성이 확인된 ' + n.tgt + '. 애프터마켓(NXT)에서 17:00 이후 정규장 종가를 돌파하는지 지켜봅니다.'
           : v === '밤사이거시반전08시청산'
             ? '14:56 강세 헤지주 ' + J(n.tgt, '이', '가') + ' 신고가 아래 고가권에서 마감 중입니다. 내일 아침 08:00 프리마켓까지 대응합니다.'
             : '14:56 ' + J(n.tgt, '이', '가') + ' 52주 신고가 바로 아래에서 버팁니다. 오늘 사서 내일 아침에 팔지 정합니다.',
