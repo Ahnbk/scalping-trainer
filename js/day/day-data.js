@@ -166,8 +166,7 @@
   // 빈 자리(null)를 빼고 채우기 — replaceChildren은 null을 'null' 글자로 넣는다
   D.fill = (el, ...kids) => el.replaceChildren(...kids.filter((k) => k != null && k !== false));
   // 조사: 받침이 있으면 a(이·은·을), 없으면 b(가·는·를)
-  const jong = (w) => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; };
-  const J = D.josa = (w, a, b) => w + (jong(w) ? a : b);
+  const J = D.josa = MT.josa;
   // ③ 신호 카드 글: 기법 이름은 쓰지 않는다 (무엇인지 알아보는 것이 연습). n = { lead, tgt, theme }
   D.CARD = {
     pair: (n, v) => v === '이미튄_2등주추격함정'

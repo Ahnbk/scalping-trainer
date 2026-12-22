@@ -159,9 +159,9 @@
       h('h2', null, ['멈춘 화면 판별 (실전 최근 10회)']), MT.sceneTable(cols, scRows, { caption: '머리글을 누르면 정렬' }),
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
-        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
+        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
         ['l-scene', 'l-srs', 'l-lessons', 'l-lessonAt', 'l-day-run'].forEach((k) => MT.store.remove(k));
-        MT.store.set('results', MT.store.get('results', []).filter((x) => !/^l-/.test(x.id)));
+        MT.clearResults('l');
         MT.routeAgain();
       } }, ['이 과정 기록 지우기']));
   }

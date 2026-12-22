@@ -137,7 +137,7 @@
       wk.length ? MT.sceneTable([{ k: 'r', t: '규칙', nosort: true }, { k: 'k', t: '종류' }, { k: 'n', t: '횟수', num: true }], wk.map((w) => ({ r: X.say(w[0]), k: X.FAM[w[0].fam], n: w[1] })), { caption: '틀린 판별 + 유혹 훈련에서 산 판' }) : h('p', { class: 'muted' }, ['아직 없습니다.']),
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
-        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
+        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
         ['c-scene', 'c-srs', 'c-lessons', 'c-lessonAt', 'c-weak'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
       } }, ['이 과정 기록 지우기']));
   }

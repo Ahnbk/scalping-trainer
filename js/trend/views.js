@@ -135,7 +135,7 @@
     const days = Object.keys(all).sort().reverse();
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: B + 'home' }, ['← 홈'])]),
       h('h1', null, ['트레이더 뷰 · ' + d]),
-      h('p', { class: 'muted' }, ['장 마감 후 15~20분. 쓰는 대로 이 기기에 자동 저장됩니다(최근 60일). 다음 날 장 시작 전 1분 동안 다시 읽고, 장중에는 여기에 적힌 시나리오대로만 실행합니다.']),
+      h('p', { class: 'muted' }, ['장 마감 후 15~20분. 쓰는 대로 자동 저장됩니다(최근 60일). 다음 날 장 시작 전 1분 동안 다시 읽고, 장중에는 여기에 적힌 시나리오대로만 실행합니다.']),
       status, form,
       days.length ? h('h2', null, ['지난 기록']) : null,
       days.length ? h('div', { class: 'chips' }, days.map((k) => h('a', { class: 'chip' + (k === d ? ' on' : ''), href: B + 'view/' + k }, [k]))) : null);
@@ -169,7 +169,7 @@
       weak.length ? h('p', null, ['자주 틀리는 레슨: ', ...weak.map((t) => { const L = C.lessons.find((l) => l.id === t); return h('a', { class: 'chip', href: B + 'learn/' + t }, [L ? L.chapter + ' ' + L.title : t]); })]) : null,
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
-        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기 (트레이더 뷰는 남김)'; } }, 4000); return; }
+        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기 (트레이더 뷰는 남김)'; } }, 4000); return; }
         ['t-scene', 't-srs', 't-lessons', 't-lessonAt'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
       } }, ['이 과정 기록 지우기 (트레이더 뷰는 남김)']));
   }

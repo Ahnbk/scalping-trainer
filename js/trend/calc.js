@@ -96,7 +96,7 @@
     },
     // 15분봉 고유 변동폭 → 다음 구역
     band(r) {
-      const hi = r.int(300, 3000) * 100;
+      const hi = MT.roundTick(r.int(300, 3000) * 100);
       const w = r.pick([2, 3, 4, 5, 6]);
       const zone = MT.roundTick(hi * (1 - w / 100));
       const fm = (x) => MT.fmt(x) + '원';

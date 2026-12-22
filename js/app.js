@@ -38,6 +38,7 @@
       h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])].filter(Boolean);
     MT.put(view, 
       h('h1', null, ['오늘의 학습']),
+      MT.sync ? MT.sync.chip() : null,
       h('div', { class: 'kpis' }, [
         kpi('연속 학습', MT.streak() + '일', '하루에 한 번이라도 레슨·훈련을 하면 1일로 셉니다.'),
         kpi('레슨 진도', done + ' / ' + MT.lessons.length, '레슨 끝의 확인 문제까지 풀면 완료로 표시됩니다.'),
@@ -194,7 +195,7 @@
   function stats() {
     const res = MT.store.get('results', []);
     const st = MT.srs.load();
-    MT.put(view, h('h1', null, ['기록']));
+    MT.put(view, h('h1', null, ['기록']), MT.sync ? MT.sync.chip() : null);
     const rows = MT.scenarios.map((s) => {
       const m = res.filter((r) => r.id === s.id);
       const last = m.slice(-10);
@@ -224,9 +225,9 @@
       weak.length ? h('p', null, ['자주 틀리는 레슨: ', ...weak.map((t) => { const L = MT.lessons.find((l) => l.id === t); return h('a', { class: 'chip', href: '#learn/' + t }, [L ? L.chapter + ' ' + L.title : t]); })]) : null,
       h('button', { class: 'btn ghost small', onclick: (e) => {
         const b = e.currentTarget;
-        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
+        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '기록 모두 지우기'; } }, 5000); return; }
         ['srs', 'lessons', 'lessonAt', 'days', 'scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k));
-        MT.store.set('results', MT.store.get('results', []).filter((r) => /^l-/.test(r.id))); // 리노 훈련 기록은 리노 과정의 지우기에서
+        MT.clearResults('m'); // 리노 훈련 기록은 리노 과정의 지우기에서
         route();
       } }, ['기록 모두 지우기']));
   }
@@ -239,6 +240,13 @@
     view.innerHTML = '';
     const all = (location.hash || '#home').slice(1).split('/');
     if (all[0] === 'b') { location.replace('#home'); return; } // BK 과정은 v12.5에서 뺐음: 예전 주소·즐겨찾기는 홈으로
+    if (all[0] === 'sync' && MT.sync) { // 폰·컴 진도 맞추기 (js/sync/sync-view.js)
+      courseUI(MT.course(MT.store.get('course', 's')));
+      if (MT.curriculum && MT.curriculum.renderRibbon) MT.curriculum.renderRibbon();
+      document.querySelectorAll('[data-nav]').forEach((a) => a.classList.remove('on'));
+      document.body.classList.remove('in-sim');
+      MT.sync.view(view); window.scrollTo(0, 0); return;
+    }
     if (all[0] === 'fav' && MT.fav) { // 즐겨찾기: 과정과 관계없는 화면이라 고른 과정은 그대로 둔다 (js/favorites.js)
       courseUI(MT.course(MT.store.get('course', 's')));
       if (MT.curriculum && MT.curriculum.renderRibbon) MT.curriculum.renderRibbon();

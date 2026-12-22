@@ -1,0 +1,13 @@
+/* 폰·컴 진도 맞추기 (js/sync/) */
+.sync-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--card, #fff); color: var(--ink, inherit); font-size: 14px; text-decoration: none; max-width: 100%; }
+.sync-chip[data-sync=ok] { border-color: #16a34a; }
+.sync-chip[data-sync=fail] { border-color: #d97706; }
+.sync-now b { font-size: 17px; }
+.sync-now p { margin: 6px 0 0; }
+.sync-l { display: block; margin: 16px 0 6px; font-weight: 700; }
+#sync-code { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); color: inherit; resize: vertical; overflow-wrap: anywhere; }
+.sync-file { position: relative; overflow: hidden; cursor: pointer; }
+.sync-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; width: 100%; }
+.sync-file:focus-within { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.sync-msg { min-height: 24px; font-weight: 600; }
+.sync-msg.bad { color: #b45309; }

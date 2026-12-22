@@ -117,12 +117,13 @@
 
   // 무한 계산·판단 문제 (매번 숫자가 바뀜)
   const mix = (r, o, a, rest) => { const right = o[a]; const sh = MT.sceneGen.shuffle(r, o.slice()); return Object.assign({ opts: sh, a: sh.indexOf(right) }, rest); };
+  const man = (x) => { const e = Math.floor(x / 1e4), m = Math.round(x - e * 1e4); return (e ? e + '억' + (m ? ' ' + MT.fmt(m) + '만' : '') : MT.fmt(m) + '만') + ' 원'; }; // 만 원 단위 → "3억 6,000만 원"
   X.calc = {
     kind: (r) => { const q = X.sortQ(r); return { q: '"' + q.ctx + '" — 어느 쪽입니까?', opts: q.opts, a: q.a, why: q.why, kind: '규칙 종류' }; },
-    prog: (r) => { const v = r.int(3, 20) * 100, p = Math.round(v * r.int(2, 26) / 100), pct = p / v * 100; const lv = pct < 5 ? 0 : pct < 10 ? 1 : pct < 15 ? 2 : pct < 20 ? 3 : 4;
+    prog: (r) => { const v = r.int(3, 20) * 100, p = Math.round(v * r.pick([2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 23, 26]) / 100), pct = p / v * 100; const lv = pct < 5 ? 0 : pct < 10 ? 1 : pct < 15 ? 2 : pct < 20 ? 3 : 4;
       return { q: '거래대금 ' + MT.fmt(v) + '억 · 프로그램 순매수 ' + MT.fmt(p) + '억. 프로그램 비중은?', opts: ['5% 미만 — 미미', '5~10% — 약함', '10~15% — 의미 있음', '15~20% — 강함', '20%+ — 압도적'], a: lv, why: MT.fmt(p) + ' ÷ ' + MT.fmt(v) + ' = ' + pct.toFixed(1) + '%.', kind: '프로그램 비중' }; },
-    size: (r) => { const loss = r.int(2, 20) * 10, stop = r.pick([1, 1.5, 2, 2.5, 3]), ans = Math.round(loss / stop * 100); const o = [ans, Math.round(ans / 2), ans * 2, Math.round(ans * 1.5)].map((x) => MT.fmt(x) + '만');
-      return mix(r, o, 0, { q: '감당할 손실 ' + loss + '만 원, 손절폭 ' + stop + '%. 매수 금액은?', why: loss + ' ÷ ' + stop + '% = ' + MT.fmt(ans) + '만 원.', kind: '손실 역산 비중' }); },
+    size: (r) => { const loss = r.int(2, 20) * 10, stop = r.pick([1, 1.5, 2, 2.5, 3]), ans = Math.round(loss / stop * 100); const o = [ans, Math.round(ans / 2), ans * 2, Math.round(ans * 1.5)].map(man);
+      return mix(r, o, 0, { q: '감당할 손실 ' + loss + '만 원, 손절폭 ' + stop + '%. 매수 금액은?', why: loss + '만 원 ÷ ' + stop + '% = ' + man(ans) + '.', kind: '손실 역산 비중' }); },
     pay: (r) => { const q = X.payQ(r); return { q: q.ctx + ' — ' + q.q + ' (7:1:1)', opts: q.opts, a: q.a, why: q.why, kind: '출금 7:1:1' }; },
     cond: (r) => { const q = X.condQ(r); return { q: q.q + ' — ' + q.ctx, opts: q.opts, a: q.a, why: q.why, kind: '조건 판정' }; },
   };

@@ -76,8 +76,8 @@
     const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'pct', t: '등락률', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'val', t: '거래대금', num: true, fmt: (v) => MT.fmt(v) + '억' }, { k: 'book', t: '10호가 합계', num: true, fmt: (v) => v + '억' }, { k: 'nxt', t: 'NXT 아침', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }];
     const L = rows[0], S = rows[3], T = rows[2], H = rows[1], W = rows[4];
     const why = ask === 'leader'
-      ? L.name + '이(가) 대장입니다: 등락률 1위(상한가) + 거래대금이 크고 + 아침 NXT에서 가장 먼저 올랐습니다. ' + H.name + '은(는) 거래대금은 가장 크지만 +' + H.pct + '%밖에 안 움직이는 무거운 종목이라 단타 대장에서 뺍니다.'
-      : S.name + '이(가) 2등주입니다. ' + T.name + '은(는) 등락률 2위지만 10호가 합계가 ' + T.book + '억으로 내 주문 ' + order + '억보다 얇아 탈락, ' + W.name + '은(는) 거래대금이 말라 탈락, ' + H.name + '은(는) 무거운 종목입니다. 남은 종목 중 등락률·거래대금을 갖추고 호가가 내 물량을 받아 주는 종목이 2등주입니다.';
+      ? MT.josa(L.name, '이', '가') + ' 대장입니다: 등락률 1위(상한가) + 거래대금이 크고 + 아침 NXT에서 가장 먼저 올랐습니다. ' + MT.josa(H.name, '은', '는') + ' 거래대금은 가장 크지만 +' + H.pct + '%밖에 안 움직이는 무거운 종목이라 단타 대장에서 뺍니다.'
+      : MT.josa(S.name, '이', '가') + ' 2등주입니다. ' + MT.josa(T.name, '은', '는') + ' 등락률 2위지만 10호가 합계가 ' + T.book + '억으로 내 주문 ' + order + '억보다 얇아 탈락, ' + MT.josa(W.name, '은', '는') + ' 거래대금이 말라 탈락, ' + MT.josa(H.name, '은', '는') + ' 무거운 종목입니다. 남은 종목 중 등락률·거래대금을 갖추고 호가가 내 물량을 받아 주는 종목이 2등주입니다.';
     const look = ask === 'leader' ? [['rL', '등락률 1위 · 상한가'], ['rH', '거래대금 1위지만 +1%대 — 무거움'], ['rL:nxt', 'NXT 아침 선행']]
       : [['rT:book', '2위지만 10호가가 내 주문보다 얇음 → 탈락'], ['rW:val', '거래대금 마름 → 탈락'], ['rS', '남은 2등주 — 호가가 받쳐 줌']];
     return { tag: ask, q: (ask === 'leader' ? '오늘 테마의 대장주(1등주)는?' : '내 주문은 ' + order + '억입니다. 2등주로 쓸 종목은?'), opts: opts, a: opts.indexOf(want === 'L' ? L.name : S.name), why: why, look: look,

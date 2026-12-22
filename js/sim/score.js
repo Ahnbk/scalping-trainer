@@ -39,7 +39,7 @@
       react.judge = j.t;
       if (j.choice === checks.judge) {
         const sc = Math.max(60, Math.round(100 - Math.max(0, j.t - 4) * 3));
-        add('✓', (checks.judge === 'real' ? '진성' : '허수') + '을(를) 맞혔습니다. (' + j.t.toFixed(1) + '초 만에 판단)');
+        add('✓', (checks.judge === 'real' ? '진성을' : '허수를') + ' 맞혔습니다. (' + j.t.toFixed(1) + '초 만에 판단)');
         if (sc < 100) add('△', '조금 더 빨리 판단할수록 점수가 높습니다. 체결 템포와 매도벽 소화 여부를 먼저 보십시오.');
         return { score: sc, items: items, react: react };
       }

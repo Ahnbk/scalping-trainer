@@ -3,7 +3,8 @@
   const MT = root.MT;
 
   function won(x) { // 원 → "1억 2,000만 원" / "3,500만 원"
-    const e = Math.floor(x / 1e8), m = Math.round((x - e * 1e8) / 1e4 / 100) * 100;
+    const man = x / 1e4, u = man >= 1000 ? 100 : man >= 100 ? 10 : 1; // 큰돈은 100만 단위로 반올림, 작은 돈은 그대로 (50만 → 100만이 되지 않게)
+    const t = Math.round(man / u) * u, e = Math.floor(t / 1e4), m = t - e * 1e4;
     if (e && m) return e + '억 ' + MT.fmt(m) + '만 원';
     if (e) return e + '억 원';
     return MT.fmt(m) + '만 원';
@@ -68,7 +69,7 @@
       const f = (x) => x.toFixed(2) + '%';
       const s = shuffleWith(r, f(v), [f(v * 5), f(v / 5), f(v * 2), f(v / 2)]);
       return { tag: 'L2', kind: '1틱 가치', q: MT.fmt(p) + '원 종목의 호가 1틱은 ' + t + '원입니다. 1틱의 가치(%)는?', opts: s.opts, a: s.a,
-        why: t + ' ÷ ' + MT.fmt(p) + ' × 100 = ' + f(v) + '. 왕복 비용(약 0.2%)보다 1틱 가치가 0.15~0.25% 이상이면 유리합니다.' };
+        why: t + ' ÷ ' + MT.fmt(p) + ' × 100 = ' + f(v) + '. 세금·수수료(왕복 약 0.23%)를 넘기려면 약 ' + Math.ceil(0.23 / v) + '틱은 올라야 합니다. 1틱이 클수록 적은 틱으로 비용을 넘기지만, 잘못 사면 1틱 손실도 그만큼 큽니다.' };
     },
     timeAction(r) {
       const slot = r.pick(TIMELINE);
@@ -80,16 +81,17 @@
       return { tag: 'L6', kind: '시간대', q: '지금 ' + hh + ':' + mm + '. 이 시간에 할 일은?', opts: s.opts, a: s.a, why: '하루 타임라인(6장)을 따릅니다.' };
     },
     jongbe(r) {
-      const bad = [['장 후반 나스닥 선물 -1.3%', 1], ['내일 새벽 FOMC 발표', 1], ['15:25 동시호가에 프로그램 매도 폭탄, 예상가 -3.5%', 1], ['엔비디아 실적 발표 전날', 1]];
-      const good = [['미국 선물 +0.2%로 안정', 0], ['52주 신고가 5,500원, 오늘 고가 5,430원, 5,400원 근처 마감 예상', 0], ['외국인·기관·프로그램 동반 순매수 (거래대금 대비 13%)', 0], ['내일도 이어질 정책 뉴스', 0]];
-      const conds = [];
-      const isBad = r() < 0.5;
-      const g = good.slice(); for (let i = 0; i < 3; i++) conds.push(g.splice(r.int(0, g.length - 1), 1)[0]);
-      if (isBad) conds.splice(r.int(0, 2), 1, r.pick(bad));
+      // [글, 종류] — 나쁜 조건과 같은 종류의 좋은 조건은 함께 내지 않는다 (선물이 -1.3%이면서 안정일 수는 없음)
+      const bad = [['장 후반 나스닥 선물 -1.3%', ['fut'], '미 선물 -1% 넘는 급락은 오버나잇을 포기하는 기준입니다.'], ['내일 새벽 FOMC 발표', ['event'], '큰 이벤트 전날은 오버나잇을 포기하는 기준입니다.'],
+        ['엔비디아 실적 발표 전날', ['event'], '큰 이벤트 전날은 오버나잇을 포기하는 기준입니다.'], ['오늘 고가 대비 -3.5% 밀림, 프로그램이 대량 매도로 돌아섬', ['flow', 'high'], '고가에서 -3% 넘게 밀리고 수급이 꺾이면 종가 베팅 조건(고가 근처 마감 · 순매수)이 깨진 것입니다.']];
+      const good = [['미국 선물 +0.2%로 안정', 'fut'], ['52주 신고가 5,500원, 오늘 고가 5,430원, 5,400원 근처 마감 예상', 'high'], ['외국인·기관·프로그램 동반 순매수 (거래대금 대비 13%)', 'flow'], ['내일도 이어질 정책 뉴스', 'news']];
+      const isBad = r() < 0.5, b = isBad ? r.pick(bad) : null;
+      const g = good.filter((x) => !b || !b[1].includes(x[1])), conds = [];
+      while (conds.length < (isBad ? 2 : 3)) conds.push(g.splice(r.int(0, g.length - 1), 1)[0]);
+      if (b) conds.splice(r.int(0, 2), 0, b);
       const opts = ['진입 (14:55~15:18, 1~3종목 분할)', '오버나잇 포기 · 현금 관망'];
-      const badOne = conds.find((c) => c[1]);
       return { tag: 'L11', kind: '종가 베팅 판단', q: '14:58. 후보 종목 상황: ' + conds.map((c) => c[0]).join(' / ') + '. 어떻게 합니까?', opts: opts, a: isBad ? 1 : 0,
-        why: isBad ? '"' + badOne[0] + '" — 오버나잇을 포기하는 3대 기준에 걸립니다.' : '4대 기준을 갖추고 포기 기준에 걸리지 않습니다. 다음 날 갭상승 50% 익절, 시가 이탈 시 전량 청산.' };
+        why: b ? '"' + b[0] + '" — ' + b[2] + ' 나머지가 좋아도 쉽니다.' : '보이는 세 가지가 모두 조건에 맞고, 포기 기준에 걸리는 것이 없습니다. 다음 날 갭상승 50% 익절, 시가 이탈 시 전량 청산.' };
     },
     methodPick(r) {
       const cases = [

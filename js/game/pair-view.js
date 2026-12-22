@@ -287,7 +287,7 @@
       h('div', { class: 'crumb' }, [h('a', { href: BASE }, ['← 게임 메뉴'])]),
       h('h1', null, ['하루 성적표 · ' + st.lv + '단계 ' + L.name]),
       h('div', { class: 'pg-verdict ' + (s.clear ? 'good' : 'bad') }, [s.clear ? '✓ 통과 — 원칙 평균 80점 이상으로 완주' : st.over === 'done' ? '완주 — 원칙 평균이 80점에 못 미침' : '⛔ HTS 종료로 하루가 일찍 끝남']),
-      f.unlocked ? h('p', { class: 'pg-unlock' }, ['🎉 ' + f.unlocked + '단계 · ' + PG.LEVELS[f.unlocked - 1].name + ' 이(가) 열렸습니다!']) : null,
+      f.unlocked ? h('p', { class: 'pg-unlock' }, ['🎉 ' + f.unlocked + '단계 · ' + MT.josa(PG.LEVELS[f.unlocked - 1].name, '이', '가') + ' 열렸습니다!']) : null,
       h('div', { class: 'kpis' }, [
         MT.kpi('원칙 평균', s.avg + '점', '판마다 카드(비중·패스) 30% + 실시간 매매 채점(진입·탈출·원칙) 70%. 손익이 아니라 이 점수로 단계가 오릅니다.'),
         MT.kpi('손익', wonS(s.won) + ' (' + MT.fmtPct(s.pct) + ')', '엔진의 실제 체결가로 계산 (+2호가 매수 · 1호가 매도 · 세금·수수료 0.22%). 원칙대로 했어도 손실이 날 수 있습니다.'),

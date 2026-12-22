@@ -46,7 +46,9 @@ module.exports = function (MT, ok) {
 
   // 4) 스캘핑 홈 평균 · 지우기는 리노 훈련(l-*)을 건드리지 않고, 스캘핑 기록은 빠짐없이
   const app = src('js/app.js');
-  ok(/filter\(\(r\) => !\/\^l-\/\.test\(r\.id\)\)/.test(app) && /store\.set\('results', MT\.store\.get\('results', \[\]\)\.filter\(\(r\) => \/\^l-\//.test(app), 'v24.1 leeno drills kept apart');
+  ok(/filter\(\(r\) => !\/\^l-\/\.test\(r\.id\)\)/.test(app) && /MT\.clearResults\('m'\)/.test(app), 'v24.1 leeno drills kept apart');
+  { const keep = MT.store.get('results', []); MT.store.set('results', [{ id: 'l-a', at: 1 }, { id: 'dolpa', at: 2 }]); MT.clearResults('m'); const m = MT.store.get('results').map((r) => r.id).join(); MT.store.set('results', [{ id: 'l-a', at: 1 }, { id: 'dolpa', at: 2 }]); MT.clearResults('l');
+    ok(m === 'l-a' && MT.store.get('results').map((r) => r.id).join() === 'dolpa', 'partial reset keeps the other course'); MT.store.set('results', keep); }
   ok(/'scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run'/.test(app), 'v24.1 clear-all covers scene, pad, hts');
   ok(/c\.opinion \? ' opinion'/.test(src('js/lesson-guide.js')), 'v24.1 opinion card marked in guide mode');
 

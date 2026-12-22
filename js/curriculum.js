@@ -174,7 +174,7 @@
       return { done: ok, status: best != null ? '최고 ' + best + '점' : '미완료', nextHref: best == null ? it.href : it.altHref };
     }
     if (it.type === 'scene') {
-      const key = it.course ? it.course + '-scene' : 'scene';
+      const key = ((MT.courses && MT.courses[it.course] || {}).key || '') + 'scene'; // 스캘핑(s)은 앞 글자 없이 'scene'
       const list = (MT.store.get(key, []) || []).filter((x) => x.id === it.id);
       const best = list.length ? Math.max(...list.map((x) => x.score)) : null;
       const ok = best != null && best >= it.min;
@@ -399,7 +399,7 @@
   function resetBtn(rootEl) {
     return h('button', { type: 'button', class: 'btn small ghost cur-reset', onclick: (e) => {
       const b = e.currentTarget;
-      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 레슨·훈련·하루 실전 기록을 지우고 0%로 (되돌릴 수 없음)'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
+      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 레슨·훈련·하루 실전 기록을 지우고 0%로 (맞춰 둔 다른 기기도 함께, 되돌릴 수 없음)'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
       reset(); view(rootEl);
     } }, ['↺ 처음부터 다시']);
   }
@@ -445,6 +445,7 @@
         h('span', { class: 'cur-chip' + (sum.gradDone === sum.gradTotal ? ' ok' : '') }, ['최종 졸업 ' + sum.gradDone + '/' + sum.gradTotal]),
         h('span', { class: 'cur-chip' }, ['심화 ' + sum.optDone + '/' + sum.optTotal]),
       ]),
+      MT.sync ? MT.sync.chip() : null,
       nx ? h('div', { class: 'cur-next' }, [
         h('div', { class: 'cur-next-info' }, [
           h('span', { class: 'cur-next-l' }, [learnDone ? '배우기 완주 · 이제 손에 익힐 훈련 (' + TIER_NAME[nx.item.tier] + ')' : (sum.done > 0 ? '멈춘 지점 이어하기 · ' : '지금 시작할 차례 · ') + nx.stage.no + '단계 ' + nx.stage.title]),

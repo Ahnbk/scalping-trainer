@@ -45,6 +45,13 @@
   };
 
   MT.fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+  // 조사: 받침이 있으면 a(이·은·을), 없으면 b(가·는·를). 숫자는 읽는 소리대로 (0 영 · 1 일 · 3 삼 · 6 육 · 7 칠 · 8 팔 = 받침)
+  MT.josa = function (w, a, b) {
+    w = String(w);
+    const ch = w.charAt(w.length - 1), c = w.charCodeAt(w.length - 1);
+    const has = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : /[013678]/.test(ch);
+    return w + (has ? a : b);
+  };
   MT.pct = (p, prev) => (p / prev - 1) * 100;
   MT.fmtPct = function (v, digits) {
     const d = digits == null ? 2 : digits;
@@ -86,12 +93,15 @@
       } catch (e) { return dflt; }
     },
     set(key, val) {
+      const prev = MT.syncNote ? MT.store.get(key) : undefined;
       try { ls.setItem(PFX + key, JSON.stringify(val)); } catch (e) { /* 용량 초과 시 무시 */ }
+      if (MT.syncNote) MT.syncNote(key, prev, val); // 다른 기기와 맞추기 (js/sync/sync.js)
       if (key !== 'curActive' && key !== 'curLastKey' && MT.curriculum && MT.curriculum.renderRibbon) {
         try { MT.curriculum.renderRibbon(); } catch (e) { /* ignore */ }
       }
     },
-    remove(key) { ls.removeItem(PFX + key); },
+    remove(key) { const had = ls.getItem(PFX + key) != null; ls.removeItem(PFX + key); if (had && MT.syncNote) MT.syncNote(key, undefined, undefined); },
+    raw(key, val) { try { if (val === undefined) ls.removeItem(PFX + key); else ls.setItem(PFX + key, JSON.stringify(val)); return true; } catch (e) { return false; } }, // 맞추기가 받은 값을 적을 때만 (알림 없이)
   };
 
   // 오래된 기록부터 지워 max건으로 줄이되, 묶음(keyOf)마다 최고 점수 한 건은 남긴다 → 통과한 훈련이 나중에 '미완료'로 돌아가지 않게. keyOf가 null이면 보호하지 않음
@@ -111,6 +121,13 @@
     list = MT.trimKeepBest(list, MT.MAX_RESULTS, (x) => (x.mode === 'guide' || !x.id ? null : x.id + '/' + x.v), (x) => x.score);
     MT.store.set('results', list);
     return list;
+  };
+
+  // 훈련 기록 일부 지우기: 'l' 리노 훈련(l-*) / 'm' 나머지
+  MT.clearResults = function (group) {
+    const isL = (r) => /^l-/.test(r.id);
+    MT.store.set('results', MT.store.get('results', []).filter((r) => (group === 'l' ? !isL(r) : isL(r))));
+    if (MT.syncCut) MT.syncCut(group);
   };
 
   // 장면 훈련 기록: 훈련(id)마다 최근 MAX_SCENE건 (과정 전체 30건이면 자주 하는 훈련이 다른 훈련의 최고 점수를 밀어냄)

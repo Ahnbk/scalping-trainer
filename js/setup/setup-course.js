@@ -52,7 +52,7 @@
       ])]),
       h('h2', null, ['내 HTS 세팅 체크리스트']),
       h('ul', { class: 'hs-check' }, S.CHECK.map((c, i) => h('li', null, [h('button', { type: 'button', class: 'hs-chk' + (chk[i] ? ' on' : ''), 'aria-pressed': String(!!chk[i]), onclick: () => { chk[i] = !chk[i]; MT.store.set('h-check', chk); MT.routeAgain(); } }, [(chk[i] ? '☑ ' : '☐ ') + c[1]])]))),
-      h('p', { class: 'muted small' }, ['체크는 이 기기에만 저장됩니다. ' + S.CHECK.filter((_, i) => chk[i]).length + ' / ' + S.CHECK.length + ' 완료.']),
+      h('p', { class: 'muted small' }, ['체크는 저장됩니다. ' + S.CHECK.filter((_, i) => chk[i]).length + ' / ' + S.CHECK.length + ' 완료.']),
       h('details', { class: 'card' }, [h('summary', null, ['출처와 바로잡은 것']), h('ul', { class: 'small' }, [
         h('li', null, [S.SRC.ok + ' — 키움 영웅문4 화면 번호·기능']),
         h('li', null, [S.SRC.video + ' — LS증권 번호, 소리 기준 금액 같은 개인 설정값. 배우기 카드 아래의 🎬 단추로 영상을 볼 수 있습니다']),
@@ -93,7 +93,7 @@
     const top = done ? S.TYPES.slice().sort((a, b) => score[b.id] - score[a.id])[0] : null;
     const one = ans.mon === 0;
     MT.put(view, h('h1', null, ['🧩 내 배치 고르기']),
-      h('p', { class: 'muted' }, ['네 가지를 고르면 맞는 유형과 화면 배치를 보여 줍니다. 고른 값은 이 기기에만 저장됩니다.']),
+      h('p', { class: 'muted' }, ['네 가지를 고르면 맞는 유형과 화면 배치를 보여 줍니다. 고른 값은 저장됩니다.']),
       h('div', { class: 'hs-pick' }, PICK_Q.map((q) => h('fieldset', { class: 'hs-pq' }, [h('legend', null, [q[1]]), h('div', { class: 'hs-seg' }, q[2].map((o, i) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(ans[q[0]] === i), class: ans[q[0]] === i ? 'on' : '', onclick: () => { ans[q[0]] = i; MT.store.set('h-pick', ans); MT.routeAgain(); } }, [o[0]])))]))),
       h('p', { class: 'hs-banner', role: 'note' }, ['⚠️ 한 계좌에는 한 방식만 — 여러 유형을 섞으면 무엇이 잘되는지 모릅니다.']),
       top ? h('section', { class: 'card hs-type' }, [
@@ -125,7 +125,7 @@
       MT.sceneTable([{ k: 'name', t: '훈련', nosort: true }, { k: 'n', t: '횟수', num: true }, { k: 'avg', t: '평균', num: true, fmt: (v) => v + '점' }, { k: 'best', t: '최고', num: true, fmt: (v) => v + '점' }], rows, { caption: '머리글을 누르면 정렬됩니다' }),
       h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
         const b = e.currentTarget;
-        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 4000); return; }
+        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 4000); return; }
         ['h-scene', 'h-srs', 'h-lessons', 'h-lessonAt', 'h-tour', 'h-config-guide', 'h-check', 'h-pick'].forEach((k) => MT.store.remove(k)); MT.routeAgain();
       } }, ['이 과정 기록 지우기']));
   }
