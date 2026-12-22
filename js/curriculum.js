@@ -1,5 +1,5 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum), v24 배우기 중심:
-   단계마다 items = 배우기(레슨, 진도율 기준 11단계 18장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 33개).
+   단계마다 items = 배우기(레슨, 진도율 기준 11단계 19장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 33개).
    레슨과 같은 내용을 되풀이하던 훈련 9개(hts·pad·h-sit·c-sort·c-money·c-check·c-news·c-event·l-matrix)는 커리큘럼에서 빼고 훈련 탭에만 둔다. */
 (function (root) {
   const MT = root.MT;
@@ -64,10 +64,12 @@
       why: '장전 NXT 프리마켓, 개장 시가 베팅, 10시 전 첫 상따, 15~17시 종가 베팅까지 하루 전 구간을 커버합니다.',
       items: [
         { k: 'lm:L9+L11', type: 'lessonMulti', ids: ['L9', 'L11'], title: '[스캘핑] 상따(L9) · 종가·시가 베팅(L11) 이론', goal: '두 레슨 완료', href: '#learn/L9', altHref: '#learn/L11', altText: 'L11 종가·시가' },
+        { k: 'lm:L11f+L11g+L11h+L11i', type: 'lessonMulti', ids: ['L11f', 'L11g', 'L11h', 'L11i'], title: '[스캘핑] 시가 베팅 정석 ①~④ (후보 · 갭과 장전 판독 · 사는 자리와 10분 규칙 · 점검표)', goal: '네 레슨 완료', href: '#learn/L11f', altHref: '#learn/L11h', altText: 'L11h 사는 자리' },
       ],
       drills: [
         { k: 'sim:sangtta', tier: 'opt', type: 'sim', id: 'sangtta', min: 80, title: '[스캘핑] 상따 매매 (오전 10시 전 1등주 첫 상한가)', goal: '실전 80점 이상', href: '#train/sangtta/guide', altHref: '#train/sangtta/practice', altText: '실전 연습' },
-        { k: 'sim:openbet', tier: 'opt', type: 'sim', id: 'openbet', min: 80, title: '[스캘핑] 시가 베팅 (프리마켓 허수 갭 · 신규주)', goal: '실전 80점 이상', href: '#train/openbet/guide', altHref: '#train/openbet/practice', altText: '실전 연습' },
+        { k: 'sim:openbet', tier: 'opt', type: 'sim', id: 'openbet', min: 80, title: '[스캘핑] 시가 베팅 (시가 재돌파 · 갭 구간 · 10분 시간 손절)', goal: '실전 80점 이상', href: '#train/openbet/guide', altHref: '#train/openbet/practice', altText: '실전 연습' },
+        { k: 'sc:openbet-std', tier: 'opt', type: 'scene', course: 's', id: 'openbet-std', min: 80, title: '[스캘핑] 시가 베팅 정석 판정 (갭 · 예상체결 · NXT · 파는 규칙)', goal: '실전 80점 이상', href: '#train/scene/openbet-std', altHref: '#train/scene/openbet-std/practice', altText: '실전 평가' },
         { k: 'sim:jongga', tier: 'core', type: 'sim', id: 'jongga', min: 80, title: '[스캘핑] 종가 베팅 (17시 NXT · 08시 거시 반전 청산)', goal: '실전 80점 이상', href: '#train/jongga/guide', altHref: '#train/jongga/practice', altText: '실전 연습' },
       ],
     },

@@ -75,7 +75,7 @@
     jongga: '차트 (신고가선) + 동시호가 예상체결가 + 미국 선물 · 후보는 "종가 베팅 후보 고르기"',
     vi: '호가창 VI 띠 + 시계 + 체결',
     leader: '두 종목 등락률 순서 + 프로그램',
-    openbet: '큰 차트 (당일 시가 점선) + 프로그램',
+    openbet: '큰 차트 (당일 시가 점선) + 프로그램 · 장전 판독은 "시가 베팅 정석 판정"',
   };
   function trainList() {
     const res = MT.store.get('results', []);

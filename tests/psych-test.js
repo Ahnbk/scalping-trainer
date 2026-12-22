@@ -19,7 +19,7 @@ module.exports = function (MT, ok) {
       if (!raw.length || raw.some((id) => !MT.psychSources[id])) src.push(sc.id + '/' + v);
     });
   });
-  ok(total === 101 && !miss.length, 'v17 psych covers every situation (' + total + ')', miss.slice(0, 8).join(', '));
+  ok(total === 104 && !miss.length, 'v17 psych covers every situation (' + total + ')', miss.slice(0, 8).join(', '));
   ok(!bad.length, 'v17 psych fields 15~240 chars, no advice wording, no names', bad.slice(0, 8).join(', '));
   ok(!src.length, 'v17 psych sources all registered', src.slice(0, 8).join(', '));
   ok(Object.keys(MT.psychSources).every((k) => { const s = MT.psychSources[k]; return s.label && s.verified && !NAMES.test(s.label); }), 'v17 source labels have no names');
