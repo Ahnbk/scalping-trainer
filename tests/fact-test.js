@@ -16,6 +16,7 @@ module.exports = function (MT, ok, files) {
   const vc = [].concat(...MT.lessons.map((l) => l.cards)).filter((c) => /^VI는 (왜|얼마나)/.test(c.t)).map((c) => c.b).join(' ');
   const vt = (MT.terms || []).find((t) => t.id === 'vi');
   [vc, vt && vt.body].forEach((t, i) => ok(t && /3%/.test(t) && /6%/.test(t) && /10%/.test(t) && /직전 단일가/.test(t) && /2분\s*~\s*2분 30초/.test(t) && /횟수 제한이 없/.test(t), 'VI facts match KRX rule ' + i));
+  ok(/시가에서 ±10%/.test(vc) && /11,000원/.test(vc) && /9,000원/.test(vc) && /10,600원/.test(vc) && /9,400원/.test(vc) && Math.round(10500 * 1.1) === 11550 && /11,550원/.test(vc), 'VI card says up and down prices');
   ok(Math.round(10000 * 1.1) === 11000 && Math.round(11200 * 1.1) === 12320 && /12,320원/.test(vc), 'VI example numbers');
 };
 /* 훈련 화면은 실제 HTS와 같게: 체결창에 '프로그램' 꼬리표를 그리지 않는다 (실제 체결창엔 없음) */
