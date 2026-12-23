@@ -56,8 +56,7 @@
   // 프로그램
   C.prog = function (sim, k) {
     const s = st(sim, k);
-    const hs = s.hist;
-    const before = hs.length > 5 ? hs[hs.length - 6].prog : s.def.progStart || 0;
+    const before = s.progBefore();
     const val = s.value / 1e8;
     const d5 = s.progCum - before;
     const r = val ? s.progCum / val * 100 : 0;

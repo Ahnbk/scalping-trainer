@@ -19,7 +19,7 @@ module.exports = function (MT, ok) {
   // 훈련에 나오는 보기 카드는 모두 알맞은 창으로
   const want = { '코스피200 선물': 'fut', '나스닥100 선물': 'gfut', '삼성전자': 'price', '코스피 지수': 'index', '금강전기': 'price' };
   const names = {};
-  MT.scenarios.concat(MT.leeno.scenarios).forEach((sc) => sc.variants.forEach((v) => {
+  MT.allScenarios().forEach((sc) => sc.variants.forEach((v) => {
     const st = sc.build(MT.rng(3), v).spec.stocks; for (const k in st) if (st[k].display === 'summary') names[st[k].name] = 1;
   }));
   ok(Object.keys(names).length >= 3, 'hts-win: cards found', Object.keys(names).join());

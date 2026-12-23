@@ -28,6 +28,7 @@
     this.value = (def.valueStart || 0) * 1e8; // 누적 거래대금(원)
     this.high = this.price;
     this.openPx = def.openPx || this.price; // 당일 시가
+    if (def.closePx) this.closeCand = def.closePx; // 저녁(장 뒤)에 시작하는 상황: 오늘 정규장 종가를 미리 알려 줌
     this.segStartPct = def.startPct || 0;
     this.segIdx = -1;
     this.lastTradeT = 0;
@@ -41,6 +42,13 @@
     return [segs[segs.length - 1], segs.length - 1];
   };
 
+  // 5초 전 프로그램 누적 (날이 바뀌었으면 오늘 것만)
+  Stock.prototype.progBefore = function () {
+    const x = this.hist[this.hist.length - 6];
+    if (this.dayClose != null) return x && x.d ? x.prog : 0;
+    return x ? x.prog : this.def.progStart || 0;
+  };
+
   Stock.prototype.step = function (t) {
     const r = this.rng;
     const [s, idx] = this.seg(t);
@@ -50,7 +58,11 @@
         this.prev = this.closeCand || this.price; this.limit = MT.limitUp(this.prev);
         const lw = this.prev * 0.7; this.lower = Math.ceil(lw / MT.tickSize(lw)) * MT.tickSize(lw);
         this.dayClose = this.prev; this.openPx = null;
+        // "오늘" 누적값은 새로 센다: 프로그램·체결강도 0부터, 거래대금은 시초가에 한꺼번에 체결된 만큼(전날의 10%, 장 시작 전 시장이면 1%)
+        this.dayValue = this.value; this.value *= s.nxtPre ? 0.01 : 0.1;
+        this.progCum = 0; this.buyVol = 0; this.sellVol = 0; this.trades = []; this.high = 0;
       }
+      if (s.reopen) { this.openPx = null; this.value += (this.dayValue || 0) * 0.1; } // 장 시작 전 시장 뒤 09:00: 시가를 새로 잡는다
       this.segStartPct = s.jump && s.pct != null ? s.pct : MT.pct(this.price, this.prev);
     }
     const span = Math.max(DT, s.to - s.from);
@@ -77,6 +89,7 @@
 
     // 2) 프로그램
     this.progCum += (s.prog || 0) * DT;
+    if (this.dayClose != null && !s.auction) this.value += Math.abs(s.prog || 0) * DT * 3e8; // 다음 날: 프로그램 돈도 거래대금의 일부 (전체의 3분의 1을 넘지 않게)
 
     // 3) 체결
     if (!s.vi && !s.auction) {
@@ -169,7 +182,7 @@
   };
 
   // 오늘 시가 선을 보여 줄 수 있나 (장 시작 동시호가 중에는 아직 시가가 없다)
-  MT.openKnown = function (s) { return !!(s.def.openPx || s.dayClose != null) && !(s.curSeg && s.curSeg.pre); };
+  MT.openKnown = function (s) { return !!(s.def.openPx || s.dayClose != null) && !(s.curSeg && (s.curSeg.pre || s.curSeg.nxtPre)); };
   Stock.prototype.pctNow = function () { return MT.pct(this.price, this.prev); };
   Stock.prototype.sums = function () {
     const a = this.book.asks.reduce((x, y) => x + y.qty, 0);

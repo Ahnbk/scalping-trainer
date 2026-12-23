@@ -40,31 +40,9 @@
     ['매매일지 주 1회', '타점을 복기하고, 거시 뉴스를 산업 → 종목으로 바꿔 생각하는 연습을 이어 갑니다.'],
   ];
 
-  const sceneRes = () => MT.store.get('l-scene', []);
-  const best = (id) => { const m = sceneRes().filter((x) => x.id === id); return m.length ? Math.max(...m.map((x) => x.score)) : null; };
-  const simRes = (id) => MT.store.get('results', []).filter((x) => x.id === id && x.mode === 'practice');
-  const simBest = (id) => { const m = simRes(id); return m.length ? Math.max(...m.map((x) => x.score)) : null; };
-  const sceneOf = (id) => L.scenes.find((x) => x.id === id);
-  const simOf = (id) => L.scenarios.find((x) => x.id === id);
-  const ck = (b) => (b ? '✓' : '○');
-  function unitState(u) {
-    const ls = MT.store.get('l-lessons', {});
-    const lessons = u[1].every((id) => ls[id]);
-    const scenes = u[2].every((id) => (best(id) || 0) >= 80);
-    const sims = u[3].every((id) => (simBest(id) || 0) >= 80);
-    return { lessons, scenes, sims, done: lessons && scenes && sims };
-  }
-  C.unitState = unitState;
-  // 다음 할 것: 단원 순서대로 레슨 → 판별 → 움직이는 훈련
-  function nextStep() {
-    const ls = MT.store.get('l-lessons', {});
-    for (const u of UNITS) {
-      const l = u[1].find((id) => !ls[id]); if (l) { const x = C.lessons.find((y) => y.id === l); return [B + 'learn/' + l, '레슨: ' + (x ? x.title : l)]; }
-      const sc = u[2].find((id) => sceneOf(id) && (best(id) || 0) < 80); if (sc) return [B + 'train/scene/' + sc + (best(sc) == null ? '' : '/practice'), '판별: ' + sceneOf(sc).title + (best(sc) == null ? ' (가이드)' : ' (실전 80점 목표)')];
-      const sm = u[3].find((id) => simOf(id) && (simBest(id) || 0) < 80); if (sm) return [B + 'train/' + sm + (simRes(sm).length ? '/practice' : '/guide'), '훈련: ' + simOf(sm).title + (simRes(sm).length ? ' (실전 80점 목표)' : ' (가이드)')];
-    }
-    return [B + 'train/scene/l-matrix/practice', '모든 단원 통과! 장세 매트릭스 종합 1판'];
-  }
+  // 단원 통과 · 다음 할 것 · 훈련 카드 · 기록 화면은 단원형 과정 공통 (js/common/unit-course.js)
+  const U = MT.unitCourse(C, UNITS, { last: [B + 'train/scene/l-matrix/practice', '모든 단원 통과! 장세 매트릭스 종합 1판'], group: 'l', extraKeys: ['l-day-run'] });
+  C.unitState = U.unitState;
   function matrixCard(open) {
     return h('details', { class: 'card l-matrix', open: open || null }, [
       h('summary', null, ['장세별 대응 매트릭스 (8장)']),
@@ -78,18 +56,7 @@
 
   function home(view) {
     const st = MT.srs.load(C.key), due = MT.srs.dueCount(st, C.bank);
-    const nx = nextStep();
-    const path = h('ol', { class: 'cc-path' }, UNITS.map((u) => {
-      const x = unitState(u);
-      const links = u[1].map((id) => h('a', { class: 'chip', href: B + 'learn/' + id }, [id]))
-        .concat(u[2].filter(sceneOf).map((id) => h('a', { class: 'chip', href: B + 'train/scene/' + id }, [sceneOf(id).title])),
-          u[3].filter(simOf).map((id) => h('a', { class: 'chip', href: B + 'train/' + id + '/guide' }, ['▶ ' + simOf(id).title])));
-      return h('li', { class: x.done ? 'done' : '' }, [
-        h('b', null, [(x.done ? '✓ ' : '') + u[0]]),
-        h('span', { class: 'cc-ck' }, [ck(x.lessons) + ' 레슨' + (u[2].length ? ' · ' + ck(x.scenes) + ' 판별 80점' : '') + (u[3].length ? ' · ' + ck(x.sims) + ' 훈련 80점' : '')]),
-        h('span', { class: 'cc-links' }, links),
-      ]);
-    }));
+    const nx = U.nextStep(), path = U.path();
     MT.put(view,
       h('h1', null, ['🎯 리노 — 실전 화면 대응 과정']),
       h('p', { class: 'muted' }, ['실제 매매 화면(호가창·체결·분봉·일봉)을 보고 어떻게 대응하는지를 익히는 과정입니다. 짧게 읽고 → 멈춘 화면에서 유형을 가르고 → 움직이는 화면에서 직접 사고팔고 → 문제로 꺼내 보고 → 간격을 두고 다시 풉니다.']),
@@ -106,64 +73,19 @@
       h('p', { class: 'muted small' }, ['내용은 사용자가 정리한 교육자료를 바탕으로 했고, "보완 의견" 표시는 원 자료가 아닌 덧붙인 의견입니다. 훈련의 숫자·종목은 학습용 가상 자료입니다. 투자 권유가 아닙니다.']));
   }
 
-  function simCard(sc) {
-    const b = simBest(sc.id), n = simRes(sc.id).length;
-    const vi = (MT.variantInfo && MT.variantInfo[sc.id]) || {};
-    return h('div', { class: 'card' }, [
-      h('div', { class: 'c-top' }, [h('b', null, ['▶ ' + sc.title]), h('span', { class: 'tag' }, [sc.chapter || '훈련'])]),
-      h('p', null, [sc.summary]),
-      h('div', { class: 'c-meta' }, [b == null ? '아직 안 해 봤습니다' : '실전 ' + n + '회 · 최고 ' + b + '점']),
-      h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: B + 'train/' + sc.id + '/guide' }, ['가이드 모드']), h('a', { class: 'btn ghost', href: B + 'train/' + sc.id + '/practice' }, ['실전 연습'])]),
-      sc.variants && sc.variants.length > 1 ? h('details', { class: 'small' }, [h('summary', null, ['상황 고르기 (' + sc.variants.length + '가지)']),
-        h('ul', { class: 'l-vlist' }, sc.variants.map((v) => h('li', null, [h('a', { href: B + 'train/' + sc.id + '/guide/' + encodeURIComponent(v) }, [v]), vi[v] ? h('small', null, [' — ' + vi[v][1]]) : null])))]) : null,
-    ]);
-  }
-  function sceneCard(d) {
-    const m = sceneRes().filter((x) => x.id === d.id);
-    return h('div', { class: 'card' }, [
-      h('div', { class: 'c-top' }, [h('b', null, [d.title]), h('span', { class: 'tag' }, [d.ref || '판별'])]),
-      h('p', null, [d.intro]), h('p', { class: 'c-sees' }, [h('b', null, ['보는 화면 ']), d.sees]),
-      h('div', { class: 'c-meta' }, [m.length ? '실전 ' + m.length + '회 · 최고 ' + best(d.id) + '점' : '아직 안 해 봤습니다']),
-      h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: B + 'train/scene/' + d.id }, ['가이드 모드']), h('a', { class: 'btn ghost', href: B + 'train/scene/' + d.id + '/practice' }, ['실전 연습'])]),
-    ]);
-  }
   function trainList(view) {
-    const sims = h('div', { class: 'cards' }), scenes = h('div', { class: 'cards' });
-    UNITS.forEach((u) => { u[3].map(simOf).filter(Boolean).forEach((sc) => MT.put(sims, simCard(sc))); u[2].map(sceneOf).filter(Boolean).forEach((d) => MT.put(scenes, sceneCard(d))); });
+    const K = U.cards();
     const ld = MT.leenoDay ? MT.leenoDay.load() : { days: [] }, lastD = ld.days[ld.days.length - 1];
     const dayCard = MT.leenoDay ? h('a', { class: 'card pg-entry', href: B + 'train/day' }, [h('b', null, ['📅 리노 하루 — 지수 → 종목 → 장중 판 → 종가·다음 날 → 복기']),
       h('div', { class: 'muted small' }, [lastD ? '지난 하루 ' + lastD.lv + '단계 ' + lastD.parts.sum + '점 · 모두 ' + ld.days.length + '회' : '배운 것을 하루 흐름으로 한 번에 풀어 봅니다 (가이드 · 힌트 · 실전).'])]) : null;
     MT.put(view, h('h1', null, ['훈련 — 리노']), dayCard, MT.quizCard ? MT.quizCard(C) : null,
       h('h2', null, ['▶ 움직이는 화면 — 호가창·체결·시초가']),
       h('p', { class: 'muted' }, ['가상 호가창이 움직이는 중에 사고, 버티고, 나눠 팔고, 자릅니다. 가이드 모드로 볼 곳을 익힌 뒤 실전 연습으로 채점받습니다.']),
-      L.scenarios.length ? sims : h('p', { class: 'muted' }, ['준비 중입니다.']),
+      L.scenarios.length ? K.sims : h('p', { class: 'muted' }, ['준비 중입니다.']),
       h('h2', null, ['멈춘 화면 판별 — 일봉·지수·장세']),
       h('p', { class: 'muted' }, ['차트 한 장마다 유형을 가릅니다. 짝으로 비교되는 화면(가는 갭·죽는 갭처럼)을 많이 볼수록 눈이 빨라집니다.']),
-      L.scenes.length ? scenes : h('p', { class: 'muted' }, ['준비 중입니다.']),
+      L.scenes.length ? K.scenes : h('p', { class: 'muted' }, ['준비 중입니다.']),
       matrixCard(false));
-  }
-
-  function stats(view) {
-    const st = MT.srs.load(C.key);
-    const avg10 = (a) => { const l = a.slice(-10).map((x) => x.score); return l.length ? Math.round(l.reduce((p, q) => p + q, 0) / l.length) : null; };
-    const simRows = L.scenarios.map((sc) => { const m = simRes(sc.id); return { name: sc.title, n: m.length, avg: avg10(m), best: simBest(sc.id) }; });
-    const scRows = L.scenes.map((d) => { const m = sceneRes().filter((x) => x.id === d.id); return { name: d.title, n: m.length, avg: avg10(m), best: best(d.id) }; });
-    const cols = [{ k: 'name', t: '훈련', nosort: true }, { k: 'n', t: '횟수', num: true }, { k: 'avg', t: '평균', num: true, fmt: (v) => v + '점' }, { k: 'best', t: '최고', num: true, fmt: (v) => v + '점' }];
-    MT.put(view, h('h1', null, ['기록 — 리노']),
-      h('div', { class: 'kpis' }, [
-        MT.kpi('레슨 완료', C.lessons.filter((l) => MT.store.get('l-lessons', {})[l.id]).length + ' / ' + C.lessons.length, '확인 문제까지 푼 레슨 수입니다.'),
-        MT.kpi('익힌 문제', MT.srs.mastered(st, C.bank) + ' / ' + C.bank.length, '4칸 이상 올라간 문제입니다.'),
-        MT.kpi('단원 통과', UNITS.filter((u) => unitState(u).done).length + ' / ' + UNITS.length, '레슨을 마치고 판별·훈련 실전 80점을 넘은 단원 수입니다.'),
-      ]),
-      h('h2', null, ['움직이는 훈련 (실전 최근 10회)']), MT.sceneTable(cols, simRows, { caption: '머리글을 누르면 정렬' }),
-      h('h2', null, ['멈춘 화면 판별 (실전 최근 10회)']), MT.sceneTable(cols, scRows, { caption: '머리글을 누르면 정렬' }),
-      h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => {
-        const b = e.currentTarget;
-        if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '정말 지웁니까? 맞춰 둔 다른 기기에서도 지워지고 되돌릴 수 없습니다 — 한 번 더 누르면 지움'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '이 과정 기록 지우기'; } }, 5000); return; }
-        ['l-scene', 'l-srs', 'l-lessons', 'l-lessonAt', 'l-day-run'].forEach((k) => MT.store.remove(k));
-        MT.clearResults('l');
-        MT.routeAgain();
-      } }, ['이 과정 기록 지우기']));
   }
 
   MT.leenoRoute = function (view, parts) {
@@ -173,7 +95,7 @@
     else if (top === 'train' && parts[1] === 'scene') return MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide', C);
     else if (top === 'train') trainList(view);
     else if (top === 'quiz') MT.quizView(view, parts[1], parts[2], C);
-    else if (top === 'stats') stats(view);
+    else if (top === 'stats') U.stats(view);
     else home(view);
     return null;
   };

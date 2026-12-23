@@ -53,6 +53,7 @@
     }
     function go(c) {
       const s = sim.target();
+      if (c.kind === 'm' && s.curSeg && (s.curSeg.after || s.curSeg.nxtPre)) { cfg.say('저녁·장 시작 전 시장에는 시장가가 없습니다 — 가격 칸을 눌러 지정가로 내십시오', 'warn'); return; }
       const now = c.kind === 'm' || (c.side === 'buy' ? c.price > s.price : c.price <= s.price);
       if (now) {
         if (c.side === 'buy' && c.kind !== 'm') { const n = ticks(s.price, c.price); if (n > 3) cfg.say(n + '호가 위 — 1~3호가 위가 한도입니다 (미끄러짐 주의)', 'warn'); }

@@ -29,7 +29,7 @@
     'h-pick': { kind: 'last', obj: true }, htsTour: { kind: 'last' }, curLastKey: { kind: 'last' },
     'day-run': { kind: 'game' }, 'l-day-run': { kind: 'game' }, 'game-pair': { kind: 'game' },
   };
-  ['', 'c-', 't-', 'h-', 'l-'].forEach((p) => {
+  ['', 'c-', 't-', 'h-', 'l-', 'w-'].forEach((p) => {
     KEYS[p + 'lessons'] = { kind: 'done' }; KEYS[p + 'srs'] = { kind: 'count' };
     KEYS[p + 'scene'] = { kind: 'list', trim: trimScene }; KEYS[p + 'lessonAt'] = { kind: 'elem', el: 'pos' };
   });
@@ -70,7 +70,7 @@
   }
 
   // ---------- 종류마다 합치기 ----------
-  const group = (r) => (/^l-/.test(r.id) ? 'l' : 'm'); // 훈련 기록: 리노 / 나머지는 따로 지울 수 있다
+  const group = MT.resultGroup; // 훈련 기록: 리노 / 퇴근 후 / 나머지는 따로 지울 수 있다
   function list(a, b, trim, cut) {
     const m = {};
     (a || []).concat(b || []).forEach((r) => { if (cut(r)) return; const k = timeOf(r) + '/' + (Array.isArray(r) ? canon(r) : r.id || r.lv || r.tech || ''); m[k] = m[k] ? bigger(m[k], r) : r; });

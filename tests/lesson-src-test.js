@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = function (MT, ok) {
-  const S = MT.LESSON_SRC, all = MT.lessons.concat(MT.setup.LESSONS);
+  const S = MT.LESSON_SRC, all = MT.lessons.concat(MT.setup.LESSONS, MT.night.lessons);
   const keys = new Set(); all.forEach((L) => L.cards.forEach((c) => keys.add(L.id + '#' + c.t)));
   const lost = Object.keys(S).filter((k) => !keys.has(k));
   ok(!lost.length, 'lesson-src: every key matches a card ' + lost.join(' | '));

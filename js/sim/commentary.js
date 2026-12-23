@@ -33,7 +33,7 @@
         // 다음 날
         if (s.dayClose != null && !m.day) {
           m.day = 1; m.belowOpen = false;
-          say('info', '다음 날 시초가 ' + MT.fmt(s.price) + '원 (어제 종가 대비 ' + MT.arrow(s.pctNow()) + MT.fmtPct(s.pctNow()) + ')');
+          say('info', (seg.nxtPre ? '다음 날 장 시작 전 값 ' : '다음 날 시초가 ') + MT.fmt(s.price) + '원 (어제 종가 대비 ' + MT.arrow(s.pctNow()) + MT.fmtPct(s.pctNow()) + ')');
         }
         // 구간이 바뀜: 대본의 상태·이유
         if (s.segIdx !== m.seg) {
@@ -58,12 +58,12 @@
         if (s.status !== 'vi' && m.vi) { m.vi = false; say('info', 'VI 해제 — 다시 체결이 시작됩니다'); }
         if (s.status === 'auction' && !m.auction) { m.auction = true; if (!seg.newDay && !seg.why) say('info', '동시호가 시작 — 체결은 멈추고 예상체결가만 움직입니다'); }
         if (s.status !== 'auction' && m.auction) { m.auction = false; }
-        if ((seg.newDay || seg.after) && !m.closeSaid) { m.closeSaid = true; out.unshift({ t: seg.from - 0.25, tone: 'info', who: who, text: '15:30 종가 ' + MT.fmt(seg.after ? s.closeCand : s.dayClose) + '원에 한꺼번에 체결되었습니다' }); }
+        if ((seg.newDay || seg.after) && !m.closeSaid && !s.def.closePx) { m.closeSaid = true; out.unshift({ t: seg.from - 0.25, tone: 'info', who: who, text: '15:30 종가 ' + MT.fmt(seg.after ? s.closeCand : s.dayClose) + '원에 한꺼번에 체결되었습니다' }); }
 
         // 프로그램 전환 (최근 5초, 1억 넘게)
         const hs = s.hist;
         if (hs.length > 6) {
-          const d5 = s.progCum - hs[hs.length - 6].prog;
+          const d5 = s.progCum - s.progBefore();
           const sign = d5 > 1 ? 1 : d5 < -1 ? -1 : 0;
           if (sign && sign !== m.sign) {
             if (m.sign) say(sign > 0 ? 'good' : 'bad', '프로그램 ' + (sign > 0 ? '매도 → 매수' : '매수 → 매도') + ' 전환 ([0778] 증감 ' + (d5 > 0 ? '+' : '') + d5.toFixed(1) + '억)');

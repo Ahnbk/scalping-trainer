@@ -54,9 +54,15 @@
     'H7#잠정치 시간표': { v: [ref('키움 공식: 장중 잠정치 창', 'bPP29FOQvlQ', 194)] },
     'H7#프로그램 창 4열 · 소액으로 나눠': { v: [K_PROG] },
     'H8#거르는 순서': { n: NO_SRC, v: [ref('추세형 트레이더의 매매방법', 'upWQIP5Bq_c'), ref('대형주 추세추종 인터뷰', '6EoKi5vb8pM')] },
+    // 퇴근 후 과정 (v29)
+    'W2#나란히 놓고 보기': { v: [['지금 방식 — 직장인 저녁 종가 베팅 영상 (2026)', yt('jVv-dMqGTt4')], ['예전 방식 — 직장인 스윙 인터뷰 영상 (2024)', yt('Ia4m0MW6MAs')]] },
+    'W3#적을 일정은 네 종류': { v: [['주간 일정 보는 법 영상 (2024)', yt('xcQ6LI9H4Os')], ['전시회·실적 일정 영상 (2023)', yt('he_ywr_ISqY')]] },
+    'W7#[과거 사례] 2026년 3월, 다섯 종목': { v: [['급락장 저녁 종가 베팅 영상 (2026)', yt('jVv-dMqGTt4')]] },
+    'W8#거는 순서 여섯 단계': { v: [['자동주문 거는 법 영상 (2024)', yt('CY71hbBfFGU')]] },
+    'W9#아직 열지 않는 다섯 가지': { v: [['슬럼프에서 빠져나온 이야기 영상 (2025)', yt('oHnH2uzANRM')]] },
   };
   // 카드에 붙인다 (이 파일은 모든 레슨 자료 뒤에 읽힘)
-  const all = (MT.lessons || []).concat((MT.setup && MT.setup.LESSONS) || []);
+  const all = (MT.lessons || []).concat((MT.setup && MT.setup.LESSONS) || [], (MT.night && MT.night.lessons) || []);
   all.forEach((L) => L.cards.forEach((c) => { const s = MT.LESSON_SRC[L.id + '#' + c.t]; if (s) c.src = s; }));
 
   MT.lessonSrc = function (c) {

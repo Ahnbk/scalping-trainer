@@ -33,17 +33,17 @@ module.exports = function (MT, ok) {
   const CU = MT.curriculum;
   const sum0 = CU.summary();
   const allIt = CU.STAGES.flatMap((st) => st.items.concat(st.drills || []));
-  // v24 배우기 중심: 본 과정은 레슨만 20장, 나중 훈련 36개(핵심 10 · 졸업 2 · 심화 24) (v25 시가 베팅 정석 +1·+1, v27 시황 보강 +1·+1), 같은 내용 훈련 9개는 빠짐
-  ok(CU.STAGES.length === 11 && sum0.total === 20 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v24 curriculum 11 stages, 20 lessons only', CU.STAGES.length + '/' + sum0.total);
-  ok(sum0.drillTotal === 36 && sum0.coreTotal === 10 && sum0.gradTotal === 2 && sum0.optTotal === 24 && CU.STAGES.every((st) => (st.drills || []).every((d) => ['core', 'grad', 'opt'].includes(d.tier) && d.type !== 'lesson' && d.type !== 'lessonMulti')), 'v24 later drills 36 (core 10 · grad 2 · opt 24)', sum0.drillTotal + '/' + sum0.coreTotal + '/' + sum0.gradTotal);
+  // v24 배우기 중심: 본 과정은 레슨만 24장, 나중 훈련 41개(핵심 13 · 졸업 2 · 심화 26) (v25 시가 베팅 정석 +1·+1, v27 시황 보강 +1·+1, v29 퇴근 후 +4·+5), 같은 내용 훈련 9개는 빠짐
+  ok(CU.STAGES.length === 12 && sum0.total === 24 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v29 curriculum 12 stages, 24 lessons only', CU.STAGES.length + '/' + sum0.total);
+  ok(sum0.drillTotal === 41 && sum0.coreTotal === 13 && sum0.gradTotal === 2 && sum0.optTotal === 26 && CU.STAGES.every((st) => (st.drills || []).every((d) => ['core', 'grad', 'opt'].includes(d.tier) && d.type !== 'lesson' && d.type !== 'lessonMulti')), 'v29 later drills 41 (core 13 · grad 2 · opt 26)', sum0.drillTotal + '/' + sum0.coreTotal + '/' + sum0.gradTotal);
   const ks = allIt.map((i) => i.k);
   const gone = ['hts', 'pad', 'sc:h-sit', 'sc:c-sort', 'sc:c-money', 'sc:c-check', 'sc:c-news', 'sc:c-event', 'sc:l-matrix'];
-  ok(new Set(ks).size === ks.length && ks.length === 56 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
+  ok(new Set(ks).size === ks.length && ks.length === 65 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
   ok(CU.STAGES.find((x) => x.id === 'st8').items.map((i) => i.k).join() === 'lm:T4+T5,lm:T12+T14', 'v24 stage 8 has trend lessons');
   const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id), tLessonIds = MT.courses.t.lessons.map((l) => l.id), cLessonIds = MT.courses.c.lessons.map((l) => l.id);
   const missing = [];
   for (const it of allIt) {
-    const ids = it.store === 'l-lessons' ? lLessonIds : it.store === 't-lessons' ? tLessonIds : it.store === 'c-lessons' ? cLessonIds : lessonIds;
+    const ids = it.store === 'l-lessons' ? lLessonIds : it.store === 'w-lessons' ? MT.courses.w.lessons.map((l) => l.id) : it.store === 't-lessons' ? tLessonIds : it.store === 'c-lessons' ? cLessonIds : lessonIds;
     if (it.type === 'lesson' && ids.indexOf(it.id) < 0) missing.push(it.k);
     if (it.type === 'lessonMulti') it.ids.forEach((x) => { if (ids.indexOf(x) < 0) missing.push(it.k + ':' + x); });
     if (it.type === 'sim' && !MT.scenarioById(it.id)) missing.push(it.k);
@@ -83,7 +83,7 @@ module.exports = function (MT, ok) {
   MT.store.set('day-run', { days: [{ lv: 1, stopped: false, parts: { sum: 50 } }] });
   ok(CU.evalItem(d1).done, 'v12 curriculum finished day 1');
   // v19: 리노 레슨·리노 하루는 자기 저장 키로 센다
-  const lr = CU.STAGES.find((x) => x.id === 'st_l1').items.find((x) => x.k === 'lm:R1+R2'), ld3 = CU.STAGES[10].drills.find((x) => x.k === 'lday:3');
+  const lr = CU.STAGES.find((x) => x.id === 'st_l1').items.find((x) => x.k === 'lm:R1+R2'), ld3 = CU.STAGES.find((x) => x.id === 'st9').drills.find((x) => x.k === 'lday:3');
   MT.store.set('l-lessons', { R1: { correct: true, at: 1 } });
   ok(!CU.evalItem(lr).done && CU.evalItem(lr).nextHref === '#l/learn/R2' && CU.onMissionScreen(lr, '#l/learn/R2') && !CU.onMissionScreen(lr, '#learn/R2'), 'v19 leeno lessonMulti uses l-lessons and #l/learn');
   MT.store.set('l-day-run', { days: [{ lv: 3, parts: { sum: 74 } }] });
@@ -99,14 +99,14 @@ module.exports = function (MT, ok) {
   const naMid = CU.nextAfter(CU.findItem('sim:judge'), CU.summary());
   ok(CU.summary().nextItem && naMid && naMid.kind === 'drill' && naMid.item.k !== 'sim:judge', 'v24 drill done mid-learning goes to next drill', naMid && naMid.item.k);
   const fill = (ids) => Object.fromEntries(ids.map((id) => [id, { correct: true, at: 1 }]));
-  const need = { lessons: [], 'l-lessons': [], 't-lessons': [], 'c-lessons': [] };
+  const need = { lessons: [], 'l-lessons': [], 't-lessons': [], 'c-lessons': [], 'w-lessons': [] };
   CU.STAGES.forEach((st) => st.items.forEach((it) => need[it.store || 'lessons'].push(...(it.ids || [it.id]))));
   Object.keys(need).forEach((k) => MT.store.set(k, fill(need[k])));
   const sAll = CU.summary();
   const naEnd = CU.nextAfter(CU.findItem('l:L16'), sAll), naDrill = CU.nextAfter(CU.findItem('sim:pair'), sAll);
   ok(sAll.pct === 100 && sAll.nextItem === null && naEnd && naEnd.kind === 'drill' && naEnd.item.tier === 'core' && naDrill.kind === 'drill' && /핵심 훈련 몰아 하기/.test(src('js/curriculum.js')), 'v24 all lessons done → next is core drill', sAll.pct + ' ' + (sAll.nextDrill && sAll.nextDrill.item.k));
   CU.reset();
-  ok(MT.store.get('t-lessons', null) === null, 'v24 reset clears t-lessons');
+  ok(MT.store.get('t-lessons', null) === null && MT.store.get('w-lessons', null) === null, 'v24 reset clears t-lessons, w-lessons');
   ok(/curTab = null; \/\/ 0%로/.test(src('js/curriculum.js')) && /drillGo\(nx\)/.test(src('js/curriculum.js')) && /html\[data-theme="dark"\] \.pop, html\[data-theme="dark"\] \.sheet/.test(src('css/theme.css')), 'v24 review fixes R1 R4 R5');
   ok(/\.cur-stages\[hidden\], \.cur-drills\[hidden\] \{ display: none; \}/.test(src('css/curriculum.css')) && /l-prac-fold/.test(src('js/lessons.js')) && /'details' : 'div'/.test(src('js/lessons.js')), 'v24 tab panels hide, lesson practice folds in curriculum');
   ok(src('css/curriculum.css').split('\n').filter((l) => /\.cur-(tab|fchip) \{/.test(l)).every((l) => +((l.match(/min-height:\s*(\d+)px/) || [])[1] || 0) >= 40), 'v24 tab and filter buttons >= 40px');
@@ -143,7 +143,7 @@ module.exports = function (MT, ok) {
   // 코드 리뷰 R1~R8
   const cuSrc = src('js/curriculum.js');
   ok(/rootEl\.replaceChildren\(\);[^\n]*\n\s*MT\.put\(rootEl, hero, tabBar, learnPanel, drillPanel\);/.test(cuSrc), 'v12 CR1 curriculum home redraw does not duplicate');
-  const d2 = CU.STAGES[10].drills.find((x) => x.k === 'day:2'), d3 = CU.STAGES[10].drills.find((x) => x.k === 'day:3');
+  const d2 = CU.STAGES.find((x) => x.id === 'st9').drills.find((x) => x.k === 'day:2'), d3 = CU.STAGES.find((x) => x.id === 'st9').drills.find((x) => x.k === 'day:3');
   const dayKeep = MT.store.get('day-run', null);
   MT.store.set('day-run', { days: [{ lv: 2, parts: { sum: 69 } }, { lv: 3, parts: { sum: 74 } }] });
   ok(!CU.evalItem(d2).done && !CU.evalItem(d3).done, 'v12 CR8 day 2/3 below line fail');

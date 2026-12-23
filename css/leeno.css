@@ -2,6 +2,7 @@
 body[data-course="l"] .course-bar a.on { background: #b45309; border-color: #b45309; }
 body[data-course="l"] .nav a.on { color: #b45309; }
 @media (min-width: 900px) { body[data-course="l"] .nav a.on { background: #fef3e2; box-shadow: inset 3px 0 0 #b45309; } }
+.card details.small > summary { padding: 8px 0; cursor: pointer; }
 .l-vlist { margin: 6px 0 0; padding-left: 20px; }
 .l-vlist li { margin: 4px 0; line-height: 1.5; }
 .l-vlist a { display: inline-block; min-height: 32px; padding: 4px 0; }

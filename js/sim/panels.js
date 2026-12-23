@@ -11,6 +11,7 @@
     if (s.status === 'locked') return h('div', { class: 'band locked', 'data-spot': 'band' }, ['상한가 잠김 · 매수잔량 ' + MT.eok((s.book.lockedQty || 0) * s.limit) + ' ', cb('lock', sk, '상한가 잔량')]);
     if (s.status === 'vi') return h('div', { class: 'band vi', 'data-spot': 'band' }, ['VI 발동 · 2분 단일가 (체결 멈춤)']);
     if (s.curSeg && s.curSeg.after) return h('div', { class: 'band auction', 'data-spot': 'band' }, ['시간외(애프터마켓) · 실시간 ' + MT.fmt(s.price) + ' (종가 대비 ' + MT.fmtPct((s.price / (s.closeCand || s.prev) - 1) * 100) + ')']);
+    if (s.curSeg && s.curSeg.nxtPre) return h('div', { class: 'band auction', 'data-spot': 'band' }, ['장 시작 전 시장(08:00~08:50) · 실시간 ' + MT.fmt(s.price) + ' (어제 종가 대비 ' + MT.fmtPct(s.pctNow()) + ')']);
     if (s.status === 'auction') return h('div', { class: 'band auction', 'data-spot': 'band' }, ['동시호가 · 예상체결가 ' + MT.fmt(s.price) + ' (' + MT.fmtPct(s.pctNow()) + ')' + (s.expWon ? ' · 예상 거래대금 ' + MT.eok(s.expWon) : '')]);
     return h('div', { class: 'band empty', 'data-spot': 'band' }, [' ']);
   }
@@ -128,7 +129,7 @@
     MT.put(el, ul);
   };
 
-  P.d5 = function (s) { const hs = s.hist; return s.progCum - (hs.length > 5 ? hs[hs.length - 6].prog : s.def.progStart || 0); };
+  P.d5 = (s) => s.progCum - s.progBefore();
   // [0778] 종목일별 프로그램매매추이 — 셋팅 탭대로 시간 · 현재가 · 순매수 · 증감 4열 + 아래 추이 차트([종가] 겹침).
   // 맨 위 줄 = 지금, 증감 = 5초 전 줄 대비 (P.d5와 같은 값). 판정 글자 없음 (docs/hts_setting_match_plan.md)
   const sg = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
@@ -145,12 +146,12 @@
     ]);
   }
   P.prog = function (el, s, sim) {
-    const hs = s.hist, n = hs.length;
+    const day = s.dayClose != null ? 1 : 0, hs = s.hist.filter((x) => !!x.d === !!day), n = hs.length; // 날이 바뀌면 오늘 줄만
     const clock = (t) => sim ? MT.simClock(sim.spec, t).str : t + '초';
     const rows = [];
     for (let k = 0; k < 6 && n - 1 - 5 * k >= 0; k++) {
       const i = n - 1 - 5 * k, x = hs[i];
-      const before = i >= 5 ? hs[i - 5].prog : (s.def.progStart || 0);
+      const before = i >= 5 ? hs[i - 5].prog : (day ? 0 : s.def.progStart || 0);
       const d = x.prog - before;
       rows.push(h('tr', { class: k ? '' : 'now' }, [
         h('td', null, [clock(x.t)]),

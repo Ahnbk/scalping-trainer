@@ -3,8 +3,8 @@
   'use strict';
   const MT = root.MT = root.MT || {};
   const STORE_KEY = 'favorites';
-  const COURSE_ORDER = ['c', 's', 't', 'h', 'l'];
-  const COURSE_ICON = { c: '🧭', s: '⚡', t: '📈', h: '🖥', l: '🎯' };
+  const COURSE_ORDER = ['c', 's', 't', 'h', 'l', 'w'];
+  const COURSE_ICON = { c: '🧭', s: '⚡', t: '📈', h: '🖥', l: '🎯', w: '🌙' };
 
   const keyOf = (c, l, t) => c + '#' + l + '#' + t;
 

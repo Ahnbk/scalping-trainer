@@ -123,10 +123,10 @@
     return list;
   };
 
-  // 훈련 기록 일부 지우기: 'l' 리노 훈련(l-*) / 'm' 나머지
+  // 훈련 기록 묶음: 'l' 리노 훈련(l-*) · 'w' 퇴근 후 훈련(w-*) · 'm' 나머지 — 묶음마다 따로 지운다 (sync/merge.js도 같이 씀)
+  MT.resultGroup = (r) => (/^l-/.test(r.id) ? 'l' : /^w-/.test(r.id) ? 'w' : 'm');
   MT.clearResults = function (group) {
-    const isL = (r) => /^l-/.test(r.id);
-    MT.store.set('results', MT.store.get('results', []).filter((r) => (group === 'l' ? !isL(r) : isL(r))));
+    MT.store.set('results', MT.store.get('results', []).filter((r) => MT.resultGroup(r) !== group));
     if (MT.syncCut) MT.syncCut(group);
   };
 

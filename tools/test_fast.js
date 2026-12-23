@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),{spawn}=require('child_process'),Mod
 const T=path.join(__dirname,'..','tests'),RUN=path.join(T,'run.js');
 const src=fs.readFileSync(RUN,'utf8').replace(/\r/g,'').split('\n');
 const at=(s)=>{const i=src.findIndex(l=>l.startsWith(s));if(i<0)throw new Error('not found '+s);return i;};
-const L1=at('for (const scen of MT.scenarios.concat('),L2=at('for (const scen of MT.scenarios) for (const v of scen.variants) for (const lv');
+const L1=at('for (const scen of MT.allScenarios()'),L2=at('for (const scen of MT.scenarios) for (const v of scen.variants) for (const lv');
 const E2=src.indexOf('}',L2),R0=src.findIndex(l=>/^require\(/.test(l));
 let R1=R0;while(/^require\(/.test(src[R1]))R1++;
 const tail=src.slice(src.findIndex(l=>l.startsWith("console.log((fail ?")));
@@ -12,7 +12,7 @@ const jobs=[];for(let i=0;i<NS;i++)jobs.push('S'+i);jobs.push('I');
 const byFile={};reqs.forEach((l,i)=>{const f=l.match(/'(.+?)'/)[1];(byFile[f]=byFile[f]||[]).push(i);});
 Object.keys(byFile).forEach(f=>jobs.push('R'+byFile[f].join(',')));
 function code(j){let b;
- if(j[0]==='S'){const k=+j.slice(1);b=src.slice(0,L1).filter((l)=>!/^ok\(/.test(l)).concat(['let __n=0;const own=()=>(__n++)%'+NS+'==='+k+';'],src.slice(L1,E2+1).map(l=>l.replace('of MT.scenarios.concat(MT.leeno.scenarios))','of MT.scenarios.concat(MT.leeno.scenarios).filter(own))').replace(/^for \(const scen of MT\.scenarios\)/,'__n=0; for (const scen of MT.scenarios.filter(own))')),tail);}
+ if(j[0]==='S'){const k=+j.slice(1);b=src.slice(0,L1).filter((l)=>!/^ok\(/.test(l)).concat(['let __n=0;const own=()=>(__n++)%'+NS+'==='+k+';'],src.slice(L1,E2+1).map(l=>l.replace('of MT.allScenarios())','of MT.allScenarios().filter(own))').replace(/^for \(const scen of MT\.scenarios\)/,'__n=0; for (const scen of MT.scenarios.filter(own))')),tail);}
  else if(j==='I'){const L1e=src.indexOf('}',L1);b=src.slice(0,L1).concat(src.slice(L1e+1,L2),src.slice(E2+1,R0),src.slice(R1));}
  else b=src.slice(0,L1).filter(l=>!/^ok\(/.test(l)).concat(j.slice(1).split(',').map(i=>reqs[i]),tail);
  return b.join('\n');}

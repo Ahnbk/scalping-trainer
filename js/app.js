@@ -26,7 +26,7 @@
     const done = MT.lessons.filter((l) => ls[l.id]).length;
     const st = MT.srs.load();
     const due = MT.srs.dueCount(st);
-    const res = MT.store.get('results', []).filter((r) => !/^l-/.test(r.id)); // 리노 훈련(l-*)은 리노 과정에서 따로 셈
+    const res = MT.store.get('results', []).filter((r) => MT.resultGroup(r) === 'm'); // 리노(l-*) · 퇴근 후(w-*) 훈련은 그 과정에서 따로 셈
     const recent = res.slice(-20);
     const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
     const next = MT.lessonResume(MT.courses.s);
@@ -254,7 +254,7 @@
       document.body.classList.remove('in-sim');
       MT.fav.view(view); window.scrollTo(0, 0); return;
     }
-    const C = all[0] === 't' ? MT.courses.t : all[0] === 'c' && MT.courses.c ? MT.courses.c : all[0] === 'h' && MT.courses.h ? MT.courses.h : all[0] === 'l' && MT.courses.l ? MT.courses.l : MT.courses.s;
+    const C = all[0] === 't' ? MT.courses.t : all[0] === 'c' && MT.courses.c ? MT.courses.c : all[0] === 'h' && MT.courses.h ? MT.courses.h : all[0] === 'l' && MT.courses.l ? MT.courses.l : all[0] === 'w' && MT.courses.w ? MT.courses.w : MT.courses.s;
     const parts = C.id !== 's' ? all.slice(1) : all;
     const top = parts[0] || 'home';
     courseUI(C);
@@ -263,9 +263,9 @@
     document.body.classList.toggle('in-sim', (top === 'train' && !!parts[1]) || (top === 'cases' && !!parts[2]));
     if (C.id === 't') { cleanup = (MT.trendRoute && MT.trendRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
     if (C.id === 'h') { cleanup = (MT.setupRoute && MT.setupRoute(view, parts)) || null; window.scrollTo(0, 0); return; }
-    if (C.id === 'l') { // 리노 과정: 움직이는 훈련은 스캘핑 훈련 화면을 빌려 쓰고 나가면 #l/train
-      if (top === 'train' && parts[1] && parts[1] !== 'scene' && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined, '#l/train');
-      else cleanup = (MT.leenoRoute && MT.leenoRoute(view, parts)) || null;
+    if (C.id === 'l' || C.id === 'w') { // 리노 · 퇴근 후 과정: 움직이는 훈련은 스캘핑 훈련 화면을 빌려 쓰고 나가면 #l/train · #w/train
+      if (top === 'train' && parts[1] && parts[1] !== 'scene' && MT.scenarioById(parts[1])) trainRun(parts[1], parts[2] === 'practice' ? 'practice' : 'guide', parts[3] ? { variant: decodeURIComponent(parts[3]) } : undefined, C.base + 'train');
+      else { const go = C.id === 'l' ? MT.leenoRoute : MT.nightRoute; cleanup = (go && go(view, parts)) || null; }
       window.scrollTo(0, 0); return;
     }
     if (C.id === 'c') { // 공통 과정: 실전 훈련은 스캘핑 훈련 화면을 빌려 쓰고 나가면 #c/train
@@ -301,7 +301,7 @@
     document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
     const on = document.querySelector('.course-bar a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 좁은 화면: 고른 과정이 보이게
-    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : C.id === 'h' ? 'HTS 세팅 — 화면 배치·설정' : C.id === 'l' ? '리노 — 실전 화면 대응' : '주식 매매 학습';
+    document.title = C.id === 't' ? '대형주 추세추종 연습' : C.id === 'c' ? '공통 과정 — 시황·금기' : C.id === 'h' ? 'HTS 세팅 — 화면 배치·설정' : C.id === 'l' ? '리노 — 실전 화면 대응' : C.id === 'w' ? '퇴근 후 — 저녁 종가 베팅' : '주식 매매 학습';
   }
   MT.kpi = kpi;
   MT.routeAgain = function () { route(); };

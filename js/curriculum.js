@@ -1,5 +1,5 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum), v24 배우기 중심:
-   단계마다 items = 배우기(레슨, 진도율 기준 11단계 20장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 36개).
+   단계마다 items = 배우기(레슨, 진도율 기준 12단계 24장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 41개).
    레슨과 같은 내용을 되풀이하던 훈련 9개(hts·pad·h-sit·c-sort·c-money·c-check·c-news·c-event·l-matrix)는 커리큘럼에서 빼고 훈련 탭에만 둔다. */
 (function (root) {
   const MT = root.MT;
@@ -137,7 +137,24 @@
       ],
     },
     {
-      id: 'st9', no: 11, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
+      id: 'st_w', no: 11, title: '퇴근 후 — 저녁 7시~8시 종가 베팅', tag: '🌙 퇴근 후 · 저녁과 다음 날 아침',
+      why: '낮에 볼 수 없어도 하루의 결과를 다 보고 저녁에 정합니다. 거르고, 나눠 사고, 다음 날 오전에 끝내는 한 바퀴입니다.',
+      items: [
+        { k: 'lm:W1+W2+W3', type: 'lessonMulti', ids: ['W1', 'W2', 'W3'], store: 'w-lessons', base: '#w/', title: '[퇴근 후] 거르기(W1) · 방식 고르기(W2) · 일정판(W3)', goal: '세 레슨 완료', href: '#w/learn/W1', altHref: '#w/learn/W3', altText: 'W3 일정판' },
+        { k: 'lm:W4+W5', type: 'lessonMulti', ids: ['W4', 'W5'], store: 'w-lessons', base: '#w/', title: '[퇴근 후] 저녁 한 시간(W4) · 포기선과 나눠 사기(W5)', goal: '두 레슨 완료', href: '#w/learn/W4', altHref: '#w/learn/W5', altText: 'W5 포기선' },
+        { k: 'lm:W6+W7', type: 'lessonMulti', ids: ['W6', 'W7'], store: 'w-lessons', base: '#w/', title: '[퇴근 후] 다음 날 아침(W6) · 급락장과 다시 사기(W7)', goal: '두 레슨 완료', href: '#w/learn/W6', altHref: '#w/learn/W7', altText: 'W7 급락장' },
+        { k: 'lm:W8+W9', type: 'lessonMulti', ids: ['W8', 'W9'], store: 'w-lessons', base: '#w/', title: '[퇴근 후] 자동주문(W8) · 계좌 지키기(W9)', goal: '두 레슨 완료', href: '#w/learn/W8', altHref: '#w/learn/W9', altText: 'W9 계좌' },
+      ],
+      drills: [
+        { k: 'sim:w-night', tier: 'core', type: 'sim', id: 'w-night', min: 80, title: '[퇴근 후] 저녁 종가 베팅 → 다음 날 아침', goal: '실전 80점 이상', href: '#w/train/w-night/guide', altHref: '#w/train/w-night/practice', altText: '실전 연습' },
+        { k: 'sim:w-morning', tier: 'core', type: 'sim', id: 'w-morning', min: 80, title: '[퇴근 후] 다음 날 아침 정리', goal: '실전 80점 이상', href: '#w/train/w-morning/guide', altHref: '#w/train/w-morning/practice', altText: '실전 연습' },
+        { k: 'sc:w-eve', tier: 'core', type: 'scene', course: 'w', id: 'w-eve', min: 80, title: '[퇴근 후] 일정판과 후보 보고 정하기', goal: '실전 80점 이상', href: '#w/train/scene/w-eve', altHref: '#w/train/scene/w-eve/practice', altText: '실전 평가' },
+        { k: 'sc:w-am', tier: 'opt', type: 'scene', course: 'w', id: 'w-am', min: 80, title: '[퇴근 후] 다음 날 아침 · 다시 살 때 · 급락장', goal: '실전 80점 이상', href: '#w/train/scene/w-am', altHref: '#w/train/scene/w-am/practice', altText: '실전 평가' },
+        { k: 'sc:w-plan', tier: 'opt', type: 'scene', course: 'w', id: 'w-plan', min: 80, title: '[퇴근 후] 거르기 · 방식 · 자동주문 · 계좌', goal: '실전 80점 이상', href: '#w/train/scene/w-plan', altHref: '#w/train/scene/w-plan/practice', altText: '실전 평가' },
+      ],
+    },
+    {
+      id: 'st9', no: 12, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
       why: '전날 DB → 08:30 장세 → 09:05 풍향계 → 골든타임(기법 미표기) → 종가 → O/X 복기까지 하루 전체를 완주합니다.',
       items: [
         { k: 'l:L16', type: 'lesson', id: 'L16', title: '[스캘핑] 절대 금지 10계명 & 체크리스트 (L16)', goal: '레슨 완료', href: '#learn/L16' },
@@ -247,7 +264,7 @@
     if (old) old.remove();
   }
   // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
-  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'day-log', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
+  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'day-log', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 'w-lessons', 'w-lessonAt', 'w-scene', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
   let curTab = null, curFilter = 'core'; // 커리큘럼 홈에서 고른 탭·필터를 다시 그려도 유지 (reset 때 탭은 처음으로)
   function reset() {
     curTab = null; // 0%로 되돌리면 배우기 탭부터

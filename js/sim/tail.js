@@ -16,7 +16,7 @@
       g.to = Math.max(g.from + 6, spec.duration - 2);
     }
   };
-  (MT.scenarios || []).concat((MT.leeno && MT.leeno.scenarios) || []).forEach((sc) => {
+  MT.allScenarios().forEach((sc) => {
     const build = sc.build;
     sc.build = function () {
       const out = build.apply(sc, arguments);

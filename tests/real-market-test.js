@@ -3,7 +3,7 @@
 module.exports = function (MT, ok) {
   const bad = { tail: [], vi: [], vilen: [], idx: [], clock: [] };
   const HALT = 0.35; // 호가 한두 칸 흔들림
-  MT.scenarios.concat(MT.leeno.scenarios).forEach((sc) => sc.variants.forEach((v) => {
+  MT.allScenarios().forEach((sc) => sc.variants.forEach((v) => {
     const b = sc.build(1, v), sim = new MT.Sim(b.spec, 1), me = sc.id + ':' + v, st = {}, fired = {};
     const kept = MT.tailKeep[sc.id] === true || (MT.tailKeep[sc.id] || []).indexOf(v) >= 0;
     for (const k in b.spec.stocks) {

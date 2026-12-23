@@ -58,7 +58,7 @@
   };
 
   // ---------- 엔진 보조 ----------
-  PG.d5 = (s) => { const hs = s.hist; return s.progCum - (hs.length > 5 ? hs[hs.length - 6].prog : s.def.progStart || 0); };
+  PG.d5 = (s) => s.progCum - s.progBefore();
   // 1등주 상한가 매수잔량 기록 → 급감(상풀림 조짐) 판단. 자동 플레이어와 화면 경고가 같은 기준을 쓴다
   PG.lockTrack = () => {
     const hist = [];

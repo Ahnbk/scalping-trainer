@@ -143,7 +143,7 @@
       const inWin = buys.filter((e) => !e.auto && e.t <= checks.split.by).length;
       if (inWin >= 2 && nb <= 3) add('✓', '한 번에 다 사지 않고 ' + inWin + '번에 나눠 담았습니다 (분할 진입).');
       else if (nb > 3) { c = Math.max(0, c - 10); add('✗', '너무 여러 번 나눠 샀습니다. 1~3종목·2~3번이면 충분합니다.'); }
-      else { c = Math.max(0, c - 8); add('△', '종가 베팅은 14:55~15:18 사이 2~3번에 나눠 담습니다. 한 번에 다 사면 막판 흔들림에 평단이 나빠집니다.'); }
+      else { c = Math.max(0, c - 8); add('△', checks.split.low || '종가 베팅은 14:55~15:18 사이 2~3번에 나눠 담습니다. 한 번에 다 사면 막판 흔들림에 평단이 나빠집니다.'); }
     } else if (py ? MT.pyramidDup(log) : nb > 1) { c = Math.max(0, c - 10); add('✗', py ? '같은 차수를 두 번 이상 샀습니다. 1차 한 번, 2차 한 번이면 끝입니다.' : '한 번의 신호에 여러 번 들어갔습니다. 1이벤트 1타점, 손절 뒤 복수 매매 금지.'); }
 
     return { score: a + b + c, items: items, react: react };

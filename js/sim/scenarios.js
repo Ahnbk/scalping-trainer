@@ -397,7 +397,9 @@
     },
   });
 
-  MT.scenarioById = (id) => S.find((x) => x.id === id) || ((MT.leeno && MT.leeno.scenarios) || []).find((x) => x.id === id); // 리노 과정 상황은 따로 둠 (스캘핑 목록에 안 섞임)
+  // 리노 · 퇴근 후 과정 상황은 따로 둔다 (스캘핑 목록에 안 섞임)
+  MT.allScenarios = () => S.concat((MT.leeno && MT.leeno.scenarios) || [], (MT.night && MT.night.scenarios) || []);
+  MT.scenarioById = (id) => MT.allScenarios().find((x) => x.id === id);
   // 기존 대본에 상황만 더한다 (scen-day-extra*.js가 같이 쓴다): builder(seed, 상황, r, 대본)
   MT.extendScenario = function (id, addVariants, infoMap, builder) {
     const sc = MT.scenarioById(id);
