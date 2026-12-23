@@ -1,7 +1,7 @@
 // 대형주 추세추종 과정: 레슨·퀴즈·계산 문제·장면 훈련 모양과 정답 규칙 (화면은 그리지 않음)
 module.exports = function (MT, ok) {
   const T = MT.trend, C = MT.courses.t;
-  ok(C.lessons === T.lessons && C.bank === T.quizBank && C.scenes === T.scenes, 'trend course getters');
+  ok(C.lessons === T.lessons && C.fullBank === T.quizBank && C.scenes === T.scenes, 'trend course getters');
   // 레슨
   const ids = new Set(); let badL = [];
   T.lessons.forEach((L) => {

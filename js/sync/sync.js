@@ -62,7 +62,7 @@
     if (MT.curriculum && MT.curriculum.renderRibbon) { try { MT.curriculum.renderRibbon(); } catch (e) { /* 무시 */ } }
     const a = document.activeElement, hash = (root.location.hash || '#home').slice(1);
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-    if (!/^((c|t|h|l)\/)?(home|learn|stats|train)$|^(curriculum|c|t|h|l)$/.test(hash) || document.querySelector('.pop, #sheet:not([hidden])')) return;
+    if (!/^((s|c|t|h|l|w)\/)?(home|learn|stats|train)$|^(curriculum|s|c|t|h|l|w)$|^book(\/\d+)?$|^train\/by\/[a-z]+$/.test(hash) || document.querySelector('.pop, #sheet:not([hidden])')) return;
     const y = root.scrollY, folds = () => Array.from(document.querySelectorAll('#view details')), was = folds().map((d) => d.open);
     MT.routeAgain();
     const after = folds(); if (after.length === was.length) after.forEach((d, i) => { d.open = was[i]; }); // 펼쳐 둔 칸은 그대로

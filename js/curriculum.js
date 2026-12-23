@@ -1,5 +1,5 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum), v24 배우기 중심:
-   단계마다 items = 배우기(레슨, 진도율 기준 12단계 24장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 41개).
+   단계마다 items = 배우기(레슨, 진도율 기준 12단계 28장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 41개).
    레슨과 같은 내용을 되풀이하던 훈련 9개(hts·pad·h-sit·c-sort·c-money·c-check·c-news·c-event·l-matrix)는 커리큘럼에서 빼고 훈련 탭에만 둔다. */
 (function (root) {
   const MT = root.MT;
@@ -20,6 +20,7 @@
       why: '수익을 내기 전에 깡통을 피하는 자금관리·손절 심법·10초 체크·계좌 병목 진단을 먼저 체화합니다.',
       items: [
         { k: 'lm:L1+L13+L14', type: 'lessonMulti', ids: ['L1', 'L13', 'L14'], title: '[스캘핑] 4대 철학(L1) · 자금관리(L13) · 손절 심법(L14)', goal: '세 레슨 완료', href: '#learn/L1', altHref: '#learn/L13', altText: 'L13 자금관리' },
+        { k: 'lm:C20+C21', type: 'lessonMulti', ids: ['C20', 'C21'], store: 'c-lessons', base: '#c/', title: '[공통] 여섯 방식과 내 길(C20) · 일곱 가지 공통 원칙(C21)', goal: '두 레슨 완료', href: '#c/learn/C20', altHref: '#c/learn/C21', altText: 'C21 공통 원칙' },
       ],
       drills: [
       ],
@@ -29,6 +30,7 @@
       why: '코스피·코스닥 거래대금 분리 판별, 재료 등급, 전날 15:30 DB 루틴이 매일 아침 승률의 70%를 결정합니다.',
       items: [
         { k: 'lm:L2+L4', type: 'lessonMulti', ids: ['L2', 'L4'], title: '[스캘핑] 6대 정량 기준(L2) · 매일 테마 DB 루틴(L4)', goal: '두 레슨 완료', href: '#learn/L2', altHref: '#learn/L4', altText: 'L4 DB 루틴' },
+        { k: 'l:C22', type: 'lesson', id: 'C22', store: 'c-lessons', base: '#c/', title: '[공통] 관심종목 2-2-2 · 조건검색 (C22)', goal: '레슨 완료', href: '#c/learn/C22' },
         { k: 'lm:L6+L12', type: 'lessonMulti', ids: ['L6', 'L12'], title: '[스캘핑] 하루 타임라인(L6) · 코스피/코스닥 분리 판별(L12)', goal: '두 레슨 완료', href: '#learn/L6', altHref: '#learn/L12', altText: 'L12 장세·거래대금' },
         { k: 'lm:C17+C18+C19', type: 'lessonMulti', ids: ['C17', 'C18', 'C19'], store: 'c-lessons', base: '#c/', title: '[공통] 재료 수명(C17) · 수급 이어 읽기(C18) · 연말 달력(C19)', goal: '세 레슨 완료', href: '#c/learn/C17', altHref: '#c/learn/C18', altText: 'C18 수급 이어 읽기' },
       ],
@@ -94,6 +96,7 @@
       items: [
         { k: 'lm:T4+T5', type: 'lessonMulti', ids: ['T4', 'T5'], store: 't-lessons', base: '#t/', title: '[대형주 추세] 정량 필터(T4) · 지수 국면(T5)', goal: '두 레슨 완료', href: '#t/learn/T4', altHref: '#t/learn/T5', altText: 'T5 지수 국면' },
         { k: 'lm:T12+T14', type: 'lessonMulti', ids: ['T12', 'T14'], store: 't-lessons', base: '#t/', title: '[대형주 추세] JH ZONE 타점(T12) · 칼손절 4트리거(T14)', goal: '두 레슨 완료', href: '#t/learn/T12', altHref: '#t/learn/T14', altText: 'T14 칼손절' },
+        { k: 'l:C23', type: 'lesson', id: 'C23', store: 'c-lessons', base: '#c/', title: '[공통] 하루 2회 훈련법 · 80:20 분할 · 계획이 어긋난 날 (C23)', goal: '레슨 완료', href: '#c/learn/C23' },
       ],
       drills: [
         { k: 'sc:t-regime', tier: 'opt', type: 'scene', course: 't', id: 't-regime', min: 80, title: '[대형주 추세] 지수 국면 판정 (공격·경계·방어·관망)', goal: '실전 80점 이상', href: '#t/train/scene/t-regime', altHref: '#t/train/scene/t-regime/practice', altText: '실전 평가' },
@@ -157,6 +160,7 @@
       id: 'st9', no: 12, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
       why: '전날 DB → 08:30 장세 → 09:05 풍향계 → 골든타임(기법 미표기) → 종가 → O/X 복기까지 하루 전체를 완주합니다.',
       items: [
+        { k: 'l:C24', type: 'lesson', id: 'C24', store: 'c-lessons', base: '#c/', title: '[공통] 백테스트의 교훈과 반자동 매매 (C24)', goal: '레슨 완료', href: '#c/learn/C24' },
         { k: 'l:L16', type: 'lesson', id: 'L16', title: '[스캘핑] 절대 금지 10계명 & 체크리스트 (L16)', goal: '레슨 완료', href: '#learn/L16' },
       ],
       drills: [
@@ -526,7 +530,7 @@
         ]);
       }).filter(Boolean);
       drillPanel.replaceChildren(chips, ...groups,
-        h('p', { class: 'muted small cur-dnote' }, ['호가창 둘러보기 · 클릭 주문 연습 · 규칙 확인 문제는 레슨에 이미 들어 있어 커리큘럼에서 뺐습니다. 필요하면 ', h('a', { href: '#train' }, ['훈련 탭']), '에서 언제든 할 수 있습니다.']));
+        h('p', { class: 'muted small cur-dnote' }, ['호가창 둘러보기 · 클릭 주문 연습 · 규칙 확인 문제는 레슨에 이미 들어 있어 커리큘럼에서 뺐습니다. 필요하면 ', h('a', { href: '#train/by/hand' }, ['훈련 탭의 주문 손동작']), '에서 언제든 할 수 있습니다.']));
     }
     drawDrills();
 
@@ -545,5 +549,5 @@
     MT.put(rootEl, hero, tabBar, learnPanel, drillPanel);
   }
 
-  MT.curriculum = { STAGES: STAGES, RESET_KEYS: RESET_KEYS, onMissionScreen: onMissionScreen, evalItem: evalItem, summary: summary, findItem: findItem, nextAfter: nextAfter, TIER_NAME: TIER_NAME, isActive: isActive, start: start, stop: stop, reset: reset, renderRibbon: renderRibbon, nextCard: nextCard, view: view };
+  MT.curriculum = { STAGES: STAGES, RESET_KEYS: RESET_KEYS, onMissionScreen: onMissionScreen, evalItem: evalItem, summary: summary, findItem: findItem, nextAfter: nextAfter, TIER_NAME: TIER_NAME, isActive: isActive, start: start, stop: stop, reset: reset, renderRibbon: renderRibbon, nextCard: nextCard, goTo: goTo, view: view };
 })(typeof window !== 'undefined' ? window : globalThis);

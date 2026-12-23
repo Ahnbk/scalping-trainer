@@ -84,7 +84,7 @@ module.exports = function (MT, ok) {
   ok(R.tonight === 'c2' && R.days === 'c2' && R.pre === 'n1' && R.news === 'n2' && R.next === 'n11' && R.close === 'c2', 'v16 c-event rule map');
 
   // 5. 연결 · 인명 · 줄 수
-  ok(C.STAGES[1][1].includes('C15') && C.STAGES[1][1].includes('C16') && C.STAGES[1][2].includes('c-event'), 'v16 course-c stage 2 linked');
+  ok(C.STAGES[2][1].includes('C15') && C.STAGES[2][1].includes('C16') && C.STAGES[2][2].includes('c-event'), 'v16 course-c stage 2 linked');
   ok(!MT.curriculum.STAGES.some((s) => s.items.concat(s.drills || []).some((it) => it.k === 'sc:c-event')), 'v24 c-event left to train tab (same as lessons C15·C16)');
   const src = fs.readFileSync(path.join(__dirname, '..', 'js/common/events-c.js'), 'utf8');
   ok(!NAMES.test(src), 'v16 no person names');

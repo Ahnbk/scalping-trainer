@@ -24,7 +24,7 @@
     const days = g.days.slice(-10).reverse();
     const rows = days.map((d, i) => ({ no: g.days.length - i, lv: d.lv, sum: d.parts.sum, pre: d.parts.pre, pick: d.parts.pick, trade: d.parts.trade, close: d.parts.close }));
     view.replaceChildren(h('div', { class: 'ld-wrap' }, [
-      h('div', { class: 'c-btns' }, [h('a', { class: 'btn small ghost', href: '#l/train' }, ['← 리노 훈련 목록'])]),
+      h('div', { class: 'c-btns' }, [((b) => h('a', { class: 'btn small ghost', href: b.href }, ['← ' + b.text]))(MT.backTo(MT.courses.l, 'train'))]),
       h('h1', null, ['📅 리노 하루']),
       h('p', { class: 'muted' }, ['하루 흐름을 한 번에: ① 08:30 지수 보고 비중 → ② 08:45 종목 고르기 → ③ 장중 판(무슨 상황인지 이름 없이) → ④ 14:50 종가 전 점검 + 다음 날 아침 종가 물량 대응 → ⑤ 복기. 점수 100 = 지수 20 · 종목 20 · 장중 40 · 종가·다음 날 20.']),
       lvBox,

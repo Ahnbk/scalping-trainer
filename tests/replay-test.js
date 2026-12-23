@@ -96,5 +96,5 @@ module.exports = function (MT, ok) {
   const cnt = (x) => news.filter((n) => n.startsWith('SK하이닉스' + x)).length; ok(cnt('다음 날 시초가') === 2 && cnt('15:30 종가 353,000') === 1 && cnt('15:30 종가 351,000') === 1, 'replay each close and open is told once', news.filter((n) => /종가|시초가/.test(n)).join(' | '));
   fs.readdirSync(path.join(ROOT, 'js/replay')).forEach((f) => { const n = fs.readFileSync(path.join(ROOT, 'js/replay', f), 'utf8').split('\n').length; ok(n <= 700, 'replay lines ' + f, n); });
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  ok(app.includes("parts[1] === 'case'") && app.includes('MT.replay.entry()') && ['replay-core', 'tape-video', 'replay-a', 'replay-b', 'replay-c', 'replay-d', 'replay-view'].every((x) => idx.includes('js/replay/' + x + '.js')), 'replay wired');
+  ok(app.includes("parts[1] === 'case'") && fs.readFileSync(path.join(ROOT, 'js/hub/train-list.js'), 'utf8').includes('MT.replay.entry()') && ['replay-core', 'tape-video', 'replay-a', 'replay-b', 'replay-c', 'replay-d', 'replay-view'].every((x) => idx.includes('js/replay/' + x + '.js')), 'replay wired');
 };

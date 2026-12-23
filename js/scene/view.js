@@ -8,7 +8,7 @@
   // o (선택): 다른 화면(리노 하루 등)에 끼워 쓸 때 { qs: 문제 목록, title, onDone({right, n, spent}) } — 기록·결과 화면은 부른 쪽이 맡는다
   MT.sceneView = function (view, id, mode, C, o) {
     C = C || MT.courses.s;
-    const T = C.base + 'train';
+    const T = C.base + 'train', out = MT.backTo(C, 'train'); // out = 훈련을 마치고 돌아갈 목록
     const h = MT.h;
     const d = C.scenes.find((x) => x.id === id);
     if (!d) { MT.put(view, h('p', null, ['없는 훈련입니다.'])); return () => {}; }
@@ -18,7 +18,7 @@
     const prog = h('span', { class: 'sc-prog' });
     const top = h('div', { class: 'sc-top' }, [
       h('b', null, [(o && o.title) || d.title]), h('span', { class: 'chip on' }, [mode === 'guide' ? '가이드' : '실전']), prog,
-      o ? null : h('a', { class: 'btn small ghost', href: T }, ['✕ 나가기'])].filter(Boolean));
+      o ? null : h('a', { class: 'btn small ghost', href: out.href }, ['✕ 나가기'])].filter(Boolean));
     const sees = h('p', { class: 'sc-sees' }, [h('span', { class: 'g-lab' }, ['보는 화면']), d.sees, ' · ' + C.book + ' ' + d.ref]);
     const stage = h('div', { class: 'sc-stage' });
     const qbox = h('div', { class: 'sc-q' });
@@ -100,7 +100,7 @@
         h('h2', null, [mode === 'practice' ? score + '점' : '가이드 끝']),
         h('p', null, [qs.length + '문제 중 ' + right + '문제를 한 번에 맞혔습니다.' + (mode === 'practice' && slow ? ' 문제당 평균 ' + Math.round(spent / qs.length) + '초 (25초 넘은 만큼 감점).' : '')]),
         MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
-        h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => go(T + '/scene/' + id + '/practice') }, ['실전 연습 (새 문제)']), h('button', { type: 'button', class: 'btn ghost', onclick: () => go(T + '/scene/' + id) }, ['가이드 다시']), h('a', { class: 'btn ghost', href: T }, ['훈련 목록'])]),
+        h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => go(T + '/scene/' + id + '/practice') }, ['실전 연습 (새 문제)']), h('button', { type: 'button', class: 'btn ghost', onclick: () => go(T + '/scene/' + id) }, ['가이드 다시']), h('a', { class: 'btn ghost', href: out.href }, [out.text])]),
       ].filter(Boolean)));
     }
     const onResize = () => { if (qs[i] && (guidedNow || qbox.querySelector('.sc-opts[data-done]'))) showMarks(qs[i]); };

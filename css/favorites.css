@@ -1,5 +1,5 @@
-/* 배우기 카드 즐겨찾기 (js/favorites.js) + 주 메뉴 6칸 */
-/* 좁은 휴대폰(344px 등): 하단 주 메뉴 6칸이 줄바꿈 없이 들어가게 */
+/* 배우기 카드 즐겨찾기 (js/favorites.js) + 주 메뉴 */
+/* 좁은 휴대폰(344px 등): 하단 주 메뉴가 줄바꿈 없이 들어가게 */
 @media (max-width: 480px) {
   .nav a { padding: 4px 1px; font-size: 11px; letter-spacing: -0.04em; white-space: nowrap; min-width: 0; }
   .nav a .ni { font-size: 18px; line-height: 1.1; }

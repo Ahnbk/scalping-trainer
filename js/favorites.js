@@ -131,7 +131,7 @@
           h('p', null, [h('b', null, ['아직 즐겨찾기한 카드가 없습니다.'])]),
           h('p', { class: 'muted' }, ['배우기 화면에서 다시 보고 싶은 카드 제목 옆의 ☆ 단추를 누르면 과정과 관계없이 여기에 모입니다.']),
           h('div', { class: 'c-btns' }, [
-            h('a', { class: 'btn', href: curC.base + 'learn' }, ['배우기 보러 가기 →']),
+            h('a', { class: 'btn', href: MT.courseHref(curC, 'learn') }, ['배우기 보러 가기 →']),
             h('a', { class: 'btn ghost', href: '#curriculum' }, ['🎓 커리큘럼 보기']),
           ]),
         ]));

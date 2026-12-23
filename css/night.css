@@ -1,8 +1,5 @@
 /* 퇴근 후 과정 (#w/) */
 body[data-course="w"] .course-bar a.on { background: #1e40af; border-color: #1e40af; }
-body[data-course="w"] .nav a.on { color: #1e40af; }
-html[data-theme="dark"] body[data-course="w"] .nav a.on { color: #93b4ff; }
-@media (min-width: 900px) { body[data-course="w"] .nav a.on { background: #e8edfb; box-shadow: inset 3px 0 0 #1e40af; } html[data-theme="dark"] body[data-course="w"] .nav a.on { background: #1e2a4a; } }
 /* 레슨 표: 좁은 화면에서도 칸 안에서 줄바꿈 */
 .w-tbl { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; }
 .w-tbl th, .w-tbl td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; line-height: 1.5; overflow-wrap: anywhere; word-break: keep-all; }

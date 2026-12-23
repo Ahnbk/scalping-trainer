@@ -18,7 +18,7 @@
   };
 
   function listView(view) {
-    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 훈련 목록'])]), h('h1', null, ['실전 사례 따라 하기']),
+    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 하루 · 사례'])]), h('h1', null, ['실전 사례 따라 하기']),
       h('p', { class: 'muted' }, ['실제 매매 기록 ' + R.cases.length + '편을 같은 순서로 다시 해 봅니다. 먼저 사례 설명을 읽고, 가이드 모드로 한 번 따라 한 뒤 실전 연습으로 넘어가십시오. 과거 기록을 배우는 곳이며 종목 추천이 아닙니다.']),
       h('div', { class: 'card rp-legend' }, [h('b', null, ['얼마나 그대로인가']), ...Object.keys(R.LEVEL).map((k) => h('p', null, [h('span', { class: 'rp-lv lv-' + k }, [R.LEVEL[k][0]]), ' ', R.LEVEL[k][1]]))]));
     [...new Set(R.cases.map((c) => c.group))].forEach((g) => {

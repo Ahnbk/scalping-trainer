@@ -72,7 +72,7 @@
     MT.put(view, box);
     const top = h('div', { class: 'sc-top' }, [h('b', null, ['모니터 둘러보기']), h('span', { class: 'chip on' }, [mode === 'practice' ? '연습' : '가이드']),
       h('a', { class: 'chip', href: B + 'train/tour/' + other + (mode === 'practice' ? '/practice' : '') }, [S.LAYOUTS[other].name.split(' (')[0] + '로']),
-      h('a', { class: 'btn small ghost', href: B + 'train' }, ['✕ 나가기'])]);
+      h('a', { class: 'btn small ghost', href: MT.backTo(MT.courses.h, 'train').href }, ['✕ 나가기'])]);
     const intro = h('p', { class: 'muted small' }, [L.name + ' · ' + L.who + '. ' + (mode === 'practice' ? '물음에 맞는 창을 직접 누르세요.' : '밝게 표시된 창의 설명을 읽고 [다음]. 아무 창이나 눌러도 됩니다.')]);
     const monBox = h('div', { class: 'hs-monbox' });
     const panel = h('div', { class: 'hs-panel', 'aria-live': 'polite' });
@@ -127,7 +127,7 @@
       if (MT.markStudy) MT.markStudy();
       monBox.replaceChildren();
       panel.replaceChildren(h('div', { class: 'card' }, [h('b', null, ['결과: ' + score + '점']), h('p', null, ['처음 고른 창이 맞은 문제 ' + right + ' / ' + qs.length + '.']),
-        h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#', onclick: (e) => { e.preventDefault(); MT.routeAgain(); } }, ['한 번 더']), h('a', { class: 'btn ghost', href: B + 'train/tour/' + key }, ['가이드로 다시 보기']), h('a', { class: 'btn ghost', href: B + 'train' }, ['훈련 목록'])])]));
+        h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#', onclick: (e) => { e.preventDefault(); MT.routeAgain(); } }, ['한 번 더']), h('a', { class: 'btn ghost', href: B + 'train/tour/' + key }, ['가이드로 다시 보기']), h('a', { class: 'btn ghost', href: MT.backTo(MT.courses.h, 'train').href }, [MT.backTo(MT.courses.h, 'train').text])])]));
     }
     ask();
     return () => {};

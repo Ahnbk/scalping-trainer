@@ -637,7 +637,7 @@
           rep ? null : h('button', { class: 'btn', onclick: () => opt.onAgain({ mode: mode }) }, ['새 상황으로 다시']),
           h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: mode, seed: seed, variant: built.variantName }) }, ['같은 상황 다시']),
           h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: mode === 'guide' ? 'practice' : 'guide' }) }, [mode === 'guide' ? '실전 연습 모드로' : '가이드 모드로']),
-          h('button', { class: 'btn ghost', onclick: opt.onExit }, [rep ? '사례 설명' : '훈련 목록']),
+          h('button', { class: 'btn ghost', onclick: opt.onExit }, [rep ? '사례 설명' : opt.exitText || '훈련 목록']),
         ]),
       ]);
       MT.put(box, h('div', { class: 'result-wrap' }, [card]));

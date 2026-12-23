@@ -1,0 +1,64 @@
+/* 메뉴 첫 화면(오늘 · 배우기 · 훈련 · 기록)과 위 탭, 책 차례 (js/hub/ · js/book/, v32) */
+.subbar { display: flex; gap: 2px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.subbar::-webkit-scrollbar { display: none; }
+.subbar[hidden], body.no-course .course-bar, body.in-sim .subbar { display: none; }
+.sub-a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; color: var(--ink2); text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; border-bottom: 3px solid transparent; }
+.sub-a:hover { color: var(--ink); }
+.sub-a.on { color: var(--accent2); border-bottom-color: var(--accent2); }
+@media (max-width: 480px) { .subbar { padding: 0 4px; } .sub-a { padding: 0 9px; font-size: 14px; letter-spacing: -0.02em; } }
+@media (max-height: 500px) { .sub-a { min-height: 40px; } }
+
+/* 훈련 카드 */
+.hb-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 26px; scroll-margin-top: 48px; }
+.hb-h small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.hb-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.hb-jump .chip { margin: 0; min-height: 40px; font: inherit; font-size: 14px; cursor: pointer; }
+.hb-card { display: flex; flex-direction: column; min-width: 0; }
+.hb-card .c-top b, .hb-course b { min-width: 0; overflow-wrap: anywhere; }
+.hb-card .c-btns { margin-top: auto; padding-top: 10px; }
+.hb-card .hb-diff { margin: 6px 0; }
+.hb-more { margin-top: 6px; font-size: 15px; }
+.hb-more > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--muted); font-size: 14px; }
+.hb-more > summary::before { content: '▸ '; white-space: pre; }
+.hb-more[open] > summary::before { content: '▾ '; }
+.hb-course { display: block; color: var(--ink); text-decoration: none; }
+.hb-go { color: var(--accent2); font-weight: 700; font-size: 14px; }
+.hb-ok { color: var(--good); font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
+.hb-bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 10px 0 2px; }
+.hb-bar i { display: block; height: 100%; background: var(--good); }
+
+/* 접는 카드의 제목 줄: 손가락으로 누르기 쉬운 높이 */
+details.card > summary, .inst-card summary { padding: 7px 0; }
+
+/* 오늘 */
+.td-next { margin: 12px 0; }
+.td-next > small { display: block; color: var(--muted); font-size: 14px; font-weight: 700; }
+.td-next > b { display: block; font-size: 18px; line-height: 1.4; margin: 2px 0; }
+.td-next p { margin: 4px 0; }
+.td-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.td-links a { min-height: 40px; display: inline-flex; align-items: center; }
+
+/* 책 차례 */
+.bk-key h2 { margin: 0 0 6px; font-size: 17px; }
+.bk-key ul { margin: 0; padding-left: 20px; }
+.bk-key li { margin: 8px 0; line-height: 1.6; font-size: 16px; }
+.bk-appx { margin-bottom: 8px; }
+.bk-appx .chip { min-height: 40px; font: inherit; font-size: 14px; cursor: pointer; }
+
+html[data-theme="dark"] .subbar { background: #141b26; border-color: var(--line); }
+html[data-theme="dark"] .lrow { background: #17202e; border-color: #2b3a50; }
+html[data-theme="dark"] .lrow.done { background: #14281f; }
+html[data-theme="dark"] .lrow.here { border-color: var(--accent2); }
+/* 어두운 화면: 목록 화면의 예전 부품(고르는 칸 · 단추 · 표 머리글)이 흰 바탕으로 남아 글자가 안 보이던 것. 훈련 중 화면(.in-sim)은 그대로 */
+html[data-theme="dark"] body:not(.in-sim) .chip { background: #1f2937; color: var(--ink); border-color: #3b4a61; }
+html[data-theme="dark"] body:not(.in-sim) .chip.on { background: #1e3a5f; border-color: var(--accent2); }
+html[data-theme="dark"] body:not(.in-sim) .chip-k { background: #334155; color: #f1f5f9; }
+html[data-theme="dark"] body:not(.in-sim) .btn:not(.ghost):not(.buy):not(.sell):not(.half):not(.alt) { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html[data-theme="dark"] body[data-course="s"] .course-bar a.on, html[data-theme="dark"] body[data-course="h"] .course-bar a.on { background: #1d4ed8; border-color: #1d4ed8; }
+html[data-theme="dark"] body:not(.in-sim) .hs-chk { background: #1f2937; border-color: #3b4a61; }
+html[data-theme="dark"] body:not(.in-sim) .hs-chk.on { background: #1e3a5f; border-color: var(--accent2); }
+html[data-theme="dark"] .mg-go { color: var(--accent2); }
+html[data-theme="dark"] .kind.k-info { color: #93c5fd; background: #1a2840; }
+html[data-theme="dark"] body:not(.in-sim) .st-sort { background: transparent; color: var(--ink); }
+html[data-theme="dark"] .cc-path > li { background: #17202e; }
+html[data-theme="dark"] .cc-path > li.done { background: #14281f; }

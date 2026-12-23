@@ -34,12 +34,12 @@ module.exports = function (MT, ok) {
   const sum0 = CU.summary();
   const allIt = CU.STAGES.flatMap((st) => st.items.concat(st.drills || []));
   // v24 배우기 중심: 본 과정은 레슨만 24장, 나중 훈련 41개(핵심 13 · 졸업 2 · 심화 26) (v25 시가 베팅 정석 +1·+1, v27 시황 보강 +1·+1, v29 퇴근 후 +4·+5), 같은 내용 훈련 9개는 빠짐
-  ok(CU.STAGES.length === 12 && sum0.total === 24 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v29 curriculum 12 stages, 24 lessons only', CU.STAGES.length + '/' + sum0.total);
+  ok(CU.STAGES.length === 12 && sum0.total === 28 && CU.STAGES.every((st) => st.items.length && st.items.every((it) => it.type === 'lesson' || it.type === 'lessonMulti')), 'v29 curriculum 12 stages, 28 lessons only', CU.STAGES.length + '/' + sum0.total);
   ok(sum0.drillTotal === 41 && sum0.coreTotal === 13 && sum0.gradTotal === 2 && sum0.optTotal === 26 && CU.STAGES.every((st) => (st.drills || []).every((d) => ['core', 'grad', 'opt'].includes(d.tier) && d.type !== 'lesson' && d.type !== 'lessonMulti')), 'v29 later drills 41 (core 13 · grad 2 · opt 26)', sum0.drillTotal + '/' + sum0.coreTotal + '/' + sum0.gradTotal);
   const ks = allIt.map((i) => i.k);
   const gone = ['hts', 'pad', 'sc:h-sit', 'sc:c-sort', 'sc:c-money', 'sc:c-check', 'sc:c-news', 'sc:c-event', 'sc:l-matrix'];
-  ok(new Set(ks).size === ks.length && ks.length === 65 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
-  ok(CU.STAGES.find((x) => x.id === 'st8').items.map((i) => i.k).join() === 'lm:T4+T5,lm:T12+T14', 'v24 stage 8 has trend lessons');
+  ok(new Set(ks).size === ks.length && ks.length === 69 && gone.every((k) => !ks.includes(k)), 'v24 repeat drills removed, keys unique', gone.filter((k) => ks.includes(k)).join(','));
+  ok(CU.STAGES.find((x) => x.id === 'st8').items.map((i) => i.k).join() === 'lm:T4+T5,lm:T12+T14,l:C23', 'v24 stage 8 has trend lessons');
   const lessonIds = MT.courses.s.lessons.map((l) => l.id), lLessonIds = MT.courses.l.lessons.map((l) => l.id), tLessonIds = MT.courses.t.lessons.map((l) => l.id), cLessonIds = MT.courses.c.lessons.map((l) => l.id);
   const missing = [];
   for (const it of allIt) {
@@ -121,10 +121,10 @@ module.exports = function (MT, ok) {
   ['js/hts/hts-view.js', 'js/pad/view.js', 'js/lessons.js', 'js/sim/view.js', 'js/scene/view.js', 'js/day/day-view.js'].forEach((f) => ok(/MT\.curriculum && MT\.curriculum\.nextCard \? MT\.curriculum\.nextCard\(\) : null/.test(src(f)), 'v12 next mission card in ' + f));
   const app = src('js/app.js');
   ok(app.indexOf('MT.curriculum.renderRibbon()') > 0 && app.indexOf('MT.curriculum.renderRibbon()') < app.indexOf("if (C.id === 't')"), 'v12 ribbon before course branches');
-  ok(/a\.dataset\.nav === 'curriculum' \|\| a\.dataset\.nav === 'fav' \? '#' \+ a\.dataset\.nav/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
+  ok(!/data-nav\]'\)\.forEach\(\(a\) => \{ a\.setAttribute\('href'/.test(app) && /'curLastKey', 'curActive'\]\.forEach/.test(app), 'v12 curriculum nav fixed address, clear-all removes curriculum keys');
   const html = src('index.html');
-  ok(/data-nav="curriculum"/.test(html) && /js\/curriculum\.js\?v=/.test(html) && html.indexOf('js/curriculum.js') < html.indexOf('js/app.js') && !/data-course="b"/.test(html) && !/jsdelivr|pretendard/i.test(html), 'v12 index curriculum wired, no BK, no web font');
-  ok((html.match(/data-nav="/g) || []).length <= 6, 'v12 main menu 6 or fewer'); // v24.3: 사용자가 요청한 즐겨찾기 탭으로 6칸 (344px에서 칸 54×61px, 글자 11px)
+  ok(/href="#curriculum" data-nav="learn"/.test(html) && /js\/curriculum\.js\?v=/.test(html) && html.indexOf('js/curriculum.js') < html.indexOf('js/app.js') && !/data-course="b"/.test(html) && !/jsdelivr|pretendard/i.test(html), 'v12 index curriculum wired, no BK, no web font');
+  ok((html.match(/data-nav="/g) || []).length === 5, 'v32 main menu has 5 items'); // v32: 커리큘럼이 배우기 안으로 들어가 5칸
   const cc = src('css/curriculum.css');
   const small = cc.split('\n').filter((l) => { const m = l.match(/min-height:\s*(\d+)px/); return m && +m[1] < 40; });
   ok(!small.length && /\.cur-rb-x \{ width: 40px; height: 40px;/.test(cc), 'v12 curriculum buttons >= 40px', small.join(' | '));

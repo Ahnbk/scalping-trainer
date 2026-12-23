@@ -241,7 +241,7 @@
     const go = {
       db: ['전날 DB 고르기·서열', '#learn/L4', '레슨 L4 DB 루틴 다시 보기'],
       market: ['장 전 시황 판단', '#c/home', '공통 과정 시황 훈련'],
-      trade: ['장중 매매', badRound ? '#train/' + badRound.id + '/practice' : '#train', badRound ? '가장 낮았던 판의 훈련 (' + (MT.scenarioById(badRound.id) || {}).title + ')' : '훈련 목록'],
+      trade: ['장중 매매', badRound ? '#train/' + badRound.id + '/practice' : '#train/by/skill', badRound ? '가장 낮았던 판의 훈련 (' + (MT.scenarioById(badRound.id) || {}).title + ')' : '훈련 목록'],
       rule: st.violations.length ? ['하루 규칙 (손절 뒤 멈춤 · 재진입 금지 · 점심 금지)', '#train/tempt/practice', '유혹 견디기 훈련'] : ['오늘 일정 · 돌발 상황 대처', '#c/train/scene/c-event', '일정 대응 훈련'],
       close: st.day.close.id === 'strike' ? ['마감 전 보유 종목 정리', '#train/strike/practice', '보유 종목 관리 훈련'] : ['종가 베팅', '#train/jongga/practice', '종가 베팅 훈련'],
     }[k];

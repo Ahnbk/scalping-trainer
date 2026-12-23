@@ -22,7 +22,7 @@
   function menu(view, C) {
     const st = MT.srs.load(C.key);
     const due = MT.srs.dueCount(st, C.bank), fresh = MT.srs.newCount(st, C.bank);
-    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: C.base + 'train' }, ['← 훈련'])]), h('h1', null, ['📝 문제 훈련']), h('p', { class: 'muted' }, ['레슨 "바로 확인"에서 맞힌 문제는 여기서 다시 내지 않습니다. 맞힌 문제는 1·3·7·14·30일 뒤에, 틀린 문제는 바로 다음에 다시 나옵니다. 하루 10문제씩이면 충분합니다.']));
+    MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train/by/quiz' }, ['← 문제'])]), h('h1', null, ['📝 문제 훈련']), h('p', { class: 'muted' }, ['레슨 "바로 확인"에서 맞힌 문제는 여기서 다시 내지 않습니다. 맞힌 문제는 1·3·7·14·30일 뒤에, 틀린 문제는 바로 다음에 다시 나옵니다. 하루 10문제씩이면 충분합니다.']));
     const pathLeft = C.bank.filter((x) => !st[x.id] || st[x.id].box < 2).length;
     MT.put(view, h('div', { class: 'card q-path' }, [h('b', null, ['📘 남은 문제 (추천)']),
       h('p', null, ['레슨을 먼저 읽지 않아도 됩니다. 레슨 순서대로 10문제씩 풀고, 답을 고르면 바로 정답·해설과 "알아야 할 지식" 카드가 펼쳐집니다. 남은 문제 ' + pathLeft + ' / ' + C.bank.length + '개 (한 번 맞히면 빠지고, 틀리면 다시 나옵니다).']),

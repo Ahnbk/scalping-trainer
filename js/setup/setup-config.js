@@ -66,7 +66,7 @@
 
   S.configView = function (view, mode, C) {
     const B = C.base;
-    const top = h('div', { class: 'sc-top' }, [h('b', null, ['설정 따라 하기']), h('span', { class: 'chip on' }, [mode === 'practice' ? '연습' : '가이드']), h('a', { class: 'btn small ghost', href: B + 'train' }, ['✕ 나가기'])]);
+    const top = h('div', { class: 'sc-top' }, [h('b', null, ['설정 따라 하기']), h('span', { class: 'chip on' }, [mode === 'practice' ? '연습' : '가이드']), h('a', { class: 'btn small ghost', href: MT.backTo(MT.courses.h, 'train').href }, ['✕ 나가기'])]);
     const stage = h('div', { class: 'hs-cfg' });
     MT.put(view, h('div', { class: 'hs-tour' }, [top, h('p', { class: 'muted small' }, [mode === 'practice' ? '목표만 보고 일곱 개 창을 모두 맞춘 뒤 [채점]을 누르세요.' : '주황 테두리 한 곳씩 바꿉니다. 맞게 바꾸면 까닭이 나오고 다음 곳으로 넘어갑니다.']), stage]));
     const states = S.PANELS.map(S.initState);

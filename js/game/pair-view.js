@@ -37,7 +37,7 @@
     });
     const seen = Object.keys(g.codex).filter((k) => g.codex[k].seen).length, stars = Object.keys(g.codex).filter((k) => g.codex[k].star).length;
     MT.put(view,
-      h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 훈련 목록'])]),
+      h('div', { class: 'crumb' }, [((b) => h('a', { href: b.href }, ['← ' + b.text]))(MT.backTo(MT.courses.s, 'train'))]),
       h('h1', null, ['🎮 짝꿍 골든타임 챌린지']),
       h('p', { class: 'muted' }, ['오전 골든타임 하루 동안 짝꿍 신호 ' + PG.ROUNDS + '판. 화면은 실전 호가창 그대로, 가상 계좌 ' + manS(PG.ACCOUNT) + ' 원으로 버팁니다. 연습용 게임이며 실제 돈과 무관합니다.']),
       h('ol', { class: 'steps pg-how' }, [

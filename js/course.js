@@ -8,7 +8,8 @@
       get drillNames() { return MT.drillNames; }, get scenes() { return MT.sceneDrills || []; },
       drillDesc: '안전 베팅 한도, 프로그램 강도, 기대값, 호가 비율, 시간대, 종가 베팅 판단 등. 매번 숫자가 바뀝니다.' },
     t: { id: 't', name: '대형주 추세추종', short: '대형주 추세', brand: '대형주 추세', base: '#t/', key: 't-', book: '마스터북', mental: false,
-      get lessons() { return (MT.trend && MT.trend.lessons) || []; }, get bank() { return (MT.trend && MT.trend.quizBank) || []; },
+      get lessons() { return (MT.trend && MT.trend.lessons) || []; }, get bank() { return MT.trend && MT.trend.quizBank ? MT.trainBank(MT.trend.quizBank, (q) => /^tqc/.test(q.id)) : []; }, // tqc* = 스캘핑 qc*와 같은 문제 (L17 = T23)
+      get fullBank() { return (MT.trend && MT.trend.quizBank) || []; },
       get drills() { return (MT.trend && MT.trend.drills) || {}; }, get drillNames() { return (MT.trend && MT.trend.drillNames) || {}; },
       get scenes() { return (MT.trend && MT.trend.scenes) || []; },
       drillDesc: '손실 역산 비중, 지수 국면별 비중, 정량 필터, 30% 페이백·-10% 휴식, 50% 인출, 손익비 기대값. 매번 숫자가 바뀝니다.' },
@@ -33,6 +34,25 @@
     const L = all[k], c = MT.lessonPos(C, L), n = L.cards.length;
     return { lesson: L, no: k + 1, card: c, reading: c > 0, href: C.base + 'learn/' + L.id,
       text: c > 0 ? '이어서 배우기: ' + L.title + ' (' + (c >= n ? '확인 문제' : (c + 1) + '/' + n + '번째 카드') + ') →' : (a.last || Object.keys(ls).length ? '다음 레슨 읽기: ' : '첫 레슨 읽기: ') + L.title + ' →' };
+  };
+  // 과정 목록 화면 주소 (v32): '#learn' '#train' '#stats'는 과정과 관계없는 메뉴 첫 화면이라 스캘핑 목록은 #s/… 를 쓴다
+  MT.courseHref = (C, tab) => (C.id === 's' ? '#s/' : C.base) + tab;
+  // 레슨 · 훈련을 마치고 돌아갈 곳: 마지막에 보던 목록 화면 (책 5장에서 왔으면 책 5장으로). js/app.js가 목록 화면을 열 때마다 적는다
+  let place = null; // { href, text, tabs: ['learn', 'train'] }
+  MT.setPlace = (p) => { place = p; };
+  MT.backTo = (C, tab) => (place && place.tabs.includes(tab) ? place : { href: MT.courseHref(C, tab), text: tab === 'learn' ? '레슨 목록' : '훈련 목록' });
+  // 내용이 같은 레슨: 한쪽을 마치면 다른 쪽도 마친 것으로
+  const TWIN = { L17: ['t', 'T23'], T23: ['s', 'L17'] };
+  MT.lessonTwin = (id) => { const t = TWIN[id], C = t && MT.courses[t[0]], L = C && C.lessons.find((l) => l.id === t[1]); return L ? { C: C, L: L } : null; };
+  MT.twinDone = function (id, rec) {
+    const t = MT.lessonTwin(id); if (!t) return;
+    const ls = MT.store.get(t.C.key + 'lessons', {}); if (ls[t.L.id]) return;
+    ls[t.L.id] = Object.assign({}, rec); MT.store.set(t.C.key + 'lessons', ls);
+  };
+  MT.twinOnce = function () { // 예전에 한쪽만 마친 기록을 한 번만 맞춘다 (그 뒤 과정 기록을 지우면 지운 대로 둔다)
+    if (MT.store.get('twin1', false)) return;
+    MT.store.set('twin1', true);
+    Object.keys(TWIN).forEach((id) => { const o = MT.lessonTwin(TWIN[id][1]), r = MT.store.get((o ? o.C.key : '') + 'lessons', {})[id]; if (o && r) MT.twinDone(id, r); });
   };
   MT.course = (id) => MT.courses[id] || MT.courses.s;
 })(typeof window !== 'undefined' ? window : globalThis);

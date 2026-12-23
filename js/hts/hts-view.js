@@ -5,7 +5,7 @@
 
   const head = (mode, right) => h('div', { class: 'ht-top' }, [h('b', null, ['HTS 호가주문창']),
     h('div', { class: 'seg', role: 'group', 'aria-label': '연습 종류' }, [['guide', '둘러보기', '#train/hts'], ['practice', '실전 과제', '#train/hts/practice'], ['link', '화면 연계', '#train/hts/link']].map((x) => h('a', { class: 'sb' + (x[0] === mode ? ' on' : ''), href: x[2], 'aria-current': x[0] === mode ? 'page' : null }, [x[1]]))),
-    right || null, h('a', { class: 'btn small ghost ht-x', href: '#train' }, ['✕ 나가기'])]);
+    right || null, h('a', { class: 'btn small ghost ht-x', href: MT.backTo(MT.courses.s, 'train').href }, ['✕ 나가기'])]);
 
   H.view = function (view, parts) {
     const mode = parts[0] === 'practice' || parts[0] === 'link' ? parts[0] : 'guide';
@@ -120,7 +120,7 @@
         all.push({ at: Date.now(), score: sc, miss: miss, sec: sec }); MT.store.set('hts', all.slice(-20));
         MT.put(res, h('h2', null, ['실전 과제 ' + sc + '점']), h('p', null, ['실수 ' + miss + '번 · ' + sec + '초 · 최고 ' + Math.max(...all.map((x) => x.score)) + '점']), h('p', { class: 'muted small' }, ['점수 = 100 − 실수 × 12 − (90초를 넘긴 시간 ÷ 2)']),
           MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
-          h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => { view.innerHTML = ''; again = H.view(view, ['practice']); } }, ['▶ 다시']), h('a', { class: 'btn ghost', href: '#train/hts' }, ['둘러보기']), h('a', { class: 'btn ghost', href: '#train' }, ['훈련 목록'])]));
+          h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => { view.innerHTML = ''; again = H.view(view, ['practice']); } }, ['▶ 다시']), h('a', { class: 'btn ghost', href: '#train/hts' }, ['둘러보기']), h('a', { class: 'btn ghost', href: MT.backTo(MT.courses.s, 'train').href }, [MT.backTo(MT.courses.s, 'train').text])]));
       }
       MT.put(box, res);
     }

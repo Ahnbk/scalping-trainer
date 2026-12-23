@@ -6,17 +6,9 @@
 
   function seen() { return MT.store.get('cases', {}); }
 
-  MT.learnTabs = function (view, on) {
-    MT.put(view, h('div', { class: 'tabs', role: 'tablist' }, [
-      h('a', { class: 'tab' + (on === 'learn' ? ' on' : ''), href: '#learn', role: 'tab' }, ['레슨 ' + MT.lessons.length + '개']),
-      h('a', { class: 'tab' + (on === 'cases' ? ' on' : ''), href: '#cases', role: 'tab' }, ['책 사례 연구 ' + MT.cases.length + '개']),
-    ]));
-  };
-
   MT.caseList = function (view) {
     const sn = seen();
     MT.put(view, h('h1', null, ['책 사례 연구']));
-    MT.learnTabs(view, 'cases');
     MT.put(view, h('p', { class: 'muted' }, ['책에 나온 실제 사례와 함정을 단계별로 풉니다. "정석"은 따라 할 모범, "함정"·"실패 교훈"은 피할 모습입니다. 훈련 단추가 있는 사례는 같은 모양의 가상 시세로 직접 대응해 볼 수 있습니다.']));
     MT.caseGroups.forEach((g) => {
       const list = MT.cases.filter((c) => c.group === g);

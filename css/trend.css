@@ -5,8 +5,6 @@
 .course-bar a.on { background: var(--accent2); border-color: var(--accent2); color: #fff; }
 .course-bar a.on::before { content: '✓ '; }
 body[data-course="t"] .course-bar a.on { background: #0f766e; border-color: #0f766e; }
-body[data-course="t"] .nav a.on { color: #0f766e; }
-@media (min-width: 900px) { body[data-course="t"] .nav a.on { background: #e6f4f1; box-shadow: inset 3px 0 0 #0f766e; } }
 body.in-sim .course-bar { display: none; } /* 호가 훈련 중에는 세로 공간을 훈련 화면에 (과정 바꾸기는 홈에서) */
 @media (max-height: 500px) { .course-bar { padding: 2px 10px; } .course-bar a { min-height: 30px; font-size: 13px; } }
 

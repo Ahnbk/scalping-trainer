@@ -11,6 +11,7 @@
 
 ## 무엇
 - 정적 PWA 주식 매매 연습 앱. GitHub `Ahnbk/scalping-trainer` (master, 공개) → GitHub Pages. 비공개 앱 페이지(아티팩트) slug `c855cdd7-8f92-43c6-b6d3-5b43ce77d28a` — `publish_files` patch 모드로 바뀐 파일만 올림.
+- 메뉴(v32): 오늘 · 배우기 · 훈련 · 즐겨찾기 · 기록 5칸, 위 탭과 묶음표는 `js/hub/`, 책 차례는 `js/book/`. 과정은 "과정별" 탭 안.
 - 과정(탭): 공통 · 스캘핑 · 추세 · HTS · 리노(v18, 전체 커리큘럼에 넣지 않음). 전역 이름공간 `MT`, 과정 `MT.courses.<id>`.
 
 ## 지킬 것
