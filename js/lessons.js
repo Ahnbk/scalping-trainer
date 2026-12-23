@@ -80,7 +80,7 @@
       } else check();
     }
     function check() {
-      const q = L.check;
+      const q = MT.shuffleQ(L.check, Math.random); // 자리로 외우지 않게 볼 때마다 섞음
       const wrap = h('section', { class: 'lcard' }, [h('h2', null, ['확인 문제']), h('p', { class: 'q-text' }, [q.q])]);
       const opts = h('div', { class: 'opts' });
       q.opts.forEach((o, k) => MT.put(opts, h('button', { class: 'opt', onclick: () => answer(k) }, [o])));

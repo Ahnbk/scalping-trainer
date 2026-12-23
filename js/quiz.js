@@ -4,12 +4,6 @@
   const h = (...a) => MT.h(...a);
   const SESSION = 10;
 
-  function shuffleQ(q, r) {
-    const idx = q.opts.map((_, i) => i);
-    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-    return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) });
-  }
-
   // 훈련 탭 맨 위 카드: 복습 · 남은 문제 · 계산 (퀴즈 탭을 훈련으로 합침, docs/quiz_merge_plan.md)
   MT.quizCard = function (C) {
     const st = MT.srs.load(C.key), bank = C.bank, B = C.base;
@@ -106,7 +100,7 @@
       if (!infinite && n >= set.length) return done();
       let q = infinite ? null : set[n];
       if (!q) { const k = arg && C.drills[arg] ? arg : r.pick(keys); q = C.drills[k](r); q.drillKey = k; }
-      else q = q.noShuffle ? q : shuffleQ(q, r);
+      else q = q.noShuffle ? q : MT.shuffleQ(q, r);
       n++;
       box.innerHTML = '';
       MT.put(box, h('div', { class: 'qhead' }, [h('span', null, [infinite ? n + '번째 · 맞힘 ' + right : n + ' / ' + set.length]), h('span', { class: 'tag' }, [q.kind || (q.step != null && MT.road ? MT.road.STEP_LABEL[q.step] + ' · ' : '') + (C.lessons.find((l) => l.id === q.tag) || {}).chapter || ''])]));

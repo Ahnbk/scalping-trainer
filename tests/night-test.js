@@ -67,6 +67,22 @@ module.exports = function (MT, ok) {
   // 날이 바뀌면 오늘 누적은 새로 센다 (모든 과정): 프로그램이 거래대금보다 클 수 없고, 전날 누적이 이어지지 않는다
   const dy = []; MT.allScenarios().forEach((sc) => sc.variants.forEach((v) => { const b = sc.build(3, v), sim = new MT.Sim(b.spec, 3); let first = 1; while (!sim.done) { sim.step(); const s = sim.target(); if (s.dayClose == null) continue; if (first && Math.abs(s.progCum) > 3) dy.push(sc.id + '/' + v + ' carry ' + s.progCum); first = 0; if (Math.abs(s.progCum) * 1e8 > s.value * 0.4) dy.push(sc.id + '/' + v + ' ' + (s.progCum * 1e10 / s.value).toFixed(0) + '%'); } }));
   ok(!dy.length, 'day change: program and value count from zero', Array.from(new Set(dy.map((x) => x.replace(/ [-\d.]+%?$/, '')))).slice(0, 6).join(' | '));
+  // v29.2 점검에서 고친 것
+  const sq = { q: 'x', opts: ['가', '나', '다', '라'], a: 1 }, pos = {}, rr = MT.rng(7);
+  for (let i = 0; i < 200; i++) { const z = MT.shuffleQ(sq, rr); if (z.opts[z.a] !== '나' || z.opts.slice().sort().join() !== '가,나,다,라') pos.bad = 1; pos[z.a] = 1; }
+  const both = Array.from({ length: 50 }, () => MT.shuffleQ({ opts: ['가', '둘 다', '나'], a: 1 }, rr));
+  ok(!pos.bad && pos[0] && pos[1] && pos[2] && pos[3] && both.every((z) => z.opts[2] === '둘 다' && z.a === 2) && sq.a === 1 && ['js/lessons.js', 'js/lesson-guide.js', 'js/quiz.js'].every((f) => /MT\.shuffleQ\(/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), 'v29.2 check options are shuffled everywhere');
+  const left = []; N.scenarios.forEach((sc) => sc.variants.forEach((v) => { // 저녁에 걸어 둔 주문은 다음 날로 넘어가지 않는다
+    const b = sc.build(3, v), sim = new MT.Sim(b.spec, 3); let o = null, gone = 0;
+    while (!sim.done) { sim.step(); const s = sim.target(); if (!o && sim.t >= 2) { o = sim.rest('buy', MT.upTicks(s.lower, 2), { won: 1e6 }); if (o.err) left.push(sc.id + v + o.err); } sim.checkRest(); if (sim.expired) { gone += sim.expired; sim.expired = 0; } if (s.dayClose != null && sim.resting().some((x) => x === o)) left.push(sc.id + v + ' kept'); }
+    if (gone !== 1) left.push(sc.id + v + ' gone ' + gone);
+  }));
+  { const sc = N.scenarios[0], b = sc.build(3, '미국선물급락_안산다'), sim = new MT.Sim(b.spec, 3); while (!sim.done) { sim.step(); if (sim.t === 30) sim.rest('buy', MT.upTicks(b.spec.stocks.tgt.closePx, -3), { won: 5e6 }); sim.checkRest(); } if (sim.log.some((e) => e.type === 'buy')) left.push('filled next day'); }
+  ok(!left.length, 'v29.2 evening orders end with the day', left.slice(0, 5).join(' | '));
+  const say = []; N.scenarios[1].variants.forEach((v) => { const b = N.scenarios[1].build(3, v), sim = new MT.Sim(b.spec, 3), c = MT.makeCommentator(sim), out = []; while (!sim.done) { sim.step(); c().forEach((x) => out.push(x.text)); } if (out.some((x) => /동시호가 시작/.test(x)) || out.filter((x) => x.includes('09:00 시가 ' + MT.fmt(sim.target().openPx) + '원')).length !== 1) say.push(v); });
+  ok(!say.length, 'v29.2 09:00 is told as the opening price', say.join());
+  const voc = Object.keys(MT.courses).filter((c) => !(MT.terms || []).some((t) => !(t.courses || []).length || t.courses.includes(c)));
+  ok(!voc.length, 'v29.2 every course has glossary terms', voc.join());
   // 격리 · 단원 길
   ok(!MT.scenarios.some((s) => /^w-/.test(s.id)) && !MT.day.TECHS?.some?.((x) => /^w-/.test(x)), 'night: not mixed into scalping list');
   const ids = C.UNITS.flatMap((u) => u[1]), dr = C.UNITS.flatMap((u) => u[2].concat(u[3]));

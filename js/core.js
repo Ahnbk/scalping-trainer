@@ -123,6 +123,14 @@
     return list;
   };
 
+  // 보기 섞기 (퀴즈 · 레슨 확인 문제 · 가이드 읽기 공통). '둘 다'처럼 다른 보기를 가리키는 말은 맨 아래에 둔다
+  MT.shuffleQ = function (q, r) {
+    const idx = q.opts.map((_, i) => i), last = (i) => /^(둘 다( 아니다)?|모두 같음|알 수 없다)$/.test(q.opts[i]);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const od = idx.filter((i) => !last(i)).concat(idx.filter(last));
+    return Object.assign({}, q, { opts: od.map((i) => q.opts[i]), a: od.indexOf(q.a) });
+  };
+
   // 훈련 기록 묶음: 'l' 리노 훈련(l-*) · 'w' 퇴근 후 훈련(w-*) · 'm' 나머지 — 묶음마다 따로 지운다 (sync/merge.js도 같이 씀)
   MT.resultGroup = (r) => (/^l-/.test(r.id) ? 'l' : /^w-/.test(r.id) ? 'w' : 'm');
   MT.clearResults = function (group) {

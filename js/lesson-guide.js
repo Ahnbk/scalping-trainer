@@ -106,6 +106,7 @@
       ask();
     }
     function ask() {
+      if (!q.noShuffle) q = MT.shuffleQ(q, Math.random); // 자리로 외우지 않게 볼 때마다 섞음
       const opts = h('div', { class: 'opts' });
       const fb = h('div', { 'aria-live': 'polite' });
       q.opts.forEach((o, k) => MT.put(opts, h('button', { class: 'opt', type: 'button', 'data-k': k, onclick: () => answer(k) }, [o])));

@@ -574,6 +574,7 @@
         let stepped = false;
         while (acc >= MT.Sim.DT && !sim.done) {
           acc -= MT.Sim.DT; sim.step(); sim.checkRest().forEach(restFill); stepped = true;
+          if (sim.expired) { note('info', '어제 걸어 둔 주문 ' + sim.expired + '건은 장이 끝나 취소되었습니다'); sim.expired = 0; }
           const ev = comment(); if (ev.length) { feedLog.push(...ev); addFeed(ev); if (MT.sound && ev.some((x) => /VI 발동/.test(x.text))) MT.sound.play('vi'); }
           if (mode === 'guide') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { render(); openGuide(gi); stepped = false; break; } }
           else if (mode === 'hint') { const gi = MT.dueGuide(sim, built.guides, fired); if (gi >= 0) { fired[gi] = true; hintGi = gi; lastHintGi = gi; const hb = top.querySelector('[data-act=hint]'); if (hb) hb.classList.add('on'); } }

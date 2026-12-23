@@ -19,7 +19,7 @@
     let qty;
     if (side === 'buy') qty = Math.max(1, Math.floor((opt.won || this.spec.betWon || 1e7) / price));
     else { const free = this.freeQty(); if (!free) return { err: this.pos.qty ? 'allRest' : 'noQty' }; qty = opt.frac >= 1 ? free : Math.max(1, Math.floor(free * opt.frac)); }
-    const o = { id: this.orderSeq = (this.orderSeq || 0) + 1, side: side, price: price, qty: qty, tag: opt.tag || null, t: this.t };
+    const o = { id: this.orderSeq = (this.orderSeq || 0) + 1, side: side, price: price, qty: qty, tag: opt.tag || null, t: this.t, day: s.dayClose != null ? 1 : 0 };
     list(this).push(o);
     return o;
   };
@@ -40,8 +40,15 @@
     const e = { t: this.t, type: p.qty ? 'sellHalf' : 'sellAll', price: price, qty: qty, ret: (price / p.avg - 1) * 100, rest: true };
     this.log.push(e); return e;
   };
+  // 하루가 끝나면 남은 주문은 사라진다 (다음 날로 넘어가지 않음). 지운 개수는 expired에 → 화면이 알린다
+  const dayOf = (s) => (s.dayClose != null ? 1 : 0);
+  P.expireRest = function () {
+    const d = dayOf(this.target()), keep = list(this).filter((o) => o.day === d);
+    this.expired = (this.expired || 0) + this.orders.length - keep.length; this.orders = keep;
+  };
   // 시세가 한 걸음 간 뒤 부른다 → 체결 기록 목록
   P.checkRest = function () {
+    this.expireRest();
     const s = this.target(); if (!list(this).length || stopped(s)) return [];
     return this.orders.filter((o) => (o.side === 'buy' ? s.price < o.price : s.price >= o.price)).map((o) => this.fillRest(o, o.price)).filter(Boolean);
   };

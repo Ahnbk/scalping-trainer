@@ -38,7 +38,8 @@
         // 구간이 바뀜: 대본의 상태·이유
         if (s.segIdx !== m.seg) {
           m.seg = s.segIdx;
-          if (seg.why) say(toneOf((seg.status || '') + seg.why), (seg.status ? seg.status + ' — ' : '') + seg.why);
+          if (seg.reopen) say('info', '09:00 시가 ' + MT.fmt(s.openPx) + '원 (어제 종가 대비 ' + MT.arrow(s.pctNow()) + MT.fmtPct(s.pctNow()) + ')에 한꺼번에 체결되었습니다');
+          else if (seg.why) say(toneOf((seg.status || '') + seg.why), (seg.status ? seg.status + ' — ' : '') + seg.why);
           else if (seg.status && !seg.newDay && seg.status !== '동시호가') say(toneOf(seg.status), seg.status);
         }
         // 상한가
@@ -56,7 +57,7 @@
         // VI · 동시호가
         if (s.status === 'vi' && !m.vi) { m.vi = true; say('info', 'VI 발동 — 2분 단일가, 체결이 멈춥니다'); }
         if (s.status !== 'vi' && m.vi) { m.vi = false; say('info', 'VI 해제 — 다시 체결이 시작됩니다'); }
-        if (s.status === 'auction' && !m.auction) { m.auction = true; if (!seg.newDay && !seg.why) say('info', '동시호가 시작 — 체결은 멈추고 예상체결가만 움직입니다'); }
+        if (s.status === 'auction' && !m.auction) { m.auction = true; if (!seg.newDay && !seg.reopen && !seg.why) say('info', '동시호가 시작 — 체결은 멈추고 예상체결가만 움직입니다'); }
         if (s.status !== 'auction' && m.auction) { m.auction = false; }
         if ((seg.newDay || seg.after) && !m.closeSaid && !s.def.closePx) { m.closeSaid = true; out.unshift({ t: seg.from - 0.25, tone: 'info', who: who, text: '15:30 종가 ' + MT.fmt(seg.after ? s.closeCand : s.dayClose) + '원에 한꺼번에 체결되었습니다' }); }
 
