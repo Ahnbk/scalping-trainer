@@ -28,3 +28,12 @@
 .lg-ql { color: #1d4ed8; font-size: 14px; }
 .lg-q .opts { display: grid; gap: 8px; }
 .lg-cardnav { border-top: 1px solid var(--line); padding-top: 10px; }
+/* 다크: 밝은 바탕에 밝은 글자가 겹쳐 안 보이던 것 (v29.1) */
+html[data-theme="dark"] .lg-mode button { background: #1f2937; }
+html[data-theme="dark"] .lg-mode button.on { background: #1e3a5f; border-color: #60a5fa; }
+html[data-theme="dark"] .lg-step.cur { background: #3b2a1a; }
+html[data-theme="dark"] .lg-step.again { background: #3f1d1d; border-color: #f87171; }
+html[data-theme="dark"] .lg-step.cur > .lg-n, html[data-theme="dark"] .lg-step.again > .lg-n { color: #fdba74; }
+html[data-theme="dark"] .lg-bar { background: rgba(17, 24, 39, .96); }
+html[data-theme="dark"] .lg-q { background: #1f2937; border-color: #60a5fa; }
+html[data-theme="dark"] .lg-ql { color: #93c5fd; }
