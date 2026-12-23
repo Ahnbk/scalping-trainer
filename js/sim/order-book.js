@@ -20,11 +20,11 @@
   MT.orderSeg = seg; MT.orderShort = (n) => (n >= 100000 ? Math.round(n / 10000) + '만' : MT.fmt(n)); // 좁은 칸의 잔량
 
   /* cfg: { el, sim, buyPick(요소 또는 없음), on(): 주문 받을 때인지, say(text, cls), buy(), sell(frac), restOpt(): {won, tag}, canRest(side): 막는 이유 글 또는 null,
-            onRest(종류, 정보): 걸기·정정·취소 알림, onFill(기록), redraw(), onFrac() } */
+            half: 나눠 팔기 칸 이름(기본 50%), onRest(종류, 정보): 걸기·정정·취소 알림, onFill(기록), redraw(), onFrac() } */
   MT.orderBook = function (cfg) {
     const el = cfg.el, sim = cfg.sim;
     let frac = 0.5, arm = null, down = null, drag = null;
-    const fseg = seg('cfrac', '매도 수량', [[0.5, '50%', 'frac50'], [1, '100%', 'frac100']], frac, (v) => { frac = v; if (cfg.onFrac) cfg.onFrac(); });
+    const fseg = seg('cfrac', '매도 수량', [[0.5, cfg.half || '50%', 'frac50'], [1, '100%', 'frac100']], frac, (v) => { frac = v; if (cfg.onFrac) cfg.onFrac(); });
     const cseg = seg('cmode', '클릭 방식', [['double', '더블', 'click-double'], ['one', '원클릭', 'click-one']], dbl() ? 'double' : 'one', (v) => MT.store.set('padSet', Object.assign({}, MT.store.get('padSet', {}), { click: v })));
     const bar = h('div', { class: 'ob-bar' }, [cfg.buyPick || null,
       h('span', { class: 'ob-g' }, [h('span', null, ['매도']), fseg]), h('span', { class: 'ob-g ob-c' }, [h('span', null, ['클릭']), cseg,

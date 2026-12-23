@@ -12,6 +12,7 @@
      wall: {pct 또는 price, shares, eatFrom, eatTo, eatFrac} 매도벽과 소화
      spoof: {shares, cancelAt} 매수 1~2호가 허수 받침 / vi: 단일가(정지)
      bursts: [{at, qty, buy}] 그 시각에 큰 체결 한 건
+     tape: 영상에서 읽은 호가를 그대로 재생 · clamp: [그날 저가, 고가] 밖으로 나가지 않음 (둘 다 실전 사례 따라 하기, js/replay)
      noise: 틱 흔들림 정도 */
 
   function Stock(def, rng) {
@@ -72,17 +73,19 @@
     else if (this.expWon) { this.value += this.expWon; this.expWon = 0; this.high = this.price; }
 
     // 1) 가격
-    if (s.locked) {
+    const tape = s.tape && MT.tapeStep(this, t, s);
+    if (tape) { /* 가격·호가·체결 모두 영상 그대로 */ } else if (s.locked) {
       this.price = this.limit;
     } else if (!s.vi) { // 동시호가(auction)도 예상체결가는 움직인다
       const target = s.pct == null ? this.segStartPct : this.segStartPct + (s.pct - this.segStartPct) * k;
       let p = this.prev * (1 + target / 100);
       if (this.def.wave) p = MT.waveStep(this, t, s, p); // 하루 실전 3단계의 잔물결 (live-path.js)
       const nz = s.noise == null ? 1 : s.noise;
-      if (nz > 0 && r() < 0.5) p = MT.upTicks(MT.roundTick(p), r() < 0.5 ? -nz : nz);
+      if (nz > 0 && r() < 0.5 && !(s.clamp && k > 0.95)) p = MT.upTicks(MT.roundTick(p), r() < 0.5 ? -nz : nz);
       p = MT.roundTick(p);
       if (p >= this.limit) p = s.capBelow ? MT.upTicks(this.limit, -1) : this.limit;
       if (p < this.lower) p = this.lower;
+      if (s.clamp) p = Math.max(s.clamp[0], Math.min(s.clamp[1], p));
       this.price = p;
     }
     if (!s.pre && this.price > this.high) this.high = this.price;
@@ -93,7 +96,7 @@
     if (this.dayClose != null && !s.auction) this.value += Math.abs(s.prog || 0) * DT * 3e8; // 다음 날: 프로그램 돈도 거래대금의 일부 (전체의 3분의 1을 넘지 않게)
 
     // 3) 체결
-    if (!s.vi && !s.auction) {
+    if (!tape && !s.vi && !s.auction) {
       const lam = (s.tempo == null ? 3 : s.tempo) * DT;
       let n = 0; let L = Math.exp(-lam), pp = 1;
       do { n++; pp *= r(); } while (pp > L && n < 30);
@@ -131,7 +134,7 @@
     }
 
     // 4) 호가
-    this.buildBook(t, s);
+    if (!tape) this.buildBook(t, s);
     if (this.openPx == null) this.openPx = this.price; // 다음 날 시가
     this.status = s.locked ? 'locked' : s.vi ? 'vi' : s.auction ? 'auction' : (s.status || '');
     this.curSeg = s;
@@ -229,12 +232,14 @@
     if (this.real && s.status !== 'auction' && s.book.asks.length) return this.realBuy(won, tag);
     const amount = won || this.spec.betWon || 1e7;
     const ask1 = s.book.asks.length ? s.book.asks[0].price : s.price;
-    const px = Math.min(MT.upTicks(ask1, 1), s.limit);
-    const qty = Math.max(1, Math.floor(amount / px));
+    let px = Math.min(MT.upTicks(ask1, 1), s.limit);
+    const qty = MT.fixedQty && MT.fixedQty(this, 'buy', tag, px) || Math.max(1, Math.floor(amount / px));
+    const tape = s.curSeg.tape && s.status !== 'auction';
+    if (tape) px = MT.tapePx(s, true, qty);
     const p = this.pos;
     p.avg = (p.avg * p.qty + px * qty) / (p.qty + qty);
     p.qty += qty; p.entries++; p.cost += px * qty;
-    const e = { t: this.t, type: 'buy', price: px, qty: qty, pct: s.pctNow(), tag: tag || null };
+    const e = { t: this.t, type: 'buy', price: Math.round(px), qty: qty, pct: s.pctNow(), tag: tag || null };
     this.log.push(e); return e;
   };
   // 매도: 시장가 → 매수 1호가 (얇으면 한 틱 더 밀림)
@@ -243,12 +248,13 @@
     if (!p.qty) { this.log.push({ t: this.t, type: 'sellEmpty' }); return null; }
     const s = this.target();
     if (this.real && !s.status.match(/^(vi|auction|locked)$/) && s.book.bids.length) return this.realSell(frac, type);
-    const qty = frac >= 1 ? p.qty : Math.max(1, Math.floor(p.qty * frac));
+    const qty = frac >= 1 ? p.qty : MT.fixedQty && MT.fixedQty(this, 'sell') || Math.max(1, Math.floor(p.qty * frac));
     let px = s.book.bids.length ? s.book.bids[0].price : s.price;
     if (s.book.bids.length && s.book.bids[0].qty < qty) px = MT.upTicks(px, -1);
+    if (s.curSeg.tape && s.status !== 'auction') px = MT.tapePx(s, false, qty);
     p.realized += (px - p.avg) * qty;
     p.qty -= qty;
-    const e = { t: this.t, type: type || (frac >= 1 ? 'sellAll' : 'sellHalf'), price: px, qty: qty, ret: (px / p.avg - 1) * 100 };
+    const e = { t: this.t, type: type || (frac >= 1 ? 'sellAll' : 'sellHalf'), price: Math.round(px), qty: qty, ret: (px / p.avg - 1) * 100 };
     this.log.push(e); return e;
   };
   Sim.prototype.mark = function (type, extra) { const e = Object.assign({ t: this.t, type: type }, extra || {}); this.log.push(e); return e; };
@@ -274,7 +280,7 @@
     let s = H * 3600 + M * 60 + S + Math.floor((t - ph.from) * (ph.scale || 1));
     const sec = s + day * 86400;
     const hh = Math.floor(s / 3600) % 24; s -= Math.floor(s / 3600) * 3600; const mm = Math.floor(s / 60); const ss = s - mm * 60;
-    return { sec: sec, day: day, str: [hh, mm, ss].map((x) => String(x).padStart(2, '0')).join(':') };
+    return { sec: sec, day: day, name: ph.name || '', str: [hh, mm, ss].map((x) => String(x).padStart(2, '0')).join(':') };
   };
 
   MT.Sim = Sim;

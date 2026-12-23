@@ -549,3 +549,15 @@ html[data-theme="dark"] .fb.no, html[data-theme="dark"] .opt.wrong, html[data-th
 /* v24: 설명 말풍선·아래 설명 창도 다크 모드 배경 (흰 바탕에 밝은 글자로 안 보이던 것) */
 html[data-theme="dark"] .pop, html[data-theme="dark"] .sheet { background: var(--card); color: var(--ink); border-color: var(--line); }
 html[data-theme="dark"] .pop-x { color: var(--ink); }
+/* v31: 어두운 화면에서 흰 바탕에 밝은 글자로 안 보이던 표·해설 줄 */
+html[data-theme="dark"] .tbl { background: var(--card); color: var(--ink); }
+html[data-theme="dark"] .tbl th { background: #1f2937; color: var(--ink2); }
+html[data-theme="dark"] .feed .f-bad { background: #162a45; }
+html[data-theme="dark"] .r-items li.ok { background: #133126; color: var(--ink); }
+html[data-theme="dark"] .r-items li.no { background: #3a1a20; color: var(--ink); }
+html[data-theme="dark"] .r-items li.mid { background: #332a14; color: var(--ink); }
+html[data-theme="dark"] .i-scene { background: #1f2937; color: var(--ink); }
+html[data-theme="dark"] .kind.k-good { background: #133126; color: #6ee7b7; }
+html[data-theme="dark"] .feed li.new { animation-name: newin-dark; }
+@keyframes newin-dark { from { background: #3b2d10; } to { background: transparent; } }
+html[data-theme="dark"] .result.intro > .btn:last-child { box-shadow: 0 -8px 16px rgba(15, 20, 28, .9); }

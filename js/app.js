@@ -92,6 +92,7 @@
         h('p', null, ['전날 장세 → 종목 선정 → 장 전 확인 → 골든타임(기법 이름 없이 섞인 신호) → 종가 베팅 → 복기. 하루 전체를 한 판으로. 가이드 · 힌트 · 실전 3단계.']),
       ]));
     }
+    if (MT.replay && MT.replay.entry) MT.put(view, MT.replay.entry());
     const grid = h('div', { class: 'cards' });
     MT.scenarios.forEach((s) => {
       const mine = res.filter((r) => r.id === s.id);
@@ -278,6 +279,10 @@
     else if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
     else if (top === 'train' && parts[1] === 'day' && MT.dayView) cleanup = MT.dayView(view, parts.slice(2));
+    else if (top === 'train' && parts[1] === 'case' && MT.replay) { // 실전 사례 따라 하기 (js/replay)
+      if (parts[3] && MT.replay.caseOf(parts[2])) trainRun('r-' + parts[2], parts[3] === 'practice' ? 'practice' : 'guide', undefined, '#train/case/' + parts[2]);
+      else { document.body.classList.remove('in-sim'); MT.replay.view(view, parts[2]); }
+    }
     else if (top === 'train' && parts[1] === 'game' && MT.pairGameView) cleanup = MT.pairGameView(view, parts.slice(3));
     else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide', +parts[3] || 0);
     else if (top === 'train' && parts[1] === 'hts' && MT.hts && MT.hts.view) cleanup = MT.hts.view(view, parts.slice(2));

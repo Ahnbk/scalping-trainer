@@ -77,7 +77,8 @@
     const sr = sceneRes();
     MT.put(view, h('h1', null, ['장면 판단 훈련 — 대형주 추세추종']), MT.quizCard ? MT.quizCard(C) : null,
       h('p', { class: 'muted' }, [h('a', { href: '#c/train/scene/x-common/practice' }, ['세 자료 공통 원칙 점검은 🧭 공통 과정 훈련에 있습니다 →'])]),
-      h('p', { class: 'muted' }, ['이 매매법은 호가창보다 코스피 일봉·순위표·분봉·계좌 곡선을 보고 정합니다. 멈춘 화면 한 장마다 하나를 고릅니다. 처음엔 가이드(볼 곳에 번호와 손 모양), 다음엔 실전 연습(점수).']));
+      h('p', { class: 'muted' }, ['이 매매법은 호가창보다 코스피 일봉·순위표·분봉·계좌 곡선을 보고 정합니다. 멈춘 화면 한 장마다 하나를 고릅니다. 처음엔 가이드(볼 곳에 번호와 손 모양), 다음엔 실전 연습(점수).']),
+      MT.replay && MT.replay.entry ? MT.replay.entry('대형주 추세추종') : null);
     const order = ['t-day', 't-cases', 't-regime', 't-leader', 't-daily', 't-zone', 't-exit', 't-follow', 't-brake', 't-check'];
     const g = h('div', { class: 'cards' });
     order.map((id) => C.scenes.find((d) => d.id === id)).filter(Boolean).forEach((d, i) => {

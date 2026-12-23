@@ -17,8 +17,8 @@
     if (price > s.limit || price < s.lower) return { err: 'range' };
     if (side === 'buy' ? price > s.price : price <= s.price) return { err: 'cross' }; // 바로 체결될 자리
     let qty;
-    if (side === 'buy') qty = Math.max(1, Math.floor((opt.won || this.spec.betWon || 1e7) / price));
-    else { const free = this.freeQty(); if (!free) return { err: this.pos.qty ? 'allRest' : 'noQty' }; qty = opt.frac >= 1 ? free : Math.max(1, Math.floor(free * opt.frac)); }
+    if (side === 'buy') qty = MT.fixedQty && MT.fixedQty(this, 'buy', opt.tag, price) || Math.max(1, Math.floor((opt.won || this.spec.betWon || 1e7) / price));
+    else { const free = this.freeQty(); if (!free) return { err: this.pos.qty ? 'allRest' : 'noQty' }; qty = opt.frac >= 1 ? free : Math.min(free, MT.fixedQty && MT.fixedQty(this, 'sell') || Math.max(1, Math.floor(free * opt.frac))); }
     const o = { id: this.orderSeq = (this.orderSeq || 0) + 1, side: side, price: price, qty: qty, tag: opt.tag || null, t: this.t, day: s.dayClose != null ? 1 : 0 };
     list(this).push(o);
     return o;
@@ -66,7 +66,7 @@
   };
   // 바로 팔기: 걸어 둔 매도 때문에 수량이 모자라면 그 주문부터 거둔다 (같은 주식을 두 번 팔지 않게)
   P.sellNow = function (frac, type) {
-    const want = frac >= 1 ? this.pos.qty : Math.max(1, Math.floor(this.pos.qty * frac));
+    const want = frac >= 1 ? this.pos.qty : MT.fixedQty && MT.fixedQty(this, 'sell') || Math.max(1, Math.floor(this.pos.qty * frac));
     const less = this.real ? this.dropRemain() : 0; // 덜 산 나머지는 거둔다
     const gone = this.pos.qty && this.freeQty() < want ? this.cancelSide('sell').length : 0;
     const e = this.sell(frac, type);

@@ -1,0 +1,30 @@
+/* 실전 사례 따라 하기 (js/replay) */
+.rp-entry { border-color: #0f766e; background: linear-gradient(135deg, #ecfdf5, #fff 60%); }
+.rp-entry:hover { box-shadow: 0 6px 18px rgba(15, 118, 110, .18); }
+.rp-entry .tag { background: #0f766e; color: #fff; }
+.rp-lv { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; white-space: nowrap; border: 1px solid; }
+.lv-tape { color: #065f46; background: #ecfdf5; border-color: #6ee7b7; }
+.lv-day { color: #1e40af; background: #eff6ff; border-color: #93c5fd; }
+.lv-guess { color: #7c4a03; background: #fffbeb; border-color: #fcd34d; }
+.rp-legend p { margin: 6px 0 0; font-size: 14px; }
+.rp-res { display: flex; flex-wrap: wrap; gap: 4px 10px; border-left: 4px solid #0f766e; background: #f0fdfa; border-radius: 0 10px 10px 0; padding: 10px 12px; margin: 10px 0; }
+.rp-tl, .rp-think { list-style: none; margin: 0; padding: 0; }
+.rp-tl li { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.rp-t { color: #0f766e; }
+.rp-think li { display: grid; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.rp-psy p { margin: 0 0 10px; }
+.rp-psy b { display: block; }
+.rp-src .case-pts { margin: 6px 0 0; }
+.rp-note { background: #fffbeb; border: 1px solid #fcd98a; border-radius: 10px; padding: 10px 12px; }
+.rp-buy { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.rp-cmp { margin: 14px 0; }
+.rp-cmp .tbl td { white-space: normal; vertical-align: top; min-width: 7em; }
+.rp-cmp .rp-sum td { font-weight: 700; }
+@media (max-width: 520px) { .rp-tl li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+/* 어두운 화면: 밝은 상자는 글이 안 보이므로 어두운 바탕으로 */
+html[data-theme="dark"] .rp-entry { background: linear-gradient(135deg, #10302d, var(--card) 60%); }
+html[data-theme="dark"] .rp-res { background: #10302d; color: var(--ink); }
+html[data-theme="dark"] .rp-t { color: #5eead4; }
+html[data-theme="dark"] .rp-note, html[data-theme="dark"] .case-lesson { background: #332a14; border-color: #6b5520; color: var(--ink); }
+html[data-theme="dark"] .case-sum { background: var(--card); color: var(--ink); }
+html[data-theme="dark"] .cs-l.act { color: #fca5a5; }

@@ -25,6 +25,7 @@
   }
 
   MT.scoreRun = function (sim, checks, opts) {
+    if (checks.steps) return MT.replay.score(sim, checks); // 실전 사례 따라 하기: 실제 기록의 순서대로 했는가 (js/replay)
     const o = opts || {};
     const log = sim.log;
     const items = [];

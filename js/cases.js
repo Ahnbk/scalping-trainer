@@ -70,6 +70,8 @@
     MT.put(view, h('h2', null, ['확인 문제']), qa);
     // 훈련으로
     const btns = h('div', { class: 'c-btns' });
+    const rp = MT.replay && ({ wemade: 'wemade', kcs: 'kcs', enertork: 'enertork', round10000: 'wall', 'lg-nakju': 'lg' })[c.id]; // 같은 사례의 실전 재현
+    if (rp) MT.put(view, h('h2', null, ['실전 사례 따라 하기']), h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: '#train/case/' + rp }, ['📼 그날의 순서대로 다시 해 보기'])]));
     if (scen) {
       MT.put(view, h('h2', null, ['직접 대응해 보기']),
         h('p', { class: 'muted' }, ['"' + scen.title + '" 훈련의 "' + c.sim[1] + '" 상황으로 같은 모양을 재현합니다. 종목 이름과 가격은 가상입니다.']));

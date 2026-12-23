@@ -17,13 +17,15 @@
   MT.trainView = function (box, scenId, opt) {
     const scen = MT.scenarioById(scenId);
     const mode = opt.mode || 'guide';
-    const seed = opt.seed || (Date.now() % 1e9);
-    const varyLv = opt.vary || (MT.store ? MT.store.get('vary', 'low') : 'off');
+    const rep = scen.replay ? MT.replay : null; // 실전 사례 따라 하기: 늘 같은 시세 (js/replay)
+    const seed = opt.seed || (rep ? scen.seed : Date.now() % 1e9);
+    const varyLv = rep ? 'off' : opt.vary || (MT.store ? MT.store.get('vary', 'low') : 'off');
     // opt.built: 이미 만든 대본을 그대로 재생 (게임 판 해설 다시 보기)
     const vr = opt.built ? { built: opt.built, notes: [] } : MT.varyApply ? MT.varyApply(scen.build(seed, opt.variant), seed, varyLv) : { built: scen.build(seed, opt.variant), notes: [] };
     const built = vr.built;
     const spec = opt.betWon ? Object.assign({}, built.spec, { betWon: opt.betWon }) : built.spec;
     const sim = new MT.Sim(spec, seed);
+    const PART = spec.sellParts ? '나눠' : '절반', PART_Q = spec.sellParts ? '1회분' : '50%'; // 정해진 수량씩 나눠 파는 사례
     const comment = MT.makeCommentator(sim);
     const feedLog = [];
     const fired = {};
@@ -95,7 +97,7 @@
     MT.put(acts, MT.put(forRow, h('span', null, [scen.judge ? '판별 종목: ' : '주문 종목: ', h('b', null, [sim.target().def.name]), ' · 가상 계좌'])));
     let buyWon = 0, buyPick = null; // buyWon 0 = 이 훈련의 기본 금액
     const split = !!(scen.buyOptions && scen.buyOptions[0].frac); // 1차·2차로 나눠 사는 훈련 (pyramid.js)
-    const total = opt.betWon || (split && MT.store ? MT.store.get('simWon', 0) : 0) || built.spec.betWon || 1e7;
+    const total = opt.betWon || (split && !rep && MT.store ? MT.store.get('simWon', 0) : 0) || built.spec.betWon || 1e7;
     const buyOpts = MT.buyOptsFor(scen, total, built.spec.betWon);
     let optKey = split ? 'probe' : 'small';
     const wantKey = (g) => (g && g.opt) || 'small'; // 안내가 누르라는 매수 단추
@@ -109,11 +111,11 @@
       if (buyOpts) {
         buyOpts.forEach((o) => addBtn('buy:' + o.key, split ? h('span', null, [o.name + ' ', h('span', { style: 'white-space:nowrap;font-size:.82em' }, [o.short.slice(o.name.length + 1)])]) : o.label, 'buy', () => act('buy', o)));
         buyPick = h('span', { class: 'ob-g' }, [h('span', null, ['매수']), MT.orderSeg('cbuy', '매수 비중', buyOpts.map((o) => [o.key, o.short]), optKey, (v) => { optKey = v; })]);
-      } else { addBtn('buy', '매수', 'buy', () => act('buy')); buyPick = MT.amountPicker(spec.betWon || 1e7, (v) => { buyWon = v; }); }
-      addBtn('sellHalf', '절반 매도', 'half', () => act('sellHalf'));
+      } else { addBtn('buy', '매수', 'buy', () => act('buy')); buyPick = rep ? rep.buyNote(spec) : MT.amountPicker(spec.betWon || 1e7, (v) => { buyWon = v; }); }
+      addBtn('sellHalf', PART + ' 매도', 'half', () => act('sellHalf'));
       addBtn('sellAll', '전량 매도', 'sell', () => act('sellAll'));
       // 주문 호가창 = HTS 호가주문창 방식 (order-book.js): 수량 줄은 호가창 위, 주문은 양쪽 색칠된 끝 칸
-      ob = MT.orderBook({ el: bookEls[tKey], sim: sim, buyPick: buyPick, say: flash, on: () => !ended, redraw: () => render(),
+      ob = MT.orderBook({ el: bookEls[tKey], sim: sim, half: PART_Q, buyPick: buyPick, say: flash, on: () => !ended, redraw: () => render(),
         buy: () => act('buy', bookOpt()), sell: (f) => act(f >= 1 ? 'sellAll' : 'sellHalf'),
         restOpt: () => { const o = bookOpt(); return { won: o ? o.won : buyWon || null, tag: o ? o.key : null }; },
         canRest: () => (guideOn >= 0 ? '지금은 주황 테두리 칸에서 바로 체결되는 주문을 해 보십시오' : null),
@@ -161,7 +163,7 @@
         const want = gWait();
         if (!want) return;
         const ok = type === want && (type !== 'buy' || !scen.buyOptions || (o && o.key === wantKey(curG)));
-        if (!ok) { flash(type === want && split ? '이번은 ' + buyOpts.find((x) => x.key === wantKey(curG)).label + '입니다' : want === 'sellHalf' && type === 'sellAll' ? '이번은 절반 매도입니다 — 수량 50%를 고른 뒤 매도 칸을 누르십시오' : want === 'sellAll' && type === 'sellHalf' ? '이번은 전량 매도입니다 — 수량 100%를 고른 뒤 매도 칸을 누르십시오' : '가이드 칸의 "호가창으로 주문" 순서대로, 주황 테두리 자리를 눌러 보십시오', 'warn'); return; }
+        if (!ok) { flash(type === want && split ? '이번은 ' + buyOpts.find((x) => x.key === wantKey(curG)).label + '입니다' : want === 'sellHalf' && type === 'sellAll' ? '이번은 ' + PART + ' 매도입니다 — 수량 ' + PART_Q + '를 고른 뒤 매도 칸을 누르십시오' : want === 'sellAll' && type === 'sellHalf' ? '이번은 전량 매도입니다 — 수량 100%를 고른 뒤 매도 칸을 누르십시오' : '가이드 칸의 "호가창으로 주문" 순서대로, 주황 테두리 자리를 눌러 보십시오', 'warn'); return; }
       }
       if (type === 'real' || type === 'fake') {
         if (sim.log.some((e) => e.type === 'judge')) return;
@@ -177,7 +179,7 @@
       } else {
         const e = sim.sellNow(type === 'sellAll' ? 1 : 0.5, type);
         if (!e) { if (MT.sound) MT.sound.play('fail'); flash('팔 물량이 없습니다', 'warn'); }
-        else { if (MT.sound) MT.sound.play('sell'); const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : '') + (e.slip ? ' · 누른 값보다 ' + e.slip + '호가 밀림' : '') + (e.dropped ? ' · 덜 산 ' + MT.fmt(e.dropped) + '주 주문은 취소' : ''); flash(tx, 'sell'); note('info', tx); }
+        else { if (MT.sound) MT.sound.play('sell'); const tx = (type === 'sellAll' ? '전량' : PART) + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : '') + (e.slip ? ' · 누른 값보다 ' + e.slip + '호가 밀림' : '') + (e.dropped ? ' · 덜 산 ' + MT.fmt(e.dropped) + '주 주문은 취소' : ''); flash(tx, 'sell'); note('info', tx); }
       }
       if (guideOn >= 0) closeGuide();
       render();
@@ -289,7 +291,7 @@
         const dbl = !MT.padSettings || MT.padSettings().click === 'double';
         const rs = card.concat([...layer.querySelectorAll('.mk')], [...box.querySelectorAll('.hl-btn')]).map((e) => e.getBoundingClientRect());
         // 눌러야 할 곳: 주황 테두리 + 짧은 글 (매도면 수량부터)
-        if (seg) rs.push({ rect: seg.getBoundingClientRect(), ring: needSeg, label: needSeg ? '① ' + (want === 1 ? '100%' : '50%') + ' 고르기' : '' });
+        if (seg) rs.push({ rect: seg.getBoundingClientRect(), ring: needSeg, label: needSeg ? '① ' + (want === 1 ? '100%' : PART_Q) + ' 고르기' : '' });
         if (cell) rs.push({ rect: cell.getBoundingClientRect(), ring: !needSeg, label: !needSeg ? (seg ? '② ' : '') + '여기를 ' + (dbl ? '두 번' : '한 번') : '' });
         return rs;
       });
@@ -419,7 +421,7 @@
       const press = !MT.padSettings || MT.padSettings().click === 'double' ? '<b>두 번</b>' : '<b>한 번</b>';
       const book = byBook(), n = marksNow ? marksNow.length : 0;
       strip2.show(g.wait ? {
-        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '<b>오른쪽 분홍 끝 칸</b>의 주황 테두리(현재가 2호가 위)를 ' + press + ' 눌러 ' + (split ? '<b>' + bookOpt().label + '</b> ' : '') + '매수하십시오' : '① 매도 수량 <b>' + wantFrac() * 100 + '%</b> → ② <b>왼쪽 파란 끝 칸</b>의 주황 테두리를 ' + press + ' 눌러 매도하십시오',
+        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '<b>오른쪽 분홍 끝 칸</b>의 주황 테두리(현재가 2호가 위)를 ' + press + ' 눌러 ' + (split ? '<b>' + bookOpt().label + '</b> ' : '') + '매수하십시오' : '① 매도 수량 <b>' + (wantFrac() === 1 ? '100%' : PART_Q) + '</b> → ② <b>왼쪽 파란 끝 칸</b>의 주황 테두리를 ' + press + ' 눌러 매도하십시오',
         btns: book && MT.ghostHand ? [['손 동작', () => { strip2.fit(); demo(g.wait); }]] : [], open: unfold,
       } : { tone: 'look', text: n > 1 ? '화면의 번호 ①~' + NUM[n - 1] + '을 차례로 보십시오' : '화면의 ① 번호를 보십시오', btns: [['계속 ▶', closeGuide, true]], open: unfold });
       strip2.fit();
@@ -445,7 +447,7 @@
     }
     // 대본의 "[매수]를 누르십시오" 같은 말을 호가창 클릭 말로 (단추 이름은 남김 — 보조 수단)
     function bookify(t) {
-      return String(t || '').replace(/\[(\d차 )?매수\]/g, '[$1매수](오른쪽 분홍 칸)').replace(/\[절반 매도\]/g, '[절반 매도](50% → 왼쪽 파란 칸)').replace(/\[전량 매도\]/g, '[전량 매도](100% → 왼쪽 파란 칸)');
+      return String(t || '').replace(/\[(\d차 )?매수\]/g, '[$1매수](오른쪽 분홍 칸)').replace(/\[(절반|나눠) 매도\]/g, '[$1 매도](' + PART_Q + ' → 왼쪽 파란 칸)').replace(/\[전량 매도\]/g, '[전량 매도](100% → 왼쪽 파란 칸)');
     }
     function bookSteps(wait) {
       const dbl = !MT.padSettings || MT.padSettings().click === 'double';
@@ -455,7 +457,7 @@
       const li = wait === 'buy'
         ? ['주문 호가창(' + name + ')의 <b>오른쪽 분홍 끝 칸 = 매수</b>입니다', '현재가보다 <b>2호가 위</b> 줄(손 모양 자리)을 ' + press + ' 누릅니다', '1~3호가 위 = 바로 체결 · 현재가와 같거나 아래 = ◆로 걸려 기다립니다']
           .concat(scen.buyOptions ? ['호가창 클릭 매수는 <b>' + bookOpt().label.replace('매수 ', '') + '</b>' + (split ? '으로 들어갑니다 (÷ ' + MT.fmt(sim.target().price) + '원 ≈ ' + MT.fmt(Math.floor(bookOpt().won / sim.target().price)) + '주)' : '로 들어갑니다')] : [])
-        : ['호가창 위 <b>매도 수량</b>에서 <b>' + (wait === 'sellAll' ? '100%' : '50%') + '</b>를 고릅니다', '주문 호가창(' + name + ')의 <b>왼쪽 파란 끝 칸</b>에서 현재가 줄을 ' + press + ' 누릅니다', '현재가·아래 = 바로 체결 · 현재가 위 = ◆로 걸려 기다립니다'];
+        : ['호가창 위 <b>매도 수량</b>에서 <b>' + (wait === 'sellAll' ? '100%' : PART_Q) + '</b>를 고릅니다', '주문 호가창(' + name + ')의 <b>왼쪽 파란 끝 칸</b>에서 현재가 줄을 ' + press + ' 누릅니다', '현재가·아래 = 바로 체결 · 현재가 위 = ◆로 걸려 기다립니다'];
       return h('div', { class: 'g-book' }, [
         h('span', { class: 'g-lab' }, ['호가창으로 주문']),
         h('ol', null, li.map((x) => h('li', { html: x }))),
@@ -549,7 +551,7 @@
     }
     function render() {
       const ck = MT.simClock(spec, sim.t);
-      top.querySelector('.sim-clock').textContent = (ck.day ? '다음 날 ' : '') + ck.str;
+      top.querySelector('.sim-clock').textContent = ((ck.name || (ck.day ? '다음 날' : '')) + ' ' + ck.str).trim();
       cards.innerHTML = '';
       for (const k in sim.stocks) if (sim.stocks[k].def.display === 'summary') MT.put(cards, P.card(sim.stocks[k], k, mode !== 'practice'));
       cards.hidden = !cards.childNodes.length;
@@ -620,8 +622,9 @@
           h('b', null, ['이제 가이드 없이 직접 해 보십시오']),
           h('p', null, ['방금과 똑같은 시세가 흐릅니다. 멈춤·설명 없이 스스로 신호를 보고 누릅니다.']),
           h('button', { class: 'btn big', onclick: () => opt.onAgain({ mode: 'practice', seed: seed, variant: built.variantName }) }, ['▶ 같은 상황 직접 해 보기']),
-          h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: 'practice', variant: built.variantName }) }, ['같은 종류, 가격만 다른 상황으로']),
+          rep ? null : h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: 'practice', variant: built.variantName }) }, ['같은 종류, 가격만 다른 상황으로']),
         ]) : null,
+        rep && !quit ? rep.compare(h, scen.replay, res, sim) : null,
         h('ul', { class: 'r-items' }, res.items.map((it) => h('li', { class: it.mark === '✓' ? 'ok' : it.mark === '✗' ? 'no' : 'mid' }, [h('b', null, [it.mark + ' ']), it.text]))),
         MT.psychCard ? MT.psychCard(h, scen.id, built.variantName, { cls: 'r-psych', open: mode !== 'guide' }) : null,
         h('details', { class: 'r-review', open: mode !== 'guide' }, [
@@ -630,10 +633,10 @@
         ]),
         cases.length ? h('p', { class: 'r-cases' }, ['책의 사례로 더 보기: '].concat(cases.map((c) => h('a', { href: '#cases/' + c.id }, [c.title])))) : null,
         h('div', { class: 'r-btns' }, [
-          h('button', { class: 'btn', onclick: () => opt.onAgain({ mode: mode }) }, ['새 상황으로 다시']),
+          rep ? null : h('button', { class: 'btn', onclick: () => opt.onAgain({ mode: mode }) }, ['새 상황으로 다시']),
           h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: mode, seed: seed, variant: built.variantName }) }, ['같은 상황 다시']),
           h('button', { class: 'btn ghost', onclick: () => opt.onAgain({ mode: mode === 'guide' ? 'practice' : 'guide' }) }, [mode === 'guide' ? '실전 연습 모드로' : '가이드 모드로']),
-          h('button', { class: 'btn ghost', onclick: opt.onExit }, ['훈련 목록']),
+          h('button', { class: 'btn ghost', onclick: opt.onExit }, [rep ? '사례 설명' : '훈련 목록']),
         ]),
       ]);
       MT.put(box, h('div', { class: 'result-wrap' }, [card]));
