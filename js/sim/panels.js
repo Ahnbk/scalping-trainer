@@ -146,7 +146,7 @@
     ]);
   }
   P.prog = function (el, s, sim) {
-    const day = s.dayClose != null ? 1 : 0, hs = s.hist.filter((x) => !!x.d === !!day), n = hs.length; // 날이 바뀌면 오늘 줄만
+    const day = s.dayNo, hs = s.hist.filter((x) => x.d === day), n = hs.length; // 날이 바뀌면 오늘 줄만
     const clock = (t) => sim ? MT.simClock(sim.spec, t).str : t + '초';
     const rows = [];
     for (let k = 0; k < 6 && n - 1 - 5 * k >= 0; k++) {
@@ -213,10 +213,10 @@
       c.fillStyle = col; c.fillRect(x0, tagY[k] - 15, tagW[k], 30); c.fillStyle = dark && lab === '시가' ? '#111827' : '#fff'; c.fillText(lab, x0 + 8, tagY[k] + 9);
     });
     c.font = '22px sans-serif'; c.lineWidth = 2;
-    const di = hs.findIndex((x) => x.d === 1);
-    if (di > 0) { c.strokeStyle = '#9aa3ae'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(X(di), 0); c.lineTo(X(di), H); c.stroke(); c.setLineDash([]); c.fillStyle = '#5b6573'; c.fillText('다음 날', X(di) + 6, 24); }
+    const newDay = (i) => i > 0 && hs[i].d !== hs[i - 1].d; // 날이 바뀐 자리 (사흘이면 두 곳)
+    hs.forEach((x, di) => { if (!newDay(di)) return; c.strokeStyle = '#9aa3ae'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(X(di), 0); c.lineTo(X(di), H); c.stroke(); c.setLineDash([]); c.fillStyle = '#5b6573'; c.fillText('다음 날', X(di) + 6, 24); });
     c.strokeStyle = s.price >= s.prev ? '#d42a2a' : '#1f5fd1'; c.lineWidth = 3; c.beginPath();
-    hs.forEach((x, i) => { if (i === di) c.moveTo(X(i), Y(x.p)); else if (i) c.lineTo(X(i), Y(x.p)); else c.moveTo(X(i), Y(x.p)); }); c.stroke();
+    hs.forEach((x, i) => { if (newDay(i)) c.moveTo(X(i), Y(x.p)); else if (i) c.lineTo(X(i), Y(x.p)); else c.moveTo(X(i), Y(x.p)); }); c.stroke();
     (s.def.maOverlay || []).forEach((m) => { // 단기 이평선 (리노 과정: 실전의 3분봉 5이평 역할). 1초 기록을 n개씩 평균
       const n = m.period || 12; c.strokeStyle = m.color || '#f59e0b'; c.lineWidth = m.width || 2.5; c.beginPath();
       let sum = 0; hs.forEach((x, i) => { sum += x.p; if (i >= n) sum -= hs[i - n].p; const avg = sum / Math.min(i + 1, n); if (i) c.lineTo(X(i), Y(avg)); else c.moveTo(X(i), Y(avg)); }); c.stroke();

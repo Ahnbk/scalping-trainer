@@ -28,7 +28,7 @@
     const cseg = seg('cmode', '클릭 방식', [['double', '더블', 'click-double'], ['one', '원클릭', 'click-one']], dbl() ? 'double' : 'one', (v) => MT.store.set('padSet', Object.assign({}, MT.store.get('padSet', {}), { click: v })));
     const bar = h('div', { class: 'ob-bar' }, [cfg.buyPick || null,
       h('span', { class: 'ob-g' }, [h('span', null, ['매도']), fseg]), h('span', { class: 'ob-g ob-c' }, [h('span', null, ['클릭']), cseg,
-        MT.tipBtn ? MT.tipBtn('HTS 호가주문창과 같은 방식입니다. 먼저 이 줄에서 수량을 정하고, 호가창의 색칠된 끝 칸을 누릅니다. 오른쪽 분홍 칸 = 매수: 현재가 위는 바로 사고, 현재가와 그 아래는 ◆로 걸어 두고 기다립니다. 왼쪽 파란 칸 = 매도: 현재가와 그 아래는 바로 팔고, 현재가 위는 ◆로 걸어 둡니다. 맨 윗줄 끝 칸은 시장가입니다. 매수 금액은 다음 훈련에도 남고, 점수와는 상관없습니다. ◆를 끌어 다른 줄에 놓으면 정정, [취소주문]에 놓으면 취소입니다. 가운데 잔량 숫자를 눌러도 주문되지 않습니다.') : null])].filter(Boolean));
+        MT.tipBtn ? MT.tipBtn((sim.target().def.tape ? '영상 호가가 나오는 구간에서는 매도 1호가부터 위는 바로 사고, 매수 1호가부터 아래는 바로 팝니다. ' : '') + 'HTS 호가주문창과 같은 방식입니다. 먼저 이 줄에서 수량을 정하고, 호가창의 색칠된 끝 칸을 누릅니다. 오른쪽 분홍 칸 = 매수: 현재가 위는 바로 사고, 현재가와 그 아래는 ◆로 걸어 두고 기다립니다. 왼쪽 파란 칸 = 매도: 현재가와 그 아래는 바로 팔고, 현재가 위는 ◆로 걸어 둡니다. 맨 윗줄 끝 칸은 시장가입니다. 매수 금액은 다음 훈련에도 남고, 점수와는 상관없습니다. ◆를 끌어 다른 줄에 놓으면 정정, [취소주문]에 놓으면 취소입니다. 가운데 잔량 숫자를 눌러도 주문되지 않습니다.') : null])].filter(Boolean));
 
     const keyOf = (c) => c.kind + c.side + c.price;
     const zone = (side, price, kind, kids) => h('div', { class: 'z ' + side + (arm && arm.key === kind + side + price ? ' arm' : ''), 'data-z': side, 'data-p': price, 'data-kind': kind }, kids || []);
@@ -54,9 +54,9 @@
     function go(c) {
       const s = sim.target();
       if (c.kind === 'm' && s.curSeg && (s.curSeg.after || s.curSeg.nxtPre)) { cfg.say('저녁·장 시작 전 시장에는 시장가가 없습니다 — 가격 칸을 눌러 지정가로 내십시오', 'warn'); return; }
-      const now = c.kind === 'm' || (c.side === 'buy' ? c.price > s.price : c.price <= s.price);
+      const now = c.kind === 'm' || MT.crossNow(s, c.side, c.price);
       if (now) {
-        if (c.side === 'buy' && c.kind !== 'm') { const n = ticks(s.price, c.price); if (n > 3) cfg.say(n + '호가 위 — 1~3호가 위가 한도입니다 (미끄러짐 주의)', 'warn'); }
+        if (c.side === 'buy' && c.kind !== 'm') { const n = ticks(MT.tapeNow(s) ? MT.upTicks(s.book.asks[0].price, -1) : s.price, c.price); if (n > 3) cfg.say(n + '호가 위 — 1~3호가 위가 한도입니다 (미끄러짐 주의)', 'warn'); }
         const n0 = sim.log.length;
         if (c.side === 'buy') cfg.buy(); else cfg.sell(frac);
         if (sim.log.slice(n0).some((e) => e.type === 'buy' || e.type === 'sellHalf' || e.type === 'sellAll')) flash(c.r, c.side);

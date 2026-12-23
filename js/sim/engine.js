@@ -24,7 +24,7 @@
     this.price = MT.roundTick(def.prev * (1 + (def.startPct || 0) / 100));
     this.trades = [];
     this.buyVol = 0; this.sellVol = 0; // 체결강도(매수 체결량 ÷ 매도 체결량)용 누적 — 보여 주기 전용
-    this.hist = [];
+    this.hist = []; this.dayNo = 0; // dayNo: 며칠째 날인가 (다음 날이 올 때마다 +1)
     this.progCum = def.progStart || 0; // 억
     this.value = (def.valueStart || 0) * 1e8; // 누적 거래대금(원)
     this.high = this.price;
@@ -46,7 +46,7 @@
   // 5초 전 프로그램 누적 (날이 바뀌었으면 오늘 것만)
   Stock.prototype.progBefore = function () {
     const x = this.hist[this.hist.length - 6];
-    if (this.dayClose != null) return x && x.d ? x.prog : 0;
+    if (this.dayNo) return x && x.d === this.dayNo ? x.prog : 0;
     return x ? x.prog : this.def.progStart || 0;
   };
 
@@ -58,7 +58,7 @@
       if (s.newDay) { // 다음 날: 오늘 종가가 새 기준가
         this.prev = this.closeCand || this.price; this.limit = MT.limitUp(this.prev);
         const lw = this.prev * 0.7; this.lower = Math.ceil(lw / MT.tickSize(lw)) * MT.tickSize(lw);
-        this.dayClose = this.prev; this.openPx = null;
+        this.dayClose = this.prev; this.openPx = null; this.dayNo++;
         // "오늘" 누적값은 새로 센다: 프로그램·체결강도 0부터, 거래대금은 시초가에 한꺼번에 체결된 만큼(전날의 10%, 장 시작 전 시장이면 1%)
         this.dayValue = this.value; this.value *= s.nxtPre ? 0.01 : 0.1;
         this.progCum = 0; this.buyVol = 0; this.sellVol = 0; this.trades = []; this.high = 0;
@@ -139,7 +139,7 @@
     this.status = s.locked ? 'locked' : s.vi ? 'vi' : s.auction ? 'auction' : (s.status || '');
     this.curSeg = s;
     if (Math.abs(t - Math.round(t)) < DT / 2) {
-      this.hist.push({ t: Math.round(t), p: this.price, prog: this.progCum, d: this.dayClose != null ? 1 : 0 });
+      this.hist.push({ t: Math.round(t), p: this.price, prog: this.progCum, d: this.dayNo });
       if (this.hist.length > 900) this.hist.shift();
     }
   };
@@ -240,6 +240,7 @@
     p.avg = (p.avg * p.qty + px * qty) / (p.qty + qty);
     p.qty += qty; p.entries++; p.cost += px * qty;
     const e = { t: this.t, type: 'buy', price: Math.round(px), qty: qty, pct: s.pctNow(), tag: tag || null };
+    if (MT.planMark) MT.planMark(this, e, 'buy');
     this.log.push(e); return e;
   };
   // 매도: 시장가 → 매수 1호가 (얇으면 한 틱 더 밀림)
@@ -255,6 +256,7 @@
     p.realized += (px - p.avg) * qty;
     p.qty -= qty;
     const e = { t: this.t, type: type || (frac >= 1 ? 'sellAll' : 'sellHalf'), price: Math.round(px), qty: qty, ret: (px / p.avg - 1) * 100 };
+    if (MT.planMark && frac < 1) MT.planMark(this, e, 'sell');
     this.log.push(e); return e;
   };
   Sim.prototype.mark = function (type, extra) { const e = Object.assign({ t: this.t, type: type }, extra || {}); this.log.push(e); return e; };

@@ -35,7 +35,7 @@
     });
     e.want = want;
     this.log.push(e);
-    if (left > 0) (this.orders || (this.orders = [])).push({ id: this.orderSeq = (this.orderSeq || 0) + 1, side: 'buy', price: px, qty: left, tag: e.tag, t: this.t, day: s.dayClose != null ? 1 : 0, rem: true, entry: e });
+    if (left > 0) (this.orders || (this.orders = [])).push({ id: this.orderSeq = (this.orderSeq || 0) + 1, side: 'buy', price: px, qty: left, tag: e.tag, t: this.t, day: s.dayNo, rem: true, entry: e });
     return e;
   };
 

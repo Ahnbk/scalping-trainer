@@ -71,6 +71,29 @@ module.exports = function (MT, ok) {
   ok(K.q === 12404 && Math.abs(K.avg / 8989 - 1) < 0.002 && Math.abs(K.won / 22430000 - 1) < 0.06, 'replay kcs qty/avg/profit', JSON.stringify(K));
   ok(N.q === 13494 && Math.abs(N.avg / 5390 - 1) < 0.002 && N.won > 0, 'replay nine qty/avg', JSON.stringify(N));
   ok(Math.abs(G.pct - 2.64) < 0.25 && Math.abs(E.pct - 1.78) < 0.15, 'replay lg/enertork result', G.pct + ' ' + E.pct);
+  // v31.1 영상 호가에서 호가창을 직접 눌렀을 때: 현재가가 아니라 매도 1호가·매수 1호가로 가린다
+  const s1 = at('nine', 12.25), a1 = s1.target().book.asks[0].price, b1 = s1.target().book.bids[0].price;
+  ok(s1.target().price === a1 && MT.crossNow(s1.target(), 'buy', a1) && s1.rest('buy', a1, {}).err === 'cross' && s1.rest('sell', a1, { frac: 1 }).err === 'noQty' && !MT.crossNow(s1.target(), 'sell', a1) && MT.crossNow(s1.target(), 'sell', b1), 'replay tape cross by book', a1 + ' ' + b1);
+  let wrong = 0, seen = 0; // 걸어 둔 주문은 반대쪽 1호가가 그 값에 닿은 순간에만, 그 값에 체결된다
+  ['nine', 'kcs'].forEach((id) => { [-3, -1, 1, 3].forEach((n) => { const s = at(id, id === 'nine' ? 13 : 78); s.buy(); let o = null; while (!s.done && MT.tapeNow(s.target())) {
+    const T = s.target(); if (!s.resting().length) { o = n < 0 ? s.rest('buy', MT.upTicks(T.book.bids[0].price, n), {}) : s.rest('sell', MT.upTicks(T.book.asks[0].price, n), { frac: 0.5 }); if (o.err) break; }
+    s.step(); const f = s.checkRest(), X = s.target(); if (!MT.tapeNow(X)) break; const hit = o.side === 'buy' ? X.book.asks[0].price <= o.price : X.book.bids[0].price >= o.price; if (!!f.length !== hit || (f.length && f[0].price !== o.price)) wrong++; seen += f.length; } }); });
+  ok(!wrong && seen > 10, 'replay tape resting fills only when book reaches', wrong + ' / ' + seen);
+  const s2 = at('nine', 24.25); s2.pos = { qty: 10000, avg: 5380, realized: 0, cost: 53800000, entries: 1 }; const o2 = s2.rest('sell', 5310, { frac: 1 }); s2.step(); ok(!o2.err && !s2.checkRest().length, 'replay tape no fill above best bid');
+  const m2 = s2.modifyRest(o2.id, s2.target().book.bids[0].price); ok(m2.fill && m2.fill.price <= s2.target().book.bids[0].price && Number.isInteger(m2.fill.price) && !s2.pos.qty, 'replay tape modify to cross', JSON.stringify(m2));
+  // 나눠 걸기: 걸어 둔 것도 차례로 센다. 취소하면 그 차례가 다시 빈다
+  const s3 = at('nine', 13), q1 = s3.rest('buy', 5340, {}), q2 = s3.rest('buy', 5330, {}); s3.cancelRest(q1.id); const q3 = s3.rest('buy', 5320, {});
+  ok(q1.qty === 10000 && q2.qty === 3494 && q3.qty === 10000, 'replay resting buys in order', [q1.qty, q2.qty, q3.qty].join());
+  s3.cancelSide('buy'); s3.buy(); s3.runTo(43); s3.buy(); const r1 = s3.rest('sell', 5600, { frac: 0.5 }), r2 = s3.rest('sell', 5650, { frac: 0.5 }), r3 = s3.rest('sell', 5700, { frac: 1 });
+  ok(s3.pos.qty === 13494 && r1.qty === 1000 && r2.qty === 4000 && r3.qty === 8494, 'replay resting sells in order', [r1.qty, r2.qty, r3.qty].join());
+  const s4 = at('hynix', 9), h1 = s4.buy(); ok(h1.k === 0 && Math.abs(h1.qty * h1.price / 1.5e8 - 1) < 0.01, 'replay first add is not counted with the start position', h1.qty);
+  // 사흘짜리: 날마다 프로그램 누적을 새로 세고, 걸어 둔 주문은 그날로 끝나고, 종가·시초가를 날마다 알린다
+  const s5 = new MT.Sim(R.byId('r-hynix').build().spec, R.SEED), say = MT.makeCommentator(s5), T5 = s5.target(), news = []; let left = null, gap = 0;
+  while (!s5.done) { s5.step(); s5.checkRest(); news.push(...say().map((x) => x.who + x.text)); const nm = MT.simClock(s5.spec, s5.t).name, last = T5.hist.filter((x) => x.d === T5.dayNo);
+    if (nm === '9/22' && T5.status !== 'auction' && left === null && s5.t < 100) { s5.rest('buy', T5.lower, {}); left = 1; }
+    if (T5.dayNo === 2) { left = s5.resting().length; if (last.length < 6) gap = Math.max(gap, Math.abs(T5.progBefore())); } }
+  ok(T5.dayNo === 2 && gap === 0, 'replay day 3 program starts from zero', gap); ok(left === 0 && s5.expired === 1, 'replay day 2 order expires', left + ' ' + s5.expired);
+  const cnt = (x) => news.filter((n) => n.startsWith('SK하이닉스' + x)).length; ok(cnt('다음 날 시초가') === 2 && cnt('15:30 종가 353,000') === 1 && cnt('15:30 종가 351,000') === 1, 'replay each close and open is told once', news.filter((n) => /종가|시초가/.test(n)).join(' | '));
   fs.readdirSync(path.join(ROOT, 'js/replay')).forEach((f) => { const n = fs.readFileSync(path.join(ROOT, 'js/replay', f), 'utf8').split('\n').length; ok(n <= 700, 'replay lines ' + f, n); });
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   ok(app.includes("parts[1] === 'case'") && app.includes('MT.replay.entry()') && ['replay-core', 'tape-video', 'replay-a', 'replay-b', 'replay-c', 'replay-d', 'replay-view'].every((x) => idx.includes('js/replay/' + x + '.js')), 'replay wired');

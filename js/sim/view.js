@@ -421,7 +421,7 @@
       const press = !MT.padSettings || MT.padSettings().click === 'double' ? '<b>두 번</b>' : '<b>한 번</b>';
       const book = byBook(), n = marksNow ? marksNow.length : 0;
       strip2.show(g.wait ? {
-        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '<b>오른쪽 분홍 끝 칸</b>의 주황 테두리(현재가 2호가 위)를 ' + press + ' 눌러 ' + (split ? '<b>' + bookOpt().label + '</b> ' : '') + '매수하십시오' : '① 매도 수량 <b>' + (wantFrac() === 1 ? '100%' : PART_Q) + '</b> → ② <b>왼쪽 파란 끝 칸</b>의 주황 테두리를 ' + press + ' 눌러 매도하십시오',
+        text: !book ? MT.h('i', null, [g.act]).innerHTML : g.wait === 'buy' ? '<b>오른쪽 분홍 끝 칸</b>의 주황 테두리(' + (MT.tapeNow(sim.target()) ? '매도 2호가' : '현재가 2호가 위') + ')를 ' + press + ' 눌러 ' + (split ? '<b>' + bookOpt().label + '</b> ' : '') + '매수하십시오' : '① 매도 수량 <b>' + (wantFrac() === 1 ? '100%' : PART_Q) + '</b> → ② <b>왼쪽 파란 끝 칸</b>의 주황 테두리를 ' + press + ' 눌러 매도하십시오',
         btns: book && MT.ghostHand ? [['손 동작', () => { strip2.fit(); demo(g.wait); }]] : [], open: unfold,
       } : { tone: 'look', text: n > 1 ? '화면의 번호 ①~' + NUM[n - 1] + '을 차례로 보십시오' : '화면의 ① 번호를 보십시오', btns: [['계속 ▶', closeGuide, true]], open: unfold });
       strip2.fit();
@@ -454,10 +454,11 @@
       const press = dbl ? '<b>두 번</b>(더블클릭)' : '<b>한 번</b>(원클릭)';
       const name = sim.target().def.name;
       const bt = acts.querySelector('.btn[data-k="' + (wait === 'buy' && scen.buyOptions ? 'buy:' + wantKey(curG) : wait) + '"]'); // 실제 단추 이름 (분할 매수는 '1차 250만' 등)
+      const tp = MT.tapeNow(sim.target()); // 영상 호가: 현재가가 매수 1호가가 아닐 수 있다
       const li = wait === 'buy'
-        ? ['주문 호가창(' + name + ')의 <b>오른쪽 분홍 끝 칸 = 매수</b>입니다', '현재가보다 <b>2호가 위</b> 줄(손 모양 자리)을 ' + press + ' 누릅니다', '1~3호가 위 = 바로 체결 · 현재가와 같거나 아래 = ◆로 걸려 기다립니다']
+        ? ['주문 호가창(' + name + ')의 <b>오른쪽 분홍 끝 칸 = 매수</b>입니다', (tp ? '<b>매도 2호가</b> 줄(' : '현재가보다 <b>2호가 위</b> 줄(') + '손 모양 자리)을 ' + press + ' 누릅니다', tp ? '매도 호가 줄 = 바로 체결 · 매수 호가 줄 = ◆로 걸려 기다립니다' : '1~3호가 위 = 바로 체결 · 현재가와 같거나 아래 = ◆로 걸려 기다립니다']
           .concat(scen.buyOptions ? ['호가창 클릭 매수는 <b>' + bookOpt().label.replace('매수 ', '') + '</b>' + (split ? '으로 들어갑니다 (÷ ' + MT.fmt(sim.target().price) + '원 ≈ ' + MT.fmt(Math.floor(bookOpt().won / sim.target().price)) + '주)' : '로 들어갑니다')] : [])
-        : ['호가창 위 <b>매도 수량</b>에서 <b>' + (wait === 'sellAll' ? '100%' : PART_Q) + '</b>를 고릅니다', '주문 호가창(' + name + ')의 <b>왼쪽 파란 끝 칸</b>에서 현재가 줄을 ' + press + ' 누릅니다', '현재가·아래 = 바로 체결 · 현재가 위 = ◆로 걸려 기다립니다'];
+        : ['호가창 위 <b>매도 수량</b>에서 <b>' + (wait === 'sellAll' ? '100%' : PART_Q) + '</b>를 고릅니다', '주문 호가창(' + name + ')의 <b>왼쪽 파란 끝 칸</b>에서 ' + (tp ? '매수 1호가' : '현재가') + ' 줄을 ' + press + ' 누릅니다', tp ? '매수 호가 줄 = 바로 체결 · 매도 호가 줄 = ◆로 걸려 기다립니다' : '현재가·아래 = 바로 체결 · 현재가 위 = ◆로 걸려 기다립니다'];
       return h('div', { class: 'g-book' }, [
         h('span', { class: 'g-lab' }, ['호가창으로 주문']),
         h('ol', null, li.map((x) => h('li', { html: x }))),

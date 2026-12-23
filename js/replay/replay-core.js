@@ -85,15 +85,22 @@
   };
   // 정해진 수량: 매수는 단추마다, 나눠 팔기는 차례대로 (없으면 null)
   // buyQty: { 단추: 주식 수 } 또는 [첫 번째, 두 번째 …] · buyWons: [첫 번째 금액, …]
+  // 몇 번째 몫인가: 체결된 것과 걸어 둔 것(k)을 빼고 남은 가장 앞 번호. 걸어 둔 주문을 취소하면 그 번호가 다시 빈다
+  const planned = (sim, type) => (type === 'buy' ? sim.spec.buyWons || sim.spec.buyQty : sim.spec.sellParts);
+  MT.planNext = function (sim, type) {
+    const used = new Set(sim.log.filter((e) => !e.auto && (type === 'buy' ? e.type === 'buy' : e.type === 'sellHalf' || e.type === 'sellAll')).concat(sim.resting(type)).map((e) => e.k));
+    let k = 0; while (used.has(k)) k++; return k;
+  };
+  MT.planMark = function (sim, x, type) { if (planned(sim, type)) x.k = MT.planNext(sim, type); };
   MT.fixedQty = function (sim, type, tag, px) {
     const sp = sim.spec;
     if (type === 'buy') {
-      const k = sim.log.filter((e) => e.type === 'buy' && !e.auto).length, at = (a) => a[Math.min(k, a.length - 1)];
+      const k = MT.planNext(sim, 'buy'), at = (a) => a[Math.min(k, a.length - 1)];
       if (sp.buyWons && !(sp.startPosition && !sim.pos.entries)) return Math.floor(at(sp.buyWons) / px);
       return sp.buyQty ? (Array.isArray(sp.buyQty) ? at(sp.buyQty) : sp.buyQty[tag || 'small']) || null : null;
     }
     if (!sp.sellParts) return null;
-    const n = sim.log.filter((e) => e.type === 'sellHalf').length;
+    const n = MT.planNext(sim, 'sell');
     return Math.min(sim.pos.qty, sp.sellParts[Math.min(n, sp.sellParts.length - 1)]);
   };
 
