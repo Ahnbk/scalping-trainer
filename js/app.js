@@ -153,7 +153,7 @@
     const set = (v) => {
       MT.store.set('vary', v);
       chips.querySelectorAll('.chip').forEach((c) => { const on = c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
-      const L = MT.varyLevels.find((x) => x[0] === v); desc.textContent = L ? L[2] + '. 같은 훈련·같은 상황이라도 숫자가 매번 달라 외워서 풀 수 없습니다. 가이드는 그대로 작동합니다.' : '';
+      const L = MT.varyLevels.find((x) => x[0] === v); desc.textContent = L ? L[2] + '. 같은 훈련·같은 상황이라도 숫자가 매번 달라 외워서 풀 수 없습니다. 가이드는 그대로 작동합니다. 하루 실전 3단계는 이 설정과 상관없이 늘 실제 시장처럼 바뀝니다.' : '';
     };
     MT.varyLevels.forEach((L) => MT.put(chips, h('button', { class: 'chip', type: 'button', role: 'radio', 'data-v': L[0], onclick: () => set(L[0]) }, [L[1]])));
     set(cur);

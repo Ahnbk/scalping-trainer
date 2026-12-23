@@ -77,6 +77,7 @@
     } else if (!s.vi) { // 동시호가(auction)도 예상체결가는 움직인다
       const target = s.pct == null ? this.segStartPct : this.segStartPct + (s.pct - this.segStartPct) * k;
       let p = this.prev * (1 + target / 100);
+      if (this.def.wave) p = MT.waveStep(this, t, s, p); // 하루 실전 3단계의 잔물결 (live-path.js)
       const nz = s.noise == null ? 1 : s.noise;
       if (nz > 0 && r() < 0.5) p = MT.upTicks(MT.roundTick(p), r() < 0.5 ? -nz : nz);
       p = MT.roundTick(p);
@@ -98,7 +99,7 @@
       do { n++; pp *= r(); } while (pp > L && n < 30);
       n -= 1;
       for (let i = 0; i < n; i++) {
-        const isBuy = r() < (s.buy == null ? 0.5 : s.buy);
+        const isBuy = r() < (s.buy == null ? 0.5 : s.buy) + (this.waveUp ? (this.waveUp > 0 ? 0.06 : -0.06) : 0);
         const sizeEok = (s.size == null ? 0.05 : s.size) * r.range(0.3, 1.8);
         const qty = Math.max(1, Math.round(sizeEok * 1e8 / this.price / 10) * 10);
         const px = s.locked ? this.limit : isBuy ? MT.upTicks(this.price, 1) : this.price;
@@ -206,7 +207,9 @@
     this.pos = { qty: 0, avg: 0, realized: 0, cost: 0, entries: 0 };
     this.log = [];
     this.step();
+    this.real = false;
     if (spec.startPosition) { const e = this.buy(spec.startWon || null); if (e) e.auto = true; } // startWon: 들고 시작하는 금액 (종베 30~50%처럼 일부만)
+    this.real = !!spec.real; // 실제처럼 체결 (live-fill.js)
   }
   Sim.DT = DT;
 
@@ -223,6 +226,7 @@
   Sim.prototype.buy = function (won, tag) {
     const s = this.target();
     if (s.status === 'locked' || s.status === 'vi') { this.log.push({ t: this.t, type: 'buyFail', why: s.status }); return null; }
+    if (this.real && s.status !== 'auction' && s.book.asks.length) return this.realBuy(won, tag);
     const amount = won || this.spec.betWon || 1e7;
     const ask1 = s.book.asks.length ? s.book.asks[0].price : s.price;
     const px = Math.min(MT.upTicks(ask1, 1), s.limit);
@@ -238,6 +242,7 @@
     const p = this.pos;
     if (!p.qty) { this.log.push({ t: this.t, type: 'sellEmpty' }); return null; }
     const s = this.target();
+    if (this.real && !s.status.match(/^(vi|auction|locked)$/) && s.book.bids.length) return this.realSell(frac, type);
     const qty = frac >= 1 ? p.qty : Math.max(1, Math.floor(p.qty * frac));
     let px = s.book.bids.length ? s.book.bids[0].price : s.price;
     if (s.book.bids.length && s.book.bids[0].qty < qty) px = MT.upTicks(px, -1);
@@ -261,6 +266,7 @@
   /* 화면 시계: spec.clock = [{from, at:'14:56:00', scale, day}] 구간별로 흐른다. 없으면 clockStart·clockScale.
      sec = 그날 0시부터 초 + day*86400 (날을 넘겨도 경과 시간을 잴 수 있게) */
   MT.simClock = function (spec, t) {
+    if (spec.warpClock) t = MT.unwarpT(spec.warpClock, t) + 1e-6; // 조용한 구간의 길이를 바꾼 판: 시계는 대본 시각 (live-path.js)
     const ph = spec.clock ? spec.clock.filter((c) => t >= c.from).pop() || spec.clock[0]
       : { from: 0, at: spec.clockStart, scale: spec.clockScale || 1, day: 0 };
     const [H, M, S] = ph.at.split(':').map(Number);

@@ -50,6 +50,7 @@
   P.checkRest = function () {
     this.expireRest();
     const s = this.target(); if (!list(this).length || stopped(s)) return [];
+    if (this.real) return this.realRest();
     return this.orders.filter((o) => (o.side === 'buy' ? s.price < o.price : s.price >= o.price)).map((o) => this.fillRest(o, o.price)).filter(Boolean);
   };
   // 정정: 바로 체결될 자리로 옮기면 바로 체결 (매수는 매도 1호가, 매도는 매수 1호가 값)
@@ -61,14 +62,15 @@
     const from = o.price; o.price = price;
     this.orders = this.orders.filter((x) => x !== o).concat(o); // 대기 줄 맨 뒤로
     const cross = o.side === 'buy' ? s.price < price : s.price >= price;
-    return { from: from, to: price, side: o.side, fill: cross && !stopped(s) ? this.fillRest(o, o.side === 'buy' ? MT.upTicks(s.price, 1) : s.price) : null };
+    return { from: from, to: price, side: o.side, fill: cross && !this.real && !stopped(s) ? this.fillRest(o, o.side === 'buy' ? MT.upTicks(s.price, 1) : s.price) : null };
   };
   // 바로 팔기: 걸어 둔 매도 때문에 수량이 모자라면 그 주문부터 거둔다 (같은 주식을 두 번 팔지 않게)
   P.sellNow = function (frac, type) {
     const want = frac >= 1 ? this.pos.qty : Math.max(1, Math.floor(this.pos.qty * frac));
+    const less = this.real ? this.dropRemain() : 0; // 덜 산 나머지는 거둔다
     const gone = this.pos.qty && this.freeQty() < want ? this.cancelSide('sell').length : 0;
     const e = this.sell(frac, type);
-    if (e) e.freed = gone;
+    if (e) { e.freed = gone; e.dropped = less; }
     return e;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

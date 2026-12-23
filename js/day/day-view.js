@@ -106,6 +106,7 @@
     // 오늘의 하루 = 날짜마다 같은 판 (본 상황·약한 기법에 따라 바뀌지 않게). again = 방금 한 하루를 그대로
     const day = res ? res.day : o.again ? JSON.parse(o.again) : o.drill ? D.drillPlan(seed, lv, o.drill, seen) : o.today ? D.plan(seed, lv, [], {}) : D.plan(seed, lv, pk.ri != null ? [] : focus, { seen: seen, ri: pk.ri, special: pk.special });
     if (pk.ri != null) day.picked = true;
+    if (!res && !o.again) day.vary = L.n === 3 ? 'live' : MT.store.get('vary', 'low'); // 3단계 = 실제 시장처럼 (live-path.js · live-fill.js)
     const day0 = o.again || JSON.stringify(day); // 유혹 판이 끼어들기 전 모습
     const st = res ? Object.assign(D.newState(day), res.st, { day: day }) : D.newState(day);
     let sub = null, timer = null, stage = res ? res.stage : 0, curRoundIdx = res ? (res.ri || 0) : 0;

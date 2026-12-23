@@ -109,7 +109,7 @@
       if (buyOpts) {
         buyOpts.forEach((o) => addBtn('buy:' + o.key, split ? h('span', null, [o.name + ' ', h('span', { style: 'white-space:nowrap;font-size:.82em' }, [o.short.slice(o.name.length + 1)])]) : o.label, 'buy', () => act('buy', o)));
         buyPick = h('span', { class: 'ob-g' }, [h('span', null, ['매수']), MT.orderSeg('cbuy', '매수 비중', buyOpts.map((o) => [o.key, o.short]), optKey, (v) => { optKey = v; })]);
-      } else { addBtn('buy', '매수', 'buy', () => act('buy')); buyPick = MT.amountPicker(built.spec.betWon || 1e7, (v) => { buyWon = v; }); }
+      } else { addBtn('buy', '매수', 'buy', () => act('buy')); buyPick = MT.amountPicker(spec.betWon || 1e7, (v) => { buyWon = v; }); }
       addBtn('sellHalf', '절반 매도', 'half', () => act('sellHalf'));
       addBtn('sellAll', '전량 매도', 'sell', () => act('sellAll'));
       // 주문 호가창 = HTS 호가주문창 방식 (order-book.js): 수량 줄은 호가창 위, 주문은 양쪽 색칠된 끝 칸
@@ -173,18 +173,18 @@
       } else if (type === 'buy') {
         const e = sim.buy(o ? o.won : buyWon || null, o ? o.key : null);
         if (!e) { if (MT.sound) MT.sound.play('fail'); flash(sim.target().status === 'locked' ? '상한가 잠김 — 살 수 없습니다 (이미 늦음)' : '지금은 체결되지 않습니다 (VI 단일가)', 'warn'); }
-        else { if (MT.sound) MT.sound.play('buy'); flash('매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price), 'buy'); note('info', '매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (o ? ' (' + o.label.replace('매수 ', '') + ')' : '')); if (o) nextOpt(o.key); }
+        else { if (MT.sound) MT.sound.play('buy'); const part = e.want > e.qty ? ' · 일부만 체결, 나머지 ' + MT.fmt(e.want - e.qty) + '주는 대기' : ''; flash('매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + part, 'buy'); note('info', '매수 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + part + (o ? ' (' + o.label.replace('매수 ', '') + ')' : '')); if (o) nextOpt(o.key); }
       } else {
         const e = sim.sellNow(type === 'sellAll' ? 1 : 0.5, type);
         if (!e) { if (MT.sound) MT.sound.play('fail'); flash('팔 물량이 없습니다', 'warn'); }
-        else { if (MT.sound) MT.sound.play('sell'); const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : ''); flash(tx, 'sell'); note('info', tx); }
+        else { if (MT.sound) MT.sound.play('sell'); const tx = (type === 'sellAll' ? '전량' : '절반') + ' 매도 @' + MT.fmt(e.price) + ' (' + MT.fmtPct(e.ret) + ')' + (e.freed ? ' · 걸어 둔 매도 ' + e.freed + '건은 거둠' : '') + (e.slip ? ' · 누른 값보다 ' + e.slip + '호가 밀림' : '') + (e.dropped ? ' · 덜 산 ' + MT.fmt(e.dropped) + '주 주문은 취소' : ''); flash(tx, 'sell'); note('info', tx); }
       }
       if (guideOn >= 0) closeGuide();
       render();
     }
 
     function restFill(e) { // 걸어 둔 주문이 체결됨
-      const buy = e.type === 'buy', tx = '◆ 걸어 둔 ' + (buy ? '매수' : '매도') + ' 체결 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (buy ? '' : ' (' + MT.fmtPct(e.ret) + ')');
+      const buy = e.type === 'buy', tx = '◆ ' + (e.rem ? '남은' : '걸어 둔') + ' ' + (buy ? '매수' : '매도') + ' 체결 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (buy ? '' : ' (' + MT.fmtPct(e.ret) + ')') + (e.left ? ' · 대기 ' + MT.fmt(e.left) + '주' : '');
       if (MT.sound) MT.sound.play(buy ? 'buy' : 'sell');
       flash(tx, buy ? 'buy' : 'sell'); note('info', tx);
     }

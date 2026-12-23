@@ -9,7 +9,7 @@
   D.LEVELS = [
     { n: 1, name: '가이드', sim: 'guide', rounds: 3, cards: 1, maxStops: 3, criteria: true, now: true, cardSec: 0, desc: '기본 3판 + 돌발 상황 1번. 단계마다 기준을 보여 주고, 매매 화면은 중요한 순간에 멈춰 짚어 줍니다.' },
     { n: 2, name: '힌트', sim: 'hint', rounds: 4, cards: 1, maxStops: 3, criteria: false, now: true, cardSec: 0, desc: '기본 4판 + 점심 유혹 + 돌발 상황 1번. 기준은 ⓘ로만. 막히면 💡 힌트 단추(읽기 전용, 기록에 남음).' },
-    { n: 3, name: '실전', sim: 'practice', rounds: 5, cards: 2, maxStops: 2, criteria: false, now: false, cardSec: 20, desc: '기본 5판 + 점심·심리 유혹 + 돌발 상황 2번. 신호 카드 20초 제한, 연속 손절 2번이면 HTS 종료.' },
+    { n: 3, name: '실전', sim: 'practice', rounds: 5, cards: 2, maxStops: 2, criteria: false, now: false, cardSec: 20, desc: '기본 5판 + 점심·심리 유혹 + 돌발 상황 2번. 신호 카드 20초 제한, 연속 손절 2번이면 HTS 종료. 같은 상황도 매번 다르게 움직이고, 주문이 밀리거나 일부만 체결될 수 있습니다.' },
   ];
   D.TECH = [['pair', '짝꿍 — 1등주 잠김 보고 2등주'], ['breakout', '돌파 — 큰 매도 잔량 소화'], ['sangtta', '상따 — 1등주 첫 상한가'],
     ['nakju', '낙주 — 투매 뒤 반등'], ['openbet', '시가 베팅 — 프리마켓 선행'], ['none', '관망 — 이번엔 안 산다']];
@@ -186,6 +186,7 @@
   D.buildRound = function (day, round) {
     const scen = MT.scenarioById(round.id);
     const built = scen.build(round.seed, round.variant || undefined);
+    if (day.vary === 'live') MT.liveApply(built, round.seed); else if (day.vary) MT.varyApply(built, round.seed, day.vary); // 없으면 v29 이전 기록: 그때 모습 그대로
     const n = D.namesFor(day, round);
     const st = built.spec.stocks, map = [];
     if (st.lead && st.tgt) { map.push([st.lead.name, '\u0001L'], [st.tgt.name, '\u0001T']); map.push(['\u0001L', n.lead], ['\u0001T', n.tgt]); }
