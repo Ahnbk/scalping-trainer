@@ -329,7 +329,7 @@
     '17시NXT돌파종배': ['수익', '15:40~17:00 초반 NXT 흔들림 회피 → 17:00 이후 정규장 종가 돌파 분할 진입 → 익일 갭 익절'],
     '밤사이거시반전08시청산': ['손절', '전일 헤지주 정상 종배 후 밤사이 종전 협상·반도체 쏠림 → 익일 08:00 프리마켓 즉시 전량 청산'],
   }, (seed, v, r) => {
-    const [n1] = MT.scenNames(r), prev = r.int(4900, 5100), high = MT.roundTick(prev * 1.085);
+    const [n1] = MT.scenNames(r), prev = r.int(4900, 5100), high = MT.roundTick(prev * (v === '고가대비윗꼬리탈락' ? 1.085 : 1.081));
     const nas = { name: '나스닥100 선물', role: '미국 · 보기', prev: 21000, startPct: 0.25, liqEok: 50, display: 'summary', segs: [
       { from: 0, to: 200, pct: 0.35, tempo: 2, buy: 0.55, size: 1, noise: 0, status: '안정' },
     ] };

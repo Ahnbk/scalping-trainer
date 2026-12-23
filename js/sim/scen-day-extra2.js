@@ -210,13 +210,13 @@
   extend('jongga', ['15시25분_예상가허수취소'], {
     '15시25분_예상가허수취소': ['손절', '정상 분할 종가 매수 → 15:25 예상가를 받치던 큰 매수 주문 취소로 예상가 −3% 넘게 급락 → 15:30 전 정리'],
   }, (seed, v, r) => {
-    const [n1] = MT.scenNames(r), prev = r.int(4900, 5100), high = MT.roundTick(prev * 1.085);
+    const [n1] = MT.scenNames(r), prev = r.int(4900, 5100), high = MT.roundTick(prev * 1.081);
     const nas = { name: '나스닥100 선물', role: '미국 · 보기', prev: 21000, startPct: 0.3, liqEok: 50, display: 'summary', segs: [
       { from: 0, to: 50, pct: 0.4, tempo: 2, buy: 0.55, size: 1, noise: 0, status: '안정' },
       { from: 50, to: 200, pct: 0.2, tempo: 1, buy: 0.5, size: 1, noise: 0, status: '밤사이 보합 마감' },
     ] };
     const aw = '장 마감 동시호가 시작. 15:20부터 10분 동안은 체결 없이 예상체결가만 움직이고, 15:30에 한 가격으로 한꺼번에 체결됩니다.';
-    const st = { name: n1, role: '주문 종목', prev: prev, startPct: 6.2, liqEok: 2, valueStart: 300, progStart: 32, progQty: 400,
+    const st = { name: n1, role: '주문 종목', prev: prev, startPct: 6.45, liqEok: 2, valueStart: 300, progStart: 32, progQty: 400,
       lines: [{ price: high, label: '52주 신고가', color: '#c77d00' }], segs: [
         { from: 0, to: 14, pct: 6.6, tempo: 5, buy: 0.62, size: 0.05, prog: 1.2, status: '52주 신고가 아래 고가권' },
         { from: 14, to: 30, pct: 7.0, tempo: 4, buy: 0.6, size: 0.05, prog: 1 },

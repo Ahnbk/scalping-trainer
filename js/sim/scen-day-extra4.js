@@ -105,8 +105,8 @@
   extend('jongga', NAMES.jongga, {
     연휴전날_오버나잇포기: ['관망', '차트·수급은 종배 기준을 채워도 내일부터 연휴 → 쉬는 동안의 해외 하락을 피할 수 없음 → 오버나잇 포기'],
   }, (seed, v, r) => {
-    const [n1] = MT.scenNames(r), prev = r.int(4900, 5100), high = MT.roundTick(prev * 1.085);
-    const st = { name: n1, role: '주문 종목', prev: prev, startPct: 6.3, liqEok: 2.6, progQty: 400, valueStart: 590, progStart: 70, lines: [{ price: high, label: '52주 신고가', color: '#c77d00' }], segs: [
+    const [n1] = MT.scenNames(r), prev = r.int(4900, 5100), high = MT.roundTick(prev * 1.081);
+    const st = { name: n1, role: '주문 종목', prev: prev, startPct: 6.45, liqEok: 2.6, progQty: 400, valueStart: 590, progStart: 70, lines: [{ price: high, label: '52주 신고가', color: '#c77d00' }], segs: [
       { from: 0, to: 30, pct: 6.7, tempo: 4, buy: 0.62, size: 0.05, prog: 1.2, status: '52주 신고가 아래 고가권' },
       { from: 30, to: 45, auction: true, pct: 6.6, prog: 0.4, status: '동시호가', why: '장 마감 동시호가 시작. 15:20부터 10분 동안은 체결 없이 예상체결가만 움직이고, 15:30에 한 가격으로 한꺼번에 체결됩니다.' },
       { from: 45, to: 46, newDay: true, jump: true, pct: -5.4, auction: true, noise: 0, status: '연휴 뒤 첫 거래일 시초가' },

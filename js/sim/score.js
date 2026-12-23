@@ -131,7 +131,7 @@
     if (checks.partial) {
       const half = log.find((e) => e.type === 'sellHalf' && e.ret >= checks.partial.gain - 0.3);
       if (half) { c = 20; add('✓', '+' + half.ret.toFixed(1) + '%에서 절반을 먼저 익절했습니다.'); }
-      else { c = 10; add('△', '수익이 +1.5~2.5%일 때 절반을 먼저 파는 분할 매도를 연습하십시오.'); }
+      else { c = 10; add('△', checks.partial.low || '수익이 +1.5~2.5%일 때 절반을 먼저 파는 분할 매도를 연습하십시오.'); }
     } else c = 20;
     const nb = buys.filter((e) => !e.auto).length;
     if (checks.adds) { // 나눠 싣기: 몇 번이 맞는지는 상황마다 (직행이면 3분할, 애매하면 1번)

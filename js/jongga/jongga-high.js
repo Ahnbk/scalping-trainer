@@ -22,6 +22,7 @@
     { t: '이러면 탈락 — 찍은 것과 마감한 것은 다르다', b: ul([
       '<b>장중에 52주 신고가를 찍었지만</b> 15시 뒤 고가에서 −3~−5% 밀려 윗꼬리로 끝남 → <b>탈락</b>. 위에서 누가 팔았다는 뜻입니다',
       '마감은 좋은데 <b>+5% 안에 매물대</b>가 있음 → 다음 날 갭이 떠도 바로 막힙니다',
+      '마감은 좋은데 <b>신고가까지 3~4% 남음</b> → "거의 다 왔다"가 아니라 애매한 자리입니다. 2% 안쪽도 아니고 5% 이상 비지도 않아, 갭이 떠도 신고가 앞에서 막히기 쉽습니다',
       '동시호가에서 수급이 꺾이며 −3% 넘게 무너짐 → 오버나잇 포기',
       '장 후반 미국 선물 −1% 넘게 밀림 · 큰 이벤트 전날 → 자리가 완벽해도 쉼'])
       + '<small>−2~−3% 사이는 정해진 기준이 없는 애매한 구간입니다. 연습 단계에서는 사지 않는 쪽으로 정합니다.</small>' },
@@ -82,6 +83,7 @@
     const shape = k === 'flow' ? r.pick(['near', 'made']) : k;
     let H = tick(Math.max(ph, last * 1.05)), R = null, c, hi;
     if (shape === 'near') { c = tick(H * (1 - r.range(0.006, 0.017))); hi = tick(Math.min(H, c * 1.006)); }
+    else if (shape === 'far') { c = tick(H * (1 - r.range(0.03, 0.042))); hi = tick(c * r.range(1.003, 1.01)); }
     else if (shape === 'made') { c = tick(H * r.range(1.012, 1.03)); hi = tick(c * r.range(1.003, 1.012)); }
     else if (shape === 'wick') { hi = tick(H * r.range(1.002, 1.012)); c = tick(hi * (1 - r.range(0.034, 0.05))); }
     else { c = tick(Math.max(ph, last * 1.04)); hi = tick(c * r.range(1.003, 1.012)); R = tick(c * (shape === 'space' ? r.range(1.065, 1.1) : r.range(1.02, 1.036))); H = tick(c * r.range(1.16, 1.24)); }
@@ -89,15 +91,15 @@
     bars.push({ o: o, h: Math.max(hi, o, c), l: tick(Math.min(o, c) * 0.994), c: c, v: Math.round(bars[bars.length - 1].v * 2.6) });
     return { bars: bars, H: H, R: R, c: c, hi: Math.max(hi, o, c), shape: shape };
   }
-  const PLACE_O = ['산다 — 자리와 마감이 모두 합격', '뺀다 — 고가에서 밀린 윗꼬리 마감', '뺀다 — 바로 위에 매물대가 있다', '뺀다 — 재료·수급이 받쳐 주지 않는다'];
+  const PLACE_O = ['산다 — 자리와 마감이 모두 합격', '뺀다 — 고가에서 밀린 윗꼬리 마감', '뺀다 — 위 공간이 좁다 (신고가·매물대가 바로 위)', '뺀다 — 재료·수급이 받쳐 주지 않는다'];
   function placeQ(r, k) {
     const s = placeBars(r, k), name = r.pick(NAME);
-    const a = { near: 0, made: 0, space: 0, wick: 1, blocked: 2, flow: 3 }[k];
+    const a = { near: 0, made: 0, space: 0, wick: 1, blocked: 2, far: 2, flow: 3 }[k];
     const fromH = gap(s.c, s.H), fromTop = gap(s.c, s.hi), room = s.R ? gap(s.R, s.c) : 0;
     const prog = k === 'flow' ? -r.int(3, 9) : r.int(11, 18);
     const rows = [
       ['52주 신고가', won(s.H) + ' (종가는 ' + pct(fromH) + ')', '', 'hi52'],
-      ['위 매물대', s.R ? won(s.R) + ' (종가에서 ' + pct(room) + ')' : '없음', s.R ? '' : 'up', 'room'],
+      ['위 매물대', s.R ? won(s.R) + ' (종가에서 ' + pct(room) + ')' : k === 'far' ? '없음 (신고가가 첫 벽)' : '없음', s.R || k === 'far' ? '' : 'up', 'room'],
       ['오늘 고가 → 종가', won(s.hi) + ' → ' + won(s.c) + ' (' + pct(fromTop) + ')', fromTop < -2 ? 'dn' : 'up', 'top'],
       ['재료', k === 'flow' ? '찾아도 없음' : r.pick(['내일도 이어질 정책 발표', '대형 수주 · 후속 일정 있음', '인수 협상 진행 중']), '', 'news'],
       ['프로그램', '거래대금의 ' + MT.sgn(prog) + '% ' + (prog > 0 ? '(막판까지 순매수)' : '(순매도)'), MT.upDn(prog), 'prog'],
@@ -107,10 +109,11 @@
       made: '종가가 예전 52주 신고가를 ' + pct(fromH) + ' 넘어섰고, 오늘 고가에서 ' + pct(fromTop) + '로 힘을 지켰습니다. 위에 매물대가 없습니다.',
       space: '52주 신고가는 멀지만 위 매물대까지 ' + pct(room) + ' 비어 있습니다. 5% 이상이고 고가 마감(' + pct(fromTop) + ')이라 합격입니다.',
       wick: '장중에 52주 신고가를 찍었지만 고가에서 ' + pct(fromTop) + ' 밀렸습니다. 윗꼬리는 위에서 팔았다는 신호라 탈락입니다.',
+      far: '마감은 좋지만 신고가까지 ' + pct(gap(s.H, s.c)).replace('+', '') + ' 남았습니다. 2% 안쪽도 아니고, 5% 이상 비어 있지도 않습니다. 다음 날 갭이 떠도 신고가 앞에서 막히기 쉬워 "거의 다 왔다"며 사지 않습니다.',
       blocked: '마감은 좋지만 ' + pct(room) + ' 위에 매물대가 있습니다. 5%가 안 되어 다음 날 갭이 떠도 바로 막히기 쉽습니다.',
       flow: '자리와 마감은 좋습니다. 그러나 오른 까닭을 모르고 프로그램이 팔고 있습니다. 신고가는 가산점일 뿐입니다.' }[k];
     const look = { near: [['hi52', '52주 신고가까지 거리'], ['top', '오늘 고가 대비 마감']], made: [['hi52', '신고가를 넘긴 마감'], ['top', '오늘 고가 대비 마감']], space: [['room', '위 빈 공간 5% 이상'], ['top', '오늘 고가 대비 마감']],
-      wick: [['top', '고가에서 −3% 넘게 밀림'], ['today', '긴 윗꼬리']], blocked: [['room', '위 공간이 5%보다 좁음']], flow: [['news', '재료 없음'], ['prog', '프로그램 순매도']] }[k];
+      wick: [['top', '고가에서 −3% 넘게 밀림'], ['today', '긴 윗꼬리']], blocked: [['room', '위 공간이 5%보다 좁음']], far: [['hi52', '신고가까지 2% 넘게 남음'], ['l52', '바로 위에서 막는 신고가']], flow: [['news', '재료 없음'], ['prog', '프로그램 순매도']] }[k];
     const lines = [{ price: s.H, label: '52주 신고가', spot: 'l52' }].concat(s.R ? [{ price: s.R, label: '위 매물대', spot: 'lr' }] : []);
     return { tag: '신고가 자리', q: '15:05, ' + name + '의 마감 모습입니다. 종배 후보로 어떻게 판정합니까?', opts: PLACE_O, a: a, noShuffle: true, why: why,
       verdict: a === 0 ? ['do', '✅ 신고가 자리 합격'] : ['no', ['', '⛔ 윗꼬리 탈락', '⛔ 위 공간 부족', '⛔ 재료·수급 없음'][a]],
@@ -154,7 +157,7 @@
   const DRILL = { id: 'jongga-high', title: '신고가 종배 판정', ref: '13장 보강', sees: '일봉 (52주 신고가 · 위 매물대 · 윗꼬리) + 재료 · 프로그램',
     intro: '"신고가 근처"를 숫자로 가릅니다. 자리(52주 신고가 2% 안, 또는 위로 5% 이상 빈 공간)와 마감(오늘 고가에서 −2% 안)을 따로 재고, 첫 조정과 다음 날 파는 곳까지 판정합니다.',
     set(r) {
-      const good = r.pick(['near', 'made']), bad = G.shuffle(r, ['wick', 'blocked', 'flow']).slice(0, 2);
+      const good = r.pick(['near', 'made']), bad = G.shuffle(r, ['wick', 'blocked', 'far', 'flow']).slice(0, 2);
       return G.shuffle(r, [good, 'space'].concat(bad).map((k) => placeQ(r, k)).concat([pullQ(r), sellQ(r)]));
     } };
 

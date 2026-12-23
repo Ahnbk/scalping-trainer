@@ -16,7 +16,7 @@
       const variant = MT.pickVariant(r, this.variants, v);
       const [n1] = MT.scenNames(r);
       const prev = r.int(4900, 5100);
-      const high = MT.roundTick(prev * 1.085);
+      const high = MT.roundTick(prev * 1.081);
       const usBad = variant === '미선물급락';
       const nas = { name: '나스닥100 선물', role: '미국 · 보기', prev: 21000, startPct: usBad ? -0.4 : 0.3, liqEok: 50, display: 'summary', segs: usBad ? [
         { from: 0, to: 12, pct: -1.35, tempo: 2, buy: 0.3, size: 1, noise: 0, status: '장 후반 급락', why: '미국 선물이 -1%를 넘어 밀립니다. 오늘 밤 미국 증시가 약할 수 있습니다.' },
@@ -26,7 +26,7 @@
         { from: 0, to: 50, pct: 0.4, tempo: 2, buy: 0.55, size: 1, noise: 0, status: '안정' },
         { from: 50, to: 200, pct: 0.6, tempo: 1, buy: 0.55, size: 1, noise: 0, status: '밤사이 강보합 마감' },
       ] };
-      const st = { name: n1, role: '주문 종목', prev: prev, startPct: 6.2, liqEok: 2, valueStart: 300, progStart: 32, progQty: 400,
+      const st = { name: n1, role: '주문 종목', prev: prev, startPct: 6.45, liqEok: 2, valueStart: 300, progStart: 32, progQty: 400,
         lines: [{ price: high, label: '52주 신고가', color: '#c77d00' }], segs: [
           { from: 0, to: 14, pct: 6.6, tempo: 5, buy: 0.62, size: 0.05, prog: 1.2, status: '52주 신고가 아래 고가권', why: '52주 신고가 바로 아래에서 밀리지 않고 버팁니다.' },
           { from: 14, to: 30, pct: 7.0, tempo: 4, buy: 0.6, size: 0.05, prog: 1 },

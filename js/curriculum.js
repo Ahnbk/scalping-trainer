@@ -1,5 +1,5 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum), v24 배우기 중심:
-   단계마다 items = 배우기(레슨, 진도율 기준 11단계 20장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 35개).
+   단계마다 items = 배우기(레슨, 진도율 기준 11단계 20장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 36개).
    레슨과 같은 내용을 되풀이하던 훈련 9개(hts·pad·h-sit·c-sort·c-money·c-check·c-news·c-event·l-matrix)는 커리큘럼에서 빼고 훈련 탭에만 둔다. */
 (function (root) {
   const MT = root.MT;
@@ -73,6 +73,7 @@
         { k: 'sim:openbet', tier: 'opt', type: 'sim', id: 'openbet', min: 80, title: '[스캘핑] 시가 베팅 (장전 예상체결 · 두 후보 · 시가 재돌파 · 10분 시간 손절)', goal: '실전 80점 이상', href: '#train/openbet/guide', altHref: '#train/openbet/practice', altText: '실전 연습' },
         { k: 'sc:openbet-std', tier: 'opt', type: 'scene', course: 's', id: 'openbet-std', min: 80, title: '[스캘핑] 시가 베팅 정석 판정 (갭 · 예상체결 · NXT · 파는 규칙)', goal: '실전 80점 이상', href: '#train/scene/openbet-std', altHref: '#train/scene/openbet-std/practice', altText: '실전 평가' },
         { k: 'sim:jongga', tier: 'core', type: 'sim', id: 'jongga', min: 80, title: '[스캘핑] 종가 베팅 (17시 NXT · 08시 거시 반전 청산)', goal: '실전 80점 이상', href: '#train/jongga/guide', altHref: '#train/jongga/practice', altText: '실전 연습' },
+        { k: 'sc:jongga-high', tier: 'opt', type: 'scene', course: 's', id: 'jongga-high', min: 80, read: 'L11e', title: '[스캘핑] 신고가 종배 판정 (자리 2% · 마감 · 첫 조정 · 파는 곳)', goal: '실전 80점 이상', href: '#train/scene/jongga-high', altHref: '#train/scene/jongga-high/practice', altText: '실전 평가' },
       ],
     },
     {
@@ -417,6 +418,7 @@
         ].filter(Boolean)),
       ]),
       h('div', { class: 'cur-it-acts' }, [
+        item.read ? h('a', { class: 'btn small ghost', href: '#learn/' + item.read, 'aria-label': '먼저 읽을 레슨 ' + item.read }, ['📖 먼저 읽기']) : null,
         ...(item.type === 'lessonMulti' ? item.ids.map((id) => { const fin = !!MT.store.get(item.store || 'lessons', {})[id]; return h('a', { class: 'btn small' + (ev.done || fin ? ' ghost' : ''), href: (item.base || '#') + 'learn/' + id, onclick: () => start(item.k), 'aria-label': id + (fin ? ' 완료' : ' 미완료') }, [(fin ? '✓ ' : '') + id]); }) : [
           h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href, onclick: () => start(item.k) }, [item.altHref ? '가이드' : (ev.done ? '복습' : '시작')])]),
         item.altHref && item.type !== 'lessonMulti' ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref, onclick: () => start(item.k) }, [item.altText || '실전']) : null,

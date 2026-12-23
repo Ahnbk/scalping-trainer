@@ -16,7 +16,7 @@
   sc.build = function (seed, v) {
     const r = MT.rng(seed), picked = MT.pickVariant(r, sc.variants, v);
     if (picked !== NAME) return orig(seed, picked);
-    const [n1] = MT.scenNames(r), prev = r.int(9000, 9900), high = MT.roundTick(prev * 1.085);
+    const [n1] = MT.scenNames(r), prev = r.int(9000, 9900), high = MT.roundTick(prev * 1.081);
     const nas = { name: '나스닥100 선물', role: '미국 · 보기', prev: 21000, startPct: 0.3, liqEok: 50, display: 'summary', segs: [
       { from: 0, to: 50, pct: 0.4, tempo: 2, buy: 0.55, size: 1, noise: 0, status: '안정' },
       { from: 50, to: 51, jump: true, pct: 1.4, tempo: 1, buy: 0.55, size: 1, noise: 0, status: '밤사이 강세 마감' },
