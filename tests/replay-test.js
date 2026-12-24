@@ -87,6 +87,14 @@ module.exports = function (MT, ok) {
   s3.cancelSide('buy'); s3.buy(); s3.runTo(43); s3.buy(); const r1 = s3.rest('sell', 5600, { frac: 0.5 }), r2 = s3.rest('sell', 5650, { frac: 0.5 }), r3 = s3.rest('sell', 5700, { frac: 1 });
   ok(s3.pos.qty === 13494 && r1.qty === 1000 && r2.qty === 4000 && r3.qty === 8494, 'replay resting sells in order', [r1.qty, r2.qty, r3.qty].join());
   const s4 = at('hynix', 9), h1 = s4.buy(); ok(h1.k === 0 && Math.abs(h1.qty * h1.price / 1.5e8 - 1) < 0.01, 'replay first add is not counted with the start position', h1.qty);
+  // v32.1 나인테크: 규칙 손절(−1% 아래에서 전량)로 끝내면 뒤 단계는 점수에서 뺀다. 겁나서 일찍 판 것 · 다시 산 것은 그대로 채점
+  const cutRun = (when, re) => { const b = R.byId('r-nine').build(), s = new MT.Sim(b.spec, R.SEED); s.runTo(13.25); const e = s.buy(); let cut = null;
+    while (!s.done) { s.step(); const px = s.target().book.bids[0].price; if (!cut && when(s, (px / e.price - 1) * 100)) cut = s.sell(1, 'sellAll'); else if (cut && re && s.t === 43) s.buy(); }
+    return Object.assign({ ret: cut && cut.ret }, MT.scoreRun(s, b.checks, {})); };
+  const cA = cutRun((s, p) => p <= -1.5), cB = cutRun((s, p) => s.t === 17.5 && p > -1), cC = cutRun((s, p) => p <= -1.5, true);
+  ok(cA.ret <= -1 && cA.score === 90 && !cA.items.some((x) => x.mark === '✗') && cA.rows.length === 6, 'v32.1 nine stop-loss by the rule scores 90', cA.score + ' ' + cA.ret);
+  ok(cB.ret > -1 && cB.score < 60, 'v32.1 nine sold before the stop level is still marked down', cB.score + ' ' + cB.ret);
+  ok(cC.score < cA.score && cC.items.some((x) => x.mark === '✗'), 'v32.1 nine bought again must also be sold', cC.score);
   // 사흘짜리: 날마다 프로그램 누적을 새로 세고, 걸어 둔 주문은 그날로 끝나고, 종가·시초가를 날마다 알린다
   const s5 = new MT.Sim(R.byId('r-hynix').build().spec, R.SEED), say = MT.makeCommentator(s5), T5 = s5.target(), news = []; let left = null, gap = 0;
   while (!s5.done) { s5.step(); s5.checkRest(); news.push(...say().map((x) => x.who + x.text)); const nm = MT.simClock(s5.spec, s5.t).name, last = T5.hist.filter((x) => x.d === T5.dayNo);

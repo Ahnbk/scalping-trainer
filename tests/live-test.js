@@ -73,6 +73,24 @@ module.exports = function (MT, ok) {
   ok(dropped, 'v30 selling cancels the unfilled rest of the buy');
   ok(money, 'v30 at least 30% fills, the rest waits, cost = what was paid');
 
+  // v32.1 걸어 둔 매도가 체결돼도 덜 산 나머지를 거둔다 → 다 판 뒤 주식이 다시 생기지 않는다 · 하루 손익은 산 만큼만
+  let rs = 0, back = 0, told = 0, sum = 0, partly = 0, shareOk = true;
+  for (let s = 1; s <= 300; s++) {
+    const x = make('pair:성공', s, true); x.b.spec.betWon = 2e7; const sim = new MT.Sim(x.b.spec, s); let e = null, zero = false, q = 0;
+    while (!sim.done) {
+      sim.step(); sim.checkRest().forEach((f) => { if (f.type !== 'buy' && f.dropped) { told++; if (sim.resting('buy').length) back++; } });
+      if (!e && sim.t >= x.b.checks.entry.from + 1) { e = sim.buy(); if (!e || !(e.want > e.qty)) break; rs++; q = sim.rest('sell', MT.upTicks(sim.target().price, 3), { frac: 1 }).qty || 0; }
+      if (q && !sim.pos.qty) zero = true; else if (zero) { back++; break; }
+    }
+    if (e) { const sh = MT.boughtShare(sim), real = sim.pos.cost / (e.want * e.price); if (Math.abs(sh - (e.want > e.qty ? Math.min(1, real) : 1)) > 1e-9) shareOk = false; if (sh < 0.99) partly++; sum++; }
+  }
+  ok(rs > 100 && told > 50 && back === 0, 'v32.1 a filled resting sell also cancels the unfilled rest of the buy', rs + ' rounds, ' + told + ' cancelled, ' + back + ' came back');
+  ok(shareOk && partly > 5, 'v32.1 the share bought = paid / ordered', partly + '/' + sum);
+  { const x = make('pair:성공', 3, false), sim = new MT.Sim(x.b.spec, 3); sim.runTo(x.b.checks.entry.from + 1); sim.buy(3e6); ok(MT.boughtShare(sim) === 1, 'v32.1 other levels keep counting the full size'); }
+  { const x = make('strike:' + MT.scenarioById('strike').variants[0], 5, true), sim = new MT.Sim(x.b.spec, 5); ok(!x.b.spec.startPosition || MT.boughtShare(sim) === 1, 'v32.1 a position held from the start counts in full'); }
+  const dv = src('js/day/day-view.js'), sv = src('js/sim/view.js');
+  ok((dv.match(/\* \(r\.share == null \? 1 : r\.share\)/g) || []).length === 2 && /: MT\.boughtShare\(sim\), \/\//.test(sv), 'v32.1 rounds and the closing bet both use the share bought');
+
   // 어디에 적용되나: 3단계만. 옛 기록(vary 없음)은 그때 모습 그대로
   const d = D.plan(77, 3, [], {}), r = d.rounds[0], js = (b) => JSON.stringify(b.spec);
   const old = D.buildRound(d, r).built, low = D.buildRound(Object.assign({}, d, { vary: 'low' }), r).built, live = D.buildRound(Object.assign({}, d, { vary: 'live' }), r).built, again = D.buildRound(JSON.parse(JSON.stringify(Object.assign({}, d, { vary: 'live' }))), r).built;

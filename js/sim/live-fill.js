@@ -57,25 +57,33 @@
     const s = this.target(), out = [];
     if (stopped(s)) return out;
     (this.orders || []).slice().forEach((o) => {
+      if (this.orders.indexOf(o) < 0) return; // 같은 걸음에 앞의 매도가 거둔 주문
       const buy = o.side === 'buy', book = (buy ? s.book.asks : s.book.bids).filter((x) => (buy ? x.price <= o.price : x.price >= o.price));
       if (!book.length) return;
       const can = Math.max(1, Math.floor(book.reduce((a, x) => a + x.qty, 0) * room(this, s, o.side) * 0.3)); // 한 걸음(0.25초)에 새로 나오는 만큼만
       const n = Math.min(o.qty, can, buy ? Infinity : this.pos.qty); if (n <= 0) return;
       o.qty -= n; if (!o.qty) this.cancelRest(o.id);
-      let e = o.entry;
+      let e = o.entry, less = 0;
       if (buy) {
-        if (!e) { e = o.entry = { t: this.t, type: 'buy', price: o.price, qty: 0, pct: s.pctNow(), tag: o.tag, rest: true }; this.pos.entries++; this.log.push(e); }
+        if (!e) { e = o.entry = { t: this.t, type: 'buy', price: o.price, qty: 0, want: o.qty + n, pct: s.pctNow(), tag: o.tag, rest: true }; this.pos.entries++; this.log.push(e); }
         addBuy(this, e, o.price, n);
       } else {
         const p = this.pos; p.realized += (o.price - p.avg) * n; p.qty -= n;
         if (!e) { e = o.entry = { t: this.t, type: 'sellHalf', price: o.price, qty: 0, ret: (o.price / p.avg - 1) * 100, rest: true }; this.log.push(e); }
         e.qty += n; e.t = this.t; e.type = p.qty ? 'sellHalf' : 'sellAll';
+        less = this.dropRemain(); // 바로 팔 때와 같게: 팔기 시작하면 덜 산 나머지는 거둔다
       }
-      out.push({ t: this.t, type: e.type, price: o.price, qty: n, ret: e.ret, rest: true, rem: !!o.rem, left: o.qty });
+      out.push({ t: this.t, type: e.type, price: o.price, qty: n, ret: e.ret, rest: true, rem: !!o.rem, left: o.qty, dropped: less });
     });
     return out;
   };
 
   // 덜 산 나머지 거두기 (팔기 시작하면 더 사지 않는다) → 거둔 주식 수
   P.dropRemain = function () { const a = (this.orders || []).filter((o) => o.rem); this.orders = (this.orders || []).filter((o) => !o.rem); return a.reduce((n, o) => n + o.qty, 0); };
+
+  // 사려던 금액 가운데 실제로 산 비율 0~1 (하루 손익은 산 만큼만 더한다). 모두 체결됐거나 들고 시작한 판은 1
+  MT.boughtShare = function (sim) {
+    const e = sim.log.find((x) => x.type === 'buy');
+    return !sim.real || !e || e.auto || !(e.want > e.qty) ? 1 : Math.min(1, sim.pos.cost / (e.want * e.price));
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

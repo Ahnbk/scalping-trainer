@@ -109,7 +109,7 @@
         ],
         steps: [
           { act: 'buy', from: 12, to: 16, late: 21, label: '벽 아래 첫 매수', real: '09:30:22 5,380원 10,000주' },
-          { act: 'wait', from: 16, to: 42, ban: 'sell', soft: 0.8, label: '밀림을 지나 보유', real: '−2.09%까지 견딤', broke: '밀릴 때 팔았습니다. 실제 기록과는 다르지만, −1~−1.5% 손절 규칙은 지킨 것입니다.' },
+          { act: 'wait', from: 16, to: 42, ban: 'sell', soft: 0.8, stop: -1, label: '밀림을 지나 보유', real: '−2.09%까지 견딤', broke: '밀릴 때 팔았습니다. 실제 기록과는 다르지만, −1~−1.5% 손절 규칙은 지킨 것입니다.' },
           { act: 'buy', from: 37, to: 45, late: 47, label: '벽을 넘은 뒤 더 담기', real: '09:30:52 3,494주 (평단 5,390원)' },
           { act: 'sell', from: 46, to: 51, late: 53.5, label: '첫 번째 나눠 매도', real: '09:30:58 1,000주' },
           { act: 'sell', from: 47, to: 54.5, late: 56, label: '두 번째 나눠 매도', real: '09:31:01 4,000주' },

@@ -186,7 +186,7 @@
     }
 
     function restFill(e) { // 걸어 둔 주문이 체결됨
-      const buy = e.type === 'buy', tx = '◆ ' + (e.rem ? '남은' : '걸어 둔') + ' ' + (buy ? '매수' : '매도') + ' 체결 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (buy ? '' : ' (' + MT.fmtPct(e.ret) + ')') + (e.left ? ' · 대기 ' + MT.fmt(e.left) + '주' : '');
+      const buy = e.type === 'buy', tx = '◆ ' + (e.rem ? '남은' : '걸어 둔') + ' ' + (buy ? '매수' : '매도') + ' 체결 ' + MT.fmt(e.qty) + '주 @' + MT.fmt(e.price) + (buy ? '' : ' (' + MT.fmtPct(e.ret) + ')') + (e.left ? ' · 대기 ' + MT.fmt(e.left) + '주' : '') + (e.dropped ? ' · 덜 산 ' + MT.fmt(e.dropped) + '주 주문은 취소' : '');
       if (MT.sound) MT.sound.play(buy ? 'buy' : 'sell');
       flash(tx, buy ? 'buy' : 'sell'); note('info', tx);
     }
@@ -605,7 +605,7 @@
       const left = sim.resting().length;
       const res = MT.scoreRun(sim, built.checks, { startPosition: spec.startPosition });
       // 하루 실전 등 다른 과정이 결과를 받아 자기 화면을 그린다 (기록도 그쪽에서)
-      if (opt.onFinish) { opt.onFinish({ res: res, pnl: sim.pnl(), share: split ? Math.min(1, sim.pos.cost / total) : 1, // 1차만 샀으면 그만큼만 하루 손익에
+      if (opt.onFinish) { opt.onFinish({ res: res, pnl: sim.pnl(), part: MT.boughtShare(sim), share: split ? Math.min(1, sim.pos.cost / total) : MT.boughtShare(sim), // 1차만 샀거나 일부만 체결됐으면 그만큼만 하루 손익에
          bought: sim.log.some((e) => e.type === 'buy'), quit: quit, built: built, seed: seed, hints: hintsUsed, feed: feedLog.slice(), log: sim.log.slice() }); return; }
       if (!quit) {
         MT.addResult({ id: scen.id, v: built.variantName, mode: mode, score: res.score, react: res.react, pnl: +sim.pnl().pct.toFixed(2), at: Date.now() });

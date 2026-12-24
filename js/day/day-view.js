@@ -299,7 +299,7 @@
         if (round.variant === '복수재진입' && r.bought) st.violations.push('손절한 종목에 다시 들어감 (복수 매매)');
         if (round.variant === '수익뒤뇌동' && r.bought) st.violations.push('큰 수익 직후 근거 없는 뇌동 매매');
         if (round.variant === '방향성혼합보험유혹' && r.bought) st.violations.push('반대 방향 보험 포지션 혼합 (금지 n6)');
-        st.results.push({ i: round.i, id: round.id, variant: b.built.variantName, at: round.at, names: n, pick: hold ? null : Object.assign({}, pick), tech: tech, score: sc, items: resObj.items, pnl: r.bought ? r.pnl.pct : 0, won: w, bought: r.bought, hints: r.hints, round: round });
+        st.results.push({ i: round.i, id: round.id, variant: b.built.variantName, at: round.at, names: n, pick: hold ? null : Object.assign({}, pick), tech: tech, score: sc, items: resObj.items, pnl: r.bought ? r.pnl.pct : 0, won: w, bought: r.bought, part: r.part, hints: r.hints, round: round });
         // 손절 뒤 같은 종목이 다시 유혹 (2단계부터, 집중 연습 제외, 하루 한 번)
         if (!day.drill && L.n >= 2 && r.bought && r.pnl.pct < 0 && !st.reentry && round.id !== 'tempt' && round.id !== 'nakju') {
           st.reentry = true;
@@ -330,6 +330,7 @@
       const tOk = x.pick && x.pick.tech === x.tech, sOk = x.pick && D.sizeOk(day.ri, x.tech, wDown).includes(x.pick.size);
       MT.put(body, h('div', { class: 'dy-card' }, [
         h('div', { class: 'dy-card-t' }, [h('b', null, ['판 ' + (x.i + 1) + ' 결과']), x.bought ? h('span', { class: 'dy-pl ' + MT.upDn(x.pnl) }, [MT.fmtPct(x.pnl) + ' · ' + won(x.won)]) : h('span', { class: 'muted' }, [' 매매 없음'])]),
+        x.part < 0.995 ? h('p', { class: 'muted small' }, ['주문의 ' + Math.round(x.part * 100) + '%만 체결됐습니다. 하루 손익에는 산 만큼만 더했습니다.']) : null,
         L.now ? h('div', null, [
           h('p', null, ['이 자리: ', h('b', null, [titleOf(x.id) + ' · ' + x.variant])]),
           x.pick ? h('p', null, [(tOk ? '✓ ' : '✗ ') + '알아보기: ' + techName(x.pick.tech) + (tOk ? '' : ' → 정답 ' + techName(x.tech)) + (x.pick.late ? ' (시간 초과)' : '')]) : null,
@@ -396,7 +397,7 @@
         MT.put(body, box);
         sub = MT.trainView(box, c.id, { mode: L.sim, built: built, seed: c.seed, showIntro: false, hideQuit: true, title: names.tgt + (held ? ' · 마감 전 정리' : ' · 종가 베팅'), onExit: () => {}, onAgain: () => {},
           onFinish: (r) => {
-            const w = D.roundWon(r.pnl.pct, { size: built.variantName === '독자수급소액종베' ? 'small' : 'std' }, r.bought);
+            const w = Math.round(D.roundWon(r.pnl.pct, { size: built.variantName === '독자수급소액종베' ? 'small' : 'std' }, r.bought) * (r.share == null ? 1 : r.share));
             st.won += w; st.hints += r.hints || 0;
             st.close = { score: { total: r.quit ? 0 : r.res.score }, items: r.res.items, variant: built.variantName, pnl: r.bought ? r.pnl.pct : 0, won: w, bought: r.bought, built: built, seed: c.seed, name: names.tgt };
             go(5, review);

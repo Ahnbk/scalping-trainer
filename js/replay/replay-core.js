@@ -105,7 +105,7 @@
   };
 
   // ---------- 순서 채점: 실제 기록의 순서대로 했는가 ----------
-  /* steps: { act:'buy'|'sell'|'wait', from, to, late, label, real(실제 기록), tag(매수 단추), all(남은 것 전부), ban('buy'|'sell'), soft(wait를 어겼을 때 남는 몫), broke(어긴 까닭) } */
+  /* steps: { act:'buy'|'sell'|'wait', from, to, late, label, real(실제 기록), tag(매수 단추), all(남은 것 전부), ban('buy'|'sell'), soft(wait를 어겼을 때 남는 몫), stop(이 손익률 % 아래에서 다 팔았으면 규칙 손절 — 그 뒤 단계는 점수에서 뺀다), broke(어긴 까닭) } */
   R.score = function (sim, checks) {
     const isSell = (e) => e.type === 'sellHalf' || e.type === 'sellAll';
     const ev = sim.log.filter((e) => (e.type === 'buy' && !e.auto) || isSell(e)).map((e) => ({ e: e, t: e.t, buy: e.type === 'buy' }));
@@ -116,6 +116,10 @@
     const clock = (t) => { const c = MT.simClock(sim.spec, t); return (c.name ? c.name + ' ' : '') + c.str; };
     const tell = (x) => clock(x.t) + ' ' + MT.fmt(x.e.price) + '원 ' + MT.fmt(x.e.qty) + '주 ' + (x.buy ? '매수' : '매도 (' + MT.fmtPct(x.e.ret) + ')');
     const steps = checks.steps.map((s) => Object.assign({}, s));
+    // 규칙 손절로 끝낸 판: 그 매도는 뒤의 "나눠 팔기"와 짝짓지 않고, 다시 사지 않았으면 뒤 단계를 점수에 넣지 않는다
+    const cutSt = steps.find((s) => s.act === 'wait' && s.stop != null), cut = cutSt && ev.find((x) => !x.buy && x.t >= cutSt.from && x.t < cutSt.to && x.left <= 0 && x.e.ret <= cutSt.stop);
+    if (cut) ev.forEach((x) => { if (!x.buy && x.t <= cut.t) x.used = true; });
+    const again = cut && ev.some((x) => x.buy && x.t > cut.t);
     let done = 0;
     steps.filter((s) => s.act !== 'wait').forEach((st) => { // 먼저 사고판 기록을 단계에 짝지운다
       const buy = st.act === 'buy', free = ev.filter((x) => !x.used && x.buy === buy);
@@ -128,7 +132,8 @@
         if (react[buy ? 'entry' : 'exit'] == null) react[buy ? 'entry' : 'exit'] = Math.max(0, hit.t - st.from);
       } else {
         const pre = free.filter((x) => x.t < st.from).pop();
-        if (pre) { pre.used = true; st.hit = pre; st.k0 = 0.25; st.pre = true; }
+        if (cut && !again && st.from > cutSt.from) { st.k0 = 0; st.skip = true; }
+        else if (pre) { pre.used = true; st.hit = pre; st.k0 = 0.25; st.pre = true; }
         else if (!buy && st.all && ev.length && ev[ev.length - 1].left <= 0 && ev.some((x) => x.buy || sim.spec.startPosition)) { st.k0 = 0.4; st.gone = true; }
         else st.k0 = 0;
       }
@@ -141,6 +146,7 @@
         if (!bad) return say(st, 1, '✓', st.good || '정해 둔 때까지 기다렸습니다.', '기다림');
         return say(st, st.soft || 0, st.soft ? '△' : '✗', st.broke || '기다릴 자리에서 주문했습니다.', tell(bad));
       }
+      if (st.skip) return say(st, 0, '△', '규칙대로 손절해 끝낸 뒤라 점수에 넣지 않았습니다.', '손절로 끝냄');
       const x = st.hit, buy = st.act === 'buy';
       if (st.gone) return say(st, 0.4, '△', '그 전에 이미 다 팔아 남은 주식이 없었습니다.', '이미 정리');
       if (!x) return say(st, 0, '✗', buy ? '이 자리에서 사지 않았습니다.' : '팔지 않았습니다.');
@@ -150,7 +156,7 @@
     });
     const extra = ev.filter((x) => x.buy && !x.used).length;
     if (extra) items.push({ mark: '✗', text: '사례에 없는 매수가 ' + extra + '번 더 있습니다. 정해 둔 자리에서만 삽니다.' });
-    const full = steps.reduce((a, s) => a + (s.w || 1), 0), got = steps.reduce((a, s) => a + s.k * (s.w || 1), 0);
+    const full = steps.reduce((a, s) => a + (s.skip ? 0 : s.w || 1), 0), got = steps.reduce((a, s) => a + s.k * (s.w || 1), 0);
     return { score: Math.max(0, Math.round(got / full * 100) - Math.min(24, extra * 8)), items: items, react: react, rows: rows };
   };
 
