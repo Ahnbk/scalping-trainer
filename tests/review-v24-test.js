@@ -8,7 +8,7 @@ module.exports = function (MT, ok) {
   const CU = MT.curriculum, LD = MT.leenoDay;
   const KEYS = ['results', 'day-run', 'l-day-run', 'lessons', 'l-scene'], keep = {};
   KEYS.forEach((k) => { keep[k] = MT.store.get(k, null); MT.store.remove(k); });
-  const done = (k) => CU.evalItem(CU.findItem(k).item).done;
+  const LDAY = (lv, min) => ({ type: 'day', course: 'l', lv: lv, min: min }), done = (k) => CU.evalItem(k === 'lday:3' ? LDAY(3, 75) : k === 'lday:1' ? LDAY(1, 0) : CU.findItem(k).item).done;
 
   // 1) 기록이 넘쳐도 통과한 훈련은 통과로 남는다
   const v = MT.scenarioById('judge').variants[0];

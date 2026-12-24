@@ -1,4 +1,4 @@
-/* 리노 과정 — 다섯 번째 과정(탭). 주소 #l/..., 저장 키 'l-'. 전체 커리큘럼 9·10단계와 졸업 단계(리노 하루, #l/train/day)에 들어간다 (v19).
+/* 리노 과정 — 다섯 번째 과정(탭). 주소 #l/..., 저장 키 'l-'. v33부터 '참고' 과정: 전체 커리큘럼(필수 순서)에는 없고 기록은 그대로 남는다. 리노 하루는 #l/train/day.
    배우기·퀴즈·장면 판별 화면은 다른 과정과 같은 것을 과정 값만 바꿔 쓰고, 움직이는 훈련은 스캘핑 훈련 화면을 #l/train/<id> 로 연다.
    시뮬레이터 상황은 MT.leeno.scenarios 에 따로 두어 스캘핑 훈련 목록·하루 실전·기록에 섞이지 않게 한다. 리노 하루는 js/leeno/day-l-*.js. */
 (function (root) {
@@ -8,7 +8,7 @@
   const L = MT.leeno = MT.leeno || {};
   L.scenarios = L.scenarios || [];
   L.scenes = L.scenes || [];
-  const C = MT.courses.l = { id: 'l', name: '리노 실전 매매법', short: '리노', brand: '리노', base: B, key: 'l-', book: '교육자료', mental: false, simBase: B,
+  const C = MT.courses.l = { id: 'l', name: '리노 실전 매매법', short: '리노', brand: '리노', ref: true, base: B, key: 'l-', book: '교육자료', mental: false, simBase: B,
     get lessons() { return L.lessons || []; }, get bank() { return L.quizBank || []; },
     get drills() { return L.drills || {}; }, get drillNames() { return L.drillNames || {}; },
     get scenes() { return L.scenes; }, get scenarios() { return L.scenarios; },
@@ -54,11 +54,26 @@
     return h('details', { class: 'card' }, [h('summary', null, ['체화 훈련 루틴 (8-1)']), h('ul', { class: 'small' }, ROUTINE.map((r) => h('li', null, [h('b', null, [r[0] + ' — ']), r[1]])))]);
   }
 
+  // 참고 과정 안내: 왜 필수가 아닌지 · 지금 시장과 다른 두 곳 · 옮겨 간 내용
+  const MOVED = [['#learn/L3', '호가 비율 · 큰 체결 함정'], ['#learn/L11f', '지수가 밀리는 날 버티는 종목'], ['#learn/L11h', '가는 갭 · 죽는 갭'], ['#learn/L11c', '재료 발표일']];
+  function refCard() {
+    return h('section', { class: 'card l-ref' }, [
+      h('b', null, ['📎 참고 과정입니다 — 안 봐도 진도에 영향이 없습니다']),
+      h('p', null, ['넥스트장(NXT)이 생기기 전의 방식입니다. 지금 시장과 다른 곳이 두 군데 있습니다.']),
+      h('ul', { class: 'small' }, [
+        h('li', null, [h('b', null, ['종가베팅 — ']), '"다음 날 9시 시가에 확인"이라고 배우지만, 지금은 저녁 8시까지와 아침 8시부터 값이 먼저 움직입니다.']),
+        h('li', null, [h('b', null, ['호가 비율 — ']), '주문이 두 시장으로 나뉘어, 한쪽 호가창의 비율만으로는 틀릴 수 있습니다.'])]),
+      h('p', { class: 'muted small' }, ['지금도 쓸 만한 내용은 스캘핑 레슨으로 옮겼습니다.']),
+      h('div', { class: 'l-moved' }, MOVED.map((m) => h('a', { class: 'chip', href: m[0] }, ['📖 ' + m[1]]))),
+    ]);
+  }
+
   function home(view) {
     const st = MT.srs.load(C.key), due = MT.srs.dueCount(st, C.bank);
     const nx = U.nextStep(), path = U.path();
     MT.put(view,
-      h('h1', null, ['🎯 리노 — 실전 화면 대응 과정']),
+      h('h1', null, ['🎯 리노 — 실전 화면 대응 (참고)']),
+      refCard(),
       h('p', { class: 'muted' }, ['실제 매매 화면(호가창·체결·분봉·일봉)을 보고 어떻게 대응하는지를 익히는 과정입니다. 짧게 읽고 → 멈춘 화면에서 유형을 가르고 → 움직이는 화면에서 직접 사고팔고 → 문제로 꺼내 보고 → 간격을 두고 다시 풉니다.']),
       h('a', { class: 'btn big', href: nx[0] }, ['다음 할 것: ' + nx[1] + ' →']),
       ((r) => (r && r.reading ? h('a', { class: 'btn big ghost', href: r.href }, [r.text]) : null))(MT.lessonResume(C)),
@@ -78,7 +93,7 @@
     const ld = MT.leenoDay ? MT.leenoDay.load() : { days: [] }, lastD = ld.days[ld.days.length - 1];
     const dayCard = MT.leenoDay ? h('a', { class: 'card pg-entry', href: B + 'train/day' }, [h('b', null, ['📅 리노 하루 — 지수 → 종목 → 장중 판 → 종가·다음 날 → 복기']),
       h('div', { class: 'muted small' }, [lastD ? '지난 하루 ' + lastD.lv + '단계 ' + lastD.parts.sum + '점 · 모두 ' + ld.days.length + '회' : '배운 것을 하루 흐름으로 한 번에 풀어 봅니다 (가이드 · 힌트 · 실전).'])]) : null;
-    MT.put(view, h('h1', null, ['훈련 — 리노']), dayCard, MT.quizCard ? MT.quizCard(C) : null,
+    MT.put(view, h('h1', null, ['훈련 — 리노 (참고)']), dayCard, MT.quizCard ? MT.quizCard(C) : null,
       h('h2', null, ['▶ 움직이는 화면 — 호가창·체결·시초가']),
       h('p', { class: 'muted' }, ['가상 호가창이 움직이는 중에 사고, 버티고, 나눠 팔고, 자릅니다. 가이드 모드로 볼 곳을 익힌 뒤 실전 연습으로 채점받습니다.']),
       L.scenarios.length ? K.sims : h('p', { class: 'muted' }, ['준비 중입니다.']),

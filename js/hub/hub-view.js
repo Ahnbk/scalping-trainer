@@ -7,7 +7,7 @@
   const ICON = { c: '🧭', s: '⚡', t: '📈', h: '🖥', l: '🎯', w: '🌙' };
   const WHAT = {
     c: '시황 · 금지 규칙 · 종목 자격 · 돈. 어떤 매매를 하든 먼저 배웁니다.', s: '짝꿍 · 돌파 · 상따 · 낙주 · 종가 · 시가. 장중에 화면을 볼 수 있을 때.',
-    t: '큰 종목을 정한 값에 사서 다음 날까지. 하루 한 시간이면 됩니다.', h: '어떤 창을 띄우고 어떻게 설정하나.', l: '실제 화면을 보고 바로 대응하는 연습.', w: '낮에 일하는 사람의 저녁 7~8시 종가 베팅.' };
+    t: '큰 종목을 정한 값에 사서 다음 날까지. 하루 한 시간이면 됩니다.', h: '어떤 창을 띄우고 어떻게 설정하나.', l: '넥스트장이 생기기 전의 옛 방식. 필수 순서에는 없고, 궁금할 때 봅니다.', w: '낮에 일하는 사람의 저녁 7~8시 종가 베팅.' };
 
   // ---------- 위 탭 ----------
   const TABS = {
@@ -44,7 +44,7 @@
           sim && d.variants && d.variants.length > 1 ? MT.variantPicker(d, MT.store.get('results', []).filter((r) => r.id === d.id), i.C.base) : null); });
     }
     return h('div', { class: 'card hb-card' }, [
-      h('div', { class: 'c-top' }, [h('b', null, [i.title]), i.C ? h('span', { class: 'tag' }, [ICON[i.C.id] + ' ' + i.C.short]) : null]),
+      h('div', { class: 'c-top' }, [h('b', null, [i.title]), i.C ? h('span', { class: 'tag' }, [ICON[i.C.id] + ' ' + i.C.short + (i.C.ref ? ' · 참고' : '')]) : null]),
       h('p', { class: 'hb-diff' }, [i.diff]),
       m ? h('div', { class: 'c-meta' }, [m]) : null,
       i.practice ? h('div', { class: 'c-btns' }, [h('a', { class: 'btn', href: i.guide }, ['가이드']), h('a', { class: 'btn ghost', href: i.practice }, ['실전 연습'])])

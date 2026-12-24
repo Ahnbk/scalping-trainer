@@ -42,11 +42,11 @@ module.exports = function (MT, ok) {
   ok(Object.keys(L.drills || {}).length === 3 && !dbad, 'leeno: 3 drills valid', dbad);
   // 격리: 스캘핑 상황 목록·커리큘럼·길잡이에 안 섞임
   ok(!MT.scenarios.some((s) => /^l-/.test(s.id)), 'leeno: not in MT.scenarios');
-  // v19: 전체 커리큘럼에는 들어가고(아래 시험), 길잡이(road)에는 아직 안 섞임
+  // 길잡이(road)에는 안 섞임
   const cur = fs.readdirSync(path.join(ROOT, 'js/road')).map((f) => fs.readFileSync(path.join(ROOT, 'js/road', f), 'utf8')).join('');
   ok(!/leeno|'l-|#l\//.test(cur), 'leeno: not in road');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  ok(/data-course="l">🎯 리노</.test(html), 'leeno: tab in course bar');
+  ok(/data-course="l">🎯 리노 · 참고<\/a><\/nav>/.test(html) && MT.courses.l.ref && MT.hub.ORDER.slice(-1)[0] === 'l', 'leeno: reference tab is last in course bar');
   const big = fs.readdirSync(path.join(ROOT, 'js/leeno')).filter((f) => fs.readFileSync(path.join(ROOT, 'js/leeno', f), 'utf8').split('\n').length > 700);
   ok(!big.length, 'leeno: files <= 700 lines', big.join(','));
 
@@ -128,7 +128,7 @@ module.exports = function (MT, ok) {
   }));
   ok(!ldBad.length, 'leeno day: plans build and score 0..100', ldBad.slice(0, 5).join(','));
 
-  // v19: 전체 커리큘럼의 리노 항목이 실제 레슨·장면·대본을 가리킨다
+  // v33: 전체 커리큘럼(필수 순서)에는 리노가 없고, 옮긴 훈련 3개만 심화로 있다
   const cbad2 = [];
   (MT.curriculum.STAGES || []).forEach((stg) => stg.items.concat(stg.drills || []).forEach((it) => {
     if (it.store === 'l-lessons') (it.ids || [it.id]).forEach((id) => { if (!L.lessons.some((x) => x.id === id)) cbad2.push(it.k); });
@@ -136,7 +136,7 @@ module.exports = function (MT, ok) {
     if (it.type === 'sim' && /^l-/.test(it.id) && !L.scenarios.some((x) => x.id === it.id)) cbad2.push(it.k);
   }));
   const lk = (MT.curriculum.STAGES || []).flatMap((x) => x.items.concat(x.drills || []).map((i) => i.k));
-  ok(MT.curriculum.STAGES && !cbad2.length && new Set(lk).size === lk.length && lk.includes('lday:3') && lk.includes('sim:l-gap'), 'curriculum: leeno items resolve and keys unique', cbad2.join(','));
+  ok(MT.curriculum.STAGES && !cbad2.length && new Set(lk).size === lk.length && !lk.some((k) => /R\d|lday|sc:l-/.test(k)) && lk.filter((k) => /^sim:l-/.test(k)).join() === 'sim:l-book,sim:l-inertia,sim:l-gap', 'curriculum: no leeno steps, three moved drills', cbad2.join(','));
 
   // v20 레슨 [과거 사례] 실제 차트: 카드마다 사례가 있고, 봉·날짜·짚을 곳이 맞고, 파일이 크지 않다
   {

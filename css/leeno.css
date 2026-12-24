@@ -39,3 +39,7 @@ html[data-theme="dark"] .l-more { background: #1f2937; border-color: #9ca3af; }
 .l-src-t { font-weight: 700; }
 .l-src-v { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .l-src-v .btn { min-height: 40px; white-space: normal; }
+.l-ref { border-left: 4px solid #b45309; }
+.l-ref p { margin: 6px 0; }
+.l-moved { display: flex; flex-wrap: wrap; gap: 8px; }
+.l-moved .chip { min-height: 40px; display: inline-flex; align-items: center; }

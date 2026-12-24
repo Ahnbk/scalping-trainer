@@ -1,5 +1,6 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum), v24 배우기 중심:
-   단계마다 items = 배우기(레슨, 진도율 기준 12단계 28장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 41개).
+   단계마다 items = 배우기(레슨, 진도율 기준 10단계 21장), drills = 나중에 해 볼 훈련(잠금 없음, tier core·grad·opt 31개).
+   리노(#l/)는 v33부터 참고 과정이라 단계에 없다. 쓸 만한 내용은 L3·L11c·L11f·L11h 카드와 훈련 3개(l-book·l-inertia·l-gap, 심화)로 옮겼다.
    레슨과 같은 내용을 되풀이하던 훈련 9개(hts·pad·h-sit·c-sort·c-money·c-check·c-news·c-event·l-matrix)는 커리큘럼에서 빼고 훈련 탭에만 둔다. */
 (function (root) {
   const MT = root.MT;
@@ -48,6 +49,8 @@
       drills: [
         { k: 'sim:judge', tier: 'core', type: 'sim', id: 'judge', min: 80, title: '[스캘핑] 허수 · 진성 판별 훈련', goal: '실전 80점 이상', href: '#train/judge/guide', altHref: '#train/judge/practice', altText: '실전 연습' },
         { k: 'sim:strike', tier: 'core', type: 'sim', id: 'strike', min: 80, title: '[스캘핑] 3-Strike 탈출 (지수 윗꼬리 · 15:10 청산)', goal: '실전 80점 이상', href: '#train/strike/guide', altHref: '#train/strike/practice', altText: '실전 연습' },
+        { k: 'sim:l-book', tier: 'opt', type: 'sim', id: 'l-book', min: 80, title: '[스캘핑] 호가 비율이 뒤집히는 순간', goal: '실전 80점 이상', href: '#train/l-book/guide', altHref: '#train/l-book/practice', altText: '실전 연습' },
+        { k: 'sim:l-inertia', tier: 'opt', type: 'sim', id: 'l-inertia', min: 80, title: '[스캘핑] 큰 체결 한 번에 속지 않기 (하락 중 함정)', goal: '실전 80점 이상', href: '#train/l-inertia/guide', altHref: '#train/l-inertia/practice', altText: '실전 연습' },
         { k: 'sim:tempt', tier: 'core', type: 'sim', id: 'tempt', min: 80, title: '[스캘핑] 유혹 견디기 (선취매 · FOMO · 보험혼합 금지)', goal: '실전 80점 이상', href: '#train/tempt/guide', altHref: '#train/tempt/practice', altText: '실전 연습' },
       ],
     },
@@ -73,6 +76,7 @@
       drills: [
         { k: 'sim:sangtta', tier: 'opt', type: 'sim', id: 'sangtta', min: 80, title: '[스캘핑] 상따 매매 (오전 10시 전 1등주 첫 상한가)', goal: '실전 80점 이상', href: '#train/sangtta/guide', altHref: '#train/sangtta/practice', altText: '실전 연습' },
         { k: 'sim:openbet', tier: 'opt', type: 'sim', id: 'openbet', min: 80, title: '[스캘핑] 시가 베팅 (장전 예상체결 · 두 후보 · 시가 재돌파 · 10분 시간 손절)', goal: '실전 80점 이상', href: '#train/openbet/guide', altHref: '#train/openbet/practice', altText: '실전 연습' },
+        { k: 'sim:l-gap', tier: 'opt', type: 'sim', id: 'l-gap', min: 80, title: '[스캘핑] 가는 갭 · 죽는 갭 · 지수가 밀릴 때 버티는 종목', goal: '실전 80점 이상', href: '#train/l-gap/guide', altHref: '#train/l-gap/practice', altText: '실전 연습' },
         { k: 'sc:openbet-std', tier: 'opt', type: 'scene', course: 's', id: 'openbet-std', min: 80, title: '[스캘핑] 시가 베팅 정석 판정 (갭 · 예상체결 · NXT · 파는 규칙)', goal: '실전 80점 이상', href: '#train/scene/openbet-std', altHref: '#train/scene/openbet-std/practice', altText: '실전 평가' },
         { k: 'sim:jongga', tier: 'core', type: 'sim', id: 'jongga', min: 80, title: '[스캘핑] 종가 베팅 (17시 NXT · 08시 거시 반전 청산)', goal: '실전 80점 이상', href: '#train/jongga/guide', altHref: '#train/jongga/practice', altText: '실전 연습' },
         { k: 'sc:jongga-high', tier: 'opt', type: 'scene', course: 's', id: 'jongga-high', min: 80, read: 'L11e', title: '[스캘핑] 신고가 종배 판정 (자리 2% · 마감 · 첫 조정 · 파는 곳)', goal: '실전 80점 이상', href: '#train/scene/jongga-high', altHref: '#train/scene/jongga-high/practice', altText: '실전 평가' },
@@ -106,41 +110,7 @@
       ],
     },
     {
-      id: 'st_l1', no: 9, title: '리노 ① — 지수 기준봉 · 스마트머니 · 스윙 ABCD', tag: '🎯 리노 · 일봉·스윙',
-      why: '스캘핑과 다른 관점(지수 안에 섹터, 섹터 안에 종목 · 본진은 스윙)을 따로 익힙니다. 차트 문제는 과거 실제 시세(종목·날짜 가림)입니다.',
-      items: [
-        { k: 'lm:R1+R2', type: 'lessonMulti', ids: ['R1', 'R2'], store: 'l-lessons', base: '#l/', title: '[리노] 3대 철학(R1) · 차트·HTS 연결(R2)', goal: '두 레슨 완료', href: '#l/learn/R1', altHref: '#l/learn/R2', altText: 'R2 차트 세팅' },
-        { k: 'l:R3', type: 'lesson', id: 'R3', store: 'l-lessons', base: '#l/', title: '[리노] 지수 기준봉 · 120선 · 디커플링 (R3)', goal: '레슨 완료', href: '#l/learn/R3' },
-        { k: 'lm:R4+R5', type: 'lessonMulti', ids: ['R4', 'R5'], store: 'l-lessons', base: '#l/', title: '[리노] 스마트머니 2패턴(R4) · 거래량 1~3일차(R5)', goal: '두 레슨 완료', href: '#l/learn/R4', altHref: '#l/learn/R5', altText: 'R5 거래량' },
-        { k: 'l:R6', type: 'lesson', id: 'R6', store: 'l-lessons', base: '#l/', title: '[리노] 스윙 ABCD · 20일선 기울기 (R6)', goal: '레슨 완료', href: '#l/learn/R6' },
-      ],
-      drills: [
-        { k: 'sc:l-regime', tier: 'opt', type: 'scene', course: 'l', id: 'l-regime', min: 80, title: '[리노] 지수 위치 보고 오늘 비중 정하기', goal: '실전 80점 이상', href: '#l/train/scene/l-regime', altHref: '#l/train/scene/l-regime/practice', altText: '실전 평가' },
-        { k: 'sc:l-smart', tier: 'opt', type: 'scene', course: 'l', id: 'l-smart', min: 80, title: '[리노] 스마트머니 2패턴 · 주도주 소멸', goal: '실전 80점 이상', href: '#l/train/scene/l-smart', altHref: '#l/train/scene/l-smart/practice', altText: '실전 평가' },
-        { k: 'sc:l-vol3', tier: 'opt', type: 'scene', course: 'l', id: 'l-vol3', min: 80, title: '[리노] 거래량 폭발 1~3일차 · 상한가 이탈', goal: '실전 80점 이상', href: '#l/train/scene/l-vol3', altHref: '#l/train/scene/l-vol3/practice', altText: '실전 평가' },
-        { k: 'sc:l-abcd', tier: 'opt', type: 'scene', course: 'l', id: 'l-abcd', min: 80, title: '[리노] ABCD 구간 · D+2 · 20일선 턴', goal: '실전 80점 이상', href: '#l/train/scene/l-abcd', altHref: '#l/train/scene/l-abcd/practice', altText: '실전 평가' },
-      ],
-    },
-    {
-      id: 'st_l2', no: 10, title: '리노 ② — 호가 비율 · 관성 단타 · 종가·시초가 · 분할', tag: '🎯 리노 · 실전 대응',
-      why: '호가 비율은 호가창 배치대로 매도 : 매수 순서로 씁니다(왼쪽 매도 · 오른쪽 매수). 하락 중 낙주는 매매하지 않습니다.',
-      items: [
-        { k: 'lm:R7+R8', type: 'lessonMulti', ids: ['R7', 'R8'], store: 'l-lessons', base: '#l/', title: '[리노] 호가창 비율(R7) · 관성·전고점(R8)', goal: '두 레슨 완료', href: '#l/learn/R7', altHref: '#l/learn/R8', altText: 'R8 관성' },
-        { k: 'lm:R9+R10', type: 'lessonMulti', ids: ['R9', 'R10'], store: 'l-lessons', base: '#l/', title: '[리노] 종가베팅 30~50%(R9) · 시가갭·디커플링(R10)', goal: '두 레슨 완료', href: '#l/learn/R9', altHref: '#l/learn/R10', altText: 'R10 시가갭' },
-        { k: 'lm:R11+R12', type: 'lessonMulti', ids: ['R11', 'R12'], store: 'l-lessons', base: '#l/', title: '[리노] 분할·리스크(R11) · 장세 매트릭스(R12)', goal: '두 레슨 완료', href: '#l/learn/R11', altHref: '#l/learn/R12', altText: 'R12 종합' },
-      ],
-      drills: [
-        { k: 'sim:l-book', tier: 'core', type: 'sim', id: 'l-book', min: 80, title: '[리노] 호가창 비율과 전환점', goal: '실전 80점 이상', href: '#l/train/l-book/guide', altHref: '#l/train/l-book/practice', altText: '실전 연습' },
-        { k: 'sim:l-inertia', tier: 'core', type: 'sim', id: 'l-inertia', min: 80, title: '[리노] 관성 · 털기 · 하락 중 함정', goal: '실전 80점 이상', href: '#l/train/l-inertia/guide', altHref: '#l/train/l-inertia/practice', altText: '실전 연습' },
-        { k: 'sim:l-high', tier: 'opt', type: 'sim', id: 'l-high', min: 80, title: '[리노] 전고점 — 보유자 매도 vs 돌파', goal: '실전 80점 이상', href: '#l/train/l-high/guide', altHref: '#l/train/l-high/practice', altText: '실전 연습' },
-        { k: 'sim:l-jongga', tier: 'core', type: 'sim', id: 'l-jongga', min: 80, title: '[리노] 종가베팅 다음 날 리듬', goal: '실전 80점 이상', href: '#l/train/l-jongga/guide', altHref: '#l/train/l-jongga/practice', altText: '실전 연습' },
-        { k: 'sim:l-gap', tier: 'core', type: 'sim', id: 'l-gap', min: 80, title: '[리노] 가는 갭 · 죽는 갭 · 디커플링', goal: '실전 80점 이상', href: '#l/train/l-gap/guide', altHref: '#l/train/l-gap/practice', altText: '실전 연습' },
-        { k: 'sim:l-leader', tier: 'opt', type: 'sim', id: 'l-leader', min: 80, title: '[리노] 같은 섹터 새 대장 출현', goal: '실전 80점 이상', href: '#l/train/l-leader/guide', altHref: '#l/train/l-leader/practice', altText: '실전 연습' },
-        { k: 'sc:l-split', tier: 'opt', type: 'scene', course: 'l', id: 'l-split', min: 80, title: '[리노] 분할매매 · 리스크 관리', goal: '실전 80점 이상', href: '#l/train/scene/l-split', altHref: '#l/train/scene/l-split/practice', altText: '실전 평가' },
-      ],
-    },
-    {
-      id: 'st_w', no: 11, title: '퇴근 후 — 저녁 7시~8시 종가 베팅', tag: '🌙 퇴근 후 · 저녁과 다음 날 아침',
+      id: 'st_w', no: 9, title: '퇴근 후 — 저녁 7시~8시 종가 베팅', tag: '🌙 퇴근 후 · 저녁과 다음 날 아침',
       why: '낮에 볼 수 없어도 하루의 결과를 다 보고 저녁에 정합니다. 거르고, 나눠 사고, 다음 날 오전에 끝내는 한 바퀴입니다.',
       items: [
         { k: 'lm:W1+W2+W3', type: 'lessonMulti', ids: ['W1', 'W2', 'W3'], store: 'w-lessons', base: '#w/', title: '[퇴근 후] 거르기(W1) · 방식 고르기(W2) · 일정판(W3)', goal: '세 레슨 완료', href: '#w/learn/W1', altHref: '#w/learn/W3', altText: 'W3 일정판' },
@@ -157,7 +127,7 @@
       ],
     },
     {
-      id: 'st9', no: 12, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
+      id: 'st9', no: 10, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
       why: '전날 DB → 08:30 장세 → 09:05 풍향계 → 골든타임(기법 미표기) → 종가 → O/X 복기까지 하루 전체를 완주합니다.',
       items: [
         { k: 'l:C24', type: 'lesson', id: 'C24', store: 'c-lessons', base: '#c/', title: '[공통] 백테스트의 교훈과 반자동 매매 (C24)', goal: '레슨 완료', href: '#c/learn/C24' },
@@ -167,8 +137,6 @@
         { k: 'day:1', tier: 'opt', type: 'day', lv: 1, min: 0, title: '[하루 실전] 1단계 (가이드 모드) 완주', goal: '1회 이상 완료', href: '#train/day' },
         { k: 'day:2', tier: 'opt', type: 'day', lv: 2, min: 70, title: '[하루 실전] 2단계 (힌트 모드) 통과', goal: '70점 이상', href: '#train/day' },
         { k: 'day:3', tier: 'grad', type: 'day', lv: 3, min: 75, title: '[하루 실전] 3단계 (실전 · 20초 타이머) 졸업', goal: '75점 이상', href: '#train/day' },
-        { k: 'lday:1', tier: 'opt', type: 'day', course: 'l', lv: 1, min: 0, title: '[리노 하루] 1단계 (가이드) 완주', goal: '1회 이상 완료', href: '#l/train/day' },
-        { k: 'lday:3', tier: 'grad', type: 'day', course: 'l', lv: 3, min: 75, title: '[리노 하루] 3단계 (실전) 졸업', goal: '75점 이상', href: '#l/train/day' },
       ],
     },
   ];
@@ -267,8 +235,8 @@
     const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
     if (old) old.remove();
   }
-  // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*)은 대상이 아니라 남긴다.
-  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'day-log', 'l-lessons', 'l-lessonAt', 'l-scene', 'l-day-run', 'w-lessons', 'w-lessonAt', 'w-scene', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
+  // 진도는 각 훈련 기록으로 계산하므로 0%로 되돌리려면 그 기록을 지운다. 과정별 복습(srs) 기록과 예전 BK 과정 기록(b-*), 참고 과정(리노)의 레슨·장면·하루 기록은 대상이 아니라 남긴다.
+  const RESET_KEYS = ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'htsTourDone', 'day-run', 'day-draft', 'day-log', 'w-lessons', 'w-lessonAt', 'w-scene', 't-lessons', 't-lessonAt', 'c-lessons', 'c-lessonAt', 'curLastKey', 'curActive'];
   let curTab = null, curFilter = 'core'; // 커리큘럼 홈에서 고른 탭·필터를 다시 그려도 유지 (reset 때 탭은 처음으로)
   function reset() {
     curTab = null; // 0%로 되돌리면 배우기 탭부터
