@@ -72,6 +72,7 @@
       items: [
         { k: 'lm:L9+L11', type: 'lessonMulti', ids: ['L9', 'L11'], title: '[스캘핑] 상따(L9) · 종가·시가 베팅(L11) 이론', goal: '두 레슨 완료', href: '#learn/L9', altHref: '#learn/L11', altText: 'L11 종가·시가' },
         { k: 'lm:L11f+L11g+L11h+L11i', type: 'lessonMulti', ids: ['L11f', 'L11g', 'L11h', 'L11i'], title: '[스캘핑] 시가 베팅 정석 ①~④ (후보 · 갭과 장전 판독 · 사는 자리와 10분 규칙 · 점검표)', goal: '네 레슨 완료', href: '#learn/L11f', altHref: '#learn/L11h', altText: 'L11h 사는 자리' },
+        { k: 'lm:L11k+L11l', type: 'lessonMulti', ids: ['L11k', 'L11l'], title: '[스캘핑] 조 단위 종배형 — 고르고 사는 법(L11k) · 다음 날 10시까지(L11l)', goal: '두 레슨 완료', href: '#learn/L11k', altHref: '#learn/L11l', altText: 'L11l 다음 날' },
       ],
       drills: [
         { k: 'sim:sangtta', tier: 'opt', type: 'sim', id: 'sangtta', min: 80, title: '[스캘핑] 상따 매매 (오전 10시 전 1등주 첫 상한가)', goal: '실전 80점 이상', href: '#train/sangtta/guide', altHref: '#train/sangtta/practice', altText: '실전 연습' },
@@ -80,6 +81,7 @@
         { k: 'sc:openbet-std', tier: 'opt', type: 'scene', course: 's', id: 'openbet-std', min: 80, title: '[스캘핑] 시가 베팅 정석 판정 (갭 · 예상체결 · NXT · 파는 규칙)', goal: '실전 80점 이상', href: '#train/scene/openbet-std', altHref: '#train/scene/openbet-std/practice', altText: '실전 평가' },
         { k: 'sim:jongga', tier: 'core', type: 'sim', id: 'jongga', min: 80, title: '[스캘핑] 종가 베팅 (17시 NXT · 08시 거시 반전 청산)', goal: '실전 80점 이상', href: '#train/jongga/guide', altHref: '#train/jongga/practice', altText: '실전 연습' },
         { k: 'sc:jongga-high', tier: 'opt', type: 'scene', course: 's', id: 'jongga-high', min: 80, read: 'L11e', title: '[스캘핑] 신고가 종배 판정 (자리 2% · 마감 · 첫 조정 · 파는 곳)', goal: '실전 80점 이상', href: '#train/scene/jongga-high', altHref: '#train/scene/jongga-high/practice', altText: '실전 평가' },
+        { k: 'sc:jongga-big', tier: 'opt', type: 'scene', course: 's', id: 'jongga-big', min: 80, read: 'L11k', title: '[스캘핑] 조 단위 종배 판정 (다섯 기준 · 투자경고 · 10시 · 갭하락)', goal: '실전 80점 이상', href: '#train/scene/jongga-big', altHref: '#train/scene/jongga-big/practice', altText: '실전 평가' },
       ],
     },
     {
