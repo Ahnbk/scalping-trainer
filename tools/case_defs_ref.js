@@ -128,7 +128,7 @@ module.exports = [
     },
     limit: '외국인 매도와 10시 기관 잠정치는 장중 수급 창에서 본 것입니다.',
     note: '산 이유가 사라진 날 자르고, 이틀 뒤 수급이 돌아왔을 때 다시 들어갔습니다.' }),
-  REF({ id: 'sc-big-yuhan', card: 'sc-big-yuhan', code: '000100', name: '유한양행', tag: '2조 원 기준봉 뒤 눌림', dated: true, src: '날짜는 원자료에 적힌 것 (2024.08.28 · 09.13 · 09.19 · 09.20)',
+  REF({ id: 'sc-big-yuhan', card: 'sc-big-yuhan', code: '000100', name: '유한양행', tag: '2조 원 기준봉 뒤 눌림', dated: true, src: '월 · 일은 원자료, 연도는 자체 검색 (2024.08.28 · 09.13 · 09.19 · 09.20)',
     from: '20240801', to: '20241010',
     fn(b, S, F) {
       const a = F.idx(b, '20240828'), x = F.idx(b, '20240913'), y = F.idx(b, '20240919'), k = F.idx(b, '20240920');

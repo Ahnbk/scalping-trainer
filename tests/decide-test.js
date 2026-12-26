@@ -3,10 +3,10 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 module.exports = function (MT, ok) {
   const opens = require('./opens.js')(MT), D = MT.decide, C = D.cases, ALL = D.all(), bad = {}, note = (k, x) => (bad[k] = bad[k] || []).push(x);
-  ok(C.length >= 24 && new Set(ALL.concat(D.held).map((c) => c.id)).size === ALL.length + D.held.length, 'decide cases', C.length);
-  ok(D.held.every((c) => c.held && !D.caseOf(c.id)) && !C.some((c) => /추정|잡음/.test(c.date)), 'decide keeps only cases the book dates', C.filter((c) => /추정|잡음/.test(c.date)).map((c) => c.id).join());
-  // 날짜를 추정한 사례는 따로 모으고, 목록과 글 첫머리에서 추정했다고 알린다
-  ok(D.extra.length && D.extra.every((c) => /추정했습니다|정했습니다/.test(c.est) && c.est.length <= 40 && /추정|잡음/.test(c.date) && D.caseOf(c.id) === c && !C.includes(c)) && !C.some((c) => c.est) && /block\('별도 사례', D\.extra/.test(src('js/decide/decide-view.js')), 'decide keeps estimated cases apart');
+  ok(C.length >= 12 && ALL.length >= 37 && new Set(ALL.concat(D.held).map((c) => c.id)).size === ALL.length + D.held.length, 'decide cases', C.length);
+  ok(D.held.every((c) => c.held && !D.caseOf(c.id)) && !C.some((c) => /검색|추정|잡음/.test(c.date)), 'decide keeps only cases the book dates', C.filter((c) => /검색|추정|잡음/.test(c.date)).map((c) => c.id).join());
+  // 원문에 날짜나 연도가 없는 사례는 따로 모으고, 목록과 글 첫머리에서 자체 검색했다고 알린다
+  ok(D.extra.length && D.extra.every((c) => /자체 검색했습니다|정했습니다/.test(c.est) && c.est.length <= 40 && /자체 검색|잡음/.test(c.date) && D.caseOf(c.id) === c && !C.includes(c)) && !C.some((c) => c.est) && /block\('별도 사례', D\.extra/.test(src('js/decide/decide-view.js')), 'decide keeps estimated cases apart');
   // 앱 어디에서든 #train/decide/<id> 연결은 실린 사례로만 간다
   const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : /\.js$/.test(e.name) ? [d + '/' + e.name] : []));
   const dead = walk('js').flatMap((f) => [...src(f).matchAll(/train\/decide\/([a-z0-9]+)/g)].filter((m) => !D.caseOf(m[1])).map((m) => f + ' ' + m[1]));
@@ -36,6 +36,9 @@ module.exports = function (MT, ok) {
   const box = { MT: { decide: { charts: {} } } }, cf = 'js/decide/decide-charts.js'; if (fs.existsSync(path.join(ROOT, cf))) new Function('window', 'globalThis', src(cf))(box, box); const CH = box.MT.decide.charts, miss = [];
   ALL.filter((c) => c.chart).forEach((c) => { const x = CH[c.id]; if (!x || String(x.d[x.cut]) !== c.chart.cut || x.cut >= x.d.length - 1 || x.d.length !== x.b.length || x.cut < x.d.length - x.show || x.spots.length !== c.chart.spots.length || +c.chart.cut > +c.day.replace(/-/g, '') && !c.mkt.period) miss.push(c.id); });
   ok(!miss.length, 'decide charts match the cases (node tools/build_decide_charts.js)', miss.join());
+  // 같은 사례를 다루는 화면끼리 날짜가 같다: 그날의 결정 ↔ 실전 사례 따라 하기 (한쪽만 고치고 남기는 일 막기)
+  const diff = ALL.filter((c) => c.links.replay).map((c) => [c, MT.replay.caseOf(c.links.replay)]).filter(([c, r]) => !r.date.startsWith(c.day) || /자체 검색/.test(c.date) !== /자체 검색/.test(r.date));
+  ok(!diff.length, 'decide and replay agree on the date', diff.map(([c, r]) => c.id + ' ' + c.date + ' / ' + r.date).join());
   // 점수 · 기록
   const keep = MT.store.get('decide', null), c0 = C[0], n = c0 ? D.questions(c0).length : 1;
   MT.store.remove('decide');
@@ -47,7 +50,7 @@ module.exports = function (MT, ok) {
   ok(M1.v && M1.v.nine.best === 100 && M1.v.nine.last === 40 && M1.v.nine.n === 3 && M1.v.kcs15.best === 50 && S.canon(M1) === S.canon(M2) && S.canon(S.merge('decide', M1, A)) === S.canon(M1), 'decide records survive sync');
   ok((S.clean('decide-note', { v: { nine: { t: '메모', at: 1 } }, e: { nine: 1 } }).v || {}).nine.t === '메모', 'decide notes survive sync');
   // 재현 · 사례 연구에서 시황 상자로 이어진다
-  const rp = C.filter((c) => c.links.replay), cs = C.filter((c) => c.links.cse);
+  const rp = ALL.filter((c) => c.links.replay), cs = ALL.filter((c) => c.links.cse);
   ok(rp.length >= 7 && rp.every((c) => D.forReplay(c.links.replay)) && new Set(rp.map((c) => c.links.replay)).size === rp.length && cs.every((c) => D.forCase(c.links.cse)), 'decide linked from replay and cases', rp.map((c) => c.links.replay).join());
   ok(/MT\.decide\.brief\(dk\)/.test(src('js/replay/replay-view.js')) && /MT\.decide\.brief\(dk\)/.test(src('js/cases.js')) && MT.hub.items().some((i) => i.key === '#train/decide'), 'decide hooked up');
   ['a', 'b', 'c', 'd', 'e', 'core', 'view'].forEach((f) => ok(fs.existsSync(path.join(ROOT, 'js/decide/decide-' + f + '.js')) && src('js/decide/decide-' + f + '.js').split('\n').length <= 700, 'decide file size ' + f));

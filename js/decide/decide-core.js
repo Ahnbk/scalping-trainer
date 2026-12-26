@@ -21,7 +21,7 @@
   D.eraOf = (d) => (d < '2025-03-04' ? 'A' : d < '2026-09-14' ? 'B' : 'C');
   D.STAGES = [['mkt', '시황', '오늘은 어떤 장인가'], ['news', '재료', '왜 움직이나'], ['pick', '종목', '왜 이 종목인가'], ['plan', '계획', '얼마나, 어디까지'], ['act', '대응', '그 순간 어떻게 하나'], ['review', '복기', '무엇이 맞고 틀렸나']];
   D.GROUPS = ['스캘핑 · 당일', '종가 베팅', '추세 · 눌림', '지수 · 회피', '실패에서 배우기'];
-  // cases = 책에 날짜가 확실한 사례집. extra = 날짜를 추정했지만 책 · 일봉과 맞춰 본 별도 사례(est = 화면에 보일 안내 한 줄). held = 맞춰 보니 어긋나 싣지 않는 것(까닭)
+  // cases = 원문이 날짜를 적은 사례집. extra = 원문에 날짜나 연도가 없어 자체 검색으로 찾은 별도 사례(est = 화면에 보일 안내 한 줄). 책의 '자체 검색' 표시와 같게 나눈다. held = 맞춰 보니 어긋나 싣지 않는 것(까닭)
   // (2026-12-26 사용자: 사례집은 확실한 것만, 추정한 것은 검수한 뒤 따로 모으고 추정했다는 점만 알린다)
   D.add = (c) => { c.era = D.eraOf(c.day); (c.held ? D.held : c.est ? D.extra : D.cases).push(c); return c; };
   D.all = () => D.cases.concat(D.extra);
@@ -37,6 +37,6 @@
   D.record = (c) => MT.store.get('decide', {})[c.id] || null;
   // 보기 순서는 볼 때마다 섞되, 자료의 a(정답 번호)를 따라간다
   D.mix = (q, r) => { const o = q.opts.map((t, i) => ({ t, ok: i === q.a })); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
-  D.forReplay = (id) => D.cases.find((c) => c.links.replay === id) || null; // 재현 · 사례 연구에서 같은 사례 찾기
-  D.forCase = (id) => D.cases.find((c) => c.links.cse === id) || null;
+  D.forReplay = (id) => D.all().find((c) => c.links.replay === id) || null; // 재현 · 사례 연구에서 같은 사례 찾기
+  D.forCase = (id) => D.all().find((c) => c.links.cse === id) || null;
 })(typeof window !== 'undefined' ? window : globalThis);

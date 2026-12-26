@@ -10,11 +10,11 @@ module.exports = function (MT, ok) {
   // 실제 일봉 [저, 고, 종] (네이버 일봉, tools/cache/case). 저녁·장 전 시장 값은 넣지 않는다
   const DAY = {
     kcs: { '8/23': [6940, 9040, 9040], '8/24': [null, 11190, 9240] }, nine: { '8/24': [4700, 5970, 5260] }, lg: { '6/2': [330000, 438000, 392500] }, enertork: { '5/27': [36550, 43800, 43800] },
-    doosan: { '6/4': [40750, 42900, 42650], '6/5': [null, 46250, 45900] }, rainbow: { '2/11': [365500, 410000, 399000] }, hynix: { '9/19': [348000, 360000, 353000], '9/22': [345500, 359000, 351000], '9/23': [null, 363000, 361000] },
+    doosan: { '6/4': [40750, 42900, 42650], '6/5': [null, 46250, 45900] }, rainbow: { '2/11': [365500, 410000, 399000] }, hynix: { '9/19': [144700, 155700, 152800] },
     samba: { '9/27': [986000, null, 986000], '9/30': [973000, 1003000, 977000] }, rotem: { '2/6': [57200, 73000, 71500], '2/7': [null, 81100, 79600] }, aju: { '5/19': [16300, 19950, 17280] }, ligda: { '4/22': [962000, 1118000, 1020000] },
     lignex: { '3/4': [592000, null, null], '3/5': [null, 792000, 763000] }, tcc: { '4/28': [18990, 22650, 22600], '4/29': [20800, 22950, 21350] },
   };
-  const OPEN = { kcs: 7000, nine: 4735, lg: 423000, enertork: 36900, doosan: 40900, rainbow: 369000, hynix: 351500, samba: 1047000, rotem: 60800, aju: 17450, ligda: 970000, tcc: 19050 };
+  const OPEN = { kcs: 7000, nine: 4735, lg: 423000, enertork: 36900, doosan: 40900, rainbow: 369000, hynix: 154700, samba: 1047000, rotem: 60800, aju: 17450, ligda: 970000, tcc: 19050 };
   const BAN = /리노|만쥬|전황|디앤서|원정연|이종호|이진호|부자회사원|Gemini|제미나이|수익\s*보장|원금\s*보장|무조건\s*(수익|오른|상승)|매수\s*추천|지금\s*사세요/;
   const num = (x) => +x.replace(/,/g, '');
   const play = (c, bot, each) => {
@@ -96,12 +96,16 @@ module.exports = function (MT, ok) {
   ok(cB.ret > -1 && cB.score < 60, 'v32.1 nine sold before the stop level is still marked down', cB.score + ' ' + cB.ret);
   ok(cC.score < cA.score && cC.items.some((x) => x.mark === '✗'), 'v32.1 nine bought again must also be sold', cC.score);
   // 사흘짜리: 날마다 프로그램 누적을 새로 세고, 걸어 둔 주문은 그날로 끝나고, 종가·시초가를 날마다 알린다
-  const s5 = new MT.Sim(R.byId('r-hynix').build().spec, R.SEED), say = MT.makeCommentator(s5), T5 = s5.target(), news = []; let left = null, gap = 0;
+  const L3 = R.line(353000, 351500).day(348000, 360000); L3.to(14, 360000).to(56, 348000).to(76, 352500).auction(80, 353000); // 지어낸 사흘짜리 판 (지금 사례에는 사흘짜리가 없다)
+  L3.day(345250, 359000).next(82, 349000).to(88, 345250).to(98, 359000).to(104, 351500).auction(107, 351000); L3.day(353000, 363000).next(109, 355500).to(124, 363000).to(134, 361000);
+  L3.segs.forEach((x) => { if (!x.auction) x.prog = 12; });
+  const spec3 = { duration: 134, trade: 'tgt', betWon: 1e8, clock: R.clock([[0, '09:00:00', '9/19'], [80, '15:30:00', '9/19', 0, 0], [80, '09:00:00', '9/22', 3], [107, '15:30:00', '9/22', 3, 0], [107, '09:00:00', '9/23', 4], [134, '15:30:00', '9/23', 4]]), stocks: { tgt: { name: '시험전자', role: '주문 종목', prev: 353000, startPct: (351500 / 353000 - 1) * 100, openPx: 351500, liqEok: 60, valueStart: 400, progQty: 200, segs: L3.segs } } };
+  const s5 = new MT.Sim(spec3, R.SEED), say = MT.makeCommentator(s5), T5 = s5.target(), news = []; let left = null, gap = 0;
   while (!s5.done) { s5.step(); s5.checkRest(); news.push(...say().map((x) => x.who + x.text)); const nm = MT.simClock(s5.spec, s5.t).name, last = T5.hist.filter((x) => x.d === T5.dayNo);
     if (nm === '9/22' && T5.status !== 'auction' && left === null && s5.t < 100) { s5.rest('buy', T5.lower, {}); left = 1; }
     if (T5.dayNo === 2) { left = s5.resting().length; if (last.length < 6) gap = Math.max(gap, Math.abs(T5.progBefore())); } }
   ok(T5.dayNo === 2 && gap === 0, 'replay day 3 program starts from zero', gap); ok(left === 0 && s5.expired === 1, 'replay day 2 order expires', left + ' ' + s5.expired);
-  const cnt = (x) => news.filter((n) => n.startsWith('SK하이닉스' + x)).length; ok(cnt('다음 날 시초가') === 2 && cnt('15:30 종가 353,000') === 1 && cnt('15:30 종가 351,000') === 1, 'replay each close and open is told once', news.filter((n) => /종가|시초가/.test(n)).join(' | '));
+  const cnt = (x) => news.filter((n) => n.startsWith(x)).length; ok(cnt('다음 날 시초가') === 2 && cnt('15:30 종가 353,000') === 1 && cnt('15:30 종가 351,000') === 1, 'replay each close and open is told once', news.filter((n) => /종가|시초가/.test(n)).join(' | '));
   fs.readdirSync(path.join(ROOT, 'js/replay')).forEach((f) => { const n = fs.readFileSync(path.join(ROOT, 'js/replay', f), 'utf8').split('\n').length; ok(n <= 700, 'replay lines ' + f, n); });
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   ok(app.includes("parts[1] === 'case'") && fs.readFileSync(path.join(ROOT, 'js/hub/train-list.js'), 'utf8').includes('MT.replay.entry()') && ['replay-core', 'tape-video', 'replay-a', 'replay-b', 'replay-c', 'replay-d', 'replay-view'].every((x) => idx.includes('js/replay/' + x + '.js')), 'replay wired');

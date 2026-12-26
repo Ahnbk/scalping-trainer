@@ -59,21 +59,21 @@
   function listView(view) {
     const wrap = h('div'), bar = h('div', { class: 'dk-filter', role: 'group', 'aria-label': '장세로 고르기' });
     const draw = () => {
-      bar.replaceChildren(...['전체'].concat(Object.keys(D.REGIME)).map((r) => h('button', { type: 'button', class: 'chip' + (r === filter ? ' on' : ''), 'aria-pressed': String(r === filter), onclick: () => { filter = r; draw(); } }, [r === '전체' ? '전체 ' + D.cases.length : r + '장 ' + D.cases.filter((c) => c.mkt.regime === r).length])));
+      bar.replaceChildren(...['전체'].concat(Object.keys(D.REGIME)).map((r) => h('button', { type: 'button', class: 'chip' + (r === filter ? ' on' : ''), 'aria-pressed': String(r === filter), onclick: () => { filter = r; draw(); } }, [r === '전체' ? '전체 ' + D.all().length : r + '장 ' + D.all().filter((c) => c.mkt.regime === r).length])));
       wrap.replaceChildren();
       if (filter !== '전체') MT.put(wrap, h('p', { class: 'dk-note' }, [h('b', null, [filter + '장: ']), D.REGIME[filter][0] + ' → ' + D.REGIME[filter][1] + '.']));
       const hit = (c) => filter === '전체' || c.mkt.regime === filter;
-      const block = (t, a, say) => { if (!a.length) return;
-        MT.put(wrap, h('h2', null, [t + ' (' + a.length + ')']), say ? h('p', { class: 'dk-note' }, [say]) : null, h('div', { class: 'cards' }, a.map((c) => { const r = D.record(c); return h('a', { class: 'card case-card' + (r ? ' seen' : ''), href: B + '/' + c.id }, [
-          h('div', { class: 'c-top' }, [h('b', null, [c.title]), r || filter !== '전체' ? chip(c.mkt.regime) : null]), h('p', null, [c.sum]), h('div', { class: 'c-meta' }, [c.date + ' · ' + (r ? '최고 ' + r.best + '점 · ' + r.n + '번' : '아직 안 해 봤습니다')])]); })));
+      const block = (t, a, say, split) => { if (!a.length) return;
+        MT.put(wrap, h('h2', null, [t + ' (' + a.length + ')']), say ? h('p', { class: 'dk-note' }, [say]) : null, ...(split ? D.GROUPS.map((g) => [g, a.filter((c) => c.group === g)]).filter((x) => x[1].length) : [['', a]]).flatMap(([g, list]) => [g ? h('h3', null, [g + ' (' + list.length + ')']) : null, h('div', { class: 'cards' }, list.map((c) => { const r = D.record(c); return h('a', { class: 'card case-card' + (r ? ' seen' : ''), href: B + '/' + c.id }, [
+          h('div', { class: 'c-top' }, [h('b', null, [c.title]), r || filter !== '전체' ? chip(c.mkt.regime) : null]), h('p', null, [c.sum]), h('div', { class: 'c-meta' }, [c.date + ' · ' + (r ? '최고 ' + r.best + '점 · ' + r.n + '번' : '아직 안 해 봤습니다')])]); }))]));
       };
       D.GROUPS.forEach((g) => block(g, D.cases.filter((c) => c.group === g && hit(c))));
-      block('별도 사례', D.extra.filter(hit), '원문에 날짜가 없어 추정한 사례입니다.');
+      block('별도 사례', D.extra.filter(hit), '원문에 날짜나 연도가 없어 자체 검색으로 찾은 사례입니다.', true);
     };
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 하루 · 사례'])]), h('h1', null, ['그날의 결정']),
-      h('p', { class: 'muted' }, ['실제 매매 ' + D.cases.length + '편을 시황 → 재료 → 종목 → 계획 → 대응 → 복기 순서로 직접 판단합니다. 단계마다 그때 알 수 있던 것만 보여 주고, 답한 뒤에 실제 기록을 엽니다.']),
+      h('p', { class: 'muted' }, ['실제 매매 ' + D.all().length + '편을 시황 → 재료 → 종목 → 계획 → 대응 → 복기 순서로 직접 판단합니다. 단계마다 그때 알 수 있던 것만 보여 주고, 답한 뒤에 실제 기록을 엽니다.']),
       h('details', { class: 'card' }, [h('summary', null, [h('b', null, ['장세 네 가지와 읽을 때 주의할 점'])]), facts(Object.keys(D.REGIME).map((k) => [k + '장', D.REGIME[k][0] + ' → ' + D.REGIME[k][1]])),
-        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 날짜가 확실한 사례를 묶음별로 싣고, 날짜를 추정한 사례는 맨 아래 별도 사례에 모았습니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
+        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 원문이 날짜를 적은 사례를 먼저 묶음별로 싣고, 자체 검색으로 날짜를 찾은 사례는 그 아래 별도 사례에 모았습니다. 자체 검색은 시세 · 기사 · 영상 등록일과 맞춰 본 것입니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
     draw();
   }
 
