@@ -4,7 +4,7 @@
    자료 한 편의 모양은 tests/decide-test.js 와 tools/decide_check.js 가 검사한다. */
 (function (root) {
   const MT = root.MT = root.MT || {};
-  const D = MT.decide = { cases: [], held: [] };
+  const D = MT.decide = { cases: [], extra: [], held: [] };
   // 장세 네 가지: 코스피 종가와 이동평균선의 위치
   D.REGIME = {
     '공격': ['60일선이 120일선 위 · 지수가 20일선 위', '눌림과 신고가를 삽니다'],
@@ -21,9 +21,11 @@
   D.eraOf = (d) => (d < '2025-03-04' ? 'A' : d < '2026-09-14' ? 'B' : 'C');
   D.STAGES = [['mkt', '시황', '오늘은 어떤 장인가'], ['news', '재료', '왜 움직이나'], ['pick', '종목', '왜 이 종목인가'], ['plan', '계획', '얼마나, 어디까지'], ['act', '대응', '그 순간 어떻게 하나'], ['review', '복기', '무엇이 맞고 틀렸나']];
   D.GROUPS = ['스캘핑 · 당일', '종가 베팅', '추세 · 눌림', '지수 · 회피', '실패에서 배우기'];
-  // held(까닭)가 적힌 사례는 책의 날짜나 매매가 확실하지 않아 사례집에 싣지 않는다 (2026-12-26 사용자: 데이터가 확실한 것만). 확인되면 held 줄을 지운다
-  D.add = (c) => { c.era = D.eraOf(c.day); (c.held ? D.held : D.cases).push(c); return c; };
-  D.caseOf = (id) => D.cases.find((c) => c.id === id) || null;
+  // cases = 책에 날짜가 확실한 사례집. extra = 날짜를 추정했지만 책 · 일봉과 맞춰 본 별도 사례(est = 화면에 보일 안내 한 줄). held = 맞춰 보니 어긋나 싣지 않는 것(까닭)
+  // (2026-12-26 사용자: 사례집은 확실한 것만, 추정한 것은 검수한 뒤 따로 모으고 추정했다는 점만 알린다)
+  D.add = (c) => { c.era = D.eraOf(c.day); (c.held ? D.held : c.est ? D.extra : D.cases).push(c); return c; };
+  D.all = () => D.cases.concat(D.extra);
+  D.caseOf = (id) => D.all().find((c) => c.id === id) || null;
   D.questions = (c) => [['mkt', c.mkt.q], ['news', c.news.q], ['pick', c.pick.q], ['plan', c.plan.q]].concat(c.act.map((a) => ['act', a.q]), [['review', c.review.q]]);
   // 점수: 첫 답이 맞은 수. 기록은 가장 좋은 점수와 마지막 날짜
   D.score = (c, hits) => Math.round(hits.filter(Boolean).length / D.questions(c).length * 100);

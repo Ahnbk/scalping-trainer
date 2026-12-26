@@ -62,29 +62,31 @@
       bar.replaceChildren(...['전체'].concat(Object.keys(D.REGIME)).map((r) => h('button', { type: 'button', class: 'chip' + (r === filter ? ' on' : ''), 'aria-pressed': String(r === filter), onclick: () => { filter = r; draw(); } }, [r === '전체' ? '전체 ' + D.cases.length : r + '장 ' + D.cases.filter((c) => c.mkt.regime === r).length])));
       wrap.replaceChildren();
       if (filter !== '전체') MT.put(wrap, h('p', { class: 'dk-note' }, [h('b', null, [filter + '장: ']), D.REGIME[filter][0] + ' → ' + D.REGIME[filter][1] + '.']));
-      D.GROUPS.forEach((g) => {
-        const a = D.cases.filter((c) => c.group === g && (filter === '전체' || c.mkt.regime === filter)); if (!a.length) return;
-        MT.put(wrap, h('h2', null, [g + ' (' + a.length + ')']), h('div', { class: 'cards' }, a.map((c) => { const r = D.record(c); return h('a', { class: 'card case-card' + (r ? ' seen' : ''), href: B + '/' + c.id }, [
+      const hit = (c) => filter === '전체' || c.mkt.regime === filter;
+      const block = (t, a, say) => { if (!a.length) return;
+        MT.put(wrap, h('h2', null, [t + ' (' + a.length + ')']), say ? h('p', { class: 'dk-note' }, [say]) : null, h('div', { class: 'cards' }, a.map((c) => { const r = D.record(c); return h('a', { class: 'card case-card' + (r ? ' seen' : ''), href: B + '/' + c.id }, [
           h('div', { class: 'c-top' }, [h('b', null, [c.title]), r || filter !== '전체' ? chip(c.mkt.regime) : null]), h('p', null, [c.sum]), h('div', { class: 'c-meta' }, [c.date + ' · ' + (r ? '최고 ' + r.best + '점 · ' + r.n + '번' : '아직 안 해 봤습니다')])]); })));
-      });
+      };
+      D.GROUPS.forEach((g) => block(g, D.cases.filter((c) => c.group === g && hit(c))));
+      block('별도 사례', D.extra.filter(hit), '원문에 날짜가 없어 추정한 사례입니다.');
     };
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 하루 · 사례'])]), h('h1', null, ['그날의 결정']),
       h('p', { class: 'muted' }, ['실제 매매 ' + D.cases.length + '편을 시황 → 재료 → 종목 → 계획 → 대응 → 복기 순서로 직접 판단합니다. 단계마다 그때 알 수 있던 것만 보여 주고, 답한 뒤에 실제 기록을 엽니다.']),
       h('details', { class: 'card' }, [h('summary', null, [h('b', null, ['장세 네 가지와 읽을 때 주의할 점'])]), facts(Object.keys(D.REGIME).map((k) => [k + '장', D.REGIME[k][0] + ' → ' + D.REGIME[k][1]])),
-        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 책에 날짜와 시황이 확실한 사례만 실었고, 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
+        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 날짜가 확실한 사례를 묶음별로 싣고, 날짜를 추정한 사례는 맨 아래 별도 사례에 모았습니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
     draw();
   }
 
   // ---------- 한 편 ----------
   function caseView(view, c) {
-    const Q = D.questions(c), hits = [], rnd = Math.random, next = D.cases[D.cases.indexOf(c) + 1];
+    const Q = D.questions(c), hits = [], rnd = Math.random, list = c.est ? D.extra : D.cases, next = list[list.indexOf(c) + 1];
     watch();
     const steps = h('ol', { class: 'dk-steps', 'aria-label': '여섯 단계' }, D.STAGES.map((s, i) => h('li', { 'data-k': s[0] }, [h('span', null, [String(i + 1)]), s[1]])));
     const body = h('div', { class: 'dk-body' });
     const mark = (k) => { const at = D.STAGES.findIndex((s) => s[0] === k); [...steps.children].forEach((li, i) => { li.className = i < at ? 'done' : i === at ? 'now' : ''; if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); };
     MT.markStudy();
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: B }, ['← 그날의 결정 목록']), ' · ' + c.group]), h('h1', null, [c.title, ' ', h('span', { class: 'kind ' + KIND[c.kind] }, [c.kind])]),
-      h('p', { class: 'muted' }, [c.date + ' · ' + D.ERA[c.era][0]]), h('p', { class: 'case-sum' }, [c.sum]), steps, body);
+      h('p', { class: 'muted' }, [c.date + ' · ' + D.ERA[c.era][0]]), c.est ? h('p', { class: 'dk-note' }, [c.est]) : null, h('p', { class: 'case-sum' }, [c.sum]), steps, body);
 
     // 단계 하나 (나중에 드러난 것(later)은 다음 단계의 답이 되므로 복기에서만 보인다): 보이는 것 → 문제 → (답한 뒤) 해설 · 실제 기록 → 다음
     const LABEL = { mkt: '실제로는', act: '실제로는' };

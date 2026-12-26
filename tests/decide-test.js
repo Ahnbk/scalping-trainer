@@ -2,16 +2,18 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 module.exports = function (MT, ok) {
-  const opens = require('./opens.js')(MT), D = MT.decide, C = D.cases, bad = {}, note = (k, x) => (bad[k] = bad[k] || []).push(x);
-  ok(C.length >= 24 && new Set(C.map((c) => c.id)).size === C.length, 'decide cases', C.length);
+  const opens = require('./opens.js')(MT), D = MT.decide, C = D.cases, ALL = D.all(), bad = {}, note = (k, x) => (bad[k] = bad[k] || []).push(x);
+  ok(C.length >= 24 && new Set(ALL.concat(D.held).map((c) => c.id)).size === ALL.length + D.held.length, 'decide cases', C.length);
   ok(D.held.every((c) => c.held && !D.caseOf(c.id)) && !C.some((c) => /추정|잡음/.test(c.date)), 'decide keeps only cases the book dates', C.filter((c) => /추정|잡음/.test(c.date)).map((c) => c.id).join());
+  // 날짜를 추정한 사례는 따로 모으고, 목록과 글 첫머리에서 추정했다고 알린다
+  ok(D.extra.length && D.extra.every((c) => /추정했습니다|정했습니다/.test(c.est) && c.est.length <= 40 && /추정|잡음/.test(c.date) && D.caseOf(c.id) === c && !C.includes(c)) && !C.some((c) => c.est) && /block\('별도 사례', D\.extra/.test(src('js/decide/decide-view.js')), 'decide keeps estimated cases apart');
   // 앱 어디에서든 #train/decide/<id> 연결은 실린 사례로만 간다
   const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : /\.js$/.test(e.name) ? [d + '/' + e.name] : []));
   const dead = walk('js').flatMap((f) => [...src(f).matchAll(/train\/decide\/([a-z0-9]+)/g)].filter((m) => !D.caseOf(m[1])).map((m) => f + ' ' + m[1]));
   ok(!dead.length, 'decide links point to kept cases', dead.join());
   const les = new Set(Object.values(MT.courses).flatMap((x) => x.lessons.map((l) => l.id)));
   const BAN = /만쥬|전황|디앤서|수급단타왕|동주(?!의)|돌고래|침착해|원정연|이진호|주미사|나주다|키움|영웅문|유안타|이베스트|\[0\d{3}\]|개파락|외인|투경|잡주|시배|배팅|수익\s*보장/;
-  C.forEach((c) => {
+  ALL.forEach((c) => {
     const Q = D.questions(c), L = c.links, all = JSON.stringify(c);
     if (BAN.test(all) || /undefined|NaN|null,/.test(all)) note('text', c.id + ':' + (all.match(BAN) || [''])[0]);
     if (Q.length < 6 || Q.some(([, q]) => !q || q.opts.length < 3 || q.opts.length > 4 || new Set(q.opts).size !== q.opts.length || !q.opts[q.a] || !q.why)) note('quiz', c.id);
@@ -24,13 +26,15 @@ module.exports = function (MT, ok) {
     if (!c.mkt.period) for (const m of early.matchAll(/(?:(\d{4})-)?\b(\d\d)-(\d\d)\b/g)) if ((m[1] ? +m[1] : y) * 10000 + +m[2] * 100 + +m[3] > y * 10000 + md) note('early', c.id + ' ' + m[0]);
     if (/나중에 드러|결과적으로|결국 \+/.test(early)) note('early', c.id);
     if (!c.review.now || !c.lesson) note('now', c.id);
+    // 마감 전 시각(15:20 · 마감 무렵)에는 그날 종가를 확정된 값처럼 쓰지 않는다
+    c.act.forEach((a) => { if (/15:[12]\d|마감 무렵/.test(a.at) && /\d원(\([+−][\d.]+%\))?(입니다|으로)/.test(a.see) && !/부근|근처|상한가|마감 기준/.test(a.see)) note('close', c.id + ' ' + a.at); });
   });
   ok(!Object.keys(bad).length, 'decide data', JSON.stringify(bad).slice(0, 600));
   // 정답 자리가 한쪽에 몰려 있어도 화면에서는 섞인다. 자료의 장세는 네 가지가 모두 있다
   ok(Object.keys(D.REGIME).every((r) => C.some((c) => c.mkt.regime === r)), 'decide has every regime');
   // 차트: 결정한 날에서 끊긴다
   const box = { MT: { decide: { charts: {} } } }, cf = 'js/decide/decide-charts.js'; if (fs.existsSync(path.join(ROOT, cf))) new Function('window', 'globalThis', src(cf))(box, box); const CH = box.MT.decide.charts, miss = [];
-  C.filter((c) => c.chart).forEach((c) => { const x = CH[c.id]; if (!x || String(x.d[x.cut]) !== c.chart.cut || x.cut >= x.d.length - 1 || x.d.length !== x.b.length || x.cut < x.d.length - x.show || x.spots.length !== c.chart.spots.length || +c.chart.cut > +c.day.replace(/-/g, '') && !c.mkt.period) miss.push(c.id); });
+  ALL.filter((c) => c.chart).forEach((c) => { const x = CH[c.id]; if (!x || String(x.d[x.cut]) !== c.chart.cut || x.cut >= x.d.length - 1 || x.d.length !== x.b.length || x.cut < x.d.length - x.show || x.spots.length !== c.chart.spots.length || +c.chart.cut > +c.day.replace(/-/g, '') && !c.mkt.period) miss.push(c.id); });
   ok(!miss.length, 'decide charts match the cases (node tools/build_decide_charts.js)', miss.join());
   // 점수 · 기록
   const keep = MT.store.get('decide', null), c0 = C[0], n = c0 ? D.questions(c0).length : 1;

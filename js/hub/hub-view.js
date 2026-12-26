@@ -30,7 +30,7 @@
     if (i.rec === 'day') { const g = MT.day.load(), l = g.days[g.days.length - 1]; return l ? (g.level || 1) + '단계 · 최근 ' + l.parts.sum + '점 · 모두 ' + g.days.length + '일' : '아직 안 해 봤습니다'; }
     if (i.rec === 'l-day') { const d = MT.leenoDay ? MT.leenoDay.load().days : [], l = d[d.length - 1]; return l ? '최근 ' + l.parts.sum + '점 · 모두 ' + d.length + '회' : '아직 안 해 봤습니다'; }
     if (i.rec === 'cases') return Object.keys(MT.store.get('cases', {})).length + ' / ' + MT.cases.length + '개 읽음';
-    if (i.rec === 'decide') return MT.decide.cases.filter((c) => MT.decide.record(c)).length + ' / ' + MT.decide.cases.length + '편 해 봄';
+    if (i.rec === 'decide') { const D = MT.decide, n = (a) => a.filter((c) => D.record(c)).length + ' / ' + a.length + '편'; return n(D.cases) + ' 해 봄 · 별도 사례 ' + n(D.extra); }
     if (i.rec === 'replay') { const r = MT.store.get('results', []); return MT.replay.cases.filter((c) => r.some((x) => x.id === 'r-' + c.id)).length + ' / ' + MT.replay.cases.length + '편 해 봄'; }
     if (i.rec) { const p = i.rec.split(':'), m = MT.store.get(p[0], []).filter((r) => (!p[1] || r.id === p[1]) && r.score != null); return m.length ? '실전 ' + m.length + '회 · 최고 ' + Math.max(...m.map((r) => r.score)) + '점' : '아직 안 해 봤습니다'; }
     return null;

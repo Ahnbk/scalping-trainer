@@ -14,7 +14,7 @@ const box = { MT: {} }; let err = 0;
 const run = (f) => new Function('window', 'globalThis', fs.readFileSync(path.join(DIR, f), 'utf8'))(box, box);
 run('decide-core.js'); files.forEach(run);
 const D = box.MT.decide, seen = new Set();
-D.cases.forEach((c) => {
+D.all().forEach((c) => {
   const E = (t) => { err++; console.log('✗', c.id, t); }, W = (t) => console.log('·', c.id, t);
   if (seen.has(c.id)) E('id 겹침'); seen.add(c.id);
   ['id', 'name', 'day', 'date', 'group', 'kind', 'title', 'sum', 'page', 'lesson', 'links'].forEach((k) => { if (!c[k]) E('없는 칸 ' + k); });
@@ -44,4 +44,4 @@ D.cases.forEach((c) => {
       const P = [...JSON.stringify([c.pick, c.plan, c.act, c.review]).matchAll(/(?<![\d,])(\d{1,3}(?:,\d{3})+)원/g)].map((x) => +x[1].replace(/,/g, '')).filter((v) => v > lo * 0.4 && v < hi * 2.5 && (v < lo * 0.97 || v > hi * 1.03)); if (P.length) W('차트 범위(' + lo + '~' + hi + ') 밖 가격: ' + [...new Set(P)].join(', ')); }
   }
 });
-console.log(err ? '어긋남 ' + err + '건' : 'OK ' + D.cases.length + '편'); process.exit(err ? 1 : 0);
+console.log(err ? '어긋남 ' + err + '건' : 'OK ' + D.cases.length + '편 · 별도 사례 ' + D.extra.length + '편'); process.exit(err ? 1 : 0);
