@@ -39,6 +39,9 @@ module.exports = function (MT, ok) {
   // 같은 사례를 다루는 화면끼리 날짜가 같다: 그날의 결정 ↔ 실전 사례 따라 하기 (한쪽만 고치고 남기는 일 막기)
   const diff = ALL.filter((c) => c.links.replay).map((c) => [c, MT.replay.caseOf(c.links.replay)]).filter(([c, r]) => !r.date.startsWith(c.day) || /자체 검색/.test(c.date) !== /자체 검색/.test(r.date));
   ok(!diff.length, 'decide and replay agree on the date', diff.map(([c, r]) => c.id + ' ' + c.date + ' / ' + r.date).join());
+  // 오늘 밤 큰 발표가 있으면 넘기지 않는다는 기준(레슨 C15 · 퀴즈 C14)과 사례가 어긋나지 않게
+  { const b = D.caseOf('bounce'); ok(b.kind !== '정석' && /0%/.test(b.review.now) && /0원/.test(b.news.q.why), 'decide bounce case keeps the no-overnight rule'); }
+  ok(ALL.filter((c) => c.chart && c.chart.after).every((c) => c.chart.cut === c.day.replace(/-/g, '')) && MT.cc.CASES.every((c) => c[2].some((r) => r[0] === '시기' || r[0] === '시황')), 'every casebook card says when it was');
   // 점수 · 기록
   const keep = MT.store.get('decide', null), c0 = C[0], n = c0 ? D.questions(c0).length : 1;
   MT.store.remove('decide');

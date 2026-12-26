@@ -73,7 +73,7 @@
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 하루 · 사례'])]), h('h1', null, ['그날의 결정']),
       h('p', { class: 'muted' }, ['실제 매매 ' + D.all().length + '편을 시황 → 재료 → 종목 → 계획 → 대응 → 복기 순서로 직접 판단합니다. 단계마다 그때 알 수 있던 것만 보여 주고, 답한 뒤에 실제 기록을 엽니다.']),
       h('details', { class: 'card' }, [h('summary', null, [h('b', null, ['장세 네 가지와 읽을 때 주의할 점'])]), facts(Object.keys(D.REGIME).map((k) => [k + '장', D.REGIME[k][0] + ' → ' + D.REGIME[k][1]])),
-        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 원문이 날짜를 적은 사례를 먼저 묶음별로 싣고, 자체 검색으로 날짜를 찾은 사례는 그 아래 별도 사례에 모았습니다. 자체 검색은 시세 · 기사 · 영상 등록일과 맞춰 본 것입니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
+        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 원문이 날짜를 적은 사례를 먼저 묶음별로 싣고, 자체 검색으로 날짜를 찾은 사례는 그 아래 별도 사례에 모았습니다. 자체 검색은 시세 · 기사 · 영상 등록일과 맞춰 찾은 것이고, 본인이 확인해 준 날짜는 아닙니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
     draw();
   }
 
@@ -94,7 +94,7 @@
       { k: 'mkt', see: () => [rows(c.mkt.rows), h('p', null, [c.mkt.known]), h('details', { class: 'dk-help' }, [h('summary', null, ['장세 네 가지 보는 법']), facts(Object.keys(D.REGIME).map((k) => [k + '장', D.REGIME[k][0]]))])], q: c.mkt.q,
         after: () => [h('p', { class: 'dk-note' }, [h('b', null, ['그날의 장세 ']), ...rgLine(c)])] },
       { k: 'news', see: () => [h('p', null, [c.news.known])], q: c.news.q, after: () => [] },
-      { k: 'pick', see: () => [facts(c.pick.known), chart(c, false)], q: c.pick.q, after: () => [note(LABEL.mkt, c.pick.real)] },
+      { k: 'pick', see: () => [facts(c.pick.known), c.chart && c.chart.after ? null : chart(c, false)], q: c.pick.q, after: () => [note(LABEL.mkt, c.pick.real)] },
       { k: 'plan', see: () => [h('p', null, ['사기 전에 진입 · 비중 · 손절 · 팔 곳을 정합니다.'])], q: c.plan.q, after: () => [h('p', { class: 'dk-sub' }, ['기록에 남은 계획']), facts(c.plan.rows), note('', c.plan.real)] },
     ].concat(c.act.map((a, i) => ({ k: 'act', t: c.act.length > 1 ? ' ' + (i + 1) + '/' + c.act.length : '', see: () => [h('p', { class: 'dk-at' }, [a.at]), h('p', null, [a.see])], q: a.q, after: () => [note(LABEL.act, a.real)] })), [
       { k: 'review', see: () => [chart(c, true), facts([['결과', c.review.result]]), note('나중에 드러난 것 · 시황', c.mkt.later, 'later'), note('나중에 드러난 것 · 재료', c.news.later, 'later'), h('p', { class: 'dk-sub' }, ['자료와 맞춰 보기']), h('ul', { class: 'case-pts' }, c.review.check.map((x) => h('li', null, [x]))), note('지금 내가 한다면', c.review.now, 'now')], q: c.review.q, after: () => [h('div', { class: 'case-lesson' }, [h('b', null, ['배울 점 ']), c.lesson])] }]);
