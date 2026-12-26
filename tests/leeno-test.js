@@ -167,7 +167,7 @@ module.exports = function (MT, ok) {
     ok(!cbad.length && Object.keys(all).length >= 20, 'leeno v20: case charts match cards', Object.keys(all).length + ' ' + cbad.slice(0, 5).join(' | '));
     { // v21 참고 차트: 사례 18선(cc-번호) · 사례 연구(chart) · L10 카드가 가리키는 차트가 모두 있다
       const keys = new Set(); for (const k in all) { keys.add(all[k].card); (all[k].also || []).forEach((x) => keys.add(x)); }
-      const want = ['cc-2', 'cc-3', 'cc-4', 'cc-5', 'cc-9', 'cc-13'];
+      const want = ['cc-2', 'cc-3', 'cc-4', 'cc-5', 'cc-9'];
       (MT.cases || []).forEach((c) => { if (c.chart) want.push(c.chart); });
       (MT.lessons || []).forEach((l) => l.cards.forEach((c) => { if (c.cases) want.push(c.cases); }));
       const miss = want.filter((k) => !keys.has(k));

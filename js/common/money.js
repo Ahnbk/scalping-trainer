@@ -12,6 +12,7 @@
     ['주문 세팅', ['고정 금액 1,500만 = 감당 손실 30만 ÷ 2%', '고정 금액 3,000만 (장세표 비중)'], ['예수금 98% 비율 주문', '감 — "이번엔 크게"'], 'n4'],
     ['종목 자격', ['시총 3,100억 · 거래대금 820억 · 넣을 돈이 1~5호가 합계의 35%', '시총 5조 · 거래대금 순위 12위'], ['시총 450억 · 매수 1~5호가 합계 2,500만', '거래대금 90억 · 메인 섹터 밖'], 'n5'],
     ['사전 준비', ['어젯밤 DB에 올린 테마 2등주 · 3줄 논리 있음', '어제 트레이더 뷰에 적은 대장주'], ['오늘 처음 본 종목 · 이유 모름', '단톡방에서 방금 들은 종목'], 'n1'],
+    ['시가 베팅 (할 때만)', ['오늘은 시가 베팅 안 함', '예상 갭 +4% · 08:58 예상 거래대금 120억 · 취소된 큰 주문 없음'], ['예상 갭 +12% · 프리마켓에서 이미 과열', '08:52 예상체결가만 보고 정각에 추격'], 'n11'],
     ['타점·수급', ['1등주 상한가 잠김 · 2등주 프로그램 순매수', '15분봉 120선 위 안착 · 3분봉 -2% 지지'], ['2등주 프로그램 순매도 선출회', '1등주 상한가가 풀렸다 다시 붙음 (상풀림)'], 'd4'],
     ['손절·청산', ['손절 -2% 입력 · +2% 절반 · 5분 룰', '손절 -2% · 15:10 먼저 나눠 팔기 · 익일 NXT'], ['손절가 없음 — "상황 봐서"', '청산 계획 없음 · 목표가만'], 'd1'],
   ];
@@ -21,8 +22,8 @@
     const rows = CHK.map((c, i) => [c[0], r.pick(i === bad ? c[2] : c[1]), '', 'c' + i]);
     const opts = CHK.map((c, i) => (i + 1) + '. ' + c[0]).concat(['모두 통과 — 산다']);
     const x = bad >= 0 && X.rule(CHK[bad][3]);
-    return { tag: '10초·' + (clean ? '통과' : CHK[bad][0]), rule: bad >= 0 ? CHK[bad][3] : null, q: '매수 직전 10초 체크 — 걸리는 항목은?', opts: opts, a: clean ? 6 : bad,
-      why: clean ? '여섯 항목 모두 통과입니다. 그래도 손절선은 미리 걸어 둡니다.' : CHK[bad][0] + ' — "' + rows[bad][1] + '". ' + X.say(x) + '. ' + x.why + ' 한 항목이라도 걸리면 사지 않습니다.',
+    return { tag: '10초·' + (clean ? '통과' : CHK[bad][0]), rule: bad >= 0 ? CHK[bad][3] : null, q: '매수 직전 10초 체크 — 걸리는 항목은?', opts: opts, a: clean ? CHK.length : bad,
+      why: clean ? '일곱 항목 모두 통과입니다. 그래도 손절선은 미리 걸어 둡니다.' : CHK[bad][0] + ' — "' + rows[bad][1] + '". ' + X.say(x) + '. ' + x.why + ' 한 항목이라도 걸리면 사지 않습니다.',
       look: clean ? [['c0', '위에서부터 차례로']] : [[rows[bad][3], '걸린 항목']], guide: { act: clean ? '산다 (계획대로)' : '사지 않는다', size: clean ? '계획한 고정 금액' : '0', exit: clean ? '미리 정한 손절·청산' : '—', when: '매수 버튼 누르기 10초 전' },
       screen: () => board(rows, '매수 직전 10초 체크') };
   }
@@ -92,11 +93,11 @@
   X.checkQ = checkQ; X.resetQ = resetQ; X.brakeQ = brakeQ; X.payQ = payQ; X.limitQ = limitQ; X.scoreQ = scoreQ; X.SC = SC;
 
   X.drills = (X.drills || []).concat([
-    { id: 'c-check', title: '매수 직전 10초 체크', ref: '부록 B · 3장', sees: '체크 6항목 (시황 · 주문 · 종목 자격 · 사전 준비 · 타점 · 손절·청산)', onAnswer: (q, ok) => X.miss(q.rule, ok),
-      intro: '사기 직전 여섯 항목을 위에서부터 확인합니다. 한 항목이라도 걸리면 사지 않습니다. 다 통과하는 판도 섞여 있습니다.',
+    { id: 'c-check', title: '매수 직전 10초 체크', ref: '부록 A', sees: '체크 7항목 (시황 · 주문 · 종목 자격 · 사전 준비 · 시가 베팅 · 타점 · 손절·청산)', onAnswer: (q, ok) => X.miss(q.rule, ok),
+      intro: '사기 직전 일곱 항목을 위에서부터 확인합니다. 한 항목이라도 걸리면 사지 않습니다. 다 통과하는 판도 섞여 있습니다.',
       set(r) { const qs = []; for (let i = 0; i < 8; i++) qs.push(checkQ(r)); return qs; } },
-    { id: 'c-money', title: '돈 · 멘탈 · 4대 한계', ref: '13~15장 · 부록 C·D', sees: '계좌판 · 성적표 · 오늘 계획', onAnswer: (q, ok) => X.miss(q.rule, ok),
-      intro: '큰 손절 뒤 3단계 리셋, 계좌 브레이크(월 30% · 총자산 -10%), 출금 7:1:1, 원칙 성적표 90점, 그리고 통합본이 경고하는 4대 한계(전략 섞기 · 생존자 편향 · 감각 따라 하기 · 레버리지)를 판단합니다.',
+    { id: 'c-money', title: '돈 · 멘탈 · 4대 한계', ref: '33장 · 부록 C·E', sees: '계좌판 · 성적표 · 오늘 계획', onAnswer: (q, ok) => X.miss(q.rule, ok),
+      intro: '큰 손절 뒤 3단계 리셋, 계좌 브레이크(월 30% · 총자산 -10%), 출금 7:1:1, 원칙 성적표 90점, 그리고 책이 경고하는 4대 한계(전략 섞기 · 생존자 편향 · 감각 따라 하기 · 레버리지)를 판단합니다.',
       set(r) { return MT.sceneGen.shuffle(r, [resetQ(r), resetQ(r), brakeQ(r), brakeQ(r), payQ(r), limitQ(r), limitQ(r), scoreQ(r)]); } },
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);

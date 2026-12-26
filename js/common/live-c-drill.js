@@ -139,7 +139,7 @@
   }
 
   const KINDS = { life: lifeQ, cum: cumQ, est: estQ, news: newsQ, size: sizeQ, box: boxQ, cal: calQ, eve: eveQ, float: floatQ };
-  const DRILL = { id: 'c-live', title: '재료 수명 · 수급 흐름 · 연말 달력 판단', ref: '2장 보강',
+  const DRILL = { id: 'c-live', title: '재료 수명 · 수급 흐름 · 연말 달력 판단', ref: '4장 보강',
     sees: '재료 카드 · 누적 수급 · 프로그램 · 지수 위치 · 달력 · 장 뒤 값 · 유통 주식 수', onAnswer: (q, ok) => X.miss(q.rule, ok),
     intro: '장 전부터 저녁까지 실제로 만나는 여덟 순간입니다. 재료가 처음인지, 외국인이 지금도 사는지, 호재인데 누가 파는지, 오늘 비중과 박스 위치, 연말 날짜, 저녁 7시 종목, 신규상장 물량을 숫자로 판단합니다.',
     set(r) { return MT.sceneGen.shuffle(r, [lifeQ, cumQ, estQ, newsQ, r() < 0.5 ? sizeQ : boxQ, calQ, eveQ, floatQ]).map((f) => f(r)); } };

@@ -222,13 +222,13 @@
   X.sortQ = sortQ; X.famQ = famQ; X.spotQ = spotQ; X.condQ = condQ; X.actionQ = actionQ; X.reviewQ = reviewQ; X.solutionQ = solutionQ; X.CONDS = CONDS; X.PLAN = PLAN;
 
   X.drills = [
-    { id: 'c-sort', title: '실전 판단 혼합 (지뢰 · 결단 · 복기 · 계좌 솔루션)', ref: '1장 · 부록 B · 2026 증보 · 솔루션', sees: '매수 계획서 · 장중 상황판 · 복기 카드 · 계좌 진단표 · 조건표', onAnswer: onAnswer,
+    { id: 'c-sort', title: '실전 판단 혼합 (지뢰 · 결단 · 복기 · 계좌 솔루션)', ref: '3장 · 부록 A · 솔루션', sees: '매수 계획서 · 장중 상황판 · 복기 카드 · 계좌 진단표 · 조건표', onAnswer: onAnswer,
       intro: '단순 분류 암기가 아니라 실전 눈높이 5가지 형식(매수 직전 지뢰 찾기 · 4지선다 결단 · 진짜 매매 복기 · 계좌 솔루션 진단 · 조건 확인)을 섞어 풉니다.',
       set(r) { const qs = [].concat(two(r, spotQ), two(r, actionQ), two(r, reviewQ), two(r, solutionQ), two(r, condQ)); return MT.sceneGen.shuffle(r, qs); } },
-    { id: 'c-spot', title: '틀린 곳 찾기 (매수 직전 10초 지뢰 찾기)', ref: '부록 B 10초 체크 · 2026 증보', sees: '매수 직전 계획서 (근거 · 종목 · 시간 · 주문 · 내 상태)', onAnswer: onAnswer,
+    { id: 'c-spot', title: '틀린 곳 찾기 (매수 직전 10초 지뢰 찾기)', ref: '부록 A 10초 체크', sees: '매수 직전 계획서 (근거 · 종목 · 시간 · 주문 · 내 상태)', onAnswer: onAnswer,
       intro: '계획서 네 칸 중 원칙에 어긋난 칸을 찾습니다. 위반이 없는 판도 섞여 있습니다. 하나라도 걸리면 사지 않습니다.',
       set(r) { const qs = []; for (let i = 0; i < 8; i++) qs.push(spotQ(r)); return qs; } },
-    { id: 'c-cond', title: '조건부 규칙 — 지금 해도 되나', ref: '7장 · 10장 · 부록 D · 17시 NXT', sees: '조건 확인표', onAnswer: onAnswer,
+    { id: 'c-cond', title: '조건부 규칙 — 지금 해도 되나', ref: '11~13장 · 부록 E · 17시 NXT', sees: '조건 확인표', onAnswer: onAnswer,
       intro: '오버나잇 · 17시 NXT · 낙주 · 상따 · 미수 · 증액 · 깊은 눌림처럼 "조건이 맞을 때만" 하는 것들입니다. 하나라도 빠지면 하지 않습니다.',
       set(r) { const qs = []; for (let i = 0; i < 8; i++) qs.push(condQ(r)); return qs; } },
   ];

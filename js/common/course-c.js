@@ -7,7 +7,7 @@
   const h = (...a) => MT.h(...a);
   const B = '#c/';
   const sceneList = () => X.drills.concat(MT.common ? [MT.common.drill] : []);
-  const C = MT.courses.c = { id: 'c', name: '공통 과정 (시황·금기)', short: '공통', brand: '공통 과정', base: B, key: 'c-', book: '통합본', mental: false, simBase: B,
+  const C = MT.courses.c = { id: 'c', name: '공통 과정 (시황·금기)', short: '공통', brand: '공통 과정', base: B, key: 'c-', book: '책', mental: false, simBase: B,
     get lessons() { return X.lessons; }, get bank() { return MT.trainBank(X.quizBank, (q) => /^cr-/.test(q.id) || q.opts.join() === [X.KIND.do, X.KIND.no, X.KIND.cond].join()); }, get fullBank() { return X.quizBank; }, get drills() { return X.calc; }, get drillNames() { return X.calcNames; }, get scenes() { return sceneList(); },
     drillDesc: '규칙 종류(✅⛔⚠️), 조건 판정, 프로그램 비중, 손실 역산 비중, 출금 7:1:1. 매번 숫자가 바뀝니다.' };
 

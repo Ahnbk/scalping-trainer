@@ -40,7 +40,7 @@
       const from = bars.length - x.show;
       box.replaceChildren(h('div', { class: 'dk-cap' }, [h('b', null, [x.name + ' 일봉']), h('span', { class: 'muted' }, [' ' + day(x.d[from]) + ' ~ ' + day(x.d[last]) + (full ? '' : ' · 결정하던 때까지')])]), svg,
         full ? h('ol', { class: 'dk-spots' }, x.spots.map((s) => h('li', null, [h('b', null, [day(x.d[s[0]]).slice(5) + (s[1] > s[0] ? '~' + day(x.d[s[1]]).slice(5) : '')]), ' ' + s[2]]))) : '',
-        h('p', { class: 'dk-src' }, ['실제 시세(네이버 금융 수정주가) · 선: ' + x.mas.join(' · ') + '일 평균 · 학습 참고용']));
+        h('p', { class: 'dk-src' }, ['실제 시세(네이버 금융' + (x.raw ? ', 그때 화면의 가격으로 되돌림' : ' 수정주가') + ') · 선: ' + x.mas.join(' · ') + '일 평균 · 학습 참고용']));
     });
     return box;
   }
@@ -68,12 +68,12 @@
           h('div', { class: 'c-top' }, [h('b', null, [c.title]), r || filter !== '전체' ? chip(c.mkt.regime) : null]), h('p', null, [c.sum]), h('div', { class: 'c-meta' }, [c.date + ' · ' + (r ? '최고 ' + r.best + '점 · ' + r.n + '번' : '아직 안 해 봤습니다')])]); }))]));
       };
       D.GROUPS.forEach((g) => block(g, D.cases.filter((c) => c.group === g && hit(c))));
-      block('별도 사례', D.extra.filter(hit), '원문에 날짜나 연도가 없거나 시세와 하루 달라, 자체 검색과 시세로 맞춘 사례입니다.', true);
+      block('별도 사례', D.extra.filter(hit), '원문에 날짜나 연도가 없거나 시세와 하루 달라, 자체 검색 · 영상 대조 · 시세로 맞춘 사례입니다.', true);
     };
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 하루 · 사례'])]), h('h1', null, ['그날의 결정']),
       h('p', { class: 'muted' }, ['실제 매매 ' + D.all().length + '편을 시황 → 재료 → 종목 → 계획 → 대응 → 복기 순서로 직접 판단합니다. 단계마다 그때 알 수 있던 것만 보여 주고, 답한 뒤에 실제 기록을 엽니다.']),
       h('details', { class: 'card' }, [h('summary', null, [h('b', null, ['장세 네 가지와 읽을 때 주의할 점'])]), facts(Object.keys(D.REGIME).map((k) => [k + '장', D.REGIME[k][0] + ' → ' + D.REGIME[k][1]])),
-        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 원문이 날짜를 적은 사례를 먼저 묶음별로 싣고, 자체 검색으로 날짜를 찾은 사례는 그 아래 별도 사례에 모았습니다. 자체 검색은 시세 · 기사 · 영상 등록일과 맞춰 찾은 것이고, 본인이 확인해 준 날짜는 아닙니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
+        h('p', { class: 'muted' }, ['잘된 매매를 주로 모은 자료라 승률 통계가 아닙니다. 수익금은 본인이 밝힌 값이고, 시세는 실제 일봉과 맞춰 봤습니다. 원문이 날짜를 적은 사례를 먼저 묶음별로 싣고, 날짜를 찾아 맞춘 사례는 그 아래 별도 사례에 모았습니다. 자체 검색은 시세 · 기사 · 영상 등록일과, 영상 대조는 영상을 찍은 때 · 말한 내용과 맞춰 찾은 것이고, 본인이 확인해 준 날짜는 아닙니다. 매매한 값이나 시각이 책에 없으면 "기록에 없음"으로 적었습니다.'])]), bar, wrap);
     draw();
   }
 

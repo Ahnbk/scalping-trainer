@@ -49,25 +49,6 @@ module.exports = [
     },
     limit: '프리마켓·NXT 종가 베팅과 잘게 나눈 재매집은 장중 흐름입니다.',
     note: '대장을 놓쳤어도 NXT에서 거래되는 유일한 후속주가 2만 원 마디를 넘었습니다.' }),
-  REF({ id: 'cc-hanwhasys', card: 'cc-13', code: '272210', name: '한화시스템', tag: '종가 베팅 (방산 헤지)', src: '날짜는 뉴스·시세로 확인 (3/4 코스피 서킷브레이커)',
-    from: '20260115', to: '20260320',
-    fn(b, S, F) {
-      const k = F.idx(b, '20260303');
-      S.need(F.chg(b, k) >= 0.25, '3/3 지수 급락 속 급등');
-      S.need(b[k + 1].h / b[k].c - 1 > 0.15 && b[k + 1].c < b[k].c, '3/4 갭 뒤 급락');
-      S.spot('k', k, k, F.D(b[k].d) + ' 지수 급락 속 ' + F.pct(F.chg(b, k)) + ' (종가 베팅한 날)');
-      S.spot('next', k + 1, k + 1, '다음 날 고가 ' + F.pct(b[k + 1].h / b[k].c - 1) + ' → 종가 ' + F.pct(F.chg(b, k + 1)));
-    },
-    note: '헤지 대장주 하나만 들고 갔다면 다음 날 아침 큰 수익 구간이 있었습니다. 옆 칩의 증권주가 방향을 섞은 보험입니다.' }),
-  REF({ id: 'cc-mirae', card: 'cc-13', code: '006800', name: '미래에셋증권', tag: '방향 섞은 보험', src: '날짜는 뉴스·시세로 확인',
-    from: '20260115', to: '20260320',
-    fn(b, S, F) {
-      const k = F.idx(b, '20260303');
-      S.need(F.chg(b, k + 1) <= -0.1, '3/4 급락');
-      S.spot('k', k, k, F.D(b[k].d) + ' 보험 삼아 추가 매수한 날 ' + F.pct(F.chg(b, k)));
-      S.spot('next', k + 1, k + 1, '다음 날 ' + F.pct(F.chg(b, k + 1)) + ' (지수 서킷브레이커)');
-    },
-    note: '지수를 따라가는 증권주는 방산 헤지와 반대 방향이라, 다음 날 폭락에 그대로 맞았습니다.' }),
   REF({ id: 'sc-enertork', card: 'sc-enertork', code: '019990', name: '에너토크', tag: '역전한 1등주', dated: true, src: '날짜는 교재에 적힌 것 (2024.05.27)',
     from: '20240328', to: '20240611',
     fn(b, S, F) {

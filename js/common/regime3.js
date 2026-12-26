@@ -15,7 +15,7 @@
     { k: 'theme', name: '2. 테마·순환매 강세', arm: '짝꿍 · 신고가 돌파 · 상따 · 시세 초입 NXT 종가 베팅', size: '50~70% · 10시에 벌었으면 일찍 끝', no: 'n7',
       rows: (r) => [['간밤 미 증시', '보합 ' + f1(r.int(-3, 3) / 10), '', 'us'], ['코스피 위치', '바닥권 횡보 · 20일선 근처', '', 'idx'], ['외국인', '선물 소폭 매도 · 방향 없음', '', 'fut'], ['기관', '관망', '', 'inst'], ['돈이 몰린 곳', r.pick(['로봇', '원전', '전력설비', '조선기자재']) + ' 테마 ' + r.int(3, 6) + '종목 동반 급등 · 합산 거래대금 ' + MT.fmt(r.int(11, 25) * 100) + '억', 'up', 'rank'], ['재료', 'B급 — 국내 정책 발표 (산업 지원)', 'up', 'news']],
       look: [['rank', '테마 3종목+ 동반 · 합산 1,000억+'], ['idx', '지수는 바닥·횡보']] },
-    { k: 'dip', name: '3. 단기 조정 · 변동성 발작', arm: '오버나잇 포기 → 시가 베팅(시가 재돌파 · 10분) · 5분 -20% 낙주 · 대장주 -10~-11% 깊은 눌림만', size: '0~10% (평소의 1/10) · 5분 급락을 받는 매매만 15~20%까지', no: 'n15',
+    { k: 'dip', name: '3. 단기 조정 · 변동성 발작', arm: '오버나잇 포기 → 시가 베팅(시가 재돌파 · 10분) · 5분 -20% 낙주 · 대장주 -10~-11% 깊은 눌림만', size: '0~10% (평소의 1/10) · 5분 급락을 받는 매매는 15~20%, 깊은 눌림은 평소의 50% 이하까지', no: 'n15',
       rows: (r) => [['간밤 미 증시', '나스닥 ' + f1(-r.int(21, 35) / 10) + ' 급락', 'dn', 'us'], ['코스피 위치', '20일선 이탈 · 60일선은 아직 위', 'dn', 'idx'], ['외국인', '선물 ' + MT.fmt(r.int(6, 15) * 1000) + '계약 순매도', 'dn', 'fut'], ['기관', '혼조', '', 'inst'], ['돈이 몰린 곳', '대형주 개장 5분 -' + r.int(15, 20) + '% 투매 뒤 멈칫', 'dn', 'rank'], ['재료', 'A급 — 미 금리 급등 우려', 'dn', 'news']],
       look: [['us', '밤사이 -2%+ 급락'], ['idx', '지수 20일선 이탈'], ['rank', '대형주 수직 투매']] },
     { k: 'war', name: '4. 지정학 위기 · 급락장', arm: '헤지 테마(방산·유가·보안) 한 방향 종가 베팅 · 3~4일 차부터 아주 잘게', size: '작게 · 맞지 않으면 전면 관망', no: 'n6',
@@ -41,7 +41,7 @@
     const noOpts = pickOpts(r, allNo, p.no, 4);
     return [
       { tag: '판정·국면', rule: null, q: '① 오늘 국면은?', opts: PH.map((x) => x.name), a: PH.indexOf(p), why: p.name + ' — 판별 신호: ' + p.look.map((x) => x[1]).join(' · ') + '.', look: p.look, guide: gd, screen: scr },
-      { tag: '판정·무기', q: '② ' + p.name.slice(3) + ' 장에서 꺼낼 무기는?', opts: (() => { const o = pickOpts(r, PH.map((x) => x.arm), p.arm, 4); return o; })(), a: null, why: '통합본 국면표: ' + p.arm + '.', look: p.look.slice(0, 1), guide: gd, screen: scr, _right: p.arm },
+      { tag: '판정·무기', q: '② ' + p.name.slice(3) + ' 장에서 꺼낼 무기는?', opts: (() => { const o = pickOpts(r, PH.map((x) => x.arm), p.arm, 4); return o; })(), a: null, why: '책의 국면표: ' + p.arm + '.', look: p.look.slice(0, 1), guide: gd, screen: scr, _right: p.arm },
       { tag: '판정·비중', q: '③ 오늘 허용 비중은?', opts: null, a: null, why: '국면이 비중을 정합니다: ' + p.size + '. 주문창은 이 비중을 고정 금액으로 미리 바꿔 둡니다.', look: p.look.slice(0, 1), guide: gd, screen: scr, _right: p.size, _all: PH.map((x) => x.size) },
       { tag: '판정·금지', rule: p.no, q: '④ 오늘 특히 하지 말 것 하나는?', opts: noOpts.map((id) => X.rule(id).rule), a: noOpts.indexOf(p.no), verdict: ['no', '⛔ 오늘 하면 안 된다: ' + no.rule], why: p.name.slice(3) + ' 장에서 가장 자주 계좌를 깨는 행동: ' + no.rule + '. ' + no.why, look: p.look.slice(-1), guide: gd, screen: scr },
     ].map((q) => {
@@ -87,10 +87,10 @@
   X.dayChain = dayChain; X.gradeQ = gradeQ; X.whenQ = whenQ; X.numQ = numQ;
 
   X.drills = (X.drills || []).concat([
-    { id: 'c-day', title: '오늘 시황 판정 (국면 → 무기 → 비중 → 금지)', ref: '2장 · 16장 · 부록 C', sees: '아침 판 (미 증시 · 코스피 위치 · 외국인 · 기관 · 돈이 몰린 곳 · 재료)', onAnswer: (q, ok) => X.miss(q.rule, ok),
-      intro: '아침 판 한 장을 보고 네 가지를 이어서 정합니다 — ① 국면(6개 중) ② 오늘 꺼낼 무기 ③ 허용 비중 ④ 오늘 특히 하지 말 것. 통합본 일일 워크시트와 같은 순서입니다.',
+    { id: 'c-day', title: '오늘 시황 판정 (국면 → 무기 → 비중 → 금지)', ref: '4장 · 33장 · 부록 C', sees: '아침 판 (미 증시 · 코스피 위치 · 외국인 · 기관 · 돈이 몰린 곳 · 재료)', onAnswer: (q, ok) => X.miss(q.rule, ok),
+      intro: '아침 판 한 장을 보고 네 가지를 이어서 정합니다 — ① 국면(6개 중) ② 오늘 꺼낼 무기 ③ 허용 비중 ④ 오늘 특히 하지 말 것. 책의 일일 워크시트와 같은 순서입니다.',
       set(r) { const ps = MT.sceneGen.shuffle(r, PH).slice(0, 2); return dayChain(r, ps[0]).concat(dayChain(r, ps[1])); } },
-    { id: 'c-news', title: '재료 등급 · 언제 쓰나', ref: '2장 방향타', sees: '뉴스 카드 · 재료 카드', onAnswer: (q, ok) => X.miss(q.rule, ok),
+    { id: 'c-news', title: '재료 등급 · 언제 쓰나', ref: '4장 방향타', sees: '뉴스 카드 · 재료 카드', onAnswer: (q, ok) => X.miss(q.rule, ok),
       intro: '재료 크기(A 세계급 > B 국내 정책 > C 개별 공시), 본 시점(전날 밤 계획용 / 장중 속보는 95% 반영), 숫자가 찍힌 재료인지를 가립니다.',
       set(r) { return MT.sceneGen.shuffle(r, [gradeQ(r), gradeQ(r), gradeQ(r), whenQ(r), whenQ(r), whenQ(r), numQ(r), numQ(r)]); } },
   ]);

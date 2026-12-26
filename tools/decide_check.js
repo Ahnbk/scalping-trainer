@@ -40,7 +40,7 @@ D.all().forEach((c) => {
     const has = (d) => b.some((q) => q.d === d);
     [c.chart.from, c.chart.cut, c.chart.to].concat(c.chart.spots.flatMap((s) => [s[0], s[1]])).forEach((d) => { if (!has(d)) E('차트에 없는 거래일 ' + d); });
     if (!((c.chart.after ? c.chart.from <= c.chart.cut : c.chart.from < c.chart.cut) && c.chart.cut < c.chart.to)) E('차트 from < cut < to');
-    if (!c.chart.adj) { const s = b.filter((q) => q.d >= c.chart.from && q.d <= c.chart.to), lo = Math.min(...s.map((q) => q.l)), hi = Math.max(...s.map((q) => q.h));
+    { const s = b.filter((q) => q.d >= c.chart.from && q.d <= c.chart.to), f = c.chart.raw || 1, lo = Math.round(Math.min(...s.map((q) => q.l)) / f), hi = Math.round(Math.max(...s.map((q) => q.h)) / f);
       const P = [...JSON.stringify([c.pick, c.plan, c.act, c.review]).matchAll(/(?<![\d,])(\d{1,3}(?:,\d{3})+)원/g)].map((x) => +x[1].replace(/,/g, '')).filter((v) => v > lo * 0.4 && v < hi * 2.5 && (v < lo * 0.97 || v > hi * 1.03)); if (P.length) W('차트 범위(' + lo + '~' + hi + ') 밖 가격: ' + [...new Set(P)].join(', ')); }
   }
 });

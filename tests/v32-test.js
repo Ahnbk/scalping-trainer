@@ -8,7 +8,7 @@ module.exports = function (MT, ok) {
   const opens = require('./opens.js')(MT);
 
   // ---------- 책 차례 ----------
-  ok(B.CH.length === 35 && B.CH.every((c, i) => c.n === i + 1 && (i === 0 || c.p > B.CH[i - 1].p) && c.p <= B.PAGES) && B.APPX.length === 7, 'v32 book has 35 chapters in page order');
+  ok(B.CH.length === 35 && B.CH.every((c, i) => c.n === i + 1 && (i === 0 || c.p > B.CH[i - 1].p) && c.p <= B.PAGES) && B.APPX.length === 8, 'v32 book has 35 chapters in page order');
   B.CH.concat(B.APPX).forEach((c) => {
     ok(c.lessons.every((id) => !!B.lesson(id)), 'v32 book lessons exist: ' + c.n, c.lessons.filter((id) => !B.lesson(id)).join());
     ok(c.trains.every((t) => opens(t[0])), 'v32 book trainings open: ' + c.n, c.trains.filter((t) => !opens(t[0])).map((t) => t[0]).join());

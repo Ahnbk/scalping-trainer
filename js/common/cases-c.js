@@ -30,7 +30,7 @@
     ['거름', '스트라드비젼 (새로 상장)', [['시총', '무거움'], ['유통', '풀린 주식이 많음'], ['시작', '공모가 아래로 갭하락'], ['시기', '2026년 6월']], '어떻게 합니까?', [BUY + ' — 싸게 시작했다', SKIP], 1, '덩치가 크고 풀린 주식이 많은데 약하게 시작한 새 종목은 거릅니다. 사지 않은 것이 정답입니다.', null],
   ];
   X.CASES = CASES;
-  const CHART_CC = [2, 3, 4, 5, 9, 13]; // tools/case_defs_ref.js · case_defs.js also 와 맞춤 (시험이 확인)
+  const CHART_CC = [2, 3, 4, 5, 9]; // tools/case_defs_ref.js · case_defs.js also 와 맞춤 (시험이 확인)
   function caseQ(c) {
     const [kind, name, facts, q, opts, a, lesson, rule] = c;
     const rows = facts.map((f, i) => [f[0], f[1], '', 'f' + i]);
@@ -68,10 +68,10 @@
   }
   X.jbQ = jbQ; X.supQ = supQ; X.splitQ = splitQ;
   X.drills = (X.drills || []).concat([
-    { id: 'c-arms', title: '시황 매뉴얼 무기 — 종배 4유형 · 수급주 · 초분할', ref: '12장', sees: '종가 무렵 판 · 수급주 상황 · 진입 계획', onAnswer: (q, ok) => X.miss(q.rule, ok),
+    { id: 'c-arms', title: '시황 매뉴얼 무기 — 종배 4유형 · 수급주 · 초분할', ref: '18장 · 19장', sees: '종가 무렵 판 · 수급주 상황 · 진입 계획', onAnswer: (q, ok) => X.miss(q.rule, ok),
       intro: '종가 베팅 4유형을 구분하고, 수급주 60%+40% 순서와 투매 위험 자리의 초분할을 판단합니다. 재돌파는 실전 훈련에서 연습합니다.',
       set(r) { return MT.sceneGen.shuffle(r, [jbQ(r), jbQ(r), jbQ(r), supQ(r), supQ(r), supQ(r), splitQ(r), splitQ(r)]); } },
-    { id: 'c-cases', title: '사례 21선 — 살까 거를까', ref: '17장', sees: '책 사례 카드 (결과는 고른 뒤 공개)', onAnswer: (q, ok) => X.miss(q.rule, ok),
+    { id: 'c-cases', title: '사례 21선 — 살까 거를까', ref: '34장', sees: '책 사례 카드 (결과는 고른 뒤 공개)', onAnswer: (q, ok) => X.miss(q.rule, ok),
       intro: '성공 10 · 실패 5 · 거른 6 사례입니다. 결과를 가린 채 상황만 보고 고르면, 실제 결과와 교훈이 나옵니다. 시기의 "이전"은 매매한 날이 기록에 없어 영상이 올라온 달로 적은 것입니다. 한 번에 9개씩 섞어 냅니다.',
       set(r) { return MT.sceneGen.shuffle(r, CASES).slice(0, 9).map(caseQ); } },
   ]);

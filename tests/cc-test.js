@@ -71,4 +71,13 @@ module.exports = function (MT, ok, run) {
   ok(named.length === 0, 'course c no person names', named.join(','));
   // 단계 길: 단계마다 레슨·훈련이 실제로 있다
   C.STAGES.forEach((s) => ok(s[1].every((id) => C.lessons.some((L) => L.id === id)) && s[2].every((id) => drills.some((d) => d.id === id)) && s[3].every((id) => !!MT.scenarioById(id)), 'stage links ' + s[0]));
+  // v35.7 책 완성본과 맞춘 숫자: 비율 단추 없음 · 매수 1~5호가 30~50% · 미수 최대 1.5~2배 · 10초 체크 7항목 · 책 쪽수
+  const txt = (a) => JSON.stringify(a), byId = (a, id) => txt(a.find((l) => l.id === id));
+  const L3 = byId(MT.lessons, 'L3'), L4 = byId(MT.lessons, 'L4'), L5 = byId(MT.lessons, 'L5'), T18 = byId(MT.courses.t.lessons, 'T18'), T20 = byId(MT.courses.t.lessons, 'T20');
+  ok(!/10·30·50·100%|10\/30\/50\/100%/.test(L3 + L5) && /고정 금액/.test(L3) && /고정 금액/.test(L5) && /\[0181\] 등락률/.test(L5), 'lessons keep fixed-amount buttons');
+  ok(!/10호가(가| 합계가| 두께)/.test(L3 + L4) && /1~5호가 합계의 30~50%/.test(L4), 'order size limit uses the 5 bid rows');
+  ok(!/250%/.test(T18) && /최대 1\.5~2배/.test(T18) && !/정배열\(또는/.test(T20), 'trend lessons match the book limits');
+  for (let s = 1, seen = new Set(); s <= 200; s++) { const q = X.checkQ(MT.rng(s)); seen.add(q.a); if (q.opts.length !== 8) ok(false, 'check has 7 items'); if (s === 200) ok(seen.size === 8, '10-second check uses all 7 items and a clean board', seen.size); }
+  ok(!/통합본/.test(txt(C.lessons.concat(C.scenes, [C.book]))) && C.lessons.find((l) => l.id === 'C13').chapter.startsWith('34장') && MT.decide.all().every((c) => c.page >= 14 && c.page < 180) && MT.decide.all().find((c) => c.id === 'yuhan').page === 145, 'chapter and page labels follow the final edition');
+  ok(MT.book.PAGES === 198 && MT.book.CH[26].p === 139 && MT.book.CH[34].p === 176 && MT.book.APPX[0].p === 180, 'book pages follow the final edition');
 };

@@ -66,25 +66,25 @@
       { name: nm[0], role: 'L', pct: 29.9, val: r.int(700, 1200), book: r.int(12, 25), nxt: r.int(8, 15) },
       { name: nm[1], role: 'H', pct: +(r.range(0.6, 1.8)).toFixed(1), val: r.int(1500, 2600), book: r.int(60, 120), nxt: +(r.range(0, 1.5)).toFixed(1) },
       { name: nm[2], role: 'T', pct: +(r.range(17, 21)).toFixed(1), val: r.int(250, 420), book: +(order * r.range(0.25, 0.5)).toFixed(1), nxt: r.int(3, 7) },
-      { name: nm[3], role: 'S', pct: +(r.range(13, 16.5)).toFixed(1), val: r.int(250, 450), book: +(order * r.range(1.6, 3)).toFixed(1), nxt: r.int(2, 6) },
-      { name: nm[4], role: 'W', pct: +(r.range(5, 9)).toFixed(1), val: r.int(25, 60), book: +(order * r.range(1.2, 2)).toFixed(1), nxt: r.int(0, 3) },
+      { name: nm[3], role: 'S', pct: +(r.range(13, 16.5)).toFixed(1), val: r.int(250, 450), book: +(order * r.range(2.2, 4)).toFixed(1), nxt: r.int(2, 6) },
+      { name: nm[4], role: 'W', pct: +(r.range(5, 9)).toFixed(1), val: r.int(25, 60), book: +(order * r.range(2.2, 3)).toFixed(1), nxt: r.int(0, 3) },
     ];
     const shown = G.shuffle(r, rows);
     const opts = shown.map((x) => x.name);
     const want = ask === 'leader' ? 'L' : 'S';
     shown.forEach((x) => { x._spot = 'r' + x.role; });
-    const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'pct', t: '등락률', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'val', t: '거래대금', num: true, fmt: (v) => MT.fmt(v) + '억' }, { k: 'book', t: '10호가 합계', num: true, fmt: (v) => v + '억' }, { k: 'nxt', t: 'NXT 아침', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }];
+    const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'pct', t: '등락률', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'val', t: '거래대금', num: true, fmt: (v) => MT.fmt(v) + '억' }, { k: 'book', t: '매수 1~5호가 합계', num: true, fmt: (v) => v + '억' }, { k: 'nxt', t: 'NXT 아침', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }];
     const L = rows[0], S = rows[3], T = rows[2], H = rows[1], W = rows[4];
     const why = ask === 'leader'
       ? MT.josa(L.name, '이', '가') + ' 대장입니다: 등락률 1위(상한가) + 거래대금이 크고 + 아침 NXT에서 가장 먼저 올랐습니다. ' + MT.josa(H.name, '은', '는') + ' 거래대금은 가장 크지만 +' + H.pct + '%밖에 안 움직이는 무거운 종목이라 단타 대장에서 뺍니다.'
-      : MT.josa(S.name, '이', '가') + ' 2등주입니다. ' + MT.josa(T.name, '은', '는') + ' 등락률 2위지만 10호가 합계가 ' + T.book + '억으로 내 주문 ' + order + '억보다 얇아 탈락, ' + MT.josa(W.name, '은', '는') + ' 거래대금이 말라 탈락, ' + MT.josa(H.name, '은', '는') + ' 무거운 종목입니다. 남은 종목 중 등락률·거래대금을 갖추고 호가가 내 물량을 받아 주는 종목이 2등주입니다.';
+      : MT.josa(S.name, '이', '가') + ' 2등주입니다. ' + MT.josa(T.name, '은', '는') + ' 등락률 2위지만 매수 1~5호가 합계가 ' + T.book + '억으로 내 주문 ' + order + '억보다 얇아 탈락, ' + MT.josa(W.name, '은', '는') + ' 거래대금이 말라 탈락, ' + MT.josa(H.name, '은', '는') + ' 무거운 종목입니다. 남은 종목 중 등락률·거래대금을 갖추고 호가가 내 물량을 받아 주는 종목이 2등주입니다.';
     const look = ask === 'leader' ? [['rL', '등락률 1위 · 상한가'], ['rH', '거래대금 1위지만 +1%대 — 무거움'], ['rL:nxt', 'NXT 아침 선행']]
-      : [['rT:book', '2위지만 10호가가 내 주문보다 얇음 → 탈락'], ['rW:val', '거래대금 마름 → 탈락'], ['rS', '남은 2등주 — 호가가 받쳐 줌']];
+      : [['rT:book', '2위지만 매수 1~5호가가 내 주문보다 얇음 → 탈락'], ['rW:val', '거래대금 마름 → 탈락'], ['rS', '남은 2등주 — 호가가 받쳐 줌']];
     return { tag: ask, q: (ask === 'leader' ? '오늘 테마의 대장주(1등주)는?' : '내 주문은 ' + order + '억입니다. 2등주로 쓸 종목은?'), opts: opts, a: opts.indexOf(want === 'L' ? L.name : S.name), why: why, look: look,
       screen: () => h('div', null, [h('p', { class: 'sc-note' }, ['같은 테마 5종목 · 09:10 · 내 주문 금액 ', h('b', null, [order + '억'])]), MT.sceneTable(cols, shown, { caption: '테마 순위표 (머리글을 누르면 정렬)' })]) };
   }
-  D.push({ id: 'leader', title: '대장주·2등주 고르기', ref: '4.5절', sees: '순위표 (등락률 · 거래대금 · 10호가 두께 · NXT)',
-    intro: '순위표만 보고 오늘의 대장주와 2등주를 고릅니다. 거래대금만 큰 무거운 종목, 10호가가 얇은 종목, 거래대금이 마른 종목을 걸러 냅니다.',
+  D.push({ id: 'leader', title: '대장주·2등주 고르기', ref: '4.5절', sees: '순위표 (등락률 · 거래대금 · 매수 1~5호가 합계 · NXT)',
+    intro: '순위표만 보고 오늘의 대장주와 2등주를 고릅니다. 거래대금만 큰 무거운 종목, 매수 호가가 얇은 종목(내 주문이 1~5호가 합계의 30~50%를 넘음), 거래대금이 마른 종목을 걸러 냅니다.',
     set(r) { return ['leader', 'second', 'leader', 'second', 'second', 'leader'].map((k) => leaderQ(r, k)); } });
 
   // ---------- ③ 종가 베팅 후보 고르기 ----------

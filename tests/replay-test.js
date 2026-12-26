@@ -3,18 +3,18 @@ const fs = require('fs');
 const path = require('path');
 module.exports = function (MT, ok) {
   const ROOT = path.join(__dirname, '..'), R = MT.replay;
-  ok(!!R && R.cases.length === 17, 'replay: 17 cases', R && R.cases.length);
+  ok(!!R && R.cases.length === 15, 'replay: 15 cases', R && R.cases.length);
   if (!R) return;
   ok(!MT.allScenarios().some((s) => /^r-/.test(s.id)) && R.cases.every((c) => MT.scenarioById('r-' + c.id) === R.byId('r-' + c.id)), 'replay: found only by id');
-  ok(new Set(R.cases.map((c) => c.id)).size === 17, 'replay: ids unique');
+  ok(new Set(R.cases.map((c) => c.id)).size === 15, 'replay: ids unique');
   // 실제 일봉 [저, 고, 종] (네이버 일봉, tools/cache/case). 저녁·장 전 시장 값은 넣지 않는다
   const DAY = {
     kcs: { '8/23': [6940, 9040, 9040], '8/24': [null, 11190, 9240] }, nine: { '8/24': [4700, 5970, 5260] }, lg: { '6/2': [330000, 438000, 392500] }, enertork: { '5/27': [36550, 43800, 43800] },
-    doosan: { '6/4': [40750, 42900, 42650], '6/5': [null, 46250, 45900] }, rainbow: { '2/11': [365500, 410000, 399000] }, hynix: { '9/19': [144700, 155700, 152800] },
+    doosan: { '6/16': [54200, 59800, 59600], '6/17': [56500, 63200, 59400] }, rainbow: { '2/11': [365500, 410000, 399000] }, hynix: { '9/19': [144700, 155700, 152800] },
     samba: { '9/27': [986000, null, 986000], '9/30': [973000, 1003000, 977000] }, rotem: { '2/6': [57200, 73000, 71500], '2/7': [null, 81100, 79600] }, aju: { '5/19': [16300, 19950, 17280] }, ligda: { '4/22': [962000, 1118000, 1020000] },
     lignex: { '3/4': [592000, null, null], '3/5': [null, 792000, 763000] }, tcc: { '4/28': [18990, 22650, 22600], '4/29': [20800, 22950, 21350] },
   };
-  const OPEN = { kcs: 7000, nine: 4735, lg: 423000, enertork: 36900, doosan: 40900, rainbow: 369000, hynix: 154700, samba: 1047000, rotem: 60800, aju: 17450, ligda: 970000, tcc: 19050 };
+  const OPEN = { kcs: 7000, nine: 4735, lg: 423000, enertork: 36900, doosan: 55500, rainbow: 369000, hynix: 154700, samba: 1047000, rotem: 60800, aju: 17450, ligda: 970000, tcc: 19050 };
   const BAN = /리노|만쥬|전황|디앤서|원정연|이종호|이진호|부자회사원|Gemini|제미나이|수익\s*보장|원금\s*보장|무조건\s*(수익|오른|상승)|매수\s*추천|지금\s*사세요/;
   const num = (x) => +x.replace(/,/g, '');
   const play = (c, bot, each) => {

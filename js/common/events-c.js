@@ -12,7 +12,7 @@
 
   // ==================== 레슨 C15: 큰 이벤트 달력 ====================
   const C15 = {
-    id: 'C15', part: P2, chapter: '2장 보강 · 일정', scene: 'c-event',
+    id: 'C15', part: P2, chapter: '4장 보강 · 일정', scene: 'c-event',
     title: '시황 ④ 큰 이벤트 달력 — 미국 · 한국 · 기타',
     cards: [
       { t: '왜 큰 이벤트 달력을 먼저 보나',
@@ -73,7 +73,7 @@
 
   // ==================== 레슨 C16: 큰 이벤트 날 대응 ====================
   const C16 = {
-    id: 'C16', part: P2, chapter: '2장 보강 · 대응', scene: 'c-event',
+    id: 'C16', part: P2, chapter: '4장 보강 · 대응', scene: 'c-event',
     title: '시황 ⑤ 큰 이벤트 날 대응 — 며칠 전 · 전날 · 당일 · 다음 날',
     guides: [
       ['train/jongga/guide/' + encodeURIComponent('FOMC_이벤트전날_오버나잇포기'), 'FOMC 전날 종배 포기 실습'],
@@ -346,7 +346,7 @@
   }
 
   const EVENT_DRILL = {
-    id: 'c-event', title: '큰 이벤트 달력 보고 대응 고르기', ref: '2장 보강',
+    id: 'c-event', title: '큰 이벤트 달력 보고 대응 고르기', ref: '4장 보강',
     sees: '이벤트 달력 (시각 · 일정 · 구분 · 비고) + 지금 시각 · 달 · 후보 상태',
     onAnswer: (q, ok) => X.miss(q.rule, ok),
     intro: '오늘·이번 주 달력을 보고 고릅니다 — 오늘 밤(오버나잇 0%) · 며칠 안(절반 이하) · 발표 직전(예측 금지) · 돌발 속보(추격 금지) · 다음 날(지지 뒤 재돌파) · 평온한 날(원칙대로), 그리고 서머타임에 따른 한국 시각. 숫자와 달은 매번 바뀝니다.',
