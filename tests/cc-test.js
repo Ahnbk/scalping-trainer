@@ -78,6 +78,12 @@ module.exports = function (MT, ok, run) {
   ok(!/10호가(가| 합계가| 두께)/.test(L3 + L4) && /1~5호가 합계의 30~50%/.test(L4), 'order size limit uses the 5 bid rows');
   ok(!/250%/.test(T18) && /최대 1\.5~2배/.test(T18) && !/정배열\(또는/.test(T20), 'trend lessons match the book limits');
   for (let s = 1, seen = new Set(); s <= 200; s++) { const q = X.checkQ(MT.rng(s)); seen.add(q.a); if (q.opts.length !== 8) ok(false, 'check has 7 items'); if (s === 200) ok(seen.size === 8, '10-second check uses all 7 items and a clean board', seen.size); }
-  ok(!/통합본/.test(txt(C.lessons.concat(C.scenes, [C.book]))) && C.lessons.find((l) => l.id === 'C13').chapter.startsWith('34장') && MT.decide.all().every((c) => c.page >= 14 && c.page < 180) && MT.decide.all().find((c) => c.id === 'steeltech').page === 149, 'chapter and page labels follow the final edition');
-  ok(MT.book.PAGES === 198 && MT.book.CH[26].p === 139 && MT.book.CH[34].p === 176 && MT.book.APPX[0].p === 180, 'book pages follow the final edition');
+  ok(!/통합본/.test(txt(C.lessons.concat(C.scenes, [C.book]))) && C.lessons.find((l) => l.id === 'C13').chapter.startsWith('34장') && MT.decide.all().every((c) => c.page >= 14 && c.page < 184) && MT.decide.all().find((c) => c.id === 'steeltech').page === 153, 'chapter and page labels follow the final edition');
+  ok(MT.book.PAGES === 203 && MT.book.CH[26].p === 143 && MT.book.CH[34].p === 180 && MT.book.APPX[0].p === 184, 'book pages follow the final edition');
+  // v36 최종판(203쪽)에서 빠진 옛 문구가 다시 들어오지 않게, 고수마다 답이 다른 것은 방식을 밝혀 묻게
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', 'js'), all = [];
+  (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.js$/.test(e.name) && e.name !== 'gate.js' && !/charts\.js$/.test(e.name)) all.push([e.name, fs.readFileSync(p, 'utf8')]); }); })(root);
+  ['몸통 안착', '몸통 전체', '09시 안착', '3분봉 20선', '3분봉 20·60선', '같은 섹터 5개', '클로봇', '로보티즈', '등락률 10위', '3,408', '14,720', '시가 120,000원', '30~50억', '10·11·13·14시', '376,884,534', '오토닉스', '저스텍', '저스택', '스트라드비전'].forEach((w) => { const hit = all.filter((x) => x[1].includes(w)).map((x) => x[0]); ok(!hit.length, 'old book wording is gone: ' + w, hit.join(' ')); });
+  const qs = [].concat(...Object.values(MT.courses).map((x) => x.bank || [])).map((q) => q.q);
+  ok(qs.length > 500 && !qs.some((q) => /^종가 베팅 분할 진입 시간|수익의 80%|평생 번 돈|몇 명입니까|백테스트에서 맞은/.test(q)), 'quizzes do not ask earnings, hit rates or unnamed styles');
 };
