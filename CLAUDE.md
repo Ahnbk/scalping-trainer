@@ -16,7 +16,7 @@
 
 ## 지킬 것
 - **입장 코드(`js/gate.js`의 값)와 키 파일은 열지도 적지도 않는다.** 아티팩트에 올릴 때도 gate.js는 건드리지 않는다.
-- 실제 주문 없음 · 실제 HTS와 같게(화면에 없는 가짜 표시 금지) · 화면 문구에 사람 이름 금지(탭 이름 "리노"만 예외) · 종목 이름은 지어낸 것(실존 종목은 레슨 [과거 사례] 카드와 "실전 사례 따라 하기"(`js/replay/`)에만).
+- 실제 주문 없음 · 실제 HTS와 같게(화면에 없는 가짜 표시 금지) · 화면 문구에 사람 이름 금지(탭 이름 "리노"만 예외) · 종목 이름은 지어낸 것(실존 종목은 레슨 [과거 사례] 카드와 "실전 사례 따라 하기"(`js/replay/`), "그날의 결정"(`js/decide/`)에만).
 - 포크 `C:\DATA\cording\AGscalping-trainer`는 읽기만.
 - `docs/review/work/`는 커밋하지 않는 작업 자료(요청서·로그·원문 정리). 원문 대본·캡처는 커밋하지 않는다.
 
@@ -28,13 +28,15 @@
 - 화면 확인: preview 서버 `scalping-trainer`(포트 8772). 입장 화면을 피하려고 index.html에서 gate.js 줄을 뺀 복사본 `docs/review/work/view.html`(`<base href="/">`)을 열어 본다 — index.html 바뀌면 다시 만든다.
 - 리노 실제 차트 표본 다시 만들기: `node tools/build_real_bars.js` (badak-bot 캐시 읽기만, 새 API 호출 없음)
 - 배우기 카드 화면 그림: 카드에 `fig`(장면 `js/lessonfig/fig-scenes.js` · HTS·모니터는 `fig-scenes-hts.js`, 번호 = 가이드 줄 번호). 카드 글 줄을 바꾸면 marks 줄 번호도 같이 (시험이 범위 확인).
-- 용어 설명 자료: `js/terms/terms-data.js` 직접 고침 (시험이 레슨·예시 봉·영상 주소 확인). 사례 18선·사례 연구 참고 차트 정의는 `tools/case_defs_ref.js`.
+- 용어 설명 자료: `js/terms/terms-data.js` 직접 고침 (시험이 레슨·예시 봉·영상 주소 확인). 사례 21선·사례 연구 참고 차트 정의는 `tools/case_defs_ref.js`.
 - 레슨 [과거 사례] 실제 차트 다시 만들기: `node tools/build_case_charts.js` → 버전 도장 (사례·검사 `tools/case_defs.js`, 시세 캐시 `tools/cache/case/` 커밋 안 함 → 없으면 `--fetch`, 종목당 네이버 1회)
+- 그날의 결정 자료 검사: `node tools/decide_check.js` · 차트 다시 만들기: `node tools/build_decide_charts.js` → 버전 도장 (시세 캐시 `tools/cache/case/`).
 
 ## Neon(안티그래비티) 도구 — 터미널 탭에서 `& .\tools\X.cmd`
 | 파일 | 하는 일 | 요청서 / 결과 |
 | --- | --- | --- |
 | tools/plan.cmd | 계획서 | docs/review/work/plan-request.md → docs/plans/*_plan.md, *_code_proposal.md |
 | tools/review.cmd · code-review.cmd · content-review.cmd | 검수·코드 리뷰 | docs/review/work/ → docs/review/inbox/날짜-주제.md |
+| tools/ask.cmd 이름 | 요청서 하나 실행 | docs/review/work/이름-request.md → 로그 agy-이름.log |
 | tools/leeno-draft.cmd · leeno-psych.cmd · psych-draft.cmd | 내용 초안(새 파일) | docs/review/work/*-request.md |
 모든 .cmd는 `tools/neon.ps1`을 거친다: Gemini 몫이 10% 아래면 실행 안 함·종료 코드 3·로그 `NO_QUOTA` = 협업을 멈추고 그때 선택된 Claude 모델이 전부 직접 (2026-12-22 사용자, Sonnet으로 바꾸지 않음). 로그 맨 위 `USAGE`·`MODEL`·끝 `EXIT` 줄로 결과를 본다.

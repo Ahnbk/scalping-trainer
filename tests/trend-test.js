@@ -58,6 +58,14 @@ module.exports = function (MT, ok) {
     if (qs[0].tag !== T.STAGES[0][0]) back++;
     T.scenes.find((d) => d.id === 't-cases').set(MT.rng(s)).forEach((q) => { seen[q.tag] = 1; });
   }
+  // 지수 국면 판정: 정답 보기 이름 = 국면 이름, 화면의 일봉을 다시 재도 같은 국면 (선 위치만 보고 따로 계산)
+  const bad = [], got = {}, avg = (b, n) => b.slice(-n).reduce((x, q) => x + q.c, 0) / n;
+  for (let s = 1; s <= 200; s++) T.scenes.find((d) => d.id === 't-regime').set(MT.rng(s)).forEach((q) => {
+    const c = q.bars[q.bars.length - 1].c, up = avg(q.bars, 60) > avg(q.bars, 120), a20 = c > avg(q.bars, 20), under = [20, 60, 120].every((n) => c <= avg(q.bars, n));
+    const want = q.tag === '관망' ? '관망' : under ? '방어' : up ? (a20 ? '공격' : '경계') : a20 ? '회복' : '방어'; got[q.tag] = 1;
+    if (q.tag !== want || !q.opts[q.a] || q.opts[q.a].indexOf(q.tag) !== 0 || !q.why || /undefined/.test(JSON.stringify([q.why, q.guide, q.look]))) bad.push(s + ':' + q.tag + '/' + want + '/' + q.opts[q.a]);
+  });
+  ok(!bad.length && Object.keys(got).length === 5, 't-regime answer matches the chart', bad.slice(0, 5).join(' ') + ' ' + Object.keys(got).join());
   ok(back === 0, 't-day starts at the night-before stage', back);
   ok(Object.keys(seen).length >= 25, 't-cases covers cases and twins (' + Object.keys(seen).length + ')', Object.keys(seen).sort().join(' '));
 };

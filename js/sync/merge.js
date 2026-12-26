@@ -26,6 +26,7 @@
     results: { kind: 'list', trim: trimRes }, 'c-weak': { kind: 'list', trim: lastN(200) }, pad: { kind: 'list', trim: lastN(20) }, hts: { kind: 'list', trim: lastN(20) },
     days: { kind: 'days' }, cases: { kind: 'done' }, 'h-tour': { kind: 'flags' }, htsTourDone: { kind: 'flag' }, 'h-config-guide': { kind: 'flag' }, mental: { kind: 'count' },
     favorites: { kind: 'elem', el: 'fav' }, 't-view': { kind: 'elem', el: 'map' }, 'h-check': { kind: 'elem', el: 'map' },
+    decide: { kind: 'elem', el: 'map', best: true }, 'decide-note': { kind: 'elem', el: 'map' }, // 그날의 결정
     'h-pick': { kind: 'last', obj: true }, htsTour: { kind: 'last' }, curLastKey: { kind: 'last' },
     'day-run': { kind: 'game' }, 'l-day-run': { kind: 'game' }, 'game-pair': { kind: 'game' },
   };
@@ -46,7 +47,7 @@
     if (key === 'c-weak') return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && typeof x[0] === 'string') : undefined;
     if (K.kind === 'list') return objList(v);
     if (K.kind === 'days') return Array.isArray(v) ? v.filter((x) => /^\d{4}-\d\d-\d\d$/.test(x)) : undefined;
-    if (K.kind === 'done' || K.kind === 'count' || key === 't-view') return objMap(v);
+    if (K.kind === 'done' || K.kind === 'count' || key === 't-view' || key === 'decide' || key === 'decide-note') return objMap(v);
     if (K.kind === 'flags' || key === 'h-check') return isObj(v) ? v : undefined;
     if (K.kind === 'flag') return v ? v : undefined;
     if (K.el === 'fav') return Array.isArray(v) ? elemOf.fav.back(elemOf.fav.out(v)) : undefined;
@@ -100,6 +101,7 @@
       if (z && sa <= z) { ha = false; sa = 0; } if (z && sb <= z) { hb = false; sb = 0; } // 지우기 전 것
       const s = Math.max(sa, sb); if (s) e[k] = s;
       if (sa > sb ? ha : sb > sa ? hb : ha || hb) m[k] = sa > sb ? va[k] : sb > sa ? vb[k] : ha && hb ? bigger(va[k], vb[k]) : ha ? va[k] : vb[k];
+      if (K.best && ha && hb) m[k] = Object.assign({}, m[k], { best: Math.max(num(va[k].best), num(vb[k].best)), n: Math.max(num(va[k].n), num(vb[k].n)) }); // 최고점은 어느 기기 것이든 남긴다
     });
     return { m: m, e: e };
   }

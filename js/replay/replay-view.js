@@ -41,6 +41,8 @@
       h('p', { class: 'muted' }, [level(c), ' ' + c.date + ' · ' + record(c)]),
       h('p', { class: 'case-sum' }, [c.sum]),
       h('div', { class: 'rp-res' }, [h('b', null, ['실제 결과']), h('span', null, [c.result])]), go());
+    const dk = MT.decide && MT.decide.forReplay(c.id);
+    if (dk) sec('먼저, 시황', MT.decide.brief(dk));
     sec('그날의 상황', h('p', null, [c.scene]), h('ul', { class: 'case-pts' }, c.pick.map((p) => h('li', null, [h('b', null, [p[0] + ' · ' + p[1]]), ' — ' + p[2]]))));
     sec('왜 이 자리였나', list(c.why));
     sec('실제 매매 순서', h('ol', { class: 'rp-tl' }, c.tl.map((r) => h('li', null, [h('b', { class: 'rp-t' }, [r[0]]), h('div', null, [h('div', { class: 'cs-row' }, [h('span', { class: 'cs-l' }, ['본 것']), h('span', null, [r[1]])]), h('div', { class: 'cs-row' }, [h('span', { class: 'cs-l act' }, ['한 것']), h('span', null, [r[2]])])])]))));

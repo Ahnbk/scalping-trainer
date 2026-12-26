@@ -31,11 +31,12 @@
     const idx = MT.cases.indexOf(c);
     const next = MT.cases[idx + 1];
     const scen = c.sim && MT.scenarioById(c.sim[0]);
+    const dk = MT.decide && MT.decide.forCase(c.id); // 같은 사례의 '그날의 결정'
     MT.put(view, 
       h('div', { class: 'crumb' }, [h('a', { href: '#cases' }, ['← 사례 목록']), ' · ' + c.group]),
       h('h1', null, [c.title, ' ', h('span', { class: 'kind ' + KIND[c.kind] }, [c.kind])]),
       h('p', { class: 'muted' }, ['출처: ' + c.src]),
-      h('p', { class: 'case-sum' }, [c.summary]),
+      h('p', { class: 'case-sum' }, [c.summary]), dk ? MT.decide.brief(dk) : null,
       h('h2', null, ['단계별로 보기']),
       h('ol', { class: 'case-steps' }, c.steps.map((s, i) => h('li', null, [
         h('div', { class: 'cs-no' }, [String(i + 1)]),

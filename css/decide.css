@@ -1,0 +1,29 @@
+/* 그날의 결정 (js/decide) */
+.dk-rg { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; border: 1px solid currentColor; }
+.rg-go { color: #b3261e; background: #fdeeee; } .rg-warn { color: #7a5200; background: #fff5dc; } .rg-back { color: #1b6b3a; background: #ecf8f0; } .rg-stop { color: #1d4fa8; background: #eaf1fd; }
+.dk-steps { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 6px 0; margin: 12px 0; position: sticky; top: var(--dk-top, 38px); z-index: 3; background: var(--bg, #f3f5f9); } /* --dk-top = 위 "연습용 가상 화면" 띠 높이 (decide-view.js가 잰다) */
+.dk-steps li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.dk-steps li span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); background: var(--card, #fff); }
+.dk-steps .now { color: var(--accent2); } .dk-steps .now span { border-color: var(--accent2); background: var(--accent2); color: #fff; }
+.dk-steps .done span { border-color: var(--good); color: var(--good); }
+.dk-stage, .dk-end { margin: 0 0 14px; scroll-margin-top: calc(var(--dk-top, 38px) + 72px); outline: none; }
+.dk-stage h2, .dk-end h2 { margin: 0 0 10px; } .dk-stage h2 small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.dk-rows { margin: 0 0 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
+.dk-rows > div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.dk-rows dt { font-size: 13px; color: var(--muted); font-weight: 700; } .dk-rows dd { margin: 2px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+.dk-rows dd span { display: block; font-size: 14px; } .dk-rows .up b { color: var(--up); } .dk-rows .dn b { color: var(--dn); }
+.dk-rows.wide { grid-template-columns: 1fr; } .dk-rows.wide > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 8px; }
+.dk-note { font-size: 15px; line-height: 1.6; border-left: 3px solid var(--accent2); padding: 4px 0 4px 10px; margin: 10px 0; }
+.dk-note.later { border-left-color: #8b5cf6; } .dk-note.now { border-left-color: #d08700; }
+.dk-sub { font-weight: 800; margin: 12px 0 6px; } .dk-at { font-weight: 800; color: var(--accent2); margin: 0 0 4px; }
+.dk-q { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 12px; }
+.dk-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent2); font-weight: 700; }
+.dk-chart { margin: 8px 0; } .dk-chart svg { width: 100%; height: auto; display: block; } .dk-src { font-size: 12px; color: var(--muted); margin: 4px 0; }
+.dk-spots { margin: 8px 0; padding-left: 22px; font-size: 14px; display: grid; gap: 4px; }
+.dk-next { margin-top: 12px; width: 100%; }
+.dk-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; } .dk-filter .chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card, #fff); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.dk-filter .chip.on { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.dk-end textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); color: var(--ink); }
+.dk-brief { margin: 12px 0; }
+@media (max-width: 480px) { .dk-rows.wide > div { grid-template-columns: 1fr; gap: 2px; } .dk-rows:not(.wide) { grid-template-columns: 1fr 1fr; } }
+html[data-theme="dark"] .rg-go { color: #fca5a5; background: #3a1d1d; } html[data-theme="dark"] .rg-warn { color: #fcd34d; background: #362a10; } html[data-theme="dark"] .rg-back { color: #86efac; background: #15301f; } html[data-theme="dark"] .rg-stop { color: #93c5fd; background: #17264a; }

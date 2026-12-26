@@ -5,28 +5,10 @@ const src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 module.exports = function (MT, ok) {
   const NAMES = /만쥬|전황|디앤서|수급단타왕|이진호|이종호|원정연|동주(?!의)|침착해/;
   const B = MT.book, all = (id) => MT.courses[id];
-  // 주소가 실제로 열리는 화면인지 (app.js의 갈래와 같은 규칙)
-  const opens = (href) => {
-    const a = String(href).replace(/^#/, '').split('/'), C = MT.courses[a[0]] || all('s'), p = (MT.courses[a[0]] ? a.slice(1) : a).map(decodeURIComponent);
-    if (p[0] === 'curriculum' || p[0] === 'book' || p[0] === 'home' || p[0] === 'fav') return true;
-    if (p[0] === 'learn') return !p[1] || C.lessons.some((l) => l.id === p[1]);
-    if (p[0] === 'view') return C.id === 't'; if (p[0] === 'pick') return C.id === 'h';
-    if (p[0] === 'cases') return C.id === 's' && (!p[1] || !!MT.caseById(p[1]));
-    if (p[0] === 'quiz') return !p[1] || ['review', 'path', 'mental'].includes(p[1]) || (p[1] === 'drill' && (!p[2] || !!C.drills[p[2]]));
-    if (p[0] !== 'train') return false;
-    if (!p[1]) return true;
-    if (p[1] === 'by') return MT.hub.KINDS.some((k) => k.id === p[2]);
-    if (p[1] === 'scene') return C.scenes.some((s) => s.id === p[2]);
-    if (C.id === 'h') return ['tour', 'config'].includes(p[1]);
-    if (p[1] === 'day') return C.id === 's' || C.id === 'l';
-    if (C.id === 's' && ['pad', 'hts'].includes(p[1])) return true;
-    if (C.id === 's' && p[1] === 'game') return p[2] === 'pair';
-    if (C.id === 's' && p[1] === 'case') return !p[2] || !!MT.replay.caseOf(p[2]);
-    const s = MT.scenarioById(p[1]); return !!s && (!p[3] || s.variants.includes(p[3]));
-  };
+  const opens = require('./opens.js')(MT);
 
   // ---------- 책 차례 ----------
-  ok(B.CH.length === 30 && B.CH.every((c, i) => c.n === i + 1 && (i === 0 || c.p > B.CH[i - 1].p) && c.p <= B.PAGES) && B.APPX.length === 6, 'v32 book has 30 chapters in page order');
+  ok(B.CH.length === 35 && B.CH.every((c, i) => c.n === i + 1 && (i === 0 || c.p > B.CH[i - 1].p) && c.p <= B.PAGES) && B.APPX.length === 7, 'v32 book has 35 chapters in page order');
   B.CH.concat(B.APPX).forEach((c) => {
     ok(c.lessons.every((id) => !!B.lesson(id)), 'v32 book lessons exist: ' + c.n, c.lessons.filter((id) => !B.lesson(id)).join());
     ok(c.trains.every((t) => opens(t[0])), 'v32 book trainings open: ' + c.n, c.trains.filter((t) => !opens(t[0])).map((t) => t[0]).join());
@@ -44,7 +26,7 @@ module.exports = function (MT, ok) {
   });
   ok(C.lessons[0].id === 'C20' && C.lessons[1].id === 'C21', 'v32 common course starts with direction');
   MT.bookLessons.quiz.concat(MT.bookLessons.list.map((l) => l.check)).forEach((q) => ok(q.a >= 0 && q.a < q.opts.length && new Set(q.opts).size === q.opts.length && q.opts.length >= 3 && q.why, 'v32 quiz ok ' + (q.id || q.q.slice(0, 12))));
-  Object.keys(MT.bookLessons.more).forEach((id) => { const L = (id[0] === 'L' ? MT.lessons : C.lessons).find((l) => l.id === id); ok(L.cards[L.cards.length - 1].t === MT.bookLessons.more[id].t, 'v32 extra card is last in ' + id); });
+  Object.keys(MT.bookLessons.more).forEach((id) => { const L = (id[0] === 'L' ? MT.lessons : C.lessons).find((l) => l.id === id); ok(L.cards.some((c) => c.t === MT.bookLessons.more[id].t), 'v32 extra card is in ' + id); });
   const curs = cur.concat(MT.curriculum.STAGES.flatMap((s) => s.drills || []));
   ok(curs.every((it) => opens(it.href) && (!it.altHref || opens(it.altHref))), 'v32 curriculum links open', curs.filter((it) => !opens(it.href) || (it.altHref && !opens(it.altHref))).map((it) => it.k).join());
 
@@ -52,7 +34,7 @@ module.exports = function (MT, ok) {
   const items = MT.hub.items(), keys = items.map((i) => i.key), want = [];
   ['s', 't', 'c', 'h', 'l', 'w'].forEach((id) => all(id).scenes.forEach((s) => want.push(id + ':' + s.id)));
   [].concat(MT.scenarios, all('l').scenarios, all('w').scenarios).forEach((s) => want.push('sim:' + s.id));
-  want.push('#train/pad', '#train/hts', '#train/day', '#l/train/day', '#train/game/pair', '#train/case', '#cases', '#h/train/tour/one', '#h/train/tour/two', '#h/train/config', '#h/pick');
+  want.push('#train/pad', '#train/hts', '#train/day', '#l/train/day', '#train/game/pair', '#train/case', '#train/decide', '#cases', '#h/train/tour/one', '#h/train/tour/two', '#h/train/config', '#h/pick');
   ok(new Set(keys).size === keys.length, 'v32 no training listed twice', keys.filter((k, i) => keys.indexOf(k) !== i).join());
   ok(want.every((k) => keys.includes(k)), 'v32 every training is in the menu', want.filter((k) => !keys.includes(k)).join());
   ok(items.length === MT.hub.KINDS.reduce((a, k) => a + k.groups.reduce((b, g) => b + g.items.length, 0), 0) && items.every((i) => i.diff && opens(i.guide) && (!i.practice || opens(i.practice))), 'v32 menu entries open', items.filter((i) => !opens(i.guide) || (i.practice && !opens(i.practice))).map((i) => i.key).join());

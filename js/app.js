@@ -141,6 +141,7 @@
       if (parts[3] && MT.replay.caseOf(parts[2])) trainRun('r-' + parts[2], parts[3] === 'practice' ? 'practice' : 'guide', undefined, '#train/case/' + parts[2]);
       else { document.body.classList.remove('in-sim'); MT.replay.view(view, parts[2]); }
     }
+    else if (top === 'train' && parts[1] === 'decide' && MT.decide) { document.body.classList.remove('in-sim'); MT.decide.view(view, parts[2]); } // 그날의 결정 (js/decide)
     else if (top === 'train' && parts[1] === 'game' && MT.pairGameView) cleanup = MT.pairGameView(view, parts.slice(3));
     else if (top === 'train' && parts[1] === 'pad' && MT.padView) cleanup = MT.padView(view, parts[2] === 'practice' ? 'practice' : 'guide', +parts[3] || 0);
     else if (top === 'train' && parts[1] === 'hts' && MT.hts && MT.hts.view) cleanup = MT.hts.view(view, parts.slice(2));

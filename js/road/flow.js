@@ -6,7 +6,7 @@
   const board = MT.sceneBoard;
   const pick = (r, all, right, n) => { const o = MT.sceneGen.shuffle(r, [...new Set(all)].filter((x) => x !== right)).slice(0, n - 1); o.splice(r.int(0, o.length), 0, right); return o; };
 
-  const MODE = { bull: '공격 — 비중 크게 (대형 주도주)', theme: '보통 — 단타 회전, 10시에 벌면 일찍 끝', dip: '조심 — 비중 15~50%, 짧게 현금화', war: '아주 작게 — 맞지 않으면 전면 관망', dry: '쉼 — 매매하지 않음 (현금 관망)', top: '줄이기 — 비중 1/2~1/4 또는 1~2주 쉼' };
+  const MODE = { bull: '공격 — 비중 크게 (대형 주도주)', theme: '보통 — 단타 회전, 10시에 벌면 일찍 끝', dip: '조심 — 평소의 1/10, 짧게 현금화', war: '아주 작게 — 맞지 않으면 전면 관망', dry: '쉼 — 매매하지 않음 (현금 관망)', top: '줄이기 — 비중 1/2~1/4 또는 1~2주 쉼' };
   const LOGIC = { bull: '외국인·기관이 대형주를 사서 → 대형 주도주가 거래대금을 독식한다', theme: '지수는 쉬고 → 테마 안 1등주에서 2등주로 돈이 옮겨 간다', dip: '투매로 대형주가 과하게 빠졌다 → 짧은 반등만 노린다', war: '위험 회피 → 헤지 섹터(방산·유가·보안)만 거꾸로 오른다', top: '과열·차익 실현 → 끝물 광기, 새 돈은 들어오지 않는다' };
   const NAMES = ['가', '나', '다', '라'];
   const won = (eok) => eok >= 10000 ? (eok / 10000).toFixed(1).replace(/\.0$/, '') + '조' : MT.fmt(eok) + '억';

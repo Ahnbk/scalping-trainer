@@ -105,7 +105,7 @@
         { k: 'l:C23', type: 'lesson', id: 'C23', store: 'c-lessons', base: '#c/', title: '[공통] 하루 2회 훈련법 · 80:20 분할 · 계획이 어긋난 날 (C23)', goal: '레슨 완료', href: '#c/learn/C23' },
       ],
       drills: [
-        { k: 'sc:t-regime', tier: 'opt', type: 'scene', course: 't', id: 't-regime', min: 80, title: '[대형주 추세] 지수 국면 판정 (공격·경계·방어·관망)', goal: '실전 80점 이상', href: '#t/train/scene/t-regime', altHref: '#t/train/scene/t-regime/practice', altText: '실전 평가' },
+        { k: 'sc:t-regime', tier: 'opt', type: 'scene', course: 't', id: 't-regime', min: 80, title: '[대형주 추세] 지수 국면 판정 (공격·경계·회복·방어·관망)', goal: '실전 80점 이상', href: '#t/train/scene/t-regime', altHref: '#t/train/scene/t-regime/practice', altText: '실전 평가' },
         { k: 'sc:t-leader', tier: 'opt', type: 'scene', course: 't', id: 't-leader', min: 80, title: '[대형주 추세] 주도주 고르기 (거래대금·시총·수급)', goal: '실전 80점 이상', href: '#t/train/scene/t-leader', altHref: '#t/train/scene/t-leader/practice', altText: '실전 평가' },
         { k: 'sc:t-zone', tier: 'opt', type: 'scene', course: 't', id: 't-zone', min: 80, title: '[대형주 추세] JH ZONE 타점 (15분봉 · 3분봉)', goal: '실전 80점 이상', href: '#t/train/scene/t-zone', altHref: '#t/train/scene/t-zone/practice', altText: '실전 평가' },
         { k: 'sc:t-exit', tier: 'opt', type: 'scene', course: 't', id: 't-exit', min: 80, title: '[대형주 추세] 청산 · 손절 · 수급 이탈 판단', goal: '실전 80점 이상', href: '#t/train/scene/t-exit', altHref: '#t/train/scene/t-exit/practice', altText: '실전 평가' },
@@ -133,7 +133,7 @@
       why: '전날 DB → 08:30 장세 → 09:05 풍향계 → 골든타임(기법 미표기) → 종가 → O/X 복기까지 하루 전체를 완주합니다.',
       items: [
         { k: 'l:C24', type: 'lesson', id: 'C24', store: 'c-lessons', base: '#c/', title: '[공통] 백테스트의 교훈과 반자동 매매 (C24)', goal: '레슨 완료', href: '#c/learn/C24' },
-        { k: 'l:L16', type: 'lesson', id: 'L16', title: '[스캘핑] 절대 금지 10계명 & 체크리스트 (L16)', goal: '레슨 완료', href: '#learn/L16' },
+        { k: 'l:L16', type: 'lesson', id: 'L16', title: '[스캘핑] 절대 금지 12계명 & 체크리스트 (L16)', goal: '레슨 완료', href: '#learn/L16' },
       ],
       drills: [
         { k: 'day:1', tier: 'opt', type: 'day', lv: 1, min: 0, title: '[하루 실전] 1단계 (가이드 모드) 완주', goal: '1회 이상 완료', href: '#train/day' },

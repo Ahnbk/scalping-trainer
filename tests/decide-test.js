@@ -1,0 +1,45 @@
+/* v35 그날의 결정: 자료 모양 · 미리 보기 금지 · 이름 · 연결 · 차트가 결정한 날까지만 보이는지 */
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+module.exports = function (MT, ok) {
+  const opens = require('./opens.js')(MT), D = MT.decide, C = D.cases, bad = {}, note = (k, x) => (bad[k] = bad[k] || []).push(x);
+  ok(C.length >= 35 && new Set(C.map((c) => c.id)).size === C.length, 'decide cases', C.length);
+  const les = new Set(Object.values(MT.courses).flatMap((x) => x.lessons.map((l) => l.id)));
+  const BAN = /만쥬|전황|디앤서|수급단타왕|동주(?!의)|돌고래|침착해|원정연|이진호|주미사|나주다|키움|영웅문|유안타|이베스트|\[0\d{3}\]|개파락|외인|투경|잡주|시배|배팅|수익\s*보장/;
+  C.forEach((c) => {
+    const Q = D.questions(c), L = c.links, all = JSON.stringify(c);
+    if (BAN.test(all) || /undefined|NaN|null,/.test(all)) note('text', c.id + ':' + (all.match(BAN) || [''])[0]);
+    if (Q.length < 6 || Q.some(([, q]) => !q || q.opts.length < 3 || q.opts.length > 4 || new Set(q.opts).size !== q.opts.length || !q.opts[q.a] || !q.why)) note('quiz', c.id);
+    // 보기를 섞어도 정답은 자료의 정답 그대로
+    if (Q.some(([, q]) => D.mix(q, MT.rng(3)).find((o) => o.ok).t !== q.opts[q.a] || D.mix(q, MT.rng(5)).length !== q.opts.length)) note('mix', c.id);
+    if (!D.REGIME[c.mkt.regime] || (c.mkt.am && !D.REGIME[c.mkt.am]) || !D.GROUPS.includes(c.group) || c.era !== D.eraOf(c.day)) note('kind', c.id);
+    if (!(L.lessons || []).length || L.lessons.some((x) => !les.has(x)) || (L.replay && !MT.replay.caseOf(L.replay)) || (L.cse && !MT.caseById(L.cse)) || (L.drill && !opens(L.drill))) note('links', c.id + ' ' + JSON.stringify(L));
+    // 답하기 전 화면(시황 · 재료 · 종목)에 결정한 날보다 뒤의 날짜가 있으면 미리 보기
+    const y = +c.day.slice(0, 4), md = +c.day.slice(5, 7) * 100 + +c.day.slice(8), early = JSON.stringify([c.title, c.sum, c.mkt.rows, c.mkt.known, c.mkt.q, c.news.known, c.news.q, c.pick.known, c.pick.q]);
+    if (!c.mkt.period) for (const m of early.matchAll(/(?:(\d{4})-)?\b(\d\d)-(\d\d)\b/g)) if ((m[1] ? +m[1] : y) * 10000 + +m[2] * 100 + +m[3] > y * 10000 + md) note('early', c.id + ' ' + m[0]);
+    if (/나중에 드러|결과적으로|결국 \+/.test(early)) note('early', c.id);
+    if (!c.review.now || !c.lesson) note('now', c.id);
+  });
+  ok(!Object.keys(bad).length, 'decide data', JSON.stringify(bad).slice(0, 600));
+  // 정답 자리가 한쪽에 몰려 있어도 화면에서는 섞인다. 자료의 장세는 네 가지가 모두 있다
+  ok(Object.keys(D.REGIME).every((r) => C.some((c) => c.mkt.regime === r)), 'decide has every regime');
+  // 차트: 결정한 날에서 끊긴다
+  const box = { MT: { decide: { charts: {} } } }, cf = 'js/decide/decide-charts.js'; if (fs.existsSync(path.join(ROOT, cf))) new Function('window', 'globalThis', src(cf))(box, box); const CH = box.MT.decide.charts, miss = [];
+  C.filter((c) => c.chart).forEach((c) => { const x = CH[c.id]; if (!x || String(x.d[x.cut]) !== c.chart.cut || x.cut >= x.d.length - 1 || x.d.length !== x.b.length || x.cut < x.d.length - x.show || x.spots.length !== c.chart.spots.length || +c.chart.cut > +c.day.replace(/-/g, '') && !c.mkt.period) miss.push(c.id); });
+  ok(!miss.length, 'decide charts match the cases (node tools/build_decide_charts.js)', miss.join());
+  // 점수 · 기록
+  const keep = MT.store.get('decide', null), c0 = C[0], n = c0 ? D.questions(c0).length : 1;
+  MT.store.remove('decide');
+  ok(!!c0 && D.save(c0, Array(n).fill(true)) === 100 && D.save(c0, [true]) === Math.round(100 / n) && D.record(c0).best === 100 && D.record(c0).n === 2, 'decide keeps the best score');
+  if (keep == null) MT.store.remove('decide'); else MT.store.set('decide', keep);
+  // 기기 사이에 합칠 때: 점수와 메모가 남고, 최고점은 어느 기기 것이든 지킨다
+  const S = MT.syncMerge, A = S.clean('decide', { v: { nine: { best: 100, last: 100, n: 3, at: 10 } }, e: { nine: 10 } }), B2 = S.clean('decide', { v: { nine: { best: 40, last: 40, n: 1, at: 20 }, kcs15: { best: 50, last: 50, n: 1, at: 5 } }, e: { nine: 20, kcs15: 5 } });
+  const M1 = S.merge('decide', A, B2), M2 = S.merge('decide', B2, A);
+  ok(M1.v && M1.v.nine.best === 100 && M1.v.nine.last === 40 && M1.v.nine.n === 3 && M1.v.kcs15.best === 50 && S.canon(M1) === S.canon(M2) && S.canon(S.merge('decide', M1, A)) === S.canon(M1), 'decide records survive sync');
+  ok((S.clean('decide-note', { v: { nine: { t: '메모', at: 1 } }, e: { nine: 1 } }).v || {}).nine.t === '메모', 'decide notes survive sync');
+  // 재현 · 사례 연구에서 시황 상자로 이어진다
+  const rp = C.filter((c) => c.links.replay), cs = C.filter((c) => c.links.cse);
+  ok(rp.length >= 9 && rp.every((c) => D.forReplay(c.links.replay)) && new Set(rp.map((c) => c.links.replay)).size === rp.length && cs.every((c) => D.forCase(c.links.cse)), 'decide linked from replay and cases', rp.map((c) => c.links.replay).join());
+  ok(/MT\.decide\.brief\(dk\)/.test(src('js/replay/replay-view.js')) && /MT\.decide\.brief\(dk\)/.test(src('js/cases.js')) && MT.hub.items().some((i) => i.key === '#train/decide'), 'decide hooked up');
+  ['a', 'b', 'c', 'd', 'e', 'core', 'view'].forEach((f) => ok(fs.existsSync(path.join(ROOT, 'js/decide/decide-' + f + '.js')) && src('js/decide/decide-' + f + '.js').split('\n').length <= 700, 'decide file size ' + f));
+};
