@@ -23,7 +23,7 @@ D.all().forEach((c) => {
   if (!/^\d{4}-\d\d-\d\d$/.test(c.day)) E('day 모양');
   if (!(c.mkt.rows || []).length || !c.mkt.known || !c.mkt.later || !D.REGIME[c.mkt.regime] || (c.mkt.am && !D.REGIME[c.mkt.am])) E('mkt 칸');
   if (!c.news.known || !c.news.later || !(c.pick.known || []).length || !(c.plan.rows || []).length || !c.act.length || !c.review.result || !(c.review.check || []).length || !c.review.now) E('news/pick/plan/act/review 칸');
-  if (c.act.length < 1 || c.act.length > 4) E('act 는 1~4개');
+  if (c.act.length < 1 || c.act.length > 5) E('act 는 1~5개');
   c.act.forEach((a) => { if (!a.at || !a.see || !a.real) E('act 칸 ' + (a.at || '')); });
   D.questions(c).forEach(([k, q]) => {
     if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length < 3 || q.opts.length > 4 || !(q.a >= 0 && q.a < q.opts.length) || !q.why) return E('문제 모양 ' + k);

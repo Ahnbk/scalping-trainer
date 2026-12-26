@@ -4,9 +4,9 @@ const ROOT = path.join(__dirname, '..'), src = (f) => fs.readFileSync(path.join(
 module.exports = function (MT, ok) {
   const opens = require('./opens.js')(MT), D = MT.decide, C = D.cases, ALL = D.all(), bad = {}, note = (k, x) => (bad[k] = bad[k] || []).push(x);
   ok(C.length >= 12 && ALL.length >= 37 && new Set(ALL.concat(D.held).map((c) => c.id)).size === ALL.length + D.held.length, 'decide cases', C.length);
-  ok(D.held.every((c) => c.held && !D.caseOf(c.id)) && !C.some((c) => /검색|추정|잡음/.test(c.date)), 'decide keeps only cases the book dates', C.filter((c) => /검색|추정|잡음/.test(c.date)).map((c) => c.id).join());
+  ok(D.held.every((c) => c.held && !D.caseOf(c.id)) && !C.some((c) => /검색|추정|잡음|맞춤/.test(c.date)), 'decide keeps only cases the book dates', C.filter((c) => /검색|추정|잡음/.test(c.date)).map((c) => c.id).join());
   // 원문에 날짜나 연도가 없는 사례는 따로 모으고, 목록과 글 첫머리에서 자체 검색했다고 알린다
-  ok(D.extra.length && D.extra.every((c) => /자체 검색했습니다|정했습니다/.test(c.est) && c.est.length <= 40 && /자체 검색|잡음/.test(c.date) && D.caseOf(c.id) === c && !C.includes(c)) && !C.some((c) => c.est) && /block\('별도 사례', D\.extra/.test(src('js/decide/decide-view.js')), 'decide keeps estimated cases apart');
+  ok(D.extra.length && D.extra.every((c) => /자체 검색했습니다|정했습니다/.test(c.est) && c.est.length <= 40 && /자체 검색|잡음|시세로 맞춤/.test(c.date) && D.caseOf(c.id) === c && !C.includes(c)) && !C.some((c) => c.est) && /block\('별도 사례', D\.extra/.test(src('js/decide/decide-view.js')), 'decide keeps estimated cases apart');
   // 앱 어디에서든 #train/decide/<id> 연결은 실린 사례로만 간다
   const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : /\.js$/.test(e.name) ? [d + '/' + e.name] : []));
   const dead = walk('js').flatMap((f) => [...src(f).matchAll(/train\/decide\/([a-z0-9]+)/g)].filter((m) => !D.caseOf(m[1])).map((m) => f + ' ' + m[1]));
@@ -42,6 +42,8 @@ module.exports = function (MT, ok) {
   // 오늘 밤 큰 발표가 있으면 넘기지 않는다는 기준(레슨 C15 · 퀴즈 C14)과 사례가 어긋나지 않게
   { const b = D.caseOf('bounce'); ok(b.kind !== '정석' && /0%/.test(b.review.now) && /0원/.test(b.news.q.why), 'decide bounce case keeps the no-overnight rule'); }
   ok(ALL.filter((c) => c.chart && c.chart.after).every((c) => c.chart.cut === c.day.replace(/-/g, '')) && MT.cc.CASES.every((c) => c[2].some((r) => r[0] === '시기' || r[0] === '시황')), 'every casebook card says when it was');
+  // 지시서(2026-12-26)로 바로잡은 사실: 두산 15억과 8억은 다른 매매 · LG전자 금액은 싣지 않음 · 하이닉스는 다음 날 청산
+  ok(!walk('js').some((f) => /376,884,534|3억 7,688/.test(src(f))) && !/15억/.test(JSON.stringify(D.caseOf('doosan').plan)) && D.caseOf('hynix19').act.some((a) => a.at.startsWith('09-20')), 'decide keeps the corrected facts');
   // 점수 · 기록
   const keep = MT.store.get('decide', null), c0 = C[0], n = c0 ? D.questions(c0).length : 1;
   MT.store.remove('decide');

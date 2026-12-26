@@ -68,7 +68,7 @@
           h('div', { class: 'c-top' }, [h('b', null, [c.title]), r || filter !== '전체' ? chip(c.mkt.regime) : null]), h('p', null, [c.sum]), h('div', { class: 'c-meta' }, [c.date + ' · ' + (r ? '최고 ' + r.best + '점 · ' + r.n + '번' : '아직 안 해 봤습니다')])]); }))]));
       };
       D.GROUPS.forEach((g) => block(g, D.cases.filter((c) => c.group === g && hit(c))));
-      block('별도 사례', D.extra.filter(hit), '원문에 날짜나 연도가 없어 자체 검색으로 찾은 사례입니다.', true);
+      block('별도 사례', D.extra.filter(hit), '원문에 날짜나 연도가 없거나 시세와 하루 달라, 자체 검색과 시세로 맞춘 사례입니다.', true);
     };
     MT.put(view, h('div', { class: 'crumb' }, [h('a', { href: '#train' }, ['← 하루 · 사례'])]), h('h1', null, ['그날의 결정']),
       h('p', { class: 'muted' }, ['실제 매매 ' + D.all().length + '편을 시황 → 재료 → 종목 → 계획 → 대응 → 복기 순서로 직접 판단합니다. 단계마다 그때 알 수 있던 것만 보여 주고, 답한 뒤에 실제 기록을 엽니다.']),
