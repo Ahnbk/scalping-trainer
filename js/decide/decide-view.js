@@ -39,7 +39,7 @@
       svg.querySelectorAll('.dc-spot').forEach((e) => e.classList.add('sc-hl'));
       const from = bars.length - x.show;
       box.replaceChildren(h('div', { class: 'dk-cap' }, [h('b', null, [x.name + ' 일봉']), h('span', { class: 'muted' }, [' ' + day(x.d[from]) + ' ~ ' + day(x.d[last]) + (full ? '' : ' · 결정하던 때까지')])]), svg,
-        full ? h('ol', { class: 'dk-spots' }, x.spots.map((s) => h('li', null, [h('b', null, [day(x.d[s[0]]).slice(5) + (s[1] > s[0] ? '~' + day(x.d[s[1]]).slice(5) : '')]), ' ' + s[2]]))) : '',
+        full ? h('ol', { class: 'dk-spots' }, x.spots.map((s) => h('li', null, [h('b', null, [day(x.d[s[0]]).slice(5) + (s[1] > s[0] ? '~' + day(x.d[s[1]]).slice(5) : '')]), ' ' + s[2] + (s[0] === s[1] && x.night && x.night[x.d[s[0]]] ? ' (저녁장 ' + MT.fmt(x.night[x.d[s[0]]]) + '원)' : '')]))) : '',
         h('p', { class: 'dk-src' }, ['실제 시세(네이버 금융' + (x.raw ? ', 그때 화면의 가격으로 되돌림' : ' 수정주가') + ') · 선: ' + x.mas.join(' · ') + '일 평균 · 학습 참고용']));
     });
     return box;

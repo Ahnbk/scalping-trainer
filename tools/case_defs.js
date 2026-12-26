@@ -108,11 +108,11 @@ module.exports = [
       S.need(F.chg(b, k) >= 0.1 && amt >= 3000, '장대양봉 · 거래대금 약 ' + Math.round(amt) + '억');
       S.need(F.ma(b, 60, k) > F.ma(b, 120, k) && b[k].c > F.ma(b, 60, k), '60일선 > 120일선 (정배열) 위');
       const pk = F.argMax(b, k, F.idxTo(b, '20250331'), (q) => q.h);
-      S.need(b[pk].h >= b[k].c * 2, '이후 2배 넘게 (책: +150%) ' + F.pct(b[pk].h / b[k].c - 1));
+      S.need(b[pk].h >= b[k].c * 2, '이후 2배 넘게 ' + F.pct(b[pk].h / b[k].c - 1));
       S.spot('k', k, k, F.D(b[k].d) + ' 장대양봉 ' + F.pct(F.chg(b, k)) + ' · 거래대금 약 ' + Math.round(amt).toLocaleString('en-US') + '억 원 (종가×거래량 어림)');
       S.spot('run', k + 1, pk, '이후 고점 ' + F.D(b[pk].d) + ' ' + F.pct(b[pk].h / b[k].c - 1));
     },
-    limit: '지수 대비 상대강도·등락률 상위 20개 중 조선 5개 같은 조건은 그날 시장 전체 화면에서 봅니다. 이 차트는 이 종목의 일봉만 보여 줍니다.',
+    limit: '지수 대비 상대강도·조선 대형주 동반 상승 같은 조건은 그날 시장 전체 화면에서 봅니다. 이 차트는 이 종목의 일봉만 보여 줍니다.',
     note: '섹터가 함께 오른 날 거래대금이 가장 컸던 대장이 이후 크게 이어졌습니다.' },
   { id: 't13-doosan', card: 'T13-1', step: 1, code: '034020', name: '두산에너빌리티', tag: '눌림 매집', unit: 'day', mas: [5, 10, 20, 60, 120], kind: 'custom', dated: true,
     from: '20250502', to: '20250731',

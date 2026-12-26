@@ -65,7 +65,7 @@
   const NONE = '오늘은 후보 없음';
   const SUP = { both: '기관·외국인 양매수', frg: '외국인만', sell: '기관·외국인 매도', inst: '기관만' };
   function leaderQ(r) {
-    const main = r.pick(HOT), cnt = r.int(4, 8);
+    const main = r.pick(HOT);
     const names = G.shuffle(r, NAMES);
     const none = r() < 0.22;
     const L = { role: 'L', sector: main, vr: r.int(1, 6), pct: r.range(4, 9), cap: r.int(80, 600) / 10, sup: 'both' };
@@ -104,17 +104,17 @@
     const why = (ans === NONE ? '조건을 모두 통과하는 종목이 없습니다. 기준에 맞는 종목이 없으면 안 하는 것이 최고의 수익입니다. ' : ans + ': ' + reason.L + '. ') +
       '나머지 — ' + optRows.filter((x) => x.name !== ans).map((x) => x.name + ': ' + reason[x.role]).join(' / ') + '.';
     const tgt = ans === NONE ? null : cands[0];
-    const look = [['sec', '등락률 상위 20 중 ' + main + ' ' + cnt + '개 — 오늘의 주도 섹터']].concat(tgt ? [[tgt._spot + ':val', '그 섹터에서 거래대금이 가장 큼'], [tgt._spot + ':sup', '기관·외국인 양매수']] : [[byRole('M')._spot + ':cap', '시총 3조 미만'], [byRole('F')._spot + ':sup', '양매수 아님']]);
+    const look = [['sec', main + ' 대형주가 함께 오름 — 오늘의 주도 섹터']].concat(tgt ? [[tgt._spot + ':val', '그 섹터에서 거래대금이 가장 큼'], [tgt._spot + ':sup', '기관·외국인 양매수']] : [[byRole('M')._spot + ':cap', '시총 3조 미만'], [byRole('F')._spot + ':sup', '양매수 아님']]);
     const cols = [{ k: 'name', t: '종목', nosort: true }, { k: 'sector', t: '섹터' }, { k: 'val', t: '거래대금', num: true, fmt: (v) => MT.fmt(v) + '억' }, { k: 'vr', t: '대금 순위', num: true, fmt: (v) => v + '위' },
       { k: 'pct', t: '등락률', num: true, fmt: (v) => MT.sgn(v, 1) + '%', cls: MT.upDn }, { k: 'rr', t: '상승률 순위', num: true, fmt: (v) => v + '위' }, { k: 'cap', t: '시총', num: true, fmt: (v) => v.toFixed(1) + '조' }, { k: 'supT', t: '[0763] 수급' }];
     const guide = { act: ans === NONE ? '내일 매수 후보 없음 — 트레이더 뷰에 "관망"이라고 적음' : '트레이더 뷰에 ' + ans + ' 시나리오: 일봉 위치 → 15분봉·3분봉 JH ZONE 지정가 구역 적기',
       size: ans === NONE ? '0%' : '최대 손실 ÷ 손절폭 (예: 200만 원 ÷ 2% = 1억 원)을 상한으로, 장세에 따라 줄임', exit: ans === NONE ? '' : '평단 -2% · 15분봉 120선 이탈', when: T.when(0) };
     return { tag: ans === NONE ? '없음' : '대장', q: '장 마감 후 순위표입니다. 내일 시나리오를 쓸 대장주는?', opts: opts, a: opts.indexOf(ans), why: why, look: look, guide: guide,
-      screen: () => h('div', null, [h('div', { class: 'sc-chips' }, [chip('등락률 상위 20 중 ' + main + ' ' + cnt + '개', 'sec', 'up'), chip('코스피 ' + MT.sgn(kospi, 1) + '%', 'kospi', MT.upDn(kospi))]),
+      screen: () => h('div', null, [h('div', { class: 'sc-chips' }, [chip(main + ' 대형주 동반 상승', 'sec', 'up'), chip('코스피 ' + MT.sgn(kospi, 1) + '%', 'kospi', MT.upDn(kospi))]),
         MT.sceneTable(cols, shown, { caption: '거래대금 상위 종목 (머리글을 누르면 정렬)' })]) };
   }
-  S.push({ id: 't-leader', title: '주도주 고르기', ref: '3.3절 · 4.4절', sees: '순위표 (거래대금·상승률 순위·시총·[0763] 수급) + 섹터 단체 상승',
-    intro: '정량 필터(거래대금 35위 · 상승률 100위 · 시총 3조 · 양매수)와 섹터 단체 상승으로 거르고, 주도 섹터에서 거래대금이 가장 큰 대장을 고릅니다. 표 머리글을 눌러 정렬해 보십시오.',
+  S.push({ id: 't-leader', title: '주도주 고르기', ref: '3.3절 · 4.4절', sees: '순위표 (거래대금·상승률 순위·시총·[0763] 수급) + 섹터 동반 상승',
+    intro: '정량 필터(거래대금 35위 · 상승률 100위 · 시총 3조 · 양매수)와 같은 섹터 대형주의 동반 상승으로 거르고, 주도 섹터에서 거래대금이 가장 큰 대장을 고릅니다. 표 머리글을 눌러 정렬해 보십시오.',
     set(r) { return [0, 1, 2, 3, 4].map(() => leaderQ(r)); } });
 
   // ---------- ③ 일봉 자리 ----------
@@ -175,7 +175,7 @@
     set(r) { return G.shuffle(r, DK.concat([r.pick(['눌림', '이탈', '회복'])])).map((k) => dailyQ(r, k)); } });
 
   // ---------- ④ JH ZONE 타점 (15분봉 · 3분봉) ----------
-  const ZN = ['11시 이후 쉬는 박스 저점에서 분할 매수 (손절: 평단 -2% · 15분봉 120선)', '아직 기다림 — 11시 이후 흐름을 더 확인', '들어가지 않음 — 15분봉 첫 봉이 120선 아래', '들어가지 않음 — 3분봉 고점 대비 -2% · 20선 지지가 깨짐', '들어가지 않음 — 프로그램 매수가 꺾임', '들어가지 않음 — 오늘 국면은 쉼 (지수 역배열·불확실성 일정)', '신규 진입 중단 — [0783] 외국인 선물 대량 매도 · 개인 매수'];
+  const ZN = ['11시 이후 쉬는 박스 저점에서 분할 매수 (손절: 평단 -2% · 15분봉 120선)', '아직 기다림 — 11시 이후 흐름을 더 확인', '들어가지 않음 — 15분봉이 120선 아래', '들어가지 않음 — 3분봉이 고점 대비 -2%를 깸', '들어가지 않음 — 프로그램 매수가 꺾임', '들어가지 않음 — 오늘 국면은 쉼 (지수 역배열·불확실성 일정)', '신규 진입 중단 — [0783] 외국인 선물 대량 매도 · 개인 매수'];
   const ZK = ['성립', '11시전', '120아래', '2%깨짐', '프로그램', '국면', '외국인'];
   function ib(r, p, segs) { // 분봉 만들기: segs [[봉 수, 봉당 %, 흔들림 %]]
     const out = [];
@@ -211,11 +211,12 @@
   function zoneState(d) {
     if (d.cx.reg === '방어' || d.cx.reg === '관망') return '국면'; // 전날 밤·장 전 판단이 먼저
     if (d.cx.fut <= -8000) return '외국인';
-    const f = d.m15[d.fi], m120 = ma(d.m15, 120, d.fi);
-    if (!(m120 && Math.min(f.o, f.c) > m120)) return '120아래';
-    const today = d.m3.slice(d.ti), hi = Math.max(...today.map((x) => x.h)), n = d.m3.length - 1, last = d.m3[n].c;
-    const dr = (hi - last) / hi * 100, m20 = ma(d.m3, 20, n), up60 = ma(d.m3, 60, n) > ma(d.m3, 60, n - 10);
-    if (!(dr <= 2 && last >= m20 && up60)) return '2%깨짐';
+    // 15분봉: 120선을 지키고, 60·120선 간격이 첫 봉 때보다 좁아졌다(정배열로 돌아서는 조짐)
+    const e = d.m15.length - 1, gap = (i) => ma(d.m15, 120, i) - ma(d.m15, 60, i);
+    if (d.m15[e].c < ma(d.m15, 120, e)) return '120아래';
+    if (gap(e) >= gap(d.fi)) return '?'; // 어느 답도 아닌 애매한 차트는 다시 만든다
+    const today = d.m3.slice(d.ti), hi = Math.max(...today.map((x) => x.h)), last = d.m3[d.m3.length - 1].c;
+    if (Math.round((hi - last) / hi * 1000) / 10 > 2) return '2%깨짐';
     if (d.minutes < 120) return '11시전';
     if (d.prog < 0) return '프로그램';
     return '성립';
@@ -227,18 +228,18 @@
     const a = ZK.indexOf(st);
     const today = d.m3.slice(d.ti), hi = Math.max(...today.map((x) => x.h)), last = d.m3[d.m3.length - 1].c, dr = (hi - last) / hi * 100;
     const why = {
-      성립: '일봉 눌림 반등일 + 15분봉 첫 봉 몸통이 120선 위 + 3분봉 고점 대비 -' + dr.toFixed(1) + '%로 20선 지지 + ' + clock(d.minutes) + '(11시 이후)에도 프로그램 순매수 유지. 필살기 조건이 모두 맞습니다 → 쉬는 박스 저점에서 천천히 분할 매집, 물타기 없음.',
+      성립: '일봉 눌림 반등일 + 15분봉 120선 지지(60·120선이 정배열로 돌아서는 조짐) + 3분봉 고점 대비 -' + dr.toFixed(1) + '% 지지 + ' + clock(d.minutes) + '(11시 이후)에도 프로그램 순매수 유지. 필살기 조건이 모두 맞습니다 → 쉬는 박스 저점에서 천천히 분할 매집, 물타기 없음.',
       '11시전': '조건은 좋아 보이지만 아직 ' + clock(d.minutes) + '입니다. 오전 상승 뒤 11시 무렵 꺾이는 종목이 많아, 11시 이후에도 무너지지 않고 프로그램 매수가 이어지는지 1시간 더 봅니다.',
-      '120아래': '15분봉 장 초반 첫 봉의 몸통이 120선 위로 완전히 올라서지 못했습니다. 정배열 전환 조짐이 없으니 필살기 자리가 아닙니다.',
-      '2%깨짐': '3분봉이 오전 고점 대비 -' + dr.toFixed(1) + '%로 -2%를 넘었거나 20선 아래로 내려갔습니다. 버티는 힘이 없는 흐름이라 들어가지 않습니다.',
+      '120아래': '15분봉이 120선 아래에 있습니다. 120선을 지키지 못했으니 필살기 자리가 아닙니다.',
+      '2%깨짐': '3분봉이 오전 고점 대비 -' + dr.toFixed(1) + '%로 -2%를 넘었습니다. 버티는 힘이 없는 흐름이라 들어가지 않습니다.',
       프로그램: '가격 조건은 맞지만 프로그램이 순매도(' + MT.sgn(d.prog) + '억)로 돌았습니다. 11시 이후 프로그램 매수 유지가 필살기의 마지막 조건입니다.',
       국면: '차트 조건이 아무리 좋아도 오늘 장세가 "' + T.REG_TEXT[d.cx.reg] + '"입니다. 쉴 장인지는 전날 밤·장 전에 이미 정해 두고, 장중 차트로 뒤집지 않습니다.',
       외국인: '[0783] 외국인 선물이 ' + MT.sgn(d.cx.fut) + '계약 대량 매도이고 개인이 받고 있습니다. 장 초반 판단 기준 — 이 조합이면 신규 진입을 전면 중단합니다.',
     }[st] + (st === '성립' && d.cx.reg === '경계' ? ' 다만 지수가 20일선 아래(경계)라 평시 비중의 절반 이하로.' : '');
-    const look = { 성립: [['first', '15분봉 첫 봉 몸통이 120선 위'], ['hi', '3분봉 오전 고점'], ['ma20', '3분봉 20선 지지'], ['prog', '프로그램 순매수 유지'], ['tm', '11시 이후']],
+    const look = { 성립: [['ma120', '15분봉 120선 지지'], ['hi', '3분봉 오전 고점'], ['m2', '고점 대비 -2% 선 위에서 버팀'], ['prog', '프로그램 순매수 유지'], ['tm', '11시 이후']],
       '11시전': [['tm', '아직 11시 전'], ['hi', '오전 고점 — 꺾이는지 볼 시간']],
-      '120아래': [['first', '15분봉 첫 봉'], ['ma120', '15분봉 120선 — 몸통이 아래']],
-      '2%깨짐': [['m2', '고점 대비 -2% 선'], ['ma20', '3분봉 20선'], ['c3', '3분봉 흐름 — 선 아래로']],
+      '120아래': [['ma120', '15분봉 120선 — 값이 아래'], ['c15', '15분봉']],
+      '2%깨짐': [['m2', '고점 대비 -2% 선'], ['c3', '3분봉 흐름 — 선 아래로']],
       프로그램: [['prog', '프로그램 순매도 전환'], ['tm', '11시 이후']],
       국면: [['cx-reg', '오늘 장세 — 쉬는 장']],
       외국인: [['cx-fut', '외국인 선물 대량 매도 · 개인 매수']] }[st];
@@ -250,11 +251,11 @@
       screen: () => h('div', null, [T.ctxChips(d.cx),
         h('div', { class: 'sc-chips' }, [chip('지금 ' + clock(d.minutes), 'tm'), chip('일봉: 60·120 정배열 · 어제 10일선 눌림', 'day'), chip('프로그램 ' + MT.sgn(d.prog) + '억', 'prog', MT.upDn(d.prog)), chip('오전 고점 대비 -' + dr.toFixed(1) + '%', 'dr')]),
         h('div', { class: 'sc-grid2' }, [
-          h('div', { class: 'sc-mini', 'data-spot': 'c15' }, [h('b', null, ['15분봉 (60·120선)']), MT.dailyChart(d.m15, { show: 40, mas: [60, 120], spots: { first: [d.fi, d.fi] }, label: '15분봉' })]),
-          h('div', { class: 'sc-mini', 'data-spot': 'c3' }, [h('b', null, ['3분봉 (20·60선)']), MT.dailyChart(d.m3, { show: 70, mas: [20, 60], lines: [{ price: hi, label: '오전 고점', spot: 'hi' }, { price: MT.roundTick(hi * 0.98), label: '-2%', spot: 'm2', cls: 'warn' }], label: '3분봉' })]),
+          h('div', { class: 'sc-mini', 'data-spot': 'c15' }, [h('b', null, ['15분봉 (60·120선)']), MT.dailyChart(d.m15, { show: 40, mas: [60, 120], label: '15분봉' })]),
+          h('div', { class: 'sc-mini', 'data-spot': 'c3' }, [h('b', null, ['3분봉 (오전 고점 · -2%)']), MT.dailyChart(d.m3, { show: 70, mas: [], lines: [{ price: hi, label: '오전 고점', spot: 'hi' }, { price: MT.roundTick(hi * 0.98), label: '-2%', spot: 'm2', cls: 'warn' }], label: '3분봉' })]),
         ])]) };
   }
-  S.push({ id: 't-zone', title: 'JH ZONE 타점 (15분봉·3분봉)', ref: '5.4절', sees: '코스피 장세 · [0783] 외국인 선물 + 15분봉 (60·120선 · 첫 봉) + 3분봉 (20·60선 · 오전 고점 -2%) + 프로그램 + 시각',
-    intro: '필살기 타점: 15분봉 첫 봉 몸통이 120선 위, 3분봉 고점 대비 -2% 안에서 20선 지지, 11시 이후에도 프로그램 매수. 하나라도 빠지면 들어가지 않습니다. 그 전에 오늘 장세와 외국인 선물부터 봅니다.',
+  S.push({ id: 't-zone', title: 'JH ZONE 타점 (15분봉·3분봉)', ref: '5.4절', sees: '코스피 장세 · [0783] 외국인 선물 + 15분봉 (60·120선) + 3분봉 (오전 고점 -2%) + 프로그램 + 시각',
+    intro: '필살기 타점: 일봉 정배열 눌림, 15분봉 60·120선이 정배열(또는 돌아서는 조짐)이고 120선 지지, 3분봉 고점 대비 -2% 지지, 11시 이후에도 프로그램 매수. 하나라도 빠지면 들어가지 않습니다. 그 전에 오늘 장세와 외국인 선물부터 봅니다.',
     set(r) { return G.shuffle(r, ZK.concat(['성립'])).map((k) => zoneQ(r, k)); } });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -78,6 +78,6 @@ module.exports = function (MT, ok, run) {
   ok(!/10호가(가| 합계가| 두께)/.test(L3 + L4) && /1~5호가 합계의 30~50%/.test(L4), 'order size limit uses the 5 bid rows');
   ok(!/250%/.test(T18) && /최대 1\.5~2배/.test(T18) && !/정배열\(또는/.test(T20), 'trend lessons match the book limits');
   for (let s = 1, seen = new Set(); s <= 200; s++) { const q = X.checkQ(MT.rng(s)); seen.add(q.a); if (q.opts.length !== 8) ok(false, 'check has 7 items'); if (s === 200) ok(seen.size === 8, '10-second check uses all 7 items and a clean board', seen.size); }
-  ok(!/통합본/.test(txt(C.lessons.concat(C.scenes, [C.book]))) && C.lessons.find((l) => l.id === 'C13').chapter.startsWith('34장') && MT.decide.all().every((c) => c.page >= 14 && c.page < 180) && MT.decide.all().find((c) => c.id === 'yuhan').page === 145, 'chapter and page labels follow the final edition');
+  ok(!/통합본/.test(txt(C.lessons.concat(C.scenes, [C.book]))) && C.lessons.find((l) => l.id === 'C13').chapter.startsWith('34장') && MT.decide.all().every((c) => c.page >= 14 && c.page < 180) && MT.decide.all().find((c) => c.id === 'steeltech').page === 149, 'chapter and page labels follow the final edition');
   ok(MT.book.PAGES === 198 && MT.book.CH[26].p === 139 && MT.book.CH[34].p === 176 && MT.book.APPX[0].p === 180, 'book pages follow the final edition');
 };

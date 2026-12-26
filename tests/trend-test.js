@@ -66,6 +66,9 @@ module.exports = function (MT, ok) {
     if (q.tag !== want || !q.opts[q.a] || q.opts[q.a].indexOf(q.tag) !== 0 || !q.why || /undefined/.test(JSON.stringify([q.why, q.guide, q.look]))) bad.push(s + ':' + q.tag + '/' + want + '/' + q.opts[q.a]);
   });
   ok(!bad.length && Object.keys(got).length === 5, 't-regime answer matches the chart', bad.slice(0, 5).join(' ') + ' ' + Object.keys(got).join());
+  // JH ZONE: 답이 화면의 숫자(15분봉 120선 · 고점 대비 · 11시 · 프로그램)와 맞고, 일곱 갈래가 모두 나온다
+  { const zb = [], zs = {}; for (let s = 1; s <= 60; s++) T.scenes.find((d) => d.id === 't-zone').set(MT.rng(s)).forEach((q) => { zs[q.tag] = 1; const dr = +(q.why.match(/고점 대비 -([\d.]+)%/) || [])[1]; if (q.tag === '성립' && !(dr <= 2) || q.tag === '2%깨짐' && !(dr > 2) || q.a < 0) zb.push(s + q.tag + dr); });
+    ok(!zb.length && Object.keys(zs).length === 7, 't-zone answers follow the first-hand rule', zb.join() + Object.keys(zs)); }
   ok(back === 0, 't-day starts at the night-before stage', back);
   ok(Object.keys(seen).length >= 25, 't-cases covers cases and twins (' + Object.keys(seen).length + ')', Object.keys(seen).sort().join(' '));
 };

@@ -30,7 +30,7 @@
 - 배우기 카드 화면 그림: 카드에 `fig`(장면 `js/lessonfig/fig-scenes.js` · HTS·모니터는 `fig-scenes-hts.js`, 번호 = 가이드 줄 번호). 카드 글 줄을 바꾸면 marks 줄 번호도 같이 (시험이 범위 확인).
 - 용어 설명 자료: `js/terms/terms-data.js` 직접 고침 (시험이 레슨·예시 봉·영상 주소 확인). 사례 21선·사례 연구 참고 차트 정의는 `tools/case_defs_ref.js`.
 - 레슨 [과거 사례] 실제 차트 다시 만들기: `node tools/build_case_charts.js` → 버전 도장 (사례·검사 `tools/case_defs.js`, 시세 캐시 `tools/cache/case/` 커밋 안 함 → 없으면 `--fetch`, 종목당 네이버 1회)
-- 그날의 결정 자료 검사: `node tools/decide_check.js` · 차트 다시 만들기: `node tools/build_decide_charts.js` → 버전 도장 (시세 캐시 `tools/cache/case/`).
+- 그날의 결정 자료 검사: `node tools/decide_check.js` · 차트 다시 만들기: `node tools/build_decide_charts.js` → 버전 도장 (시세 캐시 `tools/cache/case/`). 2026-09-14 이후가 든 차트는 `--fetch`로 정규장 값을 먼저 받는다.
 
 ## Neon(안티그래비티) 도구 — 터미널 탭에서 `& .\tools\X.cmd`
 | 파일 | 하는 일 | 요청서 / 결과 |

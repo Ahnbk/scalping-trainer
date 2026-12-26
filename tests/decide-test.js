@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 module.exports = function (MT, ok) {
   const opens = require('./opens.js')(MT), D = MT.decide, C = D.cases, ALL = D.all(), bad = {}, note = (k, x) => (bad[k] = bad[k] || []).push(x);
-  ok(C.length >= 12 && ALL.length >= 40 && new Set(ALL.concat(D.held).map((c) => c.id)).size === ALL.length + D.held.length, 'decide cases', C.length);
+  ok(C.length >= 12 && ALL.length >= 38 && new Set(ALL.concat(D.held).map((c) => c.id)).size === ALL.length + D.held.length, 'decide cases', C.length);
   ok(D.held.every((c) => c.held && !D.caseOf(c.id)) && !C.some((c) => /검색|추정|잡음|맞춤|대조/.test(c.date)), 'decide keeps only cases the book dates', C.filter((c) => /검색|추정|잡음/.test(c.date)).map((c) => c.id).join());
   // 원문에 날짜나 연도가 없는 사례는 따로 모으고, 목록과 글 첫머리에서 자체 검색했다고 알린다
   ok(D.extra.length && D.extra.every((c) => /자체 검색했습니다|정했습니다/.test(c.est) && c.est.length <= 40 && /자체 검색|잡음|시세로 맞춤|영상 대조/.test(c.date) && D.caseOf(c.id) === c && !C.includes(c)) && !C.some((c) => c.est) && /block\('별도 사례', D\.extra/.test(src('js/decide/decide-view.js')), 'decide keeps estimated cases apart');
@@ -44,6 +44,12 @@ module.exports = function (MT, ok) {
   ok(ALL.filter((c) => c.chart && c.chart.after).every((c) => c.chart.cut === c.day.replace(/-/g, '')) && MT.cc.CASES.every((c) => c[2].some((r) => r[0] === '시기' || r[0] === '시황')), 'every casebook card says when it was');
   // 지시서(2026-12-26)로 바로잡은 사실: 두산 15억과 8억은 다른 매매 · LG전자 금액은 싣지 않음 · 하이닉스는 다음 날 청산
   ok(!walk('js').some((f) => /376,884,534|3억 7,688/.test(src(f))) && !/15억/.test(JSON.stringify(D.caseOf('doosan').plan)) && D.caseOf('hynix19').act.some((a) => a.at.startsWith('09-20')), 'decide keeps the corrected facts');
+  // 지시서(2026-12-26 원문 순도): 남이 덧붙인 사례와 해석은 싣지 않고, 원문을 못 본 사례는 뺀다
+  const own = walk('js').filter((f) => !/^js\/leeno\/|charts\.js$/.test(f)).map((f) => [f, src(f)]);
+  const old = own.filter(([, s]) => /클로봇|로보티즈|유한양행|오토닉스|멜콘|몸통 전체가 120선|120선 위에 완전|첫 봉 몸통|3분봉 60선|상위 20(위|개)? ?(안|중)|이후 \+150%/.test(s)).map(([f]) => f);
+  ok(!old.length, 'only the first-hand rules and cases', old.join());
+  // 2026-09-14 저녁장 뒤의 일봉은 정규장(15:30) 값이고, 저녁장 값은 따로 있다
+  { const x = CH.namuga, i = x.d.indexOf(20261209); ok(x.b[i][3] === 19600 && x.b[i][1] === 20100 && x.night[20261209] === 20300 && Object.keys(CH).every((k) => CH[k].name === '코스피' || !CH[k].d.some((d) => d >= 20260914) || CH[k].night) && /정규장 종가 18,170원/.test(JSON.stringify(D.caseOf('down11'))), 'daily bars use the 15:30 close'); }
   // 점수 · 기록
   const keep = MT.store.get('decide', null), c0 = C[0], n = c0 ? D.questions(c0).length : 1;
   MT.store.remove('decide');

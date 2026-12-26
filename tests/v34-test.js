@@ -45,11 +45,11 @@ module.exports = function (MT, ok) {
   // 사례의 값 = 실제 일봉
   const box = {}; new Function('window', 'globalThis', src('js/case/case-charts.js'))({ MT: box }, { MT: box });
   const CH = box.caseCharts;
-  ok(cases.length === 4 && cases.every((c) => CH[c.chart] && Object.keys(CH[c.chart].spots).length >= 2), 'v34 four cases with real charts');
+  ok(cases.length === 3 && cases.every((c) => CH[c.chart] && Object.keys(CH[c.chart].spots).length >= 2), 'v34 three cases with real charts');
   const bar = (id, d) => { const c = CH[id], n = c.b[c.d.indexOf(d)] || []; return { o: n[0], h: n[1], l: n[2], c: n[3] }; };
   {
-    const a = bar('sc-big-hwo', 20250228), b = bar('sc-big-hwo', 20250304), c = bar('sc-big-shi', 20250224), e = bar('sc-big-asic', 20240223), f = bar('sc-big-yuhan', 20240913);
-    ok(a.c === 74300 && b.o === 76900 && b.h === 87200 && c.c === 13910 && c.h === 14400 && e.o === 64400 && f.c === 125000, 'v34 case prices match the daily bars');
+    const a = bar('sc-big-hwo', 20250228), b = bar('sc-big-hwo', 20250304), c = bar('sc-big-shi', 20250224), e = bar('sc-big-asic', 20240223);
+    ok(a.c === 74300 && b.o === 76900 && b.h === 87200 && c.c === 13910 && c.h === 14400 && e.o === 64400, 'v34 case prices match the daily bars');
   }
   const CU = MT.curriculum, st = CU.STAGES.find((x) => x.id === 'st6');
   ok(st.items.some((x) => x.k === 'lm:L11k+L11l') && !st.items.some((x) => /L11j|L11m/.test(x.k)) && st.drills.find((x) => x.k === 'sc:jongga-big').tier === 'opt', 'v34 only the method is on the required path');
